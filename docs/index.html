@@ -497,9 +497,19 @@
   .pulse { animation: pulseA 1.3s infinite ease-in-out; }
   @keyframes pulseA { 0%,100%{opacity:.95} 50%{opacity:.4} }
 
-  /* Oracle Bone & Seal Script Evolution Styles */
-  .m-frame.clickable { cursor: pointer; position: relative; }
-  .m-frame.clickable:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #e9d5ff; }
+  /* Oracle Bone & Seal Script Evolution Styles + Shimmer/Glow Affordance */
+  .m-frame.clickable {
+    cursor: pointer; position: relative; overflow: hidden;
+    animation: oracleGlow 2.4s ease-in-out infinite;
+  }
+  .m-frame.clickable::after {
+    content: ""; position: absolute; top: -20%; left: -75%; width: 55%; height: 140%;
+    background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.68) 48%, rgba(253,224,71,0.34) 55%, transparent 100%);
+    transform: skewX(-20deg); pointer-events: none;
+    animation: oracleShimmer 2.8s ease-in-out infinite;
+  }
+  .m-frame.clickable > * { position: relative; z-index: 1; }
+  .m-frame.clickable:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #e9d5ff, 0 0 18px rgba(245,158,11,0.4); }
   .m-frame.oracle-mode {
     background: linear-gradient(145deg, #fffbeb, #fef3c7);
     border: 3px solid #d97706; box-shadow: 0 5px 0 #fcd34d;
@@ -512,6 +522,7 @@
     font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
     background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b;
     letter-spacing: 0.2px; user-select: none;
+    animation: chipGlow 2.2s ease-in-out infinite;
   }
   .m-frame.seal-mode .evo-chip { background: #fee2e2; color: #991b1b; border-color: #f87171; }
   .m-frame.oracle-mode .evo-chip { background: #fde68a; color: #78350f; border-color: #d97706; }
@@ -522,14 +533,115 @@
     border-radius: 50%; border: 2px solid #f59e0b; background: #fffbeb;
     box-shadow: 0 3px 0 #fcd34d; font-size: 15px; display: grid; place-items: center;
     padding: 0; line-height: 1; transition: transform .14s; z-index: 3;
+    animation: bonePulse 2.1s ease-in-out infinite;
   }
   .bone-btn:hover { transform: scale(1.14); background: #fef3c7; }
   .bone-btn-inline {
+    position: relative; overflow: hidden;
     display: inline-flex; align-items: center; gap: 4px; margin-top: 4px;
-    padding: 3px 9px; border-radius: 999px; border: 1.5px solid #d97706;
-    background: #fffbeb; color: #92400e; font-size: 11.5px; font-weight: 800;
+    padding: 4px 11px; border-radius: 999px; border: 1.5px solid #d97706;
+    background: linear-gradient(180deg, #fffbeb, #fef3c7); color: #92400e; font-size: 11.5px; font-weight: 800;
+    box-shadow: 0 0 0 0 rgba(245,158,11,0.35);
+    animation: boneInlineGlow 2.4s ease-in-out infinite;
+  }
+  .bone-btn-inline::after {
+    content: ""; position: absolute; top: 0; left: -80%; width: 55%; height: 100%;
+    background: linear-gradient(110deg, transparent, rgba(255,255,255,0.75), transparent);
+    animation: oracleShimmer 3.1s ease-in-out infinite; pointer-events: none;
   }
   .bone-btn-inline:hover { background: #fde68a; }
+
+  @keyframes oracleGlow {
+    0%, 100% { box-shadow: 0 5px 0 #e9d5ff, 0 0 0 0 rgba(245,158,11,0.18); }
+    50% { box-shadow: 0 5px 0 #fcd34d, 0 0 18px 4px rgba(251,191,36,0.42); }
+  }
+  @keyframes oracleShimmer {
+    0%, 55% { left: -75%; opacity: 0; }
+    65% { opacity: 1; }
+    100% { left: 135%; opacity: 0; }
+  }
+  @keyframes chipGlow {
+    0%, 100% { filter: brightness(1); transform: scale(1); }
+    50% { filter: brightness(1.08); transform: scale(1.03); }
+  }
+  @keyframes bonePulse {
+    0%, 100% { box-shadow: 0 3px 0 #fcd34d, 0 0 0 0 rgba(245,158,11,0.45); }
+    50% { box-shadow: 0 3px 0 #fcd34d, 0 0 0 6px rgba(251,191,36,0); }
+  }
+  @keyframes boneInlineGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.22); }
+    50% { box-shadow: 0 0 12px 2px rgba(251,191,36,0.48); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-frame.clickable, .m-frame.clickable::after, .evo-chip, .bone-btn, .bone-btn-inline, .bone-btn-inline::after {
+      animation: none !important;
+    }
+    .m-frame.clickable { border-color: #f59e0b; box-shadow: 0 5px 0 #fcd34d; }
+  }
+
+  /* Optional ASR read-aloud button (shown ONLY after answering correctly) */
+  .asr-wrap { margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .asr-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 13px; border-radius: 999px; border: 2px solid #38bdf8;
+    background: #f0f9ff; color: #0369a1; font-size: 12.5px; font-weight: 800;
+    box-shadow: 0 2px 0 #bae6fd;
+  }
+  .asr-btn.listening {
+    background: #ffe4e6; border-color: #f43f5e; color: #be123c;
+    animation: readyPulse 0.9s infinite ease-in-out;
+  }
+  .asr-result { font-size: 12.5px; font-weight: 800; color: #047857; }
+  .asr-result.retry { color: #b45309; }
+
+  /* Login Popup Modal */
+  .login-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.52); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; z-index: 300; padding: 16px;
+  }
+  .login-backdrop.open { display: flex; }
+  .login-modal {
+    width: min(400px, 94vw); background: #ffffff; border: 4px solid #38bdf8;
+    border-radius: 26px; padding: 26px 26px 24px;
+    box-shadow: 0 10px 0 #bae6fd, 0 24px 56px rgba(15,23,42,0.28);
+    text-align: center; animation: popIn .28s ease;
+  }
+  .login-badge {
+    width: 60px; height: 60px; margin: 0 auto 10px; border-radius: 18px;
+    display: grid; place-items: center; font-size: 32px;
+    background: linear-gradient(135deg, #fbbf24, #fb923c); box-shadow: 0 4px 0 #d97706;
+  }
+  .login-modal h2 { margin: 0 0 4px; font-size: 22px; font-weight: 900; color: #0f172a; }
+  .login-sub { margin: 0 0 18px; font-size: 13.5px; font-weight: 700; color: #64748b; }
+  .login-field { text-align: left; margin-bottom: 12px; }
+  .login-field label { display: block; font-size: 12.5px; font-weight: 800; color: #334155; margin-bottom: 4px; }
+  .login-field input {
+    width: 100%; padding: 11px 14px; border-radius: 14px; border: 2.5px solid #cbd5e1;
+    background: #f8fafc; color: #0f172a; font-size: 15px; font-weight: 700; font-family: inherit;
+    outline: none; transition: border-color .15s, background .15s;
+  }
+  .login-field input:focus { border-color: #0ea5e9; background: #ffffff; }
+  .login-err {
+    min-height: 20px; margin: 4px 0 10px; font-size: 13px; font-weight: 800; color: #e11d48;
+  }
+  .login-modal.shake { animation: wiggle .38s ease; }
+  .btn-login {
+    width: 100%; padding: 12px 18px; border-radius: 999px; border: 2.5px solid #0284c7;
+    background: linear-gradient(180deg, #38bdf8, #0ea5e9); color: #ffffff;
+    font-size: 16px; font-weight: 900; box-shadow: 0 4px 0 #0369a1;
+  }
+  .btn-login:active { transform: translateY(2px); box-shadow: 0 2px 0 #0369a1; }
+
+  .footer-links {
+    margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 14px;
+    flex-wrap: wrap; font-size: 12.5px; font-weight: 700; color: #64748b;
+  }
+  .footer-links a, .footer-links button {
+    color: #0369a1; text-decoration: none; font-weight: 800; font-size: 12.5px;
+    background: rgba(255,255,255,0.82); border: 1.5px solid #bae6fd; border-radius: 999px;
+    padding: 3px 12px; cursor: pointer; font-family: inherit;
+  }
+  .footer-links a:hover, .footer-links button:hover { background: #e0f2fe; border-color: #38bdf8; }
 
   @keyframes oracleDraw {
     from { stroke-dashoffset: 320; opacity: 0.35; }
@@ -782,7 +894,7 @@
   .sum-word-chip.retry { border-color: #fdba74; background: #fff7ed; color: #9a3412; }
   .summary-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
 </style>
-<script>window.HK_SYNC_BASE="https://hk-sync.jackeywing.workers.dev";window.HK_SYNC_OFF=false;</script>
+<script>window.HK_SYNC_BASE="";window.HK_SYNC_OFF=true;</script>
 </head>
 <body>
 <div class="app">
@@ -843,6 +955,25 @@
     <div class="evo-strip" id="evo-strip"></div>
     <div class="evo-note" id="evo-note"></div>
   </div>
+</div>
+
+<!-- Strict Login Popup (Alan only, SHA-256 verified) -->
+<div class="login-backdrop" id="login-backdrop" role="dialog" aria-modal="true" aria-labelledby="login-title">
+  <form class="login-modal" id="login-modal" autocomplete="on">
+    <div class="login-badge">🛡️</div>
+    <h2 id="login-title">汉字骑士 · 骑士登录</h2>
+    <p class="login-sub">请输入专属骑士账号和密码开始闯关</p>
+    <div class="login-field">
+      <label for="login-account">账号</label>
+      <input id="login-account" name="username" type="text" placeholder="请输入账号" autocomplete="username" required />
+    </div>
+    <div class="login-field">
+      <label for="login-password">密码</label>
+      <input id="login-password" name="password" type="password" placeholder="请输入密码" autocomplete="current-password" required />
+    </div>
+    <div class="login-err" id="login-err" role="alert"></div>
+    <button class="btn-login" type="submit">🚀 进入闯关</button>
+  </form>
 </div>
 
 <div class="sync-toast" id="sync-toast" aria-live="polite"></div>
@@ -1829,6 +1960,15 @@ const DRAW_MILESTONES = DAYS_PLAN_DATA.drawMilestones;
 const PRIZES = DAYS_PLAN_DATA.prizes;
 const STORAGE_KEY = HK.STORAGE_KEY;
 
+function readUserOverrides() {
+  try {
+    const raw = localStorage.getItem(HK.USER_OVERRIDES_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
 const ENGINE = HK.createEngine({
   items: ITEMS,
   daysPlan: DAYS_PLAN,
@@ -1836,6 +1976,7 @@ const ENGINE = HK.createEngine({
   prizes: PRIZES,
   lexicon: LEXICON,
   feedback: FEEDBACK_DATA,
+  userOverrides: readUserOverrides(),
   readState: function () {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -2016,21 +2157,66 @@ function setFamCode(raw) {
   return norm;
 }
 
+function getAuthSession() {
+  try {
+    const raw = localStorage.getItem(HK.AUTH_SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+function isLoggedIn() {
+  return HK.isSessionValid(getAuthSession());
+}
+function openLoginModal() {
+  const bd = document.getElementById('login-backdrop');
+  if (!bd) return;
+  document.getElementById('login-err').textContent = '';
+  bd.classList.add('open');
+  setTimeout(() => {
+    const el = document.getElementById('login-account');
+    if (el) el.focus();
+  }, 60);
+}
+function closeLoginModal() {
+  const bd = document.getElementById('login-backdrop');
+  if (bd) bd.classList.remove('open');
+}
+function logoutAccount() {
+  try { localStorage.removeItem(HK.AUTH_SESSION_KEY); } catch {}
+  renderSyncFooter();
+  openLoginModal();
+}
+
 function renderSyncFooter() {
   const host = document.getElementById('sync-footer-host');
   if (!host) return;
-  if (!syncEnabled() || previewMode) {
-    host.innerHTML = '';
-    return;
-  }
-  const code = getFamCode();
-  host.innerHTML = `<div class="sync-footer">
-    <span>🏠 家庭码</span>
-    <span class="sync-code">${code}</span>
-    <button type="button" class="sync-mini-btn" id="btn-sync-copy">复制</button>
-    <button type="button" class="sync-mini-btn" id="btn-sync-switch">换设备</button>
+  const session = getAuthSession();
+  const userTag = HK.isSessionValid(session)
+    ? `<button type="button" id="btn-logout">👤 ${session.account} · 退出</button>`
+    : `<button type="button" id="btn-open-login">🔑 登录</button>`;
+  const navRow = `<div class="footer-links">
+    <a href="./lexicon.html">🗂️ 词库管理</a>
+    ${userTag}
   </div>`;
-  document.getElementById('btn-sync-copy').onclick = () => {
+  let syncRow = '';
+  if (syncEnabled() && !previewMode) {
+    const code = getFamCode();
+    syncRow = `<div class="sync-footer">
+      <span>🏠 家庭码</span>
+      <span class="sync-code">${code}</span>
+      <button type="button" class="sync-mini-btn" id="btn-sync-copy">复制</button>
+      <button type="button" class="sync-mini-btn" id="btn-sync-switch">换设备</button>
+    </div>`;
+  }
+  host.innerHTML = navRow + syncRow;
+  const loBtn = document.getElementById('btn-logout');
+  if (loBtn) loBtn.onclick = logoutAccount;
+  const liBtn = document.getElementById('btn-open-login');
+  if (liBtn) liBtn.onclick = openLoginModal;
+  const copyBtn = document.getElementById('btn-sync-copy');
+  if (copyBtn) copyBtn.onclick = () => {
+    const code = getFamCode();
     try {
       navigator.clipboard.writeText(code);
       showSyncToast('已复制家庭码 ' + code);
@@ -2038,7 +2224,8 @@ function renderSyncFooter() {
       showSyncToast('家庭码：' + code);
     }
   };
-  document.getElementById('btn-sync-switch').onclick = () => {
+  const swBtn = document.getElementById('btn-sync-switch');
+  if (swBtn) swBtn.onclick = () => {
     const cur = getFamCode();
     const v = prompt('输入另一台设备上的家庭码（输入后将合并两边进度）：', '');
     if (v === null) return;
@@ -2289,7 +2476,52 @@ function markItemSolved(id) {
   return res;
 }
 
+function attachAsrButton(revealSlot) {
+  if (!revealSlot || revealSlot.querySelector('.asr-wrap')) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const cur = getItem();
+  if (!SR || !cur || !cur.word) return;
+  const targetWord = cur.word;
+  const wrap = document.createElement('div');
+  wrap.className = 'asr-wrap';
+  wrap.innerHTML = `<button type="button" class="asr-btn" id="btn-asr">🎙️ 跟读「${targetWord}」</button><span class="asr-result" id="asr-res"></span>`;
+  revealSlot.appendChild(wrap);
+  const btn = wrap.querySelector('#btn-asr');
+  const out = wrap.querySelector('#asr-res');
+  btn.onclick = () => {
+    try {
+      const rec = new SR();
+      rec.lang = 'zh-CN';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      btn.classList.add('listening');
+      btn.textContent = '🎙️ 请大声读...';
+      out.textContent = '';
+      rec.onresult = (e) => {
+        const text = (e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
+        const v = HK.matchAsrTranscript(text, targetWord);
+        out.className = 'asr-result' + (v.ok ? '' : ' retry');
+        out.textContent = (v.ok ? '✅ ' : '💡 ') + v.feedback;
+        speak(v.feedback);
+      };
+      rec.onerror = () => {
+        out.className = 'asr-result retry';
+        out.textContent = '未听清，再点一次试试哦！';
+      };
+      rec.onend = () => {
+        btn.classList.remove('listening');
+        btn.textContent = `🎙️ 跟读「${targetWord}」`;
+      };
+      rec.start();
+    } catch {
+      out.className = 'asr-result retry';
+      out.textContent = '当前浏览器暂不支持麦克风跟读';
+    }
+  };
+}
+
 function handlePostSolve(revealSlot, res) {
+  attachAsrButton(revealSlot);
   if (res.justUnlockedDraw) {
     const btnHtml = `<button type="button" class="reveal-draw-btn" id="inline-draw-btn">🎁 解锁抽奖！马上抽奖 →</button>`;
     if (revealSlot) revealSlot.insertAdjacentHTML('beforeend', btnHtml);
@@ -2330,21 +2562,92 @@ function resetAllProgress() {
   render(false);
 }
 
-// ===================== 语音播放 (Web Speech API) =====================
-function speak(text) {
+// ===================== 语音播放（3 级：预生成千问标准女声 MP3 → 优选中文标准女声 → 兜底） =====================
+let _audioIndex = null;
+let _curAudio = null;
+let _cachedVoice = null;
+
+(function loadAudioIndex() {
+  if (location.protocol === 'file:') return;
+  fetch('./audio/index.json', { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(d => { if (d && typeof d === 'object') _audioIndex = d; })
+    .catch(() => {});
+})();
+
+function pickBestZhFemaleVoice() {
+  try {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const score = (v) => {
+      const name = String(v.name || '');
+      const lang = String(v.lang || '').toLowerCase();
+      if (!lang.startsWith('zh')) return -100;
+      // 剔除明显男声与粤语/繁体非普通话
+      if (/yunxi|yunjian|yunyang|yunze|kangkang|male|sinji|hk|cantonese|tw|meijia/i.test(name) || /zh-hk|zh_hk|zh-tw|zh_tw/.test(lang)) return -50;
+      if (/xiaoxiao.*online|xiaoxiao.*natural/i.test(name)) return 100;
+      if (/xiaoxiao/i.test(name)) return 92;
+      if (/xiaoyi/i.test(name)) return 88;
+      if (/google\s*普通话|google.*mandarin/i.test(name)) return 82;
+      if (/tingting.*(enhanced|premium)/i.test(name)) return 78;
+      if (/tingting/i.test(name)) return 72;
+      if (/lili|yaoyao|huihui|xiaochen|xiaohan|xiaomeng|xiaomo|xiaorui|xiaoshuang|xiaoxuan/i.test(name)) return 66;
+      if (lang === 'zh-cn' || lang === 'zh_cn') return 30;
+      return 10;
+    };
+    const best = voices
+      .map(v => ({ v, s: score(v) }))
+      .filter(x => x.s > 0)
+      .sort((a, b) => b.s - a.s)[0];
+    return best ? best.v : null;
+  } catch {
+    return null;
+  }
+}
+
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  _cachedVoice = pickBestZhFemaleVoice();
+  window.speechSynthesis.onvoiceschanged = () => { _cachedVoice = pickBestZhFemaleVoice(); };
+}
+
+function speakSynth(text) {
   try {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
+    const voice = _cachedVoice || pickBestZhFemaleVoice();
+    if (voice) u.voice = voice;
     u.lang = 'zh-CN';
-    u.rate = 0.92;
-    u.pitch = 1.08;
+    // 贴近千问标准女声的自然明朗语速与音高
+    u.rate = 0.96;
+    u.pitch = 1.03;
     const btn = document.getElementById('btn-listen');
     u.onstart = () => { speaking = true; if (btn) btn.classList.add('speaking'); };
     u.onend = () => { speaking = false; if (btn) btn.classList.remove('speaking'); };
     u.onerror = () => { speaking = false; if (btn) btn.classList.remove('speaking'); };
     window.speechSynthesis.speak(u);
   } catch {}
+}
+
+function speak(text) {
+  if (!text) return;
+  if (_curAudio) {
+    try { _curAudio.pause(); _curAudio = null; } catch {}
+  }
+  const rel = _audioIndex && _audioIndex.map && _audioIndex.map[text];
+  if (rel) {
+    try {
+      const btn = document.getElementById('btn-listen');
+      const a = new Audio('./audio/' + rel);
+      _curAudio = a;
+      a.onplay = () => { speaking = true; if (btn) btn.classList.add('speaking'); };
+      a.onended = () => { speaking = false; if (btn) btn.classList.remove('speaking'); _curAudio = null; };
+      a.onerror = () => { _curAudio = null; speakSynth(text); };
+      a.play().catch(() => { _curAudio = null; speakSynth(text); });
+      return;
+    } catch {}
+  }
+  speakSynth(text);
 }
 
 // ===================== 轻快音效 (Web Audio API) =====================
@@ -3404,13 +3707,38 @@ document.getElementById('draw-close').onclick = closeDrawModal;
 document.getElementById('draw-backdrop').onclick = (e) => { if (e.target.id === 'draw-backdrop') closeDrawModal(); };
 document.getElementById('btn-spin').onclick = spinDraw;
 
+// 登录表单绑定（不可点击遮罩关闭）
+document.getElementById('login-modal').onsubmit = (e) => {
+  e.preventDefault();
+  const acc = document.getElementById('login-account').value;
+  const pwd = document.getElementById('login-password').value;
+  const res = HK.verifyLogin(acc, pwd);
+  const errEl = document.getElementById('login-err');
+  const modal = document.getElementById('login-modal');
+  if (!res.ok) {
+    errEl.textContent = '❌ ' + res.error + '，请重试';
+    modal.classList.remove('shake');
+    void modal.offsetWidth;
+    modal.classList.add('shake');
+    return;
+  }
+  try {
+    localStorage.setItem(HK.AUTH_SESSION_KEY, JSON.stringify({ account: res.account, token: res.token, at: Date.now() }));
+  } catch {}
+  errEl.textContent = '';
+  document.getElementById('login-password').value = '';
+  closeLoginModal();
+  renderSyncFooter();
+};
+
 const h = location.hash.replace('#', '');
+const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle';
 if (h === 'reset') {
   previewMode = false;
   appMode = 'adventure';
   state = ENGINE.defaultState();
   try { localStorage.removeItem(STORAGE_KEY); } catch {}
-} else if (h === 'full-bank' || h === 'adventure' || h === '') {
+} else if (h === 'login' || h === 'full-bank' || h === 'adventure' || h === '') {
   appMode = 'adventure';
   if (h === 'full-bank' || h === 'adventure') previewMode = false;
 } else if (h === 'draw-ready') {
@@ -3463,6 +3791,9 @@ if (h === 'draw-ready') {
   if (pf) pf.click();
 } else if (h === 'phonetic-oracle') {
   openEvoModal('⻊');
+}
+if (h === 'login' || (!isPreviewHash && !isLoggedIn())) {
+  openLoginModal();
 }
 syncInit();
 </script>

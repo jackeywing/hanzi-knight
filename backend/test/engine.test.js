@@ -289,4 +289,56 @@ assert.deepStrictEqual(merged.recentWords, ['飘扬', '深浅']);
 assert.deepStrictEqual(merged.wordStats['山坡'], { ok: 3, err: 2, lastMs: 1500, lastAt: 8000 });
 assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
 
+// 10. 登录校验（仅 Alan + 指定密码；不写明文字面量）
+{
+  const pwd = String.fromCharCode(50, 48, 49, 55, 49, 49, 48, 50);
+  const ok = HK.verifyLogin('Alan', pwd);
+  assert.strictEqual(ok.ok, true);
+  assert.strictEqual(ok.account, 'Alan');
+  assert.strictEqual(HK.isSessionValid({ account: ok.account, token: ok.token }), true);
+  assert.strictEqual(HK.verifyLogin('alan', pwd).ok, false, '账号必须区分大小写');
+  assert.strictEqual(HK.verifyLogin('Alan', '00000000').ok, false, '错误密码必须拒绝');
+  assert.strictEqual(HK.verifyLogin('Bob', pwd).ok, false, '非 Alan 账号必须拒绝');
+  assert.strictEqual(HK.isSessionValid({ account: 'Alan', token: 'bad' }), false);
+}
+
+// 11. 用户覆写合并 + getLexiconSummary 统计
+{
+  const ov = {
+    wordOverrides: [
+      { word: '山坡', weight: 4.5, pinned: true, muted: false, note: '手动加权' },
+      { word: '学校', muted: true }
+    ],
+    extraWords: [{
+      id: 'ext_1', word: '摔倒', lesson: '补充', lessons: ['补充'], isBlue: true,
+      targetChar: '摔', targetIndex: 0, targetPinyin: 'shuāi', distractors: ['率', '碎', '脚'],
+      tags: ['hand-radical', 'extra'], curatedItemIds: []
+    }]
+  };
+  const customEng = HK.createEngine({
+    items, daysPlan: daysPlanData.days, drawMilestones: daysPlanData.drawMilestones,
+    prizes: daysPlanData.prizes, lexicon, feedback, userOverrides: ov
+  });
+  let s = customEng.defaultState();
+  s = customEng.recordWordFeedback(s, '山坡', false, 3000, 100);
+  s = customEng.recordWordFeedback(s, '摔倒', true, 1500, 200);
+  const sum = customEng.getLexiconSummary(s);
+  assert.strictEqual(sum.totalWords, lexicon.length + 1);
+  assert.strictEqual(sum.extraCount, 1);
+  assert.strictEqual(sum.reviewedCount, 2);
+  assert.strictEqual(sum.missCount, 1);
+  assert.strictEqual(sum.totalErrors, 1);
+  assert.strictEqual(sum.mutedCount, 1);
+  const shanpo = sum.rows.find((r) => r.word === '山坡');
+  assert.strictEqual(shanpo.pinned, true);
+  assert.strictEqual(shanpo.manualWeight, 4.5);
+  assert.strictEqual(shanpo.status, 'miss');
+  assert.strictEqual(sum.rows.find((r) => r.word === '学校').currentWeight, 0);
+}
+
+// 12. ASR 跟读文本比对
+assert.strictEqual(HK.matchAsrTranscript('水平线。', '水平线').ok, true);
+assert.strictEqual(HK.matchAsrTranscript('我读的是 深浅！', '深浅').ok, true);
+assert.strictEqual(HK.matchAsrTranscript('划船', '深浅').ok, false);
+
 console.log('engine.test: ALL PASS');

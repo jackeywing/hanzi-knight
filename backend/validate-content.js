@@ -169,15 +169,22 @@ for (const t of trapItems) {
   }
 }
 
-// 7. 若构建产物存在，额外校验已移除项与外链字体
-const builtPath = path.join(ROOT, 'docs', 'index.html');
-if (fs.existsSync(builtPath)) {
-  const built = fs.readFileSync(builtPath, 'utf8');
-  const REMOVED_RE = /听写练字|renderWrite|write-canvas|tz-box/;
-  assert.ok(!REMOVED_RE.test(built), 'docs/index.html 仍包含已移除的听写练字相关内容');
-  assert.ok(!built.includes('fonts.googleapis.com'), 'docs/index.html 不可包含 Google Fonts 外链');
-  assert.ok(built.includes('window.HK_SYNC_OFF='), 'docs/index.html 缺少 window.HK_SYNC_OFF 注入');
-  assert.ok(built.includes('LEXICON') && built.includes('FEEDBACK_DATA'), 'docs/index.html 缺少 LEXICON/FEEDBACK_DATA 注入');
+// 7. 若构建产物存在，额外校验已移除项、外链字体与无明文密码
+const FORBIDDEN_PLAIN_PWD = String.fromCharCode(50, 48, 49, 55, 49, 49, 48, 50);
+const engineSrc = fs.readFileSync(path.join(ROOT, 'shared', 'engine.js'), 'utf8');
+assert.ok(!engineSrc.includes(FORBIDDEN_PLAIN_PWD), 'shared/engine.js 不可包含明文密码');
+
+for (const page of ['index.html', 'lexicon.html']) {
+  const builtPath = path.join(ROOT, 'docs', page);
+  if (fs.existsSync(builtPath)) {
+    const built = fs.readFileSync(builtPath, 'utf8');
+    const REMOVED_RE = /听写练字|renderWrite|write-canvas|tz-box/;
+    assert.ok(!REMOVED_RE.test(built), `docs/${page} 仍包含已移除的听写练字相关内容`);
+    assert.ok(!built.includes('fonts.googleapis.com'), `docs/${page} 不可包含 Google Fonts 外链`);
+    assert.ok(!built.includes(FORBIDDEN_PLAIN_PWD), `docs/${page} 不可包含明文密码`);
+    assert.ok(built.includes('window.HK_SYNC_OFF='), `docs/${page} 缺少 window.HK_SYNC_OFF 注入`);
+    assert.ok(built.includes('LEXICON') && built.includes('FEEDBACK_DATA'), `docs/${page} 缺少 LEXICON/FEEDBACK_DATA 注入`);
+  }
 }
 
 const blueCount = lexicon.filter((x) => x.isBlue).length;

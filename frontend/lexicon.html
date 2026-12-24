@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🗂️ 汉字骑士 · 词库管理后台</title>
+<style>
+  :root {
+    --bg: #f0f9ff;
+    --panel: #ffffff;
+    --line: #bae6fd;
+    --line-soft: #e2e8f0;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --blue: #0ea5e9;
+    --blue-d: #0284c7;
+    --mint: #10b981;
+    --mint-d: #047857;
+    --amber: #f59e0b;
+    --amber-d: #b45309;
+    --coral: #f43f5e;
+    --violet: #7c3aed;
+    --hanzi-font: "Kaiti SC", "STKaiti", "Songti SC", "PingFang SC", serif;
+    --ui-font: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh;
+    font-family: var(--ui-font); color: var(--ink);
+    background: linear-gradient(160deg, #e0f2fe 0%, #fefce8 55%, #ffedd5 100%);
+  }
+  button, input, select { font-family: inherit; }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 14px 16px 36px; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--panel); border: 3px solid var(--line); border-radius: 20px;
+    padding: 10px 18px; box-shadow: 0 5px 0 #e0f2fe;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 20px;
+    background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 3px 0 #0369a1;
+  }
+  .brand h1 { margin: 0; font-size: 18px; font-weight: 900; }
+  .brand span { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .nav-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 13px; border-radius: 999px; border: 2px solid var(--line);
+    background: #f0f9ff; color: var(--blue-d); text-decoration: none;
+    font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .nav-pill:hover { background: #e0f2fe; border-color: #38bdf8; }
+  .nav-pill.danger { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+
+  .banner {
+    margin: 12px 0; padding: 10px 14px; border-radius: 14px;
+    background: #ecfdf5; border: 2px solid #6ee7b7; color: #065f46;
+    font-size: 13px; font-weight: 700; line-height: 1.5;
+  }
+  h2 { margin: 14px 0 8px; font-size: 15px; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+  .panel {
+    background: var(--panel); border: 2.5px solid var(--line); border-radius: 18px;
+    padding: 14px 16px; box-shadow: 0 4px 0 #e0f2fe;
+  }
+
+  /* KPI Tiles */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi-card {
+    background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 15px; padding: 12px 14px;
+  }
+  .kpi-card .k { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+  .kpi-card .v { font-size: 28px; font-weight: 900; color: var(--blue-d); margin: 4px 0 2px; line-height: 1.1; }
+  .kpi-card .v.mint { color: var(--mint-d); }
+  .kpi-card .v.amber { color: var(--amber-d); }
+  .kpi-card .v.red { color: var(--coral); }
+  .kpi-card .sub { font-size: 12px; font-weight: 700; color: #475569; }
+  .pbar {
+    height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 6px;
+  }
+  .pbar > i {
+    display: block; height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #34d399, #10b981, #38bdf8);
+  }
+
+  /* Lesson Progress Grid */
+  .lesson-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 7px;
+  }
+  .l-chip {
+    text-align: left; border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 12px;
+    padding: 6px 9px; cursor: pointer; transition: all .12s;
+  }
+  .l-chip:hover { border-color: #38bdf8; background: #f0f9ff; }
+  .l-chip.active { border-color: #0284c7; background: #e0f2fe; box-shadow: 0 2px 0 #7dd3fc; }
+  .l-chip .lh { display: flex; justify-content: space-between; font-size: 12px; font-weight: 900; color: #1e293b; }
+  .l-chip .lh em { font-style: normal; color: var(--mint-d); }
+  .l-chip .lbar { height: 5px; border-radius: 999px; background: #e2e8f0; margin-top: 5px; overflow: hidden; }
+  .l-chip .lbar i { display: block; height: 100%; background: #10b981; border-radius: 999px; }
+
+  /* Controls & Add Form */
+  .ctl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .ctl input, .ctl select {
+    padding: 7px 10px; border-radius: 10px; border: 2px solid #cbd5e1;
+    background: #f8fafc; font-size: 13px; font-weight: 700; color: var(--ink);
+  }
+  .ctl input:focus, .ctl select:focus { outline: none; border-color: var(--blue); background: #fff; }
+  .btn {
+    padding: 7px 13px; border-radius: 10px; border: 2px solid var(--blue-d);
+    background: linear-gradient(180deg, #38bdf8, #0ea5e9); color: #fff;
+    font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .btn.soft { background: #fff; border-color: #cbd5e1; color: #334155; }
+  .btn.amber { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  .btn.danger { background: #fff1f2; border-color: #fda4af; color: #be123c; }
+  .msg { font-size: 12.5px; font-weight: 800; color: var(--mint-d); min-height: 18px; margin-bottom: 6px; }
+  .msg.err { color: var(--coral); }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; max-height: 540px; border: 1.5px solid #e2e8f0; border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
+  th {
+    position: sticky; top: 0; z-index: 2; background: #f0f9ff;
+    color: #0369a1; font-size: 12px; font-weight: 900; border-bottom: 2px solid var(--line);
+    white-space: nowrap;
+  }
+  tr:hover td { background: #f8fafc; }
+  .c { text-align: center; }
+  .word-cell { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .word-big { font-family: var(--hanzi-font); font-size: 19px; font-weight: 700; color: #0f172a; }
+  .word-big mark { background: #fef08a; color: #92400e; padding: 0 2px; border-radius: 4px; }
+  .badge {
+    display: inline-block; padding: 1px 7px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; white-space: nowrap;
+  }
+  .badge.blue { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+  .badge.curated { background: #ede9fe; color: #6d28d9; border: 1px solid #c4b5fd; }
+  .badge.extra { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  .badge.new { background: #f1f5f9; color: #64748b; }
+  .badge.mastered { background: #d1fae5; color: #065f46; }
+  .badge.reviewing { background: #e0f2fe; color: #0369a1; }
+  .badge.miss { background: #ffe4e6; color: #be123c; }
+  .spk-btn {
+    border: 1.5px solid #fcd34d; background: #fffbeb; border-radius: 999px;
+    padding: 1px 6px; font-size: 12px; cursor: pointer;
+  }
+  .wt-val { font-weight: 900; font-size: 14px; color: var(--blue-d); font-variant-numeric: tabular-nums; }
+  .wt-val.high { color: #be123c; }
+  .wt-val.muted { color: #94a3b8; text-decoration: line-through; }
+  .mini-sel {
+    padding: 3px 5px; border-radius: 8px; border: 1.5px solid #cbd5e1;
+    background: #fff; font-size: 12px; font-weight: 800;
+  }
+  .tgl-btn {
+    border: 1.5px solid #cbd5e1; background: #fff; border-radius: 8px;
+    padding: 2px 6px; font-size: 12px; cursor: pointer; opacity: 0.55;
+  }
+  .tgl-btn.on { opacity: 1; background: #fef3c7; border-color: #f59e0b; }
+  .tgl-btn.mute.on { background: #fee2e2; border-color: #f43f5e; }
+  .err-num { font-weight: 900; font-variant-numeric: tabular-nums; color: #64748b; }
+  .err-num.bad { color: var(--coral); }
+
+  /* Login Popup (shared style with index.html) */
+  .login-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.52); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; z-index: 300; padding: 16px;
+  }
+  .login-backdrop.open { display: flex; }
+  .login-modal {
+    width: min(400px, 94vw); background: #ffffff; border: 4px solid #38bdf8;
+    border-radius: 26px; padding: 26px; box-shadow: 0 10px 0 #bae6fd, 0 24px 56px rgba(15,23,42,0.28);
+    text-align: center;
+  }
+  .login-badge {
+    width: 58px; height: 58px; margin: 0 auto 10px; border-radius: 18px;
+    display: grid; place-items: center; font-size: 30px;
+    background: linear-gradient(135deg, #fbbf24, #fb923c); box-shadow: 0 4px 0 #d97706;
+  }
+  .login-modal h2 { display: block; margin: 0 0 4px; font-size: 22px; text-align: center; }
+  .login-sub { margin: 0 0 16px; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .login-field { text-align: left; margin-bottom: 12px; }
+  .login-field label { display: block; font-size: 12.5px; font-weight: 800; color: #334155; margin-bottom: 4px; }
+  .login-field input {
+    width: 100%; padding: 11px 14px; border-radius: 14px; border: 2.5px solid #cbd5e1;
+    background: #f8fafc; font-size: 15px; font-weight: 700; outline: none;
+  }
+  .login-field input:focus { border-color: var(--blue); background: #fff; }
+  .login-err { min-height: 20px; margin: 4px 0 10px; font-size: 13px; font-weight: 800; color: var(--coral); }
+  .btn-login {
+    width: 100%; padding: 12px; border-radius: 999px; border: 2.5px solid var(--blue-d);
+    background: linear-gradient(180deg, #38bdf8, #0ea5e9); color: #fff;
+    font-size: 16px; font-weight: 900; box-shadow: 0 4px 0 #0369a1; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">🗂️</div>
+      <div>
+        <h1>汉字骑士 · 词库管理后台</h1>
+        <span>OWK 同款权重 / 复习进度 / 出错次数监控</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="nav-pill" href="./index.html#full-bank">🎮 返回闯关</a>
+      <a class="nav-pill" href="./index.html#day1">📅 10天打卡</a>
+      <button class="nav-pill danger" type="button" id="btn-logout">🚪 退出登录</button>
+    </div>
+  </header>
+
+  <div class="banner">
+    ✅ <b>本页调权与补充词保存在当前浏览器同源 localStorage（<code>hk_user_overrides_v1</code>）</b>，
+    与闯关页实时共享，<b>修改后返回闯关页立即影响抽题权重</b>；也可点击「📋 复制覆写 JSON」贴回对话同步进仓库 <code>data/feedback.json</code>。
+  </div>
+
+  <h2>📊 词库总览</h2>
+  <div class="panel"><div class="kpi-grid" id="kpi-grid"></div></div>
+
+  <h2>📚 分课复习进度（点击卡片筛选）</h2>
+  <div class="panel"><div class="lesson-grid" id="lesson-grid"></div></div>
+
+  <h2>⭐ 新增重点补充词 / 导出反馈配置</h2>
+  <div class="panel">
+    <div class="ctl">
+      <input id="uw-word" placeholder="词语 *（如 摔倒）" style="width:140px" />
+      <input id="uw-char" placeholder="目标字（默认末字）" style="width:120px" />
+      <input id="uw-pinyin" placeholder="拼音 *" style="width:95px" />
+      <input id="uw-dist" placeholder="3个干扰字（如 率碎脚）" style="width:155px" />
+      <select id="uw-weight">
+        <option value="4">4.0 ★ 高优</option>
+        <option value="3" selected>3.0 ★ 重点</option>
+        <option value="2.5">2.5 陷阱</option>
+        <option value="2">2.0 蓝字</option>
+        <option value="1">1.0 普通</option>
+      </select>
+      <label style="font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;gap:4px">
+        <input type="checkbox" id="uw-pin" checked /> 📌 置顶
+      </label>
+      <input id="uw-note" placeholder="备注（如 作文错词）" style="flex:1;min-width:150px" />
+      <button class="btn" type="button" id="btn-add-word">➕ 加入词库</button>
+    </div>
+    <div class="ctl" style="margin-bottom:4px">
+      <button class="btn amber" type="button" id="btn-export">📋 复制覆写 JSON</button>
+      <button class="btn danger" type="button" id="btn-reset-ov">♻️ 重置本地调权</button>
+      <span class="msg" id="uw-msg"></span>
+    </div>
+  </div>
+
+  <h2>🔍 全量词条列表 <span id="tbl-cnt" style="font-size:12.5px;color:#64748b;font-weight:800"></span></h2>
+  <div class="panel">
+    <div class="ctl">
+      <input id="f-q" placeholder="搜索词语 / 拼音 / 备注…" style="flex:1;min-width:200px" />
+      <select id="f-lesson"><option value="">全部课次</option></select>
+      <select id="f-kind">
+        <option value="">全部类型</option>
+        <option value="blue">蓝字重点</option>
+        <option value="black">黑字基础</option>
+        <option value="curated">精做互动题</option>
+        <option value="pinned">已置顶 📌</option>
+        <option value="muted">已屏蔽 🔇</option>
+        <option value="extra">补充词</option>
+      </select>
+      <select id="f-status">
+        <option value="">全部复习状态</option>
+        <option value="miss">待巩固错词 🔥</option>
+        <option value="mastered">已掌握 ✓</option>
+        <option value="reviewing">复习中</option>
+        <option value="new">未复习</option>
+      </select>
+      <select id="f-sort">
+        <option value="weight-desc">当前权重 ↓</option>
+        <option value="err-desc">出错次数 ↓</option>
+        <option value="blue-first">蓝字优先</option>
+        <option value="index-asc">按课次顺序</option>
+      </select>
+      <button class="btn soft" type="button" id="btn-refresh">🔄 刷新</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="c" style="width:42px">#</th>
+            <th>词语（点击 🔊 试听）</th>
+            <th class="c" style="width:86px">课次</th>
+            <th class="c" style="width:112px">复习进度</th>
+            <th class="c" style="width:74px">当前权重</th>
+            <th class="c" style="width:162px">手动调权 / 标记</th>
+            <th class="c" style="width:84px">错 / 对</th>
+            <th>备注 / 类型</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Shared Login Popup -->
+<div class="login-backdrop" id="login-backdrop" role="dialog" aria-modal="true">
+  <form class="login-modal" id="login-modal">
+    <div class="login-badge">🛡️</div>
+    <h2>汉字骑士 · 后台登录</h2>
+    <p class="login-sub">请输入骑士账号和密码进入词库管理</p>
+    <div class="login-field">
+      <label for="login-account">账号</label>
+      <input id="login-account" type="text" autocomplete="username" required />
+    </div>
+    <div class="login-field">
+      <label for="login-password">密码</label>
+      <input id="login-password" type="password" autocomplete="current-password" required />
+    </div>
+    <div class="login-err" id="login-err"></div>
+    <button class="btn-login" type="submit">🚀 登录后台</button>
+  </form>
+</div>
+
+<!-- HK_DATA_INJECT -->
+<!-- HK_ENGINE_INJECT -->
+<script>
+const DAYS_PLAN = DAYS_PLAN_DATA.days;
+const DRAW_MILESTONES = DAYS_PLAN_DATA.drawMilestones;
+const PRIZES = DAYS_PLAN_DATA.prizes;
+
+function readJson(key, fallback) {
+  try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch { return fallback; }
+}
+function writeJson(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+let userOverrides = readJson(HK.USER_OVERRIDES_KEY, { wordOverrides: [], extraWords: [] });
+if (!Array.isArray(userOverrides.wordOverrides)) userOverrides.wordOverrides = [];
+if (!Array.isArray(userOverrides.extraWords)) userOverrides.extraWords = [];
+
+function buildEngine() {
+  return HK.createEngine({
+    items: ITEMS,
+    daysPlan: DAYS_PLAN,
+    drawMilestones: DRAW_MILESTONES,
+    prizes: PRIZES,
+    lexicon: LEXICON,
+    feedback: FEEDBACK_DATA,
+    userOverrides: userOverrides
+  });
+}
+
+function getState() {
+  return HK.normalizeState(readJson(HK.STORAGE_KEY, null), PRIZES);
+}
+
+// 贴近千问标准女声的本地试听
+function pickBestZhFemaleVoice() {
+  try {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const score = (v) => {
+      const name = String(v.name || '');
+      const lang = String(v.lang || '').toLowerCase();
+      if (!lang.startsWith('zh')) return -100;
+      if (/yunxi|yunjian|yunyang|yunze|kangkang|male|sinji|hk|cantonese|tw|meijia/i.test(name) || /zh-hk|zh_hk|zh-tw|zh_tw/.test(lang)) return -50;
+      if (/xiaoxiao.*online|xiaoxiao.*natural/i.test(name)) return 100;
+      if (/xiaoxiao/i.test(name)) return 92;
+      if (/xiaoyi/i.test(name)) return 88;
+      if (/google\s*普通话|google.*mandarin/i.test(name)) return 82;
+      if (/tingting.*(enhanced|premium)/i.test(name)) return 78;
+      if (/tingting/i.test(name)) return 72;
+      return lang === 'zh-cn' || lang === 'zh_cn' ? 30 : 10;
+    };
+    const best = voices.map(v => ({ v, s: score(v) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s)[0];
+    return best ? best.v : null;
+  } catch { return null; }
+}
+function speak(text) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = pickBestZhFemaleVoice();
+    if (v) u.voice = v;
+    u.lang = 'zh-CN'; u.rate = 0.96; u.pitch = 1.03;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+
+let SUMMARY = null;
+let selectedLesson = '';
+
+function upsertOverride(word, patch) {
+  const idx = userOverrides.wordOverrides.findIndex(o => o.word === word);
+  if (idx >= 0) userOverrides.wordOverrides[idx] = Object.assign({}, userOverrides.wordOverrides[idx], patch, { word });
+  else userOverrides.wordOverrides.push(Object.assign({ word }, patch));
+  writeJson(HK.USER_OVERRIDES_KEY, userOverrides);
+  refresh();
+}
+
+function renderKpi(s) {
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi-card">
+      <div class="k">单词总数</div>
+      <div class="v">${s.totalWords}</div>
+      <div class="sub">蓝字 ${s.blueCount} · 黑字 ${s.blackCount}${s.extraCount ? ` · 补充 ${s.extraCount}` : ''}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="k">复习进度</div>
+      <div class="v mint">${s.reviewedCount}/${s.totalWords}</div>
+      <div class="sub">已覆盖 ${s.reviewPct}% · 已掌握 ${s.masteredCount} 词</div>
+      <div class="pbar"><i style="width:${s.reviewPct}%"></i></div>
+    </div>
+    <div class="kpi-card">
+      <div class="k">权重与标记</div>
+      <div class="v amber">${s.avgWeight}</div>
+      <div class="sub">平均权重 · 📌 置顶 ${s.pinnedCount} · 🔇 屏蔽 ${s.mutedCount}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="k">出错次数</div>
+      <div class="v ${s.totalErrors ? 'red' : 'mint'}">${s.totalErrors}</div>
+      <div class="sub">待巩固错词 ${s.missCount} 词 · 精做题 ${s.curatedCount}</div>
+    </div>`;
+}
+
+function lessonLabel(l) {
+  return String(l).startsWith('语文') ? String(l) : `第${l}课`;
+}
+
+function renderLessons(s) {
+  const sel = document.getElementById('f-lesson');
+  const prev = selectedLesson || sel.value;
+  sel.innerHTML = '<option value="">全部课次</option>' + s.lessons.map(l =>
+    `<option value="${l.lesson}">${lessonLabel(l.lesson)} (${l.reviewed}/${l.total})</option>`
+  ).join('');
+  sel.value = prev;
+
+  const grid = document.getElementById('lesson-grid');
+  grid.innerHTML = s.lessons.map(l => {
+    const pct = l.total ? Math.round((l.reviewed / l.total) * 100) : 0;
+    const active = selectedLesson === l.lesson ? 'active' : '';
+    return `<button type="button" class="l-chip ${active}" data-lesson="${l.lesson}">
+      <div class="lh"><span>${lessonLabel(l.lesson)}</span><em>${l.reviewed}/${l.total}</em></div>
+      <div class="lbar"><i style="width:${pct}%"></i></div>
+    </button>`;
+  }).join('');
+  grid.querySelectorAll('.l-chip').forEach(btn => {
+    btn.onclick = () => {
+      selectedLesson = selectedLesson === btn.dataset.lesson ? '' : btn.dataset.lesson;
+      sel.value = selectedLesson;
+      renderLessons(SUMMARY);
+      renderTable();
+    };
+  });
+}
+
+function formatWord(word, idx) {
+  return Array.from(word).map((ch, i) => i === idx ? `<mark>${ch}</mark>` : ch).join('');
+}
+
+function statusHtml(r) {
+  const map = {
+    new: ['new', '未复习'],
+    mastered: ['mastered', '✓ 已掌握'],
+    reviewing: ['reviewing', '复习中'],
+    miss: ['miss', '🔥 待巩固']
+  };
+  const [cls, label] = map[r.status] || map.new;
+  const sec = r.lastMs ? `<div style="font-size:11px;color:#64748b;margin-top:2px">${(r.lastMs / 1000).toFixed(1)}s</div>` : '';
+  return `<span class="badge ${cls}">${label}</span>${sec}`;
+}
+
+function renderTable() {
+  const q = document.getElementById('f-q').value.trim().toLowerCase();
+  const lesson = document.getElementById('f-lesson').value;
+  const kind = document.getElementById('f-kind').value;
+  const status = document.getElementById('f-status').value;
+  const sort = document.getElementById('f-sort').value;
+
+  let list = SUMMARY.rows.filter(r => {
+    if (q && !(r.word.toLowerCase().includes(q) || (r.pinyin || '').toLowerCase().includes(q) || (r.note || '').toLowerCase().includes(q))) return false;
+    if (lesson && !(r.lessons || [r.lesson]).includes(lesson)) return false;
+    if (kind === 'blue' && !r.isBlue) return false;
+    if (kind === 'black' && r.isBlue) return false;
+    if (kind === 'curated' && !r.isCurated) return false;
+    if (kind === 'pinned' && !r.pinned) return false;
+    if (kind === 'muted' && !r.muted) return false;
+    if (kind === 'extra' && !r.isExtra) return false;
+    if (status && r.status !== status) return false;
+    return true;
+  });
+
+  if (sort === 'weight-desc') list.sort((a, b) => b.currentWeight - a.currentWeight || b.errCount - a.errCount || a.index - b.index);
+  else if (sort === 'err-desc') list.sort((a, b) => b.errCount - a.errCount || b.currentWeight - a.currentWeight);
+  else if (sort === 'blue-first') list.sort((a, b) => (b.isBlue - a.isBlue) || b.currentWeight - a.currentWeight);
+  else list.sort((a, b) => a.index - b.index);
+
+  document.getElementById('tbl-cnt').textContent = `（显示 ${list.length} / ${SUMMARY.totalWords} 词）`;
+
+  const wOpts = [null, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5];
+  const tb = document.getElementById('rows');
+  tb.innerHTML = list.map(r => {
+    const wtCls = r.muted ? 'muted' : (r.currentWeight >= 2.5 ? 'high' : '');
+    const optsHtml = wOpts.map(v => {
+      const val = v === null ? '' : String(v);
+      const lbl = v === null ? '默认' : v.toFixed(1);
+      const sel = (v === null && r.manualWeight === null) || (v !== null && Number(r.manualWeight) === v) ? 'selected' : '';
+      return `<option value="${val}" ${sel}>${lbl}</option>`;
+    }).join('');
+    const badges = [
+      r.isBlue ? '<span class="badge blue">蓝字</span>' : '',
+      r.isCurated ? '<span class="badge curated">精做</span>' : '',
+      r.isExtra ? '<span class="badge extra">补充</span>' : ''
+    ].filter(Boolean).join(' ');
+    const safeWord = r.word.replace(/"/g, '&quot;');
+    return `<tr>
+      <td class="c" style="color:#64748b;font-weight:700">${r.index}</td>
+      <td><div class="word-cell">
+        <span class="word-big">${formatWord(r.word, r.targetIndex)}</span>
+        <span style="font-size:12px;color:#0369a1;font-weight:700">${r.pinyin || ''}</span>
+        <button type="button" class="spk-btn" data-say="${safeWord}" title="千问女声试听">🔊</button>
+      </div></td>
+      <td class="c" style="font-size:12px;font-weight:700;color:#475569">${(r.lessons || [r.lesson]).map(lessonLabel).join('<br>')}</td>
+      <td class="c">${statusHtml(r)}</td>
+      <td class="c"><span class="wt-val ${wtCls}">${r.muted ? '0.0' : r.currentWeight.toFixed(2)}</span></td>
+      <td class="c" style="white-space:nowrap">
+        <select class="mini-sel" data-w="${safeWord}">${optsHtml}</select>
+        <button type="button" class="tgl-btn ${r.pinned ? 'on' : ''}" data-pin="${safeWord}" data-cur="${r.pinned ? 1 : 0}" title="置顶">📌</button>
+        <button type="button" class="tgl-btn mute ${r.muted ? 'on' : ''}" data-mute="${safeWord}" data-cur="${r.muted ? 1 : 0}" title="屏蔽">🔇</button>
+      </td>
+      <td class="c"><span class="err-num ${r.errCount ? 'bad' : ''}">${r.errCount}</span> / <span style="color:#047857;font-weight:800">${r.okCount}</span></td>
+      <td style="font-size:12px;color:#475569">${badges} ${r.note ? `<span style="margin-left:4px">${r.note}</span>` : ''}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" class="c" style="padding:20px;color:#64748b">无匹配词条</td></tr>';
+
+  tb.querySelectorAll('[data-say]').forEach(b => { b.onclick = () => speak(b.dataset.say); });
+  tb.querySelectorAll('.mini-sel').forEach(sel => {
+    sel.onchange = () => {
+      const w = sel.dataset.w;
+      const v = sel.value === '' ? null : Number(sel.value);
+      const patch = {};
+      if (v === null) patch.weight = undefined; else patch.weight = v;
+      const existing = userOverrides.wordOverrides.find(o => o.word === w);
+      if (v === null && existing) {
+        delete existing.weight;
+        writeJson(HK.USER_OVERRIDES_KEY, userOverrides);
+        refresh();
+      } else {
+        upsertOverride(w, { weight: v });
+      }
+      setMsg(`✅ 已更新「${w}」手动权重：${v === null ? '恢复默认' : v.toFixed(1)}`);
+    };
+  });
+  tb.querySelectorAll('[data-pin]').forEach(b => {
+    b.onclick = () => {
+      const next = b.dataset.cur !== '1';
+      upsertOverride(b.dataset.pin, { pinned: next });
+      setMsg(`${next ? '📌 已置顶' : '取消置顶'}「${b.dataset.pin}」`);
+    };
+  });
+  tb.querySelectorAll('[data-mute]').forEach(b => {
+    b.onclick = () => {
+      const next = b.dataset.cur !== '1';
+      upsertOverride(b.dataset.mute, { muted: next });
+      setMsg(`${next ? '🔇 已屏蔽' : '已恢复'}「${b.dataset.mute}」`);
+    };
+  });
+}
+
+function setMsg(text, isErr) {
+  const el = document.getElementById('uw-msg');
+  el.textContent = text;
+  el.className = 'msg' + (isErr ? ' err' : '');
+}
+
+function refresh() {
+  SUMMARY = buildEngine().getLexiconSummary(getState());
+  renderKpi(SUMMARY);
+  renderLessons(SUMMARY);
+  renderTable();
+}
+
+document.getElementById('btn-add-word').onclick = () => {
+  const word = document.getElementById('uw-word').value.trim();
+  const charIn = document.getElementById('uw-char').value.trim();
+  const pinyin = document.getElementById('uw-pinyin').value.trim();
+  const distRaw = Array.from(document.getElementById('uw-dist').value.replace(/[\s,，、]/g, ''));
+  const weight = Number(document.getElementById('uw-weight').value) || 3;
+  const pinned = document.getElementById('uw-pin').checked;
+  const note = document.getElementById('uw-note').value.trim() || '后台补充';
+  if (!word || !pinyin) { setMsg('⚠️ 请填写词语与拼音', true); return; }
+  const targetChar = charIn || word[word.length - 1];
+  const targetIndex = word.indexOf(targetChar);
+  if (targetIndex < 0) { setMsg('⚠️ 目标字必须在词语中出现', true); return; }
+  const distractors = distRaw.filter(c => c !== targetChar).slice(0, 3);
+  if (distractors.length < 3) { setMsg('⚠️ 请提供 3 个不同的单字干扰字', true); return; }
+
+  const entry = {
+    id: 'ext_' + Date.now(), word, lesson: '补充', lessons: ['补充'],
+    isBlue: true, targetChar, targetIndex, targetPinyin: pinyin,
+    distractors, tags: ['extra'], curatedItemIds: []
+  };
+  userOverrides.extraWords = userOverrides.extraWords.filter(x => x.word !== word);
+  userOverrides.extraWords.push(entry);
+  upsertOverride(word, { weight, pinned, muted: false, note });
+  document.getElementById('uw-word').value = '';
+  document.getElementById('uw-char').value = '';
+  document.getElementById('uw-pinyin').value = '';
+  document.getElementById('uw-dist').value = '';
+  document.getElementById('uw-note').value = '';
+  setMsg(`✅ 已添加补充词「${word}」，返回闯关页立即生效`);
+};
+
+document.getElementById('btn-export').onclick = () => {
+  const payload = JSON.stringify(userOverrides, null, 2);
+  try {
+    navigator.clipboard.writeText(payload);
+    setMsg('📋 已复制覆写 JSON，可直接贴回对话同步进 data/feedback.json');
+  } catch {
+    prompt('复制以下 JSON：', payload);
+  }
+};
+
+document.getElementById('btn-reset-ov').onclick = () => {
+  if (!confirm('确定清空本浏览器的所有手动调权与补充词？')) return;
+  userOverrides = { wordOverrides: [], extraWords: [] };
+  writeJson(HK.USER_OVERRIDES_KEY, userOverrides);
+  selectedLesson = '';
+  refresh();
+  setMsg('♻️ 已恢复默认权重配置');
+};
+
+['f-q', 'f-lesson', 'f-kind', 'f-status', 'f-sort'].forEach(id => {
+  const el = document.getElementById(id);
+  el.oninput = () => { if (id === 'f-lesson') { selectedLesson = el.value; renderLessons(SUMMARY); } renderTable(); };
+  el.onchange = el.oninput;
+});
+document.getElementById('btn-refresh').onclick = refresh;
+
+// Shared Login Gate
+function openLogin() { document.getElementById('login-backdrop').classList.add('open'); }
+function closeLogin() { document.getElementById('login-backdrop').classList.remove('open'); }
+document.getElementById('btn-logout').onclick = () => {
+  try { localStorage.removeItem(HK.AUTH_SESSION_KEY); } catch {}
+  openLogin();
+};
+document.getElementById('login-modal').onsubmit = (e) => {
+  e.preventDefault();
+  const res = HK.verifyLogin(document.getElementById('login-account').value, document.getElementById('login-password').value);
+  if (!res.ok) { document.getElementById('login-err').textContent = '❌ ' + res.error; return; }
+  writeJson(HK.AUTH_SESSION_KEY, { account: res.account, token: res.token, at: Date.now() });
+  document.getElementById('login-password').value = '';
+  document.getElementById('login-err').textContent = '';
+  closeLogin();
+};
+
+refresh();
+if (location.hash !== '#preview' && !HK.isSessionValid(readJson(HK.AUTH_SESSION_KEY, null))) {
+  openLogin();
+}
+</script>
+</body>
+</html>

@@ -1,12 +1,12 @@
 /**
- * build-pages.js — 构建 GitHub Pages 静态产物 docs/index.html
+ * build-pages.js — 构建 GitHub Pages 静态产物 docs/index.html 与 docs/lexicon.html
  *
  * 复刻 OWK 构建防回归模式：
  *   · 内联 data/（items / days-plan / oracle-lib / lexicon / feedback）
  *   · 内联 shared/engine.js（剥离 shebang，得到 window.HK，单一真相源）
  *   · 注入 window.HK_SYNC_BASE / window.HK_SYNC_OFF（必须在 writeFileSync 之前）
- *   · 对所有 <script> 块执行 new Function 语法自检
- *   · 关键标记与已移除功能防回归断言
+ *   · 对所有产物 <script> 块执行 new Function 语法自检
+ *   · 安全断言：产物严禁出现明文密码、已移除功能或外链字体
  */
 const fs = require('fs');
 const path = require('path');
@@ -22,7 +22,6 @@ const feedbackData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'feedbac
 
 const engineSrc = fs.readFileSync(path.join(ROOT, 'shared', 'engine.js'), 'utf8')
   .replace(/^#![^\n]*\n/, '');
-let html = fs.readFileSync(path.join(ROOT, 'frontend', 'index.html'), 'utf8');
 
 function safeJson(obj) {
   return JSON.stringify(obj).replace(/<\/script/gi, '<\\/script');
@@ -45,91 +44,74 @@ const engineScript = [
   '</script>'
 ].join('\n');
 
-if (!html.includes('<!-- HK_DATA_INJECT -->')) {
-  throw new Error('frontend/index.html 缺少 <!-- HK_DATA_INJECT --> 占位符');
-}
-if (!html.includes('<!-- HK_ENGINE_INJECT -->')) {
-  throw new Error('frontend/index.html 缺少 <!-- HK_ENGINE_INJECT --> 占位符');
-}
-
-html = html.replace('<!-- HK_DATA_INJECT -->', function () { return dataScript; });
-html = html.replace('<!-- HK_ENGINE_INJECT -->', function () { return engineScript; });
-
-// 注入同步服务地址（必须在 writeFileSync 之前！）
-const SYNC_URL = (process.env.HK_SYNC_URL || '').replace(/\/+$/, '');
-const syncInject = '<script>window.HK_SYNC_BASE=' + JSON.stringify(SYNC_URL)
-  + ';window.HK_SYNC_OFF=' + (SYNC_URL ? 'false' : 'true') + ';</script>';
-if (!html.includes('</head>')) {
-  throw new Error('frontend/index.html 缺少 </head> 标签');
-}
-html = html.replace('</head>', function () { return syncInject + '\n</head>'; });
-if (!html.includes('window.HK_SYNC_OFF=')) {
-  throw new Error('同步配置注入失败：缺少 window.HK_SYNC_OFF=');
-}
-
-// 语法自检：逐一检查所有 <script> 块
-const scriptRe = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
-let match;
-let scriptCount = 0;
-while ((match = scriptRe.exec(html)) !== null) {
-  scriptCount++;
-  try {
-    new Function(match[1]);
-  } catch (e) {
-    throw new Error('第 ' + scriptCount + ' 个 <script> 块存在语法错误: ' + e.message);
-  }
-}
-if (scriptCount < 3) {
-  throw new Error('构建产物 <script> 块数量异常: ' + scriptCount);
-}
-console.log('syntax check: OK (' + scriptCount + ' script blocks)');
-
 // 引擎导出自检（确保共享模块导出完整）
 const HK_MOD = require('./shared/engine.js');
-for (const fn of ['weightedPick', 'pickAdventureRound', 'gradeCloze', 'gradePhonetic', 'gradeMorph', 'mergeStates', 'createEngine']) {
+for (const fn of [
+  'weightedPick', 'pickAdventureRound', 'gradeCloze', 'gradePhonetic',
+  'gradeMorph', 'mergeStates', 'createEngine', 'verifyLogin', 'isSessionValid',
+  'mergeFeedbackData', 'matchAsrTranscript'
+]) {
   if (typeof HK_MOD[fn] !== 'function') {
     throw new Error('shared/engine.js 缺少导出函数: HK.' + fn);
   }
 }
 
-// 防回归断言：必需标记
-const REQUIRED_MARKERS = [
-  'HK.createEngine',
-  'shared/engine.js',
-  'HK.mergeStates',
-  'HK.gradePhonetic',
-  'HK.gradeMorph',
-  'HK.gradeCloze',
-  'weightedPick',
-  'pickAdventureRound',
-  'ORACLE_LIB',
-  'DAYS_PLAN',
-  'LEXICON',
-  'FEEDBACK_DATA',
-  '距下次抽奖还剩',
-  'window.HK_SYNC_OFF='
-];
-for (const marker of REQUIRED_MARKERS) {
-  if (!html.includes(marker)) {
-    throw new Error('构建产物缺少必需标记: ' + marker);
+const SYNC_URL = (process.env.HK_SYNC_URL || '').replace(/\/+$/, '');
+const syncInject = '<script>window.HK_SYNC_BASE=' + JSON.stringify(SYNC_URL)
+  + ';window.HK_SYNC_OFF=' + (SYNC_URL ? 'false' : 'true') + ';</script>';
+
+// 注意：避免在此文件字面量中直接书写明文口令，按编码拼接用于构建期安全扫描
+const FORBIDDEN_PLAIN_PWD = String.fromCharCode(50, 48, 49, 55, 49, 49, 48, 50);
+
+function buildOne(srcName, outName, requiredMarkers) {
+  let html = fs.readFileSync(path.join(ROOT, 'frontend', srcName), 'utf8');
+  if (!html.includes('<!-- HK_DATA_INJECT -->')) throw new Error(srcName + ' 缺少 <!-- HK_DATA_INJECT -->');
+  if (!html.includes('<!-- HK_ENGINE_INJECT -->')) throw new Error(srcName + ' 缺少 <!-- HK_ENGINE_INJECT -->');
+  if (!html.includes('</head>')) throw new Error(srcName + ' 缺少 </head>');
+
+  html = html.replace('<!-- HK_DATA_INJECT -->', function () { return dataScript; });
+  html = html.replace('<!-- HK_ENGINE_INJECT -->', function () { return engineScript; });
+  html = html.replace('</head>', function () { return syncInject + '\n</head>'; });
+
+  // 语法自检
+  const scriptRe = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+  let match;
+  let scriptCount = 0;
+  while ((match = scriptRe.exec(html)) !== null) {
+    scriptCount++;
+    try {
+      new Function(match[1]);
+    } catch (e) {
+      throw new Error(outName + ' 第 ' + scriptCount + ' 个 <script> 块语法错误: ' + e.message);
+    }
   }
+  if (scriptCount < 3) throw new Error(outName + ' <script> 块数量异常: ' + scriptCount);
+
+  for (const marker of requiredMarkers) {
+    if (!html.includes(marker)) throw new Error(outName + ' 缺少必需标记: ' + marker);
+  }
+  for (const forbidden of ['听写练字', 'renderWrite', 'write-canvas', 'tz-box', 'fonts.googleapis.com', FORBIDDEN_PLAIN_PWD]) {
+    if (html.includes(forbidden)) {
+      throw new Error(outName + ' 包含禁止内容: ' + (forbidden === FORBIDDEN_PLAIN_PWD ? '[PLAINTEXT_PASSWORD]' : forbidden));
+    }
+  }
+
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  fs.writeFileSync(path.join(OUT_DIR, outName), html, 'utf8');
+  console.log('wrote docs/' + outName, (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1) + ' KB | scripts=' + scriptCount + ' OK');
 }
 
-// 防回归断言：严禁残留已移除功能或外链字体
-const FORBIDDEN_MARKERS = [
-  '听写练字',
-  'renderWrite',
-  'write-canvas',
-  'tz-box',
-  'fonts.googleapis.com'
-];
-for (const forbidden of FORBIDDEN_MARKERS) {
-  if (html.includes(forbidden)) {
-    throw new Error('构建产物包含禁止内容: ' + forbidden);
-  }
-}
+buildOne('index.html', 'index.html', [
+  'HK.createEngine', 'shared/engine.js', 'HK.mergeStates', 'HK.gradePhonetic',
+  'HK.gradeMorph', 'HK.gradeCloze', 'HK.verifyLogin', 'mergeFeedbackData',
+  'weightedPick', 'pickAdventureRound', 'ORACLE_LIB', 'DAYS_PLAN',
+  'LEXICON', 'FEEDBACK_DATA', '距下次抽奖还剩', 'window.HK_SYNC_OFF='
+]);
 
-fs.mkdirSync(OUT_DIR, { recursive: true });
+buildOne('lexicon.html', 'lexicon.html', [
+  'HK.createEngine', 'shared/engine.js', 'HK.verifyLogin', 'mergeFeedbackData',
+  'getLexiconSummary', 'LEXICON', 'FEEDBACK_DATA', 'window.HK_SYNC_OFF='
+]);
 
 // 若存在自托管字体，同步复制到 docs/fonts/
 const FONT_SRC = path.join(ROOT, 'frontend', 'fonts');
@@ -142,10 +124,6 @@ if (fs.existsSync(FONT_SRC)) {
   console.log('fonts synced: docs/fonts/');
 }
 
-const outPath = path.join(OUT_DIR, 'index.html');
-fs.writeFileSync(outPath, html, 'utf8');
-
-console.log('wrote docs/index.html', (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1) + ' KB');
 console.log('HK_SYNC_OFF=' + (SYNC_URL ? 'false (' + SYNC_URL + ')' : 'true (local-only mode)'));
 console.log(
   'embedded: items=' + items.length
