@@ -579,21 +579,6 @@
     .m-frame.clickable { border-color: #f59e0b; box-shadow: 0 5px 0 #fcd34d; }
   }
 
-  /* Optional ASR read-aloud button (shown ONLY after answering correctly) */
-  .asr-wrap { margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
-  .asr-btn {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 5px 13px; border-radius: 999px; border: 2px solid #38bdf8;
-    background: #f0f9ff; color: #0369a1; font-size: 12.5px; font-weight: 800;
-    box-shadow: 0 2px 0 #bae6fd;
-  }
-  .asr-btn.listening {
-    background: #ffe4e6; border-color: #f43f5e; color: #be123c;
-    animation: readyPulse 0.9s infinite ease-in-out;
-  }
-  .asr-result { font-size: 12.5px; font-weight: 800; color: #047857; }
-  .asr-result.retry { color: #b45309; }
-
   /* Login Popup Modal */
   .login-backdrop {
     position: fixed; inset: 0; background: rgba(15,23,42,0.52); backdrop-filter: blur(8px);
@@ -893,6 +878,31 @@
   .sum-word-chip.ok { border-color: #34d399; background: #ecfdf5; color: #047857; }
   .sum-word-chip.retry { border-color: #fdba74; background: #fff7ed; color: #9a3412; }
   .summary-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+  /* Daily 3-Section Free-Choice Bar (quest10 mode) */
+  .section-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .sec-btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 7px 10px; border-radius: 14px; border: 2.5px solid #e2e8f0;
+    background: #f8fafc; color: #475569; font-size: 13px; font-weight: 800;
+    cursor: pointer; transition: all .14s; white-space: nowrap;
+  }
+  .sec-btn:hover { transform: translateY(-1px); border-color: #94a3b8; }
+  .sec-btn .sec-status {
+    font-size: 11px; font-weight: 900; padding: 1px 7px; border-radius: 999px;
+    background: #e2e8f0; color: #475569;
+  }
+  .sec-btn.active { background: #e0f2fe; border-color: #0ea5e9; color: #0369a1; box-shadow: 0 3px 0 #7dd3fc; }
+  .sec-btn.active.trap { background: #fff1f2; border-color: #fb7185; color: #be123c; box-shadow: 0 3px 0 #fecdd3; }
+  .sec-btn.active.morph { background: #f5f3ff; border-color: #a78bfa; color: #6d28d9; box-shadow: 0 3px 0 #ddd6fe; }
+  .sec-btn.active .sec-status { background: #ffffff; color: inherit; }
+  .sec-btn.done { background: #ecfdf5; border-color: #34d399; color: #047857; }
+  .sec-btn.done .sec-status { background: #10b981; color: #ffffff; }
+  @media (max-width: 640px) {
+    .section-bar { grid-template-columns: 1fr; gap: 6px; }
+  }
 </style>
 </head>
 <body>
@@ -915,8 +925,8 @@
 
   <!-- Mode Switch Bar -->
   <nav class="mode-bar" aria-label="闯关模式切换">
-    <button type="button" class="mode-tab active" id="tab-adventure">⚔️ 全库闯关（<span id="pool-size-label">352</span>词）</button>
-    <button type="button" class="mode-tab quest" id="tab-quest10">📅 10天打卡（抽奖）</button>
+    <button type="button" class="mode-tab quest active" id="tab-quest10">📅 每日必做（3大板块）</button>
+    <button type="button" class="mode-tab" id="tab-adventure">⚔️ 全库拓展（<span id="pool-size-label">352</span>词）</button>
   </nav>
 
   <!-- Adventure Round Progress (shown in adventure mode) -->
@@ -1124,7 +1134,7 @@ function microLensSvg(type, part, isGood) {
 
 // ===================== 本地状态 & 家庭码同步（仅 M2 注入地址时启用） =====================
 let previewMode = false;
-let appMode = 'adventure'; // 'adventure' | 'quest10'
+let appMode = 'quest10'; // 默认每日必做三大板块: 'quest10' | 'adventure'
 let state = ENGINE.loadState();
 let advRound = [];
 let advIndex = 0;
@@ -1164,22 +1174,8 @@ function syncEnabled() {
 }
 
 function getFamCode() {
-  try {
-    const existing = HK.normalizeFamCode(localStorage.getItem(HK.FAM_CODE_KEY));
-    if (existing) return existing;
-    const fresh = HK.generateFamCode();
-    localStorage.setItem(HK.FAM_CODE_KEY, fresh);
-    return fresh;
-  } catch {
-    return HK.generateFamCode();
-  }
-}
-
-function setFamCode(raw) {
-  const norm = HK.normalizeFamCode(raw);
-  if (!norm) return '';
-  try { localStorage.setItem(HK.FAM_CODE_KEY, norm); } catch {}
-  return norm;
+  // 界面已移除家庭码，后台静默同步统一绑定到专属骑士账户
+  return 'ALAN';
 }
 
 function getAuthSession() {
@@ -1220,47 +1216,14 @@ function renderSyncFooter() {
   const userTag = HK.isSessionValid(session)
     ? `<button type="button" id="btn-logout">👤 ${session.account} · 退出</button>`
     : `<button type="button" id="btn-open-login">🔑 登录</button>`;
-  const navRow = `<div class="footer-links">
+  host.innerHTML = `<div class="footer-links">
     <a href="./lexicon.html">🗂️ 词库管理</a>
     ${userTag}
   </div>`;
-  let syncRow = '';
-  if (syncEnabled() && !previewMode) {
-    const code = getFamCode();
-    syncRow = `<div class="sync-footer">
-      <span>🏠 家庭码</span>
-      <span class="sync-code">${code}</span>
-      <button type="button" class="sync-mini-btn" id="btn-sync-copy">复制</button>
-      <button type="button" class="sync-mini-btn" id="btn-sync-switch">换设备</button>
-    </div>`;
-  }
-  host.innerHTML = navRow + syncRow;
   const loBtn = document.getElementById('btn-logout');
   if (loBtn) loBtn.onclick = logoutAccount;
   const liBtn = document.getElementById('btn-open-login');
   if (liBtn) liBtn.onclick = openLoginModal;
-  const copyBtn = document.getElementById('btn-sync-copy');
-  if (copyBtn) copyBtn.onclick = () => {
-    const code = getFamCode();
-    try {
-      navigator.clipboard.writeText(code);
-      showSyncToast('已复制家庭码 ' + code);
-    } catch {
-      showSyncToast('家庭码：' + code);
-    }
-  };
-  const swBtn = document.getElementById('btn-sync-switch');
-  if (swBtn) swBtn.onclick = () => {
-    const cur = getFamCode();
-    const v = prompt('输入另一台设备上的家庭码（输入后将合并两边进度）：', '');
-    if (v === null) return;
-    const next = setFamCode(v);
-    if (!next) { showSyncToast('家庭码需为 4-12 位字母或数字'); return; }
-    if (next === cur) return;
-    renderSyncFooter();
-    showSyncToast('已切换至 ' + next + '，正在合并进度...');
-    syncInit();
-  };
 }
 
 async function syncPull() {
@@ -1501,52 +1464,7 @@ function markItemSolved(id) {
   return res;
 }
 
-function attachAsrButton(revealSlot) {
-  if (!revealSlot || revealSlot.querySelector('.asr-wrap')) return;
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const cur = getItem();
-  if (!SR || !cur || !cur.word) return;
-  const targetWord = cur.word;
-  const wrap = document.createElement('div');
-  wrap.className = 'asr-wrap';
-  wrap.innerHTML = `<button type="button" class="asr-btn" id="btn-asr">🎙️ 跟读「${targetWord}」</button><span class="asr-result" id="asr-res"></span>`;
-  revealSlot.appendChild(wrap);
-  const btn = wrap.querySelector('#btn-asr');
-  const out = wrap.querySelector('#asr-res');
-  btn.onclick = () => {
-    try {
-      const rec = new SR();
-      rec.lang = 'zh-CN';
-      rec.interimResults = false;
-      rec.maxAlternatives = 1;
-      btn.classList.add('listening');
-      btn.textContent = '🎙️ 请大声读...';
-      out.textContent = '';
-      rec.onresult = (e) => {
-        const text = (e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
-        const v = HK.matchAsrTranscript(text, targetWord);
-        out.className = 'asr-result' + (v.ok ? '' : ' retry');
-        out.textContent = (v.ok ? '✅ ' : '💡 ') + v.feedback;
-        speak(v.feedback);
-      };
-      rec.onerror = () => {
-        out.className = 'asr-result retry';
-        out.textContent = '未听清，再点一次试试哦！';
-      };
-      rec.onend = () => {
-        btn.classList.remove('listening');
-        btn.textContent = `🎙️ 跟读「${targetWord}」`;
-      };
-      rec.start();
-    } catch {
-      out.className = 'asr-result retry';
-      out.textContent = '当前浏览器暂不支持麦克风跟读';
-    }
-  };
-}
-
 function handlePostSolve(revealSlot, res) {
-  attachAsrButton(revealSlot);
   if (res.justUnlockedDraw) {
     const btnHtml = `<button type="button" class="reveal-draw-btn" id="inline-draw-btn">🎁 解锁抽奖！马上抽奖 →</button>`;
     if (revealSlot) revealSlot.insertAdjacentHTML('beforeend', btnHtml);
@@ -1587,13 +1505,14 @@ function resetAllProgress() {
   render(false);
 }
 
-// ===================== 语音播放（3 级：预生成千问标准女声 MP3 → 优选中文标准女声 → 兜底） =====================
-let _audioIndex = null;
+// ===================== 语音播放（3 级：预生成神经网络中文女声 MP3（支持 file:// 内联索引 + 拼接队列）→ 优选中文标准女声 → 兜底） =====================
+let _audioIndex = (typeof window !== 'undefined' && window.HK_AUDIO_INDEX) ? window.HK_AUDIO_INDEX : null;
 let _curAudio = null;
+let _audioQueueRun = 0;
 let _cachedVoice = null;
 
 (function loadAudioIndex() {
-  if (location.protocol === 'file:') return;
+  if (_audioIndex || location.protocol === 'file:') return;
   fetch('./audio/index.json', { cache: 'no-store' })
     .then(r => r.ok ? r.json() : null)
     .then(d => { if (d && typeof d === 'object') _audioIndex = d; })
@@ -1608,7 +1527,6 @@ function pickBestZhFemaleVoice() {
       const name = String(v.name || '');
       const lang = String(v.lang || '').toLowerCase();
       if (!lang.startsWith('zh')) return -100;
-      // 剔除明显男声与粤语/繁体非普通话
       if (/yunxi|yunjian|yunyang|yunze|kangkang|male|sinji|hk|cantonese|tw|meijia/i.test(name) || /zh-hk|zh_hk|zh-tw|zh_tw/.test(lang)) return -50;
       if (/xiaoxiao.*online|xiaoxiao.*natural/i.test(name)) return 100;
       if (/xiaoxiao/i.test(name)) return 92;
@@ -1635,6 +1553,17 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   window.speechSynthesis.onvoiceschanged = () => { _cachedVoice = pickBestZhFemaleVoice(); };
 }
 
+function stopCurrentAudio() {
+  _audioQueueRun++;
+  if (_curAudio) {
+    try { _curAudio.pause(); _curAudio = null; } catch {}
+  }
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch {}
+  const btn = document.getElementById('btn-listen');
+  speaking = false;
+  if (btn) btn.classList.remove('speaking');
+}
+
 function speakSynth(text) {
   try {
     if (!('speechSynthesis' in window)) return;
@@ -1643,7 +1572,6 @@ function speakSynth(text) {
     const voice = _cachedVoice || pickBestZhFemaleVoice();
     if (voice) u.voice = voice;
     u.lang = 'zh-CN';
-    // 贴近千问标准女声的自然明朗语速与音高
     u.rate = 0.96;
     u.pitch = 1.03;
     const btn = document.getElementById('btn-listen');
@@ -1654,23 +1582,62 @@ function speakSynth(text) {
   } catch {}
 }
 
+function resolveAudioClips(text) {
+  const map = _audioIndex && _audioIndex.map;
+  if (!map || !text) return null;
+  if (map[text]) return [map[text]];
+  // 拆分 cloze 通用出题与提示句（352 词复用词音 + 通用句首/句尾，零机械音混入）
+  let m = text.match(/^请听题：([^！]+)！选出空位里正确的字！$/);
+  if (m && map['请听题'] && map[m[1]] && map['选出空位里正确的字！']) {
+    return [map['请听题'], map[m[1]], map['选出空位里正确的字！']];
+  }
+  m = text.match(/^再仔细读一读词语，看看哪一个才是([^！]+)！$/);
+  if (m && map['再仔细读一读词语，选出正确的字哦！'] && map[m[1]]) {
+    return [map['再仔细读一读词语，选出正确的字哦！'], map[m[1]]];
+  }
+  // 拆分常见拼接反馈句，保证全链路命中自然神经网络女声 MP3
+  const prefixes = ['答对啦！', '合体成功！', '拼对啦！'];
+  for (const p of prefixes) {
+    if (text.startsWith(p)) {
+      const rest = text.slice(p.length).trim();
+      if (map[p] && rest && map[rest]) return [map[p], map[rest]];
+      if (rest && map[rest]) return [map[rest]];
+    }
+  }
+  m = text.match(/^哎呀，拼成了([^！]+)；?！/);
+  if (m && map[m[1]]) return [map[m[1]]];
+  return null;
+}
+
+function playAudioQueue(clips, fallbackText) {
+  const runId = ++_audioQueueRun;
+  const btn = document.getElementById('btn-listen');
+  let idx = 0;
+  const next = () => {
+    if (runId !== _audioQueueRun) return;
+    if (idx >= clips.length) {
+      speaking = false;
+      _curAudio = null;
+      if (btn) btn.classList.remove('speaking');
+      return;
+    }
+    const a = new Audio('./audio/' + clips[idx++]);
+    _curAudio = a;
+    a.onplay = () => { speaking = true; if (btn) btn.classList.add('speaking'); };
+    a.onended = next;
+    a.onerror = () => { if (runId === _audioQueueRun) { _curAudio = null; speakSynth(fallbackText); } };
+    a.play().catch(() => { if (runId === _audioQueueRun) { _curAudio = null; speakSynth(fallbackText); } });
+  };
+  next();
+}
+
 function speak(text) {
   if (!text) return;
-  if (_curAudio) {
-    try { _curAudio.pause(); _curAudio = null; } catch {}
-  }
-  const rel = _audioIndex && _audioIndex.map && _audioIndex.map[text];
-  if (rel) {
-    try {
-      const btn = document.getElementById('btn-listen');
-      const a = new Audio('./audio/' + rel);
-      _curAudio = a;
-      a.onplay = () => { speaking = true; if (btn) btn.classList.add('speaking'); };
-      a.onended = () => { speaking = false; if (btn) btn.classList.remove('speaking'); _curAudio = null; };
-      a.onerror = () => { _curAudio = null; speakSynth(text); };
-      a.play().catch(() => { _curAudio = null; speakSynth(text); });
-      return;
-    } catch {}
+  stopCurrentAudio();
+  const clips = resolveAudioClips(text);
+  if (clips && clips.length) {
+    playAudioQueue(clips, text);
+    return;
   }
   speakSynth(text);
 }
@@ -1830,11 +1797,35 @@ function updateHud() {
   });
 }
 
+function sectionBarHtml() {
+  if (appMode !== 'quest10') return '';
+  const ids = getDayIds();
+  const modeCounts = {};
+  ids.forEach(id => {
+    const it = ITEMS.find(x => x.id === id);
+    if (it) modeCounts[it.mode] = (modeCounts[it.mode] || 0) + 1;
+  });
+  const modeSeen = {};
+  const btns = ids.map((id, idx) => {
+    const it = ITEMS.find(x => x.id === id);
+    if (!it) return '';
+    modeSeen[it.mode] = (modeSeen[it.mode] || 0) + 1;
+    const suffix = modeCounts[it.mode] > 1 ? ` ${modeSeen[it.mode]}` : '';
+    const isAct = idx === state.qIndex;
+    const isDone = state.solvedIds.includes(id);
+    return `<button type="button" class="sec-btn ${it.mode} ${isAct ? 'active' : ''} ${isDone ? 'done' : ''}" data-qidx="${idx}">
+      <span>${modeLabel(it.mode)}${suffix}</span>
+      <span class="sec-status">${isDone ? '✓ 已完成' : (isAct ? '进行中' : '去挑战')}</span>
+    </button>`;
+  }).join('');
+  return `<div class="section-bar" id="section-bar" aria-label="今日三大必做板块">${btns}</div>`;
+}
+
 function voiceBarHtml(w, reveal) {
   const pillText = appMode === 'adventure'
     ? `本轮 · ${advIndex + 1}/${advRound.length || ADV_ROUND_SIZE}`
     : `第 ${state.currentDay} 天 · ${state.qIndex + 1}/${getDayIds().length}`;
-  return `<div class="voice-bar">
+  return `${sectionBarHtml()}<div class="voice-bar">
     <span class="q-meta-pill">${pillText}</span>
     <span class="q-meta-pill ${w.mode}">${modeLabel(w.mode)}</span>
     <button class="btn-listen" id="btn-listen">
@@ -1885,6 +1876,19 @@ function syncNextBtn() {
 }
 
 function bindCommon(w, autoSpeak) {
+  const sb = document.getElementById('section-bar');
+  if (sb) {
+    sb.querySelectorAll('.sec-btn').forEach(btn => {
+      btn.onclick = () => {
+        if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+        state.qIndex = Number(btn.dataset.qidx);
+        answered = false;
+        mascotMood = 'curious';
+        saveState();
+        render(true);
+      };
+    });
+  }
   const lb = document.getElementById('btn-listen');
   if (lb) lb.onclick = () => speak(w.voicePrompt);
   document.getElementById('btn-prev').onclick = () => {
@@ -1926,17 +1930,21 @@ function bindCommon(w, autoSpeak) {
       return;
     }
     const dayIds = getDayIds();
-    const isLastOfDay = state.qIndex >= dayIds.length - 1;
     const isDayDone = state.completedDays.includes(state.currentDay);
-    if (isLastOfDay && isDayDone && getPendingDraws() > 0 && state.remainingPrizes.length > 0) {
+    const allSolved = dayIds.every(id => state.solvedIds.includes(id));
+    if ((allSolved || isDayDone) && getPendingDraws() > 0 && state.remainingPrizes.length > 0) {
       openDrawModal();
       return;
     }
-    if (isLastOfDay && state.currentDay === 10 && state.completedDays.length === 10) {
+    if (allSolved && state.currentDay === 10 && state.completedDays.length === 10) {
       openDrawModal();
       return;
     }
-    if (state.qIndex < dayIds.length - 1) {
+    // 优先跳转到当天尚未完成的下一个板块（支持儿童自由选择顺序）
+    const nextUnsolved = dayIds.findIndex((id, idx) => idx !== state.qIndex && !state.solvedIds.includes(id));
+    if (nextUnsolved !== -1) {
+      state.qIndex = nextUnsolved;
+    } else if (state.qIndex < dayIds.length - 1) {
       state.qIndex++;
     } else if (state.currentDay < 10) {
       state.currentDay++;
@@ -2760,12 +2768,14 @@ const h = location.hash.replace('#', '');
 const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle';
 if (h === 'reset') {
   previewMode = false;
-  appMode = 'adventure';
+  appMode = 'quest10';
   state = ENGINE.defaultState();
   try { localStorage.removeItem(STORAGE_KEY); } catch {}
-} else if (h === 'login' || h === 'full-bank' || h === 'adventure' || h === '') {
+} else if (h === 'login' || h === '') {
+  appMode = 'quest10';
+} else if (h === 'full-bank' || h === 'adventure') {
   appMode = 'adventure';
-  if (h === 'full-bank' || h === 'adventure') previewMode = false;
+  previewMode = false;
 } else if (h === 'draw-ready') {
   previewMode = true;
   appMode = 'quest10';

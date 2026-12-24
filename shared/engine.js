@@ -114,20 +114,6 @@
     });
   }
 
-  /** ASR 识别文本与目标词比对（去标点/空白） */
-  function matchAsrTranscript(transcript, targetWord) {
-    const strip = function (s) {
-      return String(s == null ? '' : s).replace(/[\s,.!?;:'"()\[\]，。！？；：、“”‘’（）【】《》…\-—]/g, '');
-    };
-    const t = strip(transcript);
-    const w = strip(targetWord);
-    const ok = !!w && t.length > 0 && (t === w || t.indexOf(w) >= 0);
-    return {
-      ok: ok,
-      normalized: t,
-      feedback: ok ? '读得真棒！「' + targetWord + '」发音很准！' : '再试一次，慢慢读「' + targetWord + '」哦！'
-    };
-  }
 
   const DEFAULT_MILESTONES = [2, 5, 9];
   const DEFAULT_PRIZES = [
@@ -940,7 +926,6 @@
     verifyLogin: verifyLogin,
     isSessionValid: isSessionValid,
     mergeFeedbackData: mergeFeedbackData,
-    matchAsrTranscript: matchAsrTranscript,
     STORAGE_KEY: STORAGE_KEY,
     FAM_CODE_KEY: FAM_CODE_KEY,
     CODE_ALPHABET: CODE_ALPHABET,

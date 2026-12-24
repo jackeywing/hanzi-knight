@@ -336,9 +336,4 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
   assert.strictEqual(sum.rows.find((r) => r.word === '学校').currentWeight, 0);
 }
 
-// 12. ASR 跟读文本比对
-assert.strictEqual(HK.matchAsrTranscript('水平线。', '水平线').ok, true);
-assert.strictEqual(HK.matchAsrTranscript('我读的是 深浅！', '深浅').ok, true);
-assert.strictEqual(HK.matchAsrTranscript('划船', '深浅').ok, false);
-
 console.log('engine.test: ALL PASS');

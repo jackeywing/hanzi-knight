@@ -178,8 +178,8 @@ for (const page of ['index.html', 'lexicon.html']) {
   const builtPath = path.join(ROOT, 'docs', page);
   if (fs.existsSync(builtPath)) {
     const built = fs.readFileSync(builtPath, 'utf8');
-    const REMOVED_RE = /听写练字|renderWrite|write-canvas|tz-box/;
-    assert.ok(!REMOVED_RE.test(built), `docs/${page} 仍包含已移除的听写练字相关内容`);
+    const REMOVED_RE = /听写练字|renderWrite|write-canvas|tz-box|attachAsrButton|SpeechRecognition|跟读/;
+    assert.ok(!REMOVED_RE.test(built), `docs/${page} 仍包含已移除的听写练字或跟读相关内容`);
     assert.ok(!built.includes('fonts.googleapis.com'), `docs/${page} 不可包含 Google Fonts 外链`);
     assert.ok(!built.includes(FORBIDDEN_PLAIN_PWD), `docs/${page} 不可包含明文密码`);
     assert.ok(built.includes('window.HK_SYNC_OFF='), `docs/${page} 缺少 window.HK_SYNC_OFF 注入`);

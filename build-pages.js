@@ -49,7 +49,7 @@ const HK_MOD = require('./shared/engine.js');
 for (const fn of [
   'weightedPick', 'pickAdventureRound', 'gradeCloze', 'gradePhonetic',
   'gradeMorph', 'mergeStates', 'createEngine', 'verifyLogin', 'isSessionValid',
-  'mergeFeedbackData', 'matchAsrTranscript'
+  'mergeFeedbackData'
 ]) {
   if (typeof HK_MOD[fn] !== 'function') {
     throw new Error('shared/engine.js 缺少导出函数: HK.' + fn);
@@ -57,8 +57,20 @@ for (const fn of [
 }
 
 const SYNC_URL = (process.env.HK_SYNC_URL || '').replace(/\/+$/, '');
+const audioIndexPath = path.join(OUT_DIR, 'audio', 'index.json');
+let audioIndexObj = null;
+if (fs.existsSync(audioIndexPath)) {
+  try {
+    audioIndexObj = JSON.parse(fs.readFileSync(audioIndexPath, 'utf8'));
+    console.log('audio index inlined:', (audioIndexObj && audioIndexObj.count) || 0, 'clips');
+  } catch (e) {
+    console.warn('⚠️ 音频索引解析失败，跳过内联:', e.message);
+  }
+}
 const syncInject = '<script>window.HK_SYNC_BASE=' + JSON.stringify(SYNC_URL)
-  + ';window.HK_SYNC_OFF=' + (SYNC_URL ? 'false' : 'true') + ';</script>';
+  + ';window.HK_SYNC_OFF=' + (SYNC_URL ? 'false' : 'true')
+  + ';window.HK_AUDIO_INDEX=' + (audioIndexObj ? safeJson(audioIndexObj) : 'null')
+  + ';</script>';
 
 // 注意：避免在此文件字面量中直接书写明文口令，按编码拼接用于构建期安全扫描
 const FORBIDDEN_PLAIN_PWD = String.fromCharCode(50, 48, 49, 55, 49, 49, 48, 50);
@@ -90,7 +102,7 @@ function buildOne(srcName, outName, requiredMarkers) {
   for (const marker of requiredMarkers) {
     if (!html.includes(marker)) throw new Error(outName + ' 缺少必需标记: ' + marker);
   }
-  for (const forbidden of ['听写练字', 'renderWrite', 'write-canvas', 'tz-box', 'fonts.googleapis.com', FORBIDDEN_PLAIN_PWD]) {
+  for (const forbidden of ['听写练字', 'renderWrite', 'write-canvas', 'tz-box', 'attachAsrButton', 'SpeechRecognition', '跟读', 'fonts.googleapis.com', FORBIDDEN_PLAIN_PWD]) {
     if (html.includes(forbidden)) {
       throw new Error(outName + ' 包含禁止内容: ' + (forbidden === FORBIDDEN_PLAIN_PWD ? '[PLAINTEXT_PASSWORD]' : forbidden));
     }

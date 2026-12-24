@@ -10,6 +10,8 @@
     "test": "node backend/test/engine.test.js && node backend/validate-content.js",
     "gen:audio": "node backend/gen-audio.js",
     "gen:audio:audition": "node backend/gen-audio.js --audition",
+    "gen:audio:edge": "uv run --with edge-tts python3 backend/gen-audio-edge.py",
+    "gen:audio:edge:audition": "uv run --with edge-tts python3 backend/gen-audio-edge.py --audition",
     "audio:index": "node backend/build-audio-index.js"
   }
 }
