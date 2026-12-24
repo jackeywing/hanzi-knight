@@ -782,7 +782,7 @@
   .sum-word-chip.retry { border-color: #fdba74; background: #fff7ed; color: #9a3412; }
   .summary-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
 </style>
-<script>window.HK_SYNC_BASE="";window.HK_SYNC_OFF=true;</script>
+<script>window.HK_SYNC_BASE="https://hk-sync.jackeywing.workers.dev";window.HK_SYNC_OFF=false;</script>
 </head>
 <body>
 <div class="app">
@@ -876,6 +876,115 @@ const FEEDBACK_DATA = {"version":1,"updatedAt":"2026-12-24","description":"汉�
   const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const FAM_CODE_RE = /^[A-Z0-9]{4,12}$/;
   const RECENT_WINDOW = 24; // 最近 3 轮 × 8 题
+  const AUTH_SESSION_KEY = 'hk_auth_session_v1';
+  const USER_OVERRIDES_KEY = 'hk_user_overrides_v1';
+  // 仅保存校验摘要，源码中不出现明文密码
+  const EXPECTED_LOGIN_HASH = '0ec7f7fdc7f1ecdb57d9ec8a920b72d4bc9df8220145281e4bfa36d070e780bf';
+  const EXPECTED_SESSION_TOKEN = '068256c93d0c401ff6af69d606f8b1d5';
+  const LOGIN_ACCOUNT = 'Alan';
+
+  /** 纯 JS SHA-256（file:// / HTTP / Node 下行为一致，不依赖 crypto.subtle） */
+  function sha256Hex(str) {
+    const K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    const bytes = [];
+    const s = unescape(encodeURIComponent(String(str)));
+    for (let i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i));
+    const bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while ((bytes.length % 64) !== 56) bytes.push(0);
+    const hi = Math.floor(bitLen / 0x100000000);
+    const lo = bitLen >>> 0;
+    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255,
+      (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const rotr = function (x, n) { return (x >>> n) | (x << (32 - n)); };
+    const w = new Array(64);
+    for (let off = 0; off < bytes.length; off += 64) {
+      for (let i = 0; i < 16; i++) {
+        w[i] = ((bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) | (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3]) | 0;
+      }
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+      h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+    }
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map(function (x) {
+      return ('00000000' + (x >>> 0).toString(16)).slice(-8);
+    }).join('');
+  }
+
+  function verifyLogin(account, password) {
+    const acc = String(account == null ? '' : account).trim();
+    const pwd = String(password == null ? '' : password);
+    if (acc !== LOGIN_ACCOUNT) return { ok: false, error: '账号或密码不正确' };
+    if (sha256Hex('hk:v1:' + acc + ':' + pwd) !== EXPECTED_LOGIN_HASH) {
+      return { ok: false, error: '账号或密码不正确' };
+    }
+    return { ok: true, account: LOGIN_ACCOUNT, token: EXPECTED_SESSION_TOKEN };
+  }
+
+  function isSessionValid(session) {
+    return !!(session && session.account === LOGIN_ACCOUNT && session.token === EXPECTED_SESSION_TOKEN);
+  }
+
+  /** 将浏览器本地覆写（调权/置顶/屏蔽/补充词）合并到静态 feedback 之上，同词用户修改优先 */
+  function mergeFeedbackData(base, userOverrides) {
+    const b = base && typeof base === 'object' ? base : {};
+    const u = userOverrides && typeof userOverrides === 'object' ? userOverrides : {};
+    const byWord = new Map();
+    (Array.isArray(b.wordOverrides) ? b.wordOverrides : []).forEach(function (o) {
+      if (o && o.word) byWord.set(o.word, Object.assign({}, o));
+    });
+    (Array.isArray(u.wordOverrides) ? u.wordOverrides : []).forEach(function (o) {
+      if (o && o.word) byWord.set(o.word, Object.assign({}, byWord.get(o.word) || {}, o));
+    });
+    const extraByWord = new Map();
+    (Array.isArray(b.extraWords) ? b.extraWords : []).concat(Array.isArray(u.extraWords) ? u.extraWords : []).forEach(function (e) {
+      if (e && e.word) extraByWord.set(e.word, e);
+    });
+    return Object.assign({}, b, {
+      wordOverrides: Array.from(byWord.values()),
+      extraWords: Array.from(extraByWord.values())
+    });
+  }
+
+  /** ASR 识别文本与目标词比对（去标点/空白） */
+  function matchAsrTranscript(transcript, targetWord) {
+    const strip = function (s) {
+      return String(s == null ? '' : s).replace(/[\s,.!?;:'"()\[\]，。！？；：、“”‘’（）【】《》…\-—]/g, '');
+    };
+    const t = strip(transcript);
+    const w = strip(targetWord);
+    const ok = !!w && t.length > 0 && (t === w || t.indexOf(w) >= 0);
+    return {
+      ok: ok,
+      normalized: t,
+      feedback: ok ? '读得真棒！「' + targetWord + '」发音很准！' : '再试一次，慢慢读「' + targetWord + '」哦！'
+    };
+  }
 
   const DEFAULT_MILESTONES = [2, 5, 9];
   const DEFAULT_PRIZES = [
@@ -1385,7 +1494,7 @@ const FEEDBACK_DATA = {"version":1,"updatedAt":"2026-12-24","description":"汉�
     const drawMilestones = Array.isArray(cfg.drawMilestones) ? cfg.drawMilestones : DEFAULT_MILESTONES;
     const prizes = Array.isArray(cfg.prizes) && cfg.prizes.length ? cfg.prizes : DEFAULT_PRIZES;
     const lexicon = Array.isArray(cfg.lexicon) ? cfg.lexicon : [];
-    const feedback = cfg.feedback || {};
+    const feedback = mergeFeedbackData(cfg.feedback || {}, cfg.userOverrides || {});
 
     function fullPool() {
       const seen = new Set();
@@ -1578,6 +1687,77 @@ const FEEDBACK_DATA = {"version":1,"updatedAt":"2026-12-24","description":"汉�
       return ordered.map(function (e) { return materializeCard(e, rand); });
     }
 
+    /** 词库管理后台汇总：总词数、复习进度、权重、出错次数 */
+    function getLexiconSummary(rawState) {
+      const st = normalizeState(rawState, prizes);
+      const ovMap = indexOverrides(feedback);
+      const pool = fullPool();
+      const extraSet = new Set((Array.isArray(feedback.extraWords) ? feedback.extraWords : []).map(function (e) { return e.word; }));
+      const lessonMap = new Map();
+      const rows = pool.map(function (e, idx) {
+        const stat = st.wordStats[e.word] || null;
+        const ov = ovMap.get(e.word) || null;
+        const isMiss = st.missWords.indexOf(e.word) >= 0;
+        const okCount = stat ? stat.ok : 0;
+        const errCount = stat ? stat.err : 0;
+        let status = 'new';
+        if (isMiss) status = 'miss';
+        else if (stat && stat.ok > 0) status = okCount >= 2 || errCount === 0 ? 'mastered' : 'reviewing';
+        const row = {
+          index: idx + 1,
+          id: e.id || '',
+          word: e.word,
+          lesson: e.lesson || '补充',
+          lessons: e.lessons || [e.lesson || '补充'],
+          isBlue: !!e.isBlue,
+          isExtra: extraSet.has(e.word) || !e.id,
+          isCurated: !!(e.curatedItemIds && e.curatedItemIds.length),
+          targetChar: e.targetChar,
+          targetIndex: e.targetIndex,
+          pinyin: e.targetPinyin,
+          tags: e.tags || [],
+          currentWeight: computeWordWeight(e, st, feedback, ovMap),
+          manualWeight: ov && typeof ov.weight === 'number' ? ov.weight : null,
+          pinned: !!(ov && ov.pinned),
+          muted: !!(ov && ov.muted),
+          note: ov && ov.note ? ov.note : '',
+          okCount: okCount,
+          errCount: errCount,
+          lastMs: stat ? stat.lastMs : 0,
+          reviewed: !!stat,
+          status: status
+        };
+        const lkey = row.lesson;
+        if (!lessonMap.has(lkey)) lessonMap.set(lkey, { lesson: lkey, total: 0, reviewed: 0, mastered: 0, errors: 0 });
+        const L = lessonMap.get(lkey);
+        L.total++;
+        if (row.reviewed) L.reviewed++;
+        if (status === 'mastered') L.mastered++;
+        L.errors += errCount;
+        return row;
+      });
+      const totalWords = rows.length;
+      const reviewedCount = rows.filter(function (r) { return r.reviewed; }).length;
+      const sumW = rows.reduce(function (a, r) { return a + r.currentWeight; }, 0);
+      return {
+        totalWords: totalWords,
+        blueCount: rows.filter(function (r) { return r.isBlue; }).length,
+        blackCount: rows.filter(function (r) { return !r.isBlue; }).length,
+        extraCount: rows.filter(function (r) { return r.isExtra; }).length,
+        curatedCount: rows.filter(function (r) { return r.isCurated; }).length,
+        reviewedCount: reviewedCount,
+        masteredCount: rows.filter(function (r) { return r.status === 'mastered'; }).length,
+        missCount: rows.filter(function (r) { return r.status === 'miss'; }).length,
+        totalErrors: rows.reduce(function (a, r) { return a + r.errCount; }, 0),
+        pinnedCount: rows.filter(function (r) { return r.pinned; }).length,
+        mutedCount: rows.filter(function (r) { return r.muted; }).length,
+        avgWeight: totalWords ? Number((sumW / totalWords).toFixed(2)) : 0,
+        reviewPct: totalWords ? Math.round((reviewedCount / totalWords) * 100) : 0,
+        lessons: Array.from(lessonMap.values()),
+        rows: rows
+      };
+    }
+
     function loadState() {
       const raw = typeof cfg.readState === 'function' ? cfg.readState() : null;
       return normalizeState(raw, prizes);
@@ -1601,6 +1781,7 @@ const FEEDBACK_DATA = {"version":1,"updatedAt":"2026-12-24","description":"汉�
       recordWordFeedback: recordWordFeedback,
       pickAdventureRound: pickAdventureRound,
       fullPoolSize: function () { return fullPool().length; },
+      getLexiconSummary: getLexiconSummary,
       defaultState: function () { return defaultState(prizes); },
       normalizeState: function (raw) { return normalizeState(raw, prizes); },
       mergeStates: function (a, b) { return mergeStates(a, b, prizes); },
@@ -1610,6 +1791,13 @@ const FEEDBACK_DATA = {"version":1,"updatedAt":"2026-12-24","description":"汉�
   }
 
   return {
+    AUTH_SESSION_KEY: AUTH_SESSION_KEY,
+    USER_OVERRIDES_KEY: USER_OVERRIDES_KEY,
+    sha256Hex: sha256Hex,
+    verifyLogin: verifyLogin,
+    isSessionValid: isSessionValid,
+    mergeFeedbackData: mergeFeedbackData,
+    matchAsrTranscript: matchAsrTranscript,
     STORAGE_KEY: STORAGE_KEY,
     FAM_CODE_KEY: FAM_CODE_KEY,
     CODE_ALPHABET: CODE_ALPHABET,

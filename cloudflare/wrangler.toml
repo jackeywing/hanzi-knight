@@ -6,11 +6,11 @@ compatibility_date = "2026-10-01"
 # 部署前运行: wrangler kv namespace create HK_KV
 [[kv_namespaces]]
 binding = "HK_KV"
-id = "<FILL_FROM_wrangler_kv_namespace_create>"
+id = "e65105478eef497f85dae1b90b88dec4"
 
 # 独立只读统计库（严禁复用 OWK 的 owk-stats）。
 # 部署前运行: wrangler d1 create hk-stats
 [[d1_databases]]
 binding = "hk_stats"
 database_name = "hk-stats"
-database_id = "<FILL_FROM_wrangler_d1_create>"
+database_id = "f5b85981-c300-4390-a437-cce1087f107e"
