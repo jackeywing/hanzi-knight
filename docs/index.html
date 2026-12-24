@@ -673,6 +673,77 @@
     transition: opacity .2s ease;
   }
   .sync-toast.show { opacity: 0.94; }
+
+  /* Mode Switch Bar (below .topbar, never crowds .topbar) */
+  .mode-bar {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin: 9px 0 8px;
+  }
+  .mode-tab {
+    border: 2.5px solid #cbd5e1; background: #ffffff; color: #475569;
+    border-radius: 999px; padding: 6px 18px; font-size: 13.5px; font-weight: 900;
+    box-shadow: 0 3px 0 #cbd5e1; transition: all .12s; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .mode-tab:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbd5e1; }
+  .mode-tab.active {
+    background: linear-gradient(180deg, #38bdf8, #0ea5e9); color: #ffffff;
+    border-color: #0284c7; box-shadow: 0 3px 0 #0369a1;
+  }
+  .mode-tab.active.quest {
+    background: linear-gradient(180deg, #fbbf24, #f59e0b); color: #451a03;
+    border-color: #d97706; box-shadow: 0 3px 0 #b45309;
+  }
+  .adv-strip {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin: 0 0 10px; flex-wrap: wrap;
+  }
+  .adv-dot {
+    width: 30px; height: 10px; border-radius: 999px; background: #e2e8f0;
+    border: 1.5px solid #cbd5e1; transition: all .2s;
+  }
+  .adv-dot.active { background: #38bdf8; border-color: #0284c7; width: 42px; }
+  .adv-dot.done { background: #34d399; border-color: #059669; }
+  .adv-pill {
+    font-size: 12px; font-weight: 800; color: #0369a1;
+    background: #f0f9ff; border: 1.5px solid #7dd3fc; border-radius: 999px;
+    padding: 2px 10px; white-space: nowrap;
+  }
+  .q-meta-pill.cloze { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+  .lesson-badge {
+    display: inline-block; font-size: 12.5px; font-weight: 800;
+    padding: 2px 10px; border-radius: 999px;
+    background: #e0f2fe; color: #0369a1; border: 1.5px solid #7dd3fc;
+    margin: 0 4px; vertical-align: middle;
+  }
+  .summary-panel {
+    width: 100%; max-width: 680px; border-radius: 26px; padding: 28px 26px;
+    background: linear-gradient(155deg, #ecfdf5, #fefce8, #f0f9ff);
+    border: 3px solid #34d399; box-shadow: 0 8px 0 #a7f3d0;
+    text-align: center; animation: popIn .35s ease;
+  }
+  .summary-stats {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    flex-wrap: wrap; margin: 16px 0 20px;
+  }
+  .sum-stat {
+    background: #ffffff; border: 2.5px solid #bae6fd; border-radius: 18px;
+    padding: 12px 20px; min-width: 120px;
+  }
+  .sum-stat .val { font-size: 28px; font-weight: 900; color: #0284c7; line-height: 1.1; }
+  .sum-stat .lbl { font-size: 12.5px; font-weight: 800; color: #64748b; margin-top: 4px; }
+  .summary-words {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 22px;
+  }
+  .sum-word-chip {
+    background: #ffffff; border: 2px solid #cbd5e1; border-radius: 999px;
+    padding: 4px 12px; font-size: 15px; font-weight: 800; color: #0f172a;
+  }
+  .sum-word-chip.ok { border-color: #34d399; background: #ecfdf5; color: #047857; }
+  .sum-word-chip.retry { border-color: #fdba74; background: #fff7ed; color: #9a3412; }
+  .summary-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  /* Compact day-strip spacing so mode-bar + cross fit cleanly in 1280x820 */
+  .day-strip { margin: 2px 0 10px; }
 </style>
 <script>window.HK_SYNC_BASE="";window.HK_SYNC_OFF=true;</script>
 </head>
@@ -693,6 +764,15 @@
       <div class="header-pool" id="header-pool"></div>
     </div>
   </header>
+
+  <!-- Mode Switch Bar -->
+  <nav class="mode-bar" aria-label="闯关模式切换">
+    <button type="button" class="mode-tab active" id="tab-adventure">⚔️ 全库闯关（<span id="pool-size-label">352</span>词）</button>
+    <button type="button" class="mode-tab quest" id="tab-quest10">📅 10天打卡（抽奖）</button>
+  </nav>
+
+  <!-- Adventure Round Progress (shown in adventure mode) -->
+  <div class="adv-strip" id="adv-strip" style="display:none" aria-label="本轮闯关进度"></div>
 
   <!-- 10-Day Quest Strip (🎁 on Days 2, 5, 9) -->
   <nav class="day-strip" id="day-strip" aria-label="10天闯关进度"></nav>
@@ -733,6 +813,8 @@
 const ITEMS = [{"id":"t1","mode":"trap","char":"线","word":"水平线","before":"水平","after":"","pinyin":"xiàn","voicePrompt":"请听题：水平线的线！选出正确的部件！","voiceHint":"再仔细想想哦，这个字和划船的划可不一样！","choices":[{"g":"戋","ok":true},{"g":"戈","ok":false}],"compare":{"leftChar":"线","leftPart":"戋","leftWord":"水平线","leftTag":"两横 ①②","rightChar":"划","rightPart":"戈","rightWord":"划船","rightTag":"只有一横 ①","type":"jian_ge"},"rhyme":"两根细丝织成「线」（两横 戋），一根船桨去「划」船（一横 戈）！"},{"id":"t2","mode":"trap","char":"浅","word":"深浅","before":"深","after":"","pinyin":"qiǎn","voicePrompt":"请听题：深浅的浅！选出正确的部件！","voiceHint":"想想水平线的线，它们是好朋友哦！","choices":[{"g":"戋","ok":true},{"g":"戈","ok":false}],"compare":{"leftChar":"浅","leftPart":"戋","leftWord":"深浅","leftTag":"两横 ①②","rightChar":"战","rightPart":"戈","rightWord":"战斗","rightTag":"只有一横 ①","type":"jian_ge"},"rhyme":"水浅浅，画两横（浅）；去战斗，举一戈（战）！"},{"id":"t3","mode":"trap","char":"未","word":"未来","before":"","after":"来","pinyin":"wèi","voicePrompt":"请听题：未来的未！快找出真正的未！","voiceHint":"再仔细看一看，它和末尾的末不同哦！","choices":[{"g":"未","ok":true},{"g":"末","ok":false}],"compare":{"leftChar":"未","leftPart":"未","leftWord":"未来","leftTag":"上短下长","rightChar":"末","rightPart":"末","rightWord":"末尾","rightTag":"上长下短"},"rhyme":"上短下长是「未」来，上长下短是「末」尾！"},{"id":"t4","mode":"trap","char":"令","word":"司令","before":"司","after":"","pinyin":"lìng","voicePrompt":"请听题：司令的令，是哪一个？","voiceHint":"再看清楚一点，它和今天的今不一样哦！","choices":[{"g":"令","ok":true},{"g":"今","ok":false}],"compare":{"leftChar":"令","leftPart":"令","leftWord":"司令","leftTag":"下面有点","rightChar":"今","rightPart":"今","rightWord":"今天","rightTag":"下面无点"},"rhyme":"司令发「令」加一点，「今」天没有点！"},{"id":"t5","mode":"trap","char":"视","word":"视线","before":"","after":"线","pinyin":"shì","voicePrompt":"请听题：视线的视！应该用哪一个偏旁？","voiceHint":"想想看，它和被子的偏旁一样吗？","choices":[{"g":"礻","ok":true},{"g":"衤","ok":false}],"compare":{"leftChar":"视","leftPart":"礻","leftWord":"视线/神圣","leftTag":"一点示字旁","rightChar":"被","rightPart":"衤","rightWord":"被子","rightTag":"两点衣字旁"},"rhyme":"礼神敬天一点（礻），穿衣盖被两点（衤）！"},{"id":"t6","mode":"trap","char":"卷","word":"卷曲","before":"","after":"曲","pinyin":"juǎn","voicePrompt":"请听题：卷曲的卷！选出正确的部件！","voiceHint":"再仔细看看哦，再试一次！","choices":[{"g":"㔾","ok":true},{"g":"巳","ok":false}],"compare":{"leftChar":"卷","leftPart":"㔾","leftWord":"卷曲","leftTag":"左边敞口","rightChar":"巳","rightPart":"巳","rightWord":"易错封口","rightTag":"四面封死"},"rhyme":"毛发「卷」曲戴小帽，下面 㔾 留个透气口！"},{"id":"t7","mode":"trap","char":"钓","word":"钓鱼","before":"","after":"鱼","pinyin":"diào","voicePrompt":"请听题：钓鱼的钓！选出正确的部件！","voiceHint":"再想想，它和勾住的勾可不一样哦！","choices":[{"g":"勺","ok":true},{"g":"勾","ok":false}],"compare":{"leftChar":"钓","leftPart":"勺","leftWord":"钓鱼","leftTag":"里面一点","rightChar":"勾","rightPart":"勾","rightWord":"勾住","rightTag":"里面厶"},"rhyme":"鱼钩挂上「一点」鱼饵去「钓」鱼，勾住用个小三角 厶！"},{"id":"t8","mode":"trap","char":"密","word":"茂密","before":"茂","after":"","pinyin":"mì","voicePrompt":"请听题：茂密的密！选出正确的部件！","voiceHint":"想想茂密的树林在哪里，不是蜂蜜哦！","choices":[{"g":"山","ok":true},{"g":"虫","ok":false}],"compare":{"leftChar":"密","leftPart":"山","leftWord":"茂密/密密层层","leftTag":"下面山字","rightChar":"蜜","rightPart":"虫","rightWord":"蜂蜜","rightTag":"下面虫字"},"rhyme":"树林茂「密」长在「山」上，蜂「蜜」才是小「虫」酿！"},{"id":"t9","mode":"trap","char":"孤","word":"孤单","before":"","after":"单","pinyin":"gū","voicePrompt":"请听题：孤单的孤！选出正确的部件！","voiceHint":"再看仔细一点，再试一次！","choices":[{"g":"瓜","ok":true},{"g":"爪","ok":false}],"compare":{"leftChar":"孤","leftPart":"瓜","leftWord":"孤单","leftTag":"竖提带点","rightChar":"爪","rightPart":"爪","rightWord":"易错少点","rightTag":"少了中间点"},"rhyme":"小孩独自守着「瓜」（孤），一点不丢变真瓜！"},{"id":"p1","mode":"phonetic","char":"踩","word":"踩踏","before":"","after":"踏","pinyin":"cǎi","soundPart":"采","radical":"⻊","pos":"left","structLabel":"左形右声","voicePrompt":"请拼出踩踏的第一个字！提示：用脚用力往下踏！","wrongTips":{"目":"那是理睬的偏旁，用脚踏要选和脚有关的偏旁！","扌":"那是动手动作，用脚踏要选和脚有关的偏旁！"},"choices":["⻊","目","扌"],"rhyme":"左形右声：用脚用力才叫「踩」，看都不看叫不「睬」！"},{"id":"p2","mode":"phonetic","char":"鲤","word":"鲤鱼","before":"","after":"鱼","pinyin":"lǐ","soundPart":"里","radical":"鱼","pos":"left","structLabel":"左形右声","voicePrompt":"请拼出鲤鱼的第一个字！提示：水里游的大鱼！","wrongTips":{"王":"王加里变成道理的理啦！","氵":"虽然在水里游，但大鱼要选和鱼有关的偏旁！"},"choices":["鱼","王","氵"],"rhyme":"左形右声：左表意、右表音，鱼加里就是大「鲤」鱼！"},{"id":"p3","mode":"phonetic","char":"瞅","word":"瞅见","before":"","after":"见","pinyin":"chǒu","soundPart":"秋","radical":"目","pos":"left","structLabel":"左形右声","voicePrompt":"请拼出瞅见的第一个字！提示：悄悄斜着眼睛看！","wrongTips":{"心":"秋加心变成发愁的愁啦！","扌":"用眼睛看，要选和眼睛有关的偏旁！"},"choices":["目","心","扌"],"rhyme":"左形右声：目看叫「瞅」见，心烦叫发「愁」！"},{"id":"p4","mode":"phonetic","char":"挑","word":"挑战","before":"","after":"战","pinyin":"tiǎo","soundPart":"兆","radical":"扌","pos":"left","structLabel":"左形右声","voicePrompt":"请拼出挑战的第一个字！提示：伸出手去发起挑战！","wrongTips":{"⻊":"足字旁加兆变成跳跃的跳啦！","木":"木字旁加兆变成桃子啦！"},"choices":["扌","⻊","木"],"rhyme":"左形右声：手挑挑战，脚跳高高，木结桃子！"},{"id":"p5","mode":"phonetic","char":"飘","word":"飘扬","before":"","after":"扬","pinyin":"piāo","soundPart":"票","radical":"风","pos":"right","structLabel":"右形左声","voicePrompt":"请拼出飘扬的第一个字！提示：旗帜迎着风呼呼地舞动！","wrongTips":{"氵":"水字旁配票变成漂流的漂啦！","木":"木字旁配票变成标志的标啦！"},"choices":["风","氵","木"],"rhyme":"右形左声：票读音、风表意，乘风飞舞就是「飘」！"},{"id":"p6","mode":"phonetic","char":"战","word":"战斗","before":"","after":"斗","pinyin":"zhàn","soundPart":"占","radical":"戈","pos":"right","structLabel":"右形左声","voicePrompt":"请拼出战斗的第一个字！提示：古代打仗要拿着兵器！","wrongTips":{"米":"米字旁配占变成粘贴的粘啦！","贝":"贝字旁配占变成贴纸的贴啦！"},"choices":["戈","米","贝"],"rhyme":"右形左声：占表音、戈是兵器，举戈打仗就是「战」！"},{"id":"p7","mode":"phonetic","char":"领","word":"占领","before":"占","after":"","pinyin":"lǐng","soundPart":"令","radical":"页","pos":"right","structLabel":"右形左声","voicePrompt":"请拼出占领的第二个字！提示：古时候这个偏旁代表人的头哦！","wrongTips":{"口":"再想想和人头有关的偏旁！","扌":"那是动手动作，再想想和头有关的偏旁！"},"choices":["页","口","扌"],"rhyme":"右形左声：令表音、页表示人头，首领就是占「领」！"},{"id":"p8","mode":"phonetic","char":"放","word":"放弃","before":"","after":"弃","pinyin":"fàng","soundPart":"方","radical":"攵","pos":"right","structLabel":"右形左声","voicePrompt":"请拼出放弃的第一个字！提示：用手拿着小木枝轻轻赶走！","wrongTips":{"氵":"再想想和手拿小棍有关的偏旁！","木":"再想想和手拿小棍有关的偏旁！"},"choices":["攵","氵","木"],"rhyme":"右形左声：方表音、攵是手持小棍，轻轻驱赶就是「放」！"},{"id":"p9","mode":"phonetic","char":"霜","word":"秋霜","before":"秋","after":"","pinyin":"shuāng","soundPart":"相","radical":"雨","pos":"top","structLabel":"上形下声","voicePrompt":"请拼出秋霜的第二个字！提示：秋天冷飕飕，天空中落下白茫茫的冰晶！","wrongTips":{"艹":"那是草木植物，秋霜和天气水汽有关哦！","⺮":"那是竹子，秋霜和天气水汽有关哦！"},"choices":["雨","艹","⺮"],"rhyme":"上形下声：雨字头在天上，落下冰晶就是秋「霜」！"},{"id":"p10","mode":"phonetic","char":"蓝","word":"蓝色","before":"","after":"色","pinyin":"lán","soundPart":"监","radical":"艹","pos":"top","structLabel":"上形下声","voicePrompt":"请拼出蓝色的第一个字！提示：古人是用一种草做出蓝颜色的哦！","wrongTips":{"雨":"蓝颜色是从草木植物里提取的哦！","⺮":"那是竹子，做染料的植物要选和花草有关的偏旁！"},"choices":["艹","雨","⺮"],"rhyme":"上形下声：草字头在上面，植物染出漂亮的「蓝」！"},{"id":"p11","mode":"phonetic","char":"管","word":"尽管","before":"尽","after":"","pinyin":"guǎn","soundPart":"官","radical":"⺮","pos":"top","structLabel":"上形下声","voicePrompt":"请拼出尽管的第二个字！提示：古代的笛子是用什么植物做的？","wrongTips":{"艹":"想想古代做乐器管子用的是竹子！","雨":"它不是天气现象，是竹子做的哦！"},"choices":["⺮","艹","雨"],"rhyme":"上形下声：竹字头在上面，空心竹子做成「管」！"},{"id":"p12","mode":"phonetic","char":"鲨","word":"鲨鱼","before":"","after":"鱼","pinyin":"shā","soundPart":"沙","radical":"鱼","pos":"bottom","structLabel":"下形上声","voicePrompt":"请拼出鲨鱼的第一个字！提示：大海里游来游去的大鱼！","wrongTips":{"鸟":"它游在大海里不是飞在天上哦！","虫":"螃蟹才带虫字哦！"},"choices":["鱼","鸟","虫"],"rhyme":"下形上声：沙表音、鱼表意，皮肤像沙子的大「鲨」鱼！"},{"id":"p13","mode":"phonetic","char":"梨","word":"香梨","before":"香","after":"","pinyin":"lí","soundPart":"利","radical":"木","pos":"bottom","structLabel":"下形上声","voicePrompt":"请拼出香梨的第二个字！提示：它长在果树上哦！","wrongTips":{"皿":"香梨长在果树上，不是盘子器皿哦！","土":"香梨长在果树上，和木有关哦！"},"choices":["木","皿","土"],"rhyme":"下形上声：利表音、木表意，结在树上的香「梨」！"},{"id":"p14","mode":"phonetic","char":"盘","word":"地盘","before":"地","after":"","pinyin":"pán","soundPart":"般","radical":"皿","pos":"bottom","structLabel":"下形上声","voicePrompt":"请拼出地盘的第二个字！提示：古时候用来盛东西的器皿！","wrongTips":{"木":"想想盛放东西的扁平器皿！","心":"它不是心情，是一种器皿！"},"choices":["皿","木","心"],"rhyme":"下形上声：般表音、皿是器皿，平坦大盘叫地「盘」！"},{"id":"m1","mode":"morph","char":"鸣","word":"鸟鸣","before":"鸟","after":"","pinyin":"míng","oracleKey":"鸟","requiredLayout":"lr","structLabel":"左形右声","answer":["口","鸟"],"pool":["甲","鸟","又","口"],"comboMap":{"lr:口+鸟":"鸣","lr:甲+鸟":"鸭","lr:又+鸟":"鸡"},"voicePrompt":"请听题：鸟鸣的鸣！小鸟在枝头快乐地唱歌，把合适的部件放进框里拼出这个字吧！","rhyme":"左形右声：小鸟张开小嘴巴，嘀嘀嗒嗒叫「鸣」鸣！"},{"id":"m2","mode":"morph","char":"飘","word":"飘扬","before":"","after":"扬","pinyin":"piāo","oracleKey":"风","requiredLayout":"lr","structLabel":"右形左声","answer":["票","风"],"pool":["风","氵","票","木"],"comboMap":{"lr:票+风":"飘","lr:氵+票":"漂","lr:木+票":"标"},"voicePrompt":"请听题：飘扬的飘！旗帜迎着风轻轻舞动，快来拼出这个字吧！","rhyme":"右形左声：乘着风儿轻轻飞，就是「飘」扬！"},{"id":"m3","mode":"morph","char":"霜","word":"秋霜","before":"秋","after":"","pinyin":"shuāng","oracleKey":"雨","requiredLayout":"tb","structLabel":"上形下声","answer":["雨","相"],"pool":["相","彐","雨","务"],"comboMap":{"tb:雨+相":"霜","tb:雨+彐":"雪","tb:雨+务":"雾"},"voicePrompt":"请听题：秋霜的霜！秋天冷飕飕，叶子上结出白茫茫的冰晶，快来拼出这个字吧！","rhyme":"上形下声：天冷落下的白色冰晶，就是秋天的「霜」！"},{"id":"m4","mode":"morph","char":"鲨","word":"鲨鱼","before":"","after":"鱼","pinyin":"shā","oracleKey":"鱼","requiredLayout":"tb","structLabel":"下形上声","answer":["沙","鱼"],"pool":["鱼","里","沙","鸟"],"comboMap":{"tb:沙+鱼":"鲨","lr:鱼+里":"鲤"},"voicePrompt":"请听题：鲨鱼的鲨！大海里游来游去的大鱼，快来拼出这个字吧！","rhyme":"下形上声：皮肤像沙子的大鱼，就是大「鲨」鱼！"},{"id":"m5","mode":"morph","char":"歪","word":"歪斜","before":"","after":"斜","pinyin":"wāi","oracleKey":"止","requiredLayout":"tb","structLabel":"上下会意","answer":["不","正"],"pool":["正","止","不","一"],"comboMap":{"tb:不+正":"歪","tb:一+止":"正"},"voicePrompt":"请听题：歪斜的歪！小木桩站得摇摇晃晃，快来拼出这个字吧！","rhyme":"上下会意：站得「不」「正」，合起来就是「歪」斜！"},{"id":"m6","mode":"morph","char":"淡","word":"平淡","before":"平","after":"","pinyin":"dàn","oracleKey":"氵","requiredLayout":"lr","structLabel":"左形右声","answer":["氵","炎"],"pool":["火","炎","讠","氵"],"comboMap":{"lr:氵+炎":"淡","lr:讠+炎":"谈"},"voicePrompt":"请听题：平淡的淡！太烫太浓了，泼点水冲一冲，快来拼出这个字吧！","rhyme":"左形右声：火太旺了泼点水，味道就变平又「淡」！"},{"id":"m7","mode":"morph","char":"胃","word":"胃口","before":"","after":"口","pinyin":"wèi","oracleKey":"田","requiredLayout":"tb","structLabel":"上下象形","answer":["田","月"],"pool":["月","力","田","日"],"comboMap":{"tb:田+月":"胃","lr:日+月":"明","tb:田+力":"男"},"voicePrompt":"请听题：胃口的胃！身体里装满饭菜的小肉袋，快来拼出这个字吧！","rhyme":"上下象形：装满食物的小肉袋，就是消化食物的「胃」！"}];
 const DAYS_PLAN_DATA = {"days":[["t1","p1","m1"],["t2","p5","m3"],["t3","p9","m4"],["t4","p12","m2"],["t5","p2","m5"],["t6","p6","m7"],["t7","p10","m6"],["t8","p13","p7"],["t9","p3","p11"],["p4","p8","p14"]],"drawMilestones":[2,5,9],"prizes":[{"id":"pen","name":"签字笔"},{"id":"ruler","name":"尺子"},{"id":"agate","name":"玛瑙石"}]};
 const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M40 16 L46 25 M48 13 L50 24\"/><path d=\"M48 24 C32 24 26 38 34 49 C26 57 32 76 52 75 C67 74 75 62 72 48 C68 33 58 24 48 24 Z\"/><path d=\"M29 36 L16 40 L30 45\"/><circle cx=\"43\" cy=\"35\" r=\"2.6\" fill=\"#78350f\" stroke=\"none\"/><path d=\"M68 62 C78 68 82 78 78 90\"/><path d=\"M45 75 L42 88 M42 84 L35 89 M42 84 L49 89 M57 74 L55 88 M55 84 L62 89\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M52 16 L45 24\"/><path d=\"M36 25 L62 25 C67 25 68 42 58 45 L36 45 Z\"/><circle cx=\"49\" cy=\"35\" r=\"2.2\" fill=\"#991b1b\" stroke=\"none\"/><path d=\"M36 25 L36 62 L76 62 C76 80 71 86 62 86\"/><path d=\"M36 53 L64 53\"/><path d=\"M30 76 L30 82 M42 74 L42 82 M53 74 L53 82 M62 74 L62 82\"/></svg>","note":"甲骨文像一只长着羽冠、尖喙、圆眼和长尾巴站立的小鸟。"},"口":{"name":"口（象形根字）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 40 C20 74 80 74 80 40\"/><path d=\"M20 40 Q50 52 80 40\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 32 C24 28 76 28 76 32 L76 66 C76 74 24 74 24 66 Z\"/></svg>","note":"甲骨文就像一张向上微笑张开的小嘴巴。"},"止":{"name":"止（足迹 · 正的母根）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M50 82 L50 32\"/><path d=\"M50 32 L34 22\"/><path d=\"M50 32 L50 18\"/><path d=\"M50 40 L68 30\"/><path d=\"M24 82 L76 82\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M46 22 L46 80\"/><path d=\"M46 50 L68 50\"/><path d=\"M26 42 L26 80\"/><path d=\"M18 80 L82 80\"/></svg>","note":"甲骨文像一只迈步向前、脚趾张开的脚印——古时候「止」就是脚！"},"田":{"name":"田（象形根字）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"20\" y=\"20\" width=\"60\" height=\"60\" rx=\"6\"/><line x1=\"50\" y1=\"20\" x2=\"50\" y2=\"80\"/><line x1=\"20\" y1=\"50\" x2=\"80\" y2=\"50\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"20\" y=\"22\" width=\"60\" height=\"56\" rx=\"14\"/><line x1=\"50\" y1=\"22\" x2=\"50\" y2=\"78\"/><line x1=\"20\" y1=\"50\" x2=\"80\" y2=\"50\"/></svg>","note":"甲骨文像用田埂划分得整整齐齐的方格，也用来描摹装满的囊袋轮廓。"},"雨":{"name":"雨（象形根字）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"18\" y1=\"24\" x2=\"82\" y2=\"24\"/><path d=\"M22 44 Q22 26 50 26 Q78 26 78 44\"/><line x1=\"32\" y1=\"52\" x2=\"32\" y2=\"62\"/><line x1=\"50\" y1=\"48\" x2=\"50\" y2=\"58\"/><line x1=\"68\" y1=\"52\" x2=\"68\" y2=\"62\"/><line x1=\"32\" y1=\"72\" x2=\"32\" y2=\"82\"/><line x1=\"50\" y1=\"68\" x2=\"50\" y2=\"78\"/><line x1=\"68\" y1=\"72\" x2=\"68\" y2=\"82\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"18\" y1=\"24\" x2=\"82\" y2=\"24\"/><path d=\"M20 42 Q20 34 50 34 Q80 34 80 42 L80 80 M20 42 L20 80\"/><line x1=\"50\" y1=\"24\" x2=\"50\" y2=\"82\"/><path d=\"M32 52 L36 58 M32 68 L36 74 M64 52 L68 58 M64 68 L68 74\"/></svg>","note":"最上面一横代表天空，下面弯棚是云层，一点点竖线就是落下来的雨滴！"},"日":{"name":"日（象形根字）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"50\" r=\"28\"/><circle cx=\"50\" cy=\"50\" r=\"4\" fill=\"#78350f\" stroke=\"none\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"26\" y=\"20\" width=\"48\" height=\"60\" rx=\"22\"/><line x1=\"30\" y1=\"50\" x2=\"70\" y2=\"50\"/></svg>","note":"甲骨文画的就是一轮圆圆的太阳，中间一点代表耀眼的光芒！"},"月":{"name":"月（象形根字）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M64 16 C28 24 28 76 64 84 C44 68 44 32 64 16 Z\"/><line x1=\"40\" y1=\"50\" x2=\"52\" y2=\"50\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M64 16 C32 24 32 76 64 84 C52 68 52 32 64 16 Z\"/><path d=\"M40 42 L56 42 M40 58 L56 58\"/></svg>","note":"甲骨文像天边弯弯的月牙儿；作偏旁时也常常表示身体的肉哦！"},"氵":{"name":"水 / 氵（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M52 14 C38 30 62 46 48 64 C40 74 48 82 52 88\"/><path d=\"M26 24 L26 32 M32 54 L26 64 M74 28 L72 38 M72 62 L76 72\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M50 14 C40 32 60 50 50 86\"/><path d=\"M28 26 C22 40 34 52 24 72\"/><path d=\"M72 26 C66 40 78 52 68 72\"/></svg>","note":"甲骨文中间一条弯曲的小河，两边溅起晶莹的小水花！"},"⻊":{"name":"足字旁（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"50\" cy=\"24\" r=\"10\"/><path d=\"M50 34 L50 68\"/><path d=\"M50 52 L28 66\"/><path d=\"M50 68 L30 82 M50 68 L52 86 M50 68 L74 78\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"34\" y=\"16\" width=\"32\" height=\"22\" rx=\"10\"/><path d=\"M50 38 L50 80\"/><path d=\"M50 56 L72 56\"/><path d=\"M30 48 L22 82 M50 80 L78 86\"/></svg>","note":"上面一个圆圈像膝盖，下面是大踏步向前的脚掌！"},"目":{"name":"目（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 50 Q50 18 86 50 Q50 82 14 50 Z\"/><circle cx=\"50\" cy=\"50\" r=\"13\"/><circle cx=\"50\" cy=\"50\" r=\"4\" fill=\"#78350f\" stroke=\"none\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"30\" y=\"16\" width=\"40\" height=\"68\" rx=\"18\"/><line x1=\"31\" y1=\"39\" x2=\"69\" y2=\"39\"/><line x1=\"31\" y1=\"61\" x2=\"69\" y2=\"61\"/></svg>","note":"甲骨文就是一只横着的眼睛，后来竖起来，中间两横像眼珠！"},"扌":{"name":"手 / 扌（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M50 86 L50 20\"/><path d=\"M50 40 L26 24 M50 40 L74 24 M50 60 L22 46 M50 60 L78 46\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M50 18 C48 48 56 76 42 86\"/><path d=\"M26 30 L74 24 M22 50 L78 46 M18 68 L82 64\"/></svg>","note":"甲骨文像一只五根手指张开的手掌，和手的动作都带它！"},"米":{"name":"米（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"18\" y1=\"50\" x2=\"82\" y2=\"50\"/><line x1=\"50\" y1=\"18\" x2=\"50\" y2=\"82\"/><circle cx=\"32\" cy=\"30\" r=\"3\" fill=\"#78350f\" stroke=\"none\"/><circle cx=\"68\" cy=\"30\" r=\"3\" fill=\"#78350f\" stroke=\"none\"/><circle cx=\"32\" cy=\"70\" r=\"3\" fill=\"#78350f\" stroke=\"none\"/><circle cx=\"68\" cy=\"70\" r=\"3\" fill=\"#78350f\" stroke=\"none\"/><circle cx=\"24\" cy=\"40\" r=\"2.5\" fill=\"#78350f\" stroke=\"none\"/><circle cx=\"76\" cy=\"60\" r=\"2.5\" fill=\"#78350f\" stroke=\"none\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"18\" y1=\"50\" x2=\"82\" y2=\"50\"/><line x1=\"50\" y1=\"16\" x2=\"50\" y2=\"84\"/><path d=\"M36 28 Q26 38 18 32 M64 28 Q74 38 82 32 M36 72 Q26 62 18 68 M64 72 Q74 62 82 68\"/></svg>","note":"中间十字分隔，周围散落着一粒粒饱满的小米粒！"},"贝":{"name":"贝（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M50 16 C22 24 22 72 50 86 C78 72 78 24 50 16 Z\"/><line x1=\"50\" y1=\"22\" x2=\"50\" y2=\"80\"/><line x1=\"33\" y1=\"36\" x2=\"67\" y2=\"36\"/><line x1=\"31\" y1=\"52\" x2=\"69\" y2=\"52\"/><line x1=\"35\" y1=\"68\" x2=\"65\" y2=\"68\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"30\" y=\"18\" width=\"40\" height=\"50\" rx=\"14\"/><line x1=\"32\" y1=\"36\" x2=\"68\" y2=\"36\"/><line x1=\"32\" y1=\"52\" x2=\"68\" y2=\"52\"/><path d=\"M40 68 L28 86 M60 68 L72 86\"/></svg>","note":"古时候海边亮晶晶的贝壳，曾经被当作钱币来用！"},"鱼":{"name":"鱼（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M50 14 L32 34 C30 50 34 62 50 70 C66 62 70 50 68 34 Z\"/><path d=\"M34 38 L66 38 M34 50 L66 50 M40 62 L60 62 M50 38 L50 68\"/><path d=\"M50 70 L32 88 M50 70 L68 88\"/><circle cx=\"44\" cy=\"27\" r=\"2.5\" fill=\"#78350f\" stroke=\"none\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M50 14 L30 30 L70 30 Z\"/><rect x=\"28\" y=\"34\" width=\"44\" height=\"36\" rx=\"6\"/><line x1=\"50\" y1=\"34\" x2=\"50\" y2=\"70\"/><line x1=\"28\" y1=\"52\" x2=\"72\" y2=\"52\"/><path d=\"M24 84 C36 74 44 74 50 86 M50 86 C58 74 68 74 78 84\"/></svg>","note":"甲骨文把游鱼竖起来画：尖鱼头、网状鱼鳞和分叉鱼尾巴！"},"木":{"name":"木（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"50\" y1=\"16\" x2=\"50\" y2=\"84\"/><path d=\"M50 42 C36 36 26 28 22 18 M50 42 C64 36 74 28 78 18\"/><path d=\"M50 60 C36 66 26 74 22 84 M50 60 C64 66 74 74 78 84\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"50\" y1=\"14\" x2=\"50\" y2=\"86\"/><path d=\"M50 44 C32 42 22 30 18 20 M50 44 C68 42 78 30 82 20\"/><path d=\"M50 56 C32 58 22 70 18 82 M50 56 C68 58 78 70 82 82\"/></svg>","note":"中间是笔直树干，向上伸展的是树枝，向下扎进土里的是树根！"},"土":{"name":"土（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M50 22 C36 22 34 52 38 76 L62 76 C66 52 64 22 50 22 Z\"/><line x1=\"16\" y1=\"78\" x2=\"84\" y2=\"78\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"50\" y1=\"18\" x2=\"50\" y2=\"80\"/><line x1=\"28\" y1=\"48\" x2=\"72\" y2=\"48\"/><line x1=\"16\" y1=\"80\" x2=\"84\" y2=\"80\"/></svg>","note":"地面一横之上，隆起一个小土堆，这就是最初的「土」！"},"心":{"name":"心（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M50 22 C24 34 22 74 50 84 C78 74 76 34 50 22 Z\"/><path d=\"M50 22 L44 38 M56 26 L56 42\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 48 C18 76 36 88 52 80 C68 72 78 62 78 40 C78 24 62 18 52 32 C42 46 30 34 22 48 Z\"/></svg>","note":"甲骨文画的是一颗真实跳动的心脏轮廓！"},"虫":{"name":"虫（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M40 20 L58 20 L50 38 Z\"/><path d=\"M50 38 C30 46 30 68 50 74 C70 80 72 60 54 58 C42 56 44 82 68 88\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M36 22 C36 16 64 16 64 22 C64 38 56 44 50 44 C44 44 36 38 36 22 Z\"/><path d=\"M50 44 C30 56 32 82 54 84 C76 86 76 62 60 60\"/></svg>","note":"古人画的是一条盘绕起来的小蛇/小虫子，上面三角是脑袋！"},"戈":{"name":"戈（象形 · 一横兵器！）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"50\" y1=\"12\" x2=\"50\" y2=\"88\"/><path d=\"M20 34 L72 34 L62 44\"/><path d=\"M50 34 C38 42 28 46 22 50\"/><path d=\"M50 70 L66 76\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 36 L78 36\"/><path d=\"M48 14 C50 48 56 76 74 86\"/><path d=\"M68 52 C56 66 38 78 22 84\"/><circle cx=\"64\" cy=\"22\" r=\"3\" fill=\"#991b1b\" stroke=\"none\"/></svg>","note":"古代长柄兵器「戈」，顶端只有【一把横刃】，所以「划 / 战」只有一横！"},"王":{"name":"王/玉（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"50\" y1=\"20\" x2=\"50\" y2=\"80\"/><line x1=\"26\" y1=\"28\" x2=\"74\" y2=\"28\"/><line x1=\"30\" y1=\"50\" x2=\"70\" y2=\"50\"/><line x1=\"22\" y1=\"74\" x2=\"78\" y2=\"74\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"50\" y1=\"18\" x2=\"50\" y2=\"82\"/><line x1=\"24\" y1=\"24\" x2=\"76\" y2=\"24\"/><line x1=\"28\" y1=\"50\" x2=\"72\" y2=\"50\"/><line x1=\"20\" y1=\"80\" x2=\"80\" y2=\"80\"/></svg>","note":"一根绳子串起三块美玉——所以「理」「珍」「珠」都带王字旁！"},"钅":{"name":"金 / 钅（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 42 L50 16 L80 42\"/><line x1=\"50\" y1=\"30\" x2=\"50\" y2=\"82\"/><line x1=\"28\" y1=\"56\" x2=\"72\" y2=\"56\"/><line x1=\"24\" y1=\"80\" x2=\"76\" y2=\"80\"/><circle cx=\"34\" cy=\"68\" r=\"3.5\" fill=\"#78350f\" stroke=\"none\"/><circle cx=\"66\" cy=\"68\" r=\"3.5\" fill=\"#78350f\" stroke=\"none\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 40 L50 14 L82 40\"/><line x1=\"50\" y1=\"30\" x2=\"50\" y2=\"84\"/><line x1=\"26\" y1=\"54\" x2=\"74\" y2=\"54\"/><line x1=\"20\" y1=\"82\" x2=\"80\" y2=\"82\"/><circle cx=\"34\" cy=\"68\" r=\"3.2\" fill=\"#991b1b\" stroke=\"none\"/><circle cx=\"66\" cy=\"68\" r=\"3.2\" fill=\"#991b1b\" stroke=\"none\"/></svg>","note":"顶盖遮住泥土，下面闪闪发亮的两粒小豆就是埋在地下的金属矿！"},"讠":{"name":"言 / 讠（会意偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 58 C24 84 76 84 76 58 Z\"/><path d=\"M50 58 L50 26\"/><path d=\"M32 28 L68 28 M36 42 L64 42\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M28 60 C28 84 72 84 72 60 Z\"/><line x1=\"30\" y1=\"46\" x2=\"70\" y2=\"46\"/><line x1=\"30\" y1=\"32\" x2=\"70\" y2=\"32\"/><path d=\"M40 18 L60 18\"/></svg>","note":"下面是一张嘴巴，上面发出阵阵声波，表示「说话」！"},"风":{"name":"风（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M38 14 C46 18 52 24 54 32 M48 12 C56 16 62 22 64 30\"/><path d=\"M44 30 C30 34 26 48 34 62 C40 72 54 78 68 74\"/><path d=\"M34 38 L18 42 L32 48\"/><path d=\"M62 42 C78 36 88 52 78 72 C72 84 66 88 58 88\"/><circle cx=\"42\" cy=\"40\" r=\"2.6\" fill=\"#78350f\" stroke=\"none\"/><path d=\"M48 74 L44 86 M56 76 L58 88\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 84 C26 46 28 24 30 18 L72 18 C72 48 74 74 84 84\"/><path d=\"M36 32 Q50 26 62 32\"/><path d=\"M50 32 L50 68\"/><rect x=\"38\" y=\"44\" width=\"24\" height=\"16\" rx=\"6\"/><path d=\"M36 74 Q50 68 66 72\"/></svg>","note":"甲骨文画的是一只迎风展翅的大凤鸟，古人认为风就是大鸟扇出来的！"},"页":{"name":"页（象形 · 人头）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"32\" y=\"14\" width=\"36\" height=\"30\" rx=\"14\"/><line x1=\"34\" y1=\"29\" x2=\"66\" y2=\"29\"/><path d=\"M50 44 L50 68 L30 82\"/><path d=\"M50 56 L70 50\"/><path d=\"M30 82 L22 86 M50 68 L72 84\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"20\" y1=\"18\" x2=\"80\" y2=\"18\"/><path d=\"M50 18 L44 30\"/><rect x=\"30\" y=\"30\" width=\"40\" height=\"38\" rx=\"10\"/><line x1=\"32\" y1=\"44\" x2=\"68\" y2=\"44\"/><line x1=\"32\" y1=\"56\" x2=\"68\" y2=\"56\"/><path d=\"M40 68 L26 86 M60 68 L74 86\"/></svg>","note":"甲骨文特别突出地画了一个大大的脑袋——古时候「页」就是人的头！"},"攵":{"name":"攵 / 攴（象形 · 手持棍）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M46 16 L46 58\"/><path d=\"M46 30 L74 18 M46 38 L76 36\"/><path d=\"M46 56 L26 42 M46 56 L26 68 M46 56 L36 86 M46 56 L68 78\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M52 14 L52 46\"/><line x1=\"52\" y1=\"28\" x2=\"78\" y2=\"28\"/><path d=\"M30 46 L72 46 C64 68 42 80 22 86\"/><path d=\"M34 52 C48 68 62 78 82 86\"/></svg>","note":"甲骨文画的是一只手拿着小木枝轻轻拍打或驱赶！"},"艹":{"name":"艸 / 艹（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M32 76 L32 34\"/><path d=\"M32 52 C20 44 16 32 18 22 M32 52 C42 44 44 34 42 24\"/><path d=\"M68 76 L68 34\"/><path d=\"M68 52 C56 44 54 34 56 24 M68 52 C80 44 84 32 82 22\"/><line x1=\"16\" y1=\"78\" x2=\"84\" y2=\"78\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M30 78 L30 30\"/><path d=\"M30 56 C18 46 16 30 22 20 M30 56 C42 46 44 32 38 22\"/><path d=\"M70 78 L70 30\"/><path d=\"M70 56 C58 46 56 32 62 22 M70 56 C82 46 84 30 78 20\"/></svg>","note":"两株刚刚破土发芽的小草排排站，凡是花草树木大多带它！"},"⺮":{"name":"竹 / ⺮（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M32 20 L32 82\"/><path d=\"M32 36 L16 54 M32 36 L48 54\"/><path d=\"M68 20 L68 82\"/><path d=\"M68 36 L52 54 M68 36 L84 54\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M28 18 L28 84\"/><path d=\"M28 32 C18 44 14 54 14 62 M28 32 C38 44 42 54 42 62\"/><path d=\"M72 18 L72 84\"/><path d=\"M72 32 C62 44 58 54 58 62 M72 32 C82 44 86 54 86 62\"/></svg>","note":"两根笔直的竹枝上，挂着两对低垂尖尖的竹叶子！"},"皿":{"name":"皿（象形偏旁）","oracle":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#78350f\" stroke-width=\"4.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 32 C20 64 80 64 82 32\"/><line x1=\"16\" y1=\"32\" x2=\"84\" y2=\"32\"/><line x1=\"40\" y1=\"56\" x2=\"36\" y2=\"78\"/><line x1=\"60\" y1=\"56\" x2=\"64\" y2=\"78\"/><line x1=\"22\" y1=\"80\" x2=\"78\" y2=\"80\"/></svg>","seal":"<svg class=\"oracle-svg\" viewBox=\"0 0 100 100\" width=\"96\" height=\"96\" fill=\"none\" stroke=\"#991b1b\" stroke-width=\"4.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 30 L78 30 L74 74 L26 74 Z\"/><line x1=\"40\" y1=\"30\" x2=\"40\" y2=\"74\"/><line x1=\"60\" y1=\"30\" x2=\"60\" y2=\"74\"/><line x1=\"14\" y1=\"76\" x2=\"86\" y2=\"76\"/></svg>","note":"甲骨文像一个敞口扁平、下面有底座的盛菜大盘子！"}};
+const LEXICON = [{"id":"w001","word":"山坡","lesson":"1","lessons":["1"],"isBlue":false,"targetChar":"坡","targetIndex":1,"targetPinyin":"pō","distractors":["披","波","破"],"tags":["soil","twin-sound"],"curatedItemIds":[]},{"id":"w002","word":"学校","lesson":"1","lessons":["1"],"isBlue":false,"targetChar":"校","targetIndex":1,"targetPinyin":"xiào","distractors":["较","效","郊"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w003","word":"飘扬","lesson":"1","lessons":["1"],"isBlue":true,"targetChar":"飘","targetIndex":0,"targetPinyin":"piāo","distractors":["漂","标","票"],"tags":["wind-radical","micro-trap"],"curatedItemIds":["p5","m2"]},{"id":"w004","word":"课文","lesson":"1","lessons":["1"],"isBlue":false,"targetChar":"课","targetIndex":0,"targetPinyin":"kè","distractors":["颗","棵","裹"],"tags":["speech"],"curatedItemIds":[]},{"id":"w005","word":"声音","lesson":"1","lessons":["1"],"isBlue":false,"targetChar":"声","targetIndex":0,"targetPinyin":"shēng","distractors":["生","身","升"],"tags":[],"curatedItemIds":[]},{"id":"w006","word":"招引","lesson":"1","lessons":["1"],"isBlue":false,"targetChar":"招","targetIndex":0,"targetPinyin":"zhāo","distractors":["沼","昭","照"],"tags":["hand-radical"],"curatedItemIds":[]},{"id":"w007","word":"热闹","lesson":"1","lessons":["1"],"isBlue":false,"targetChar":"闹","targetIndex":1,"targetPinyin":"nào","distractors":["闲","门","闪"],"tags":[],"curatedItemIds":[]},{"id":"w008","word":"古老","lesson":"1","lessons":["1"],"isBlue":false,"targetChar":"古","targetIndex":0,"targetPinyin":"gǔ","distractors":["故","苦","估"],"tags":[],"curatedItemIds":[]},{"id":"w009","word":"粗壮","lesson":"1","lessons":["1"],"isBlue":false,"targetChar":"壮","targetIndex":1,"targetPinyin":"zhuàng","distractors":["状","妆","庄"],"tags":[],"curatedItemIds":[]},{"id":"w010","word":"枝干","lesson":"1","lessons":["1"],"isBlue":false,"targetChar":"干","targetIndex":1,"targetPinyin":"gàn","distractors":["于","千","刊"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w011","word":"洁白","lesson":"1","lessons":["1"],"isBlue":false,"targetChar":"洁","targetIndex":0,"targetPinyin":"jié","distractors":["结","节","拮"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w012","word":"足球","lesson":"1","lessons":["1"],"isBlue":true,"targetChar":"球","targetIndex":1,"targetPinyin":"qiú","distractors":["救","求","休"],"tags":["foot-radical"],"curatedItemIds":[]},{"id":"w013","word":"招呼","lesson":"1","lessons":["1"],"isBlue":true,"targetChar":"招","targetIndex":0,"targetPinyin":"zhāo","distractors":["沼","昭","照"],"tags":["hand-radical"],"curatedItemIds":[]},{"id":"w014","word":"读书","lesson":"1","lessons":["1"],"isBlue":false,"targetChar":"读","targetIndex":0,"targetPinyin":"dú","distractors":["续","卖","实"],"tags":["speech"],"curatedItemIds":[]},{"id":"w015","word":"轰响","lesson":"2","lessons":["2"],"isBlue":false,"targetChar":"轰","targetIndex":0,"targetPinyin":"hōng","distractors":["哄","烘","供"],"tags":[],"curatedItemIds":[]},{"id":"w016","word":"阵雨","lesson":"2","lessons":["2"],"isBlue":false,"targetChar":"阵","targetIndex":0,"targetPinyin":"zhèn","distractors":["陈","陆","除"],"tags":[],"curatedItemIds":[]},{"id":"w017","word":"湿润","lesson":"2","lessons":["2"],"isBlue":false,"targetChar":"润","targetIndex":1,"targetPinyin":"rùn","distractors":["闰","闲","闹"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w018","word":"风笛","lesson":"2","lessons":["2"],"isBlue":false,"targetChar":"笛","targetIndex":1,"targetPinyin":"dí","distractors":["苗","由","油"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w019","word":"狂欢","lesson":"2","lessons":["2"],"isBlue":false,"targetChar":"狂","targetIndex":0,"targetPinyin":"kuáng","distractors":["汪","旺","往"],"tags":[],"curatedItemIds":[]},{"id":"w020","word":"觉得","lesson":"2","lessons":["2"],"isBlue":false,"targetChar":"觉","targetIndex":0,"targetPinyin":"jué","distractors":["党","堂","常"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w021","word":"功课","lesson":"2","lessons":["2"],"isBlue":false,"targetChar":"功","targetIndex":0,"targetPinyin":"gōng","distractors":["工","攻","红"],"tags":[],"curatedItemIds":[]},{"id":"w022","word":"放学","lesson":"2","lessons":["2"],"isBlue":false,"targetChar":"放","targetIndex":0,"targetPinyin":"fàng","distractors":["防","坊","访"],"tags":[],"curatedItemIds":[]},{"id":"w023","word":"老师","lesson":"2","lessons":["2"],"isBlue":false,"targetChar":"师","targetIndex":1,"targetPinyin":"shī","distractors":["帅","归","匝"],"tags":[],"curatedItemIds":[]},{"id":"w024","word":"急急忙忙","lesson":"2","lessons":["2"],"isBlue":false,"targetChar":"忙","targetIndex":2,"targetPinyin":"máng","distractors":["茫","芒","盲"],"tags":[],"curatedItemIds":[]},{"id":"w025","word":"处罚","lesson":"2","lessons":["2"],"isBlue":true,"targetChar":"罚","targetIndex":1,"targetPinyin":"fá","distractors":["伐","筏","代"],"tags":[],"curatedItemIds":[]},{"id":"w026","word":"触碰","lesson":"2","lessons":["2"],"isBlue":true,"targetChar":"触","targetIndex":0,"targetPinyin":"chù","distractors":["角","解","浊"],"tags":["hand-radical"],"curatedItemIds":[]},{"id":"w027","word":"金黄","lesson":"2","lessons":["2"],"isBlue":true,"targetChar":"黄","targetIndex":1,"targetPinyin":"huáng","distractors":["横","广","簧"],"tags":[],"curatedItemIds":[]},{"id":"w028","word":"庭院","lesson":"4","lessons":["4","17"],"isBlue":true,"targetChar":"庭","targetIndex":0,"targetPinyin":"tíng","distractors":["挺","停","廷"],"tags":[],"curatedItemIds":[]},{"id":"w029","word":"相信","lesson":"4","lessons":["4"],"isBlue":true,"targetChar":"相","targetIndex":0,"targetPinyin":"xiāng","distractors":["箱","想","霜"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w030","word":"未来","lesson":"4","lessons":["4"],"isBlue":true,"targetChar":"未","targetIndex":0,"targetPinyin":"wèi","distractors":["末","味","木"],"tags":["micro-trap"],"curatedItemIds":["t3"]},{"id":"w031","word":"寒冷","lesson":"4","lessons":["4"],"isBlue":false,"targetChar":"冷","targetIndex":1,"targetPinyin":"lěng","distractors":["令","怜","玲"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w032","word":"路径","lesson":"4","lessons":["4"],"isBlue":true,"targetChar":"径","targetIndex":1,"targetPinyin":"jìng","distractors":["经","轻","颈"],"tags":["foot-radical"],"curatedItemIds":[]},{"id":"w033","word":"歪斜","lesson":"4","lessons":["4"],"isBlue":true,"targetChar":"歪","targetIndex":0,"targetPinyin":"wāi","distractors":["正","止","否"],"tags":["oracle-root"],"curatedItemIds":["m5"]},{"id":"w034","word":"枫叶","lesson":"4","lessons":["4"],"isBlue":true,"targetChar":"枫","targetIndex":0,"targetPinyin":"fēng","distractors":["凤","疯","风"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w035","word":"秋霜","lesson":"4","lessons":["4"],"isBlue":true,"targetChar":"霜","targetIndex":1,"targetPinyin":"shuāng","distractors":["雪","雾","相"],"tags":["weather","oracle-root"],"curatedItemIds":["p9","m3"]},{"id":"w036","word":"挑战","lesson":"4","lessons":["4"],"isBlue":true,"targetChar":"挑","targetIndex":0,"targetPinyin":"tiǎo","distractors":["跳","桃","逃"],"tags":["hand-radical","micro-trap"],"curatedItemIds":["p4"]},{"id":"w037","word":"深刻","lesson":"4","lessons":["4"],"isBlue":true,"targetChar":"刻","targetIndex":1,"targetPinyin":"kè","distractors":["该","孩","咳"],"tags":[],"curatedItemIds":[]},{"id":"w038","word":"落叶","lesson":"4","lessons":["4","5"],"isBlue":false,"targetChar":"落","targetIndex":0,"targetPinyin":"luò","distractors":["洛","络","咯"],"tags":["wood-grass","polyphone"],"curatedItemIds":[]},{"id":"w039","word":"秋风","lesson":"5","lessons":["5"],"isBlue":false,"targetChar":"秋","targetIndex":0,"targetPinyin":"qiū","distractors":["愁","瞅","揪"],"tags":[],"curatedItemIds":[]},{"id":"w040","word":"放晴","lesson":"5","lessons":["5"],"isBlue":false,"targetChar":"晴","targetIndex":1,"targetPinyin":"qíng","distractors":["情","清","睛"],"tags":["weather"],"curatedItemIds":[]},{"id":"w041","word":"明朗","lesson":"5","lessons":["5"],"isBlue":false,"targetChar":"朗","targetIndex":1,"targetPinyin":"lǎng","distractors":["浪","郎","狼"],"tags":["oracle-root"],"curatedItemIds":[]},{"id":"w042","word":"地面","lesson":"5","lessons":["5"],"isBlue":false,"targetChar":"地","targetIndex":0,"targetPinyin":"dì","distractors":["的","池","他"],"tags":[],"curatedItemIds":[]},{"id":"w043","word":"亮晶晶","lesson":"5","lessons":["5"],"isBlue":false,"targetChar":"晶","targetIndex":1,"targetPinyin":"jīng","distractors":["品","昌","晴"],"tags":[],"curatedItemIds":[]},{"id":"w044","word":"图案","lesson":"5","lessons":["5"],"isBlue":true,"targetChar":"案","targetIndex":1,"targetPinyin":"àn","distractors":["安","按","暗"],"tags":[],"curatedItemIds":[]},{"id":"w045","word":"闪闪发光","lesson":"5","lessons":["5"],"isBlue":false,"targetChar":"闪","targetIndex":0,"targetPinyin":"shǎn","distractors":["问","间","闲"],"tags":[],"curatedItemIds":[]},{"id":"w046","word":"尽头","lesson":"5","lessons":["5"],"isBlue":false,"targetChar":"尽","targetIndex":0,"targetPinyin":"jìn","distractors":["尺","层","冬"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w047","word":"排列","lesson":"5","lessons":["5"],"isBlue":false,"targetChar":"排","targetIndex":0,"targetPinyin":"pái","distractors":["徘","非","啡"],"tags":["hand-radical"],"curatedItemIds":[]},{"id":"w048","word":"规则","lesson":"5","lessons":["5"],"isBlue":false,"targetChar":"规","targetIndex":0,"targetPinyin":"guī","distractors":["观","现","视"],"tags":[],"curatedItemIds":[]},{"id":"w049","word":"凌乱","lesson":"5","lessons":["5"],"isBlue":false,"targetChar":"凌","targetIndex":0,"targetPinyin":"líng","distractors":["棱","陵","菱"],"tags":[],"curatedItemIds":[]},{"id":"w050","word":"歌唱","lesson":"5","lessons":["5"],"isBlue":false,"targetChar":"唱","targetIndex":1,"targetPinyin":"chàng","distractors":["昌","喝","倡"],"tags":[],"curatedItemIds":[]},{"id":"w051","word":"迟到","lesson":"5","lessons":["5"],"isBlue":false,"targetChar":"迟","targetIndex":0,"targetPinyin":"chí","distractors":["尺","持","驰"],"tags":[],"curatedItemIds":[]},{"id":"w052","word":"珍珠","lesson":"5","lessons":["5"],"isBlue":false,"targetChar":"珠","targetIndex":1,"targetPinyin":"zhū","distractors":["株","诛","朱"],"tags":[],"curatedItemIds":[]},{"id":"w053","word":"粘贴","lesson":"5","lessons":["5"],"isBlue":true,"targetChar":"粘","targetIndex":0,"targetPinyin":"zhān","distractors":["站","战","贴"],"tags":["twin-sound","hand-radical"],"curatedItemIds":[]},{"id":"w054","word":"脚印","lesson":"5","lessons":["5"],"isBlue":false,"targetChar":"印","targetIndex":1,"targetPinyin":"yìn","distractors":["即","叩","卵"],"tags":[],"curatedItemIds":[]},{"id":"w055","word":"展示","lesson":"5","lessons":["5"],"isBlue":false,"targetChar":"展","targetIndex":0,"targetPinyin":"zhǎn","distractors":["屋","层","届"],"tags":[],"curatedItemIds":[]},{"id":"w056","word":"秋天","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"秋","targetIndex":0,"targetPinyin":"qiū","distractors":["愁","瞅","揪"],"tags":[],"curatedItemIds":[]},{"id":"w057","word":"清凉","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"凉","targetIndex":1,"targetPinyin":"liáng","distractors":["谅","粮","惊"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w058","word":"炎热","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"炎","targetIndex":0,"targetPinyin":"yán","distractors":["淡","谈","痰"],"tags":["twin-sound"],"curatedItemIds":[]},{"id":"w059","word":"枫树","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"枫","targetIndex":0,"targetPinyin":"fēng","distractors":["疯","风","凤"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w060","word":"邮票","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"票","targetIndex":1,"targetPinyin":"piào","distractors":["飘","漂","标"],"tags":[],"curatedItemIds":[]},{"id":"w061","word":"凉爽","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"爽","targetIndex":1,"targetPinyin":"shuǎng","distractors":["霜","双","丧"],"tags":[],"curatedItemIds":[]},{"id":"w062","word":"果树","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"果","targetIndex":0,"targetPinyin":"guǒ","distractors":["棵","课","颗"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w063","word":"菊花","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"菊","targetIndex":0,"targetPinyin":"jú","distractors":["局","拘","鞠"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w064","word":"仙子","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"仙","targetIndex":0,"targetPinyin":"xiān","distractors":["山","灿","站"],"tags":[],"curatedItemIds":[]},{"id":"w065","word":"频频","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"频","targetIndex":0,"targetPinyin":"pín","distractors":["步","涉","须"],"tags":[],"curatedItemIds":[]},{"id":"w066","word":"气味","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"味","targetIndex":1,"targetPinyin":"wèi","distractors":["未","末","妹"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w067","word":"香甜","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"甜","targetIndex":1,"targetPinyin":"tián","distractors":["舌","刮","乱"],"tags":[],"curatedItemIds":[]},{"id":"w068","word":"松果","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"松","targetIndex":0,"targetPinyin":"sōng","distractors":["公","颂","诵"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w069","word":"丰收","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"丰","targetIndex":0,"targetPinyin":"fēng","distractors":["峰","锋","蜂"],"tags":[],"curatedItemIds":[]},{"id":"w070","word":"银杏","lesson":"6","lessons":["6"],"isBlue":true,"targetChar":"杏","targetIndex":1,"targetPinyin":"xìng","distractors":["呆","困","李"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w071","word":"你挤我碰","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"挤","targetIndex":1,"targetPinyin":"jǐ","distractors":["济","齐","剂"],"tags":["hand-radical","idiom"],"curatedItemIds":[]},{"id":"w072","word":"争抢","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"抢","targetIndex":1,"targetPinyin":"qiǎng","distractors":["枪","仓","苍"],"tags":["hand-radical"],"curatedItemIds":[]},{"id":"w073","word":"勾住","lesson":"6","lessons":["6"],"isBlue":true,"targetChar":"勾","targetIndex":0,"targetPinyin":"gōu","distractors":["勺","钓","匀"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w074","word":"挖苦","lesson":"6","lessons":["6"],"isBlue":true,"targetChar":"挖","targetIndex":0,"targetPinyin":"wā","distractors":["坑","究","空"],"tags":["hand-radical"],"curatedItemIds":[]},{"id":"w075","word":"加油","lesson":"6","lessons":["6"],"isBlue":false,"targetChar":"油","targetIndex":1,"targetPinyin":"yóu","distractors":["由","邮","抽"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w076","word":"门板","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"板","targetIndex":1,"targetPinyin":"bǎn","distractors":["饭","反","返"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w077","word":"准备","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"准","targetIndex":0,"targetPinyin":"zhǔn","distractors":["谁","推","难"],"tags":[],"curatedItemIds":[]},{"id":"w078","word":"旁边","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"旁","targetIndex":0,"targetPinyin":"páng","distractors":["榜","膀","磅"],"tags":[],"curatedItemIds":[]},{"id":"w079","word":"暴风雨","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"暴","targetIndex":0,"targetPinyin":"bào","distractors":["爆","瀑","堡"],"tags":["weather"],"curatedItemIds":[]},{"id":"w080","word":"安心","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"安","targetIndex":0,"targetPinyin":"ān","distractors":["按","案","暗"],"tags":[],"curatedItemIds":[]},{"id":"w081","word":"低头","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"低","targetIndex":0,"targetPinyin":"dī","distractors":["底","抵","纸"],"tags":[],"curatedItemIds":[]},{"id":"w082","word":"吃力","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"力","targetIndex":1,"targetPinyin":"lì","distractors":["刀","办","为"],"tags":[],"curatedItemIds":[]},{"id":"w083","word":"再见","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"再","targetIndex":0,"targetPinyin":"zài","distractors":["在","载","栽"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w084","word":"母鸡","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"鸡","targetIndex":1,"targetPinyin":"jī","distractors":["戏","劝","汉"],"tags":[],"curatedItemIds":[]},{"id":"w085","word":"注意","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"注","targetIndex":0,"targetPinyin":"zhù","distractors":["住","柱","驻"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w086","word":"屋子","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"屋","targetIndex":0,"targetPinyin":"wū","distractors":["至","到","室"],"tags":[],"curatedItemIds":[]},{"id":"w087","word":"漂亮","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"漂","targetIndex":0,"targetPinyin":"piào","distractors":["飘","票","标"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w088","word":"意思","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"思","targetIndex":1,"targetPinyin":"si","distractors":["恩","田","细"],"tags":[],"curatedItemIds":[]},{"id":"w089","word":"因此","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"因","targetIndex":0,"targetPinyin":"yīn","distractors":["困","园","围"],"tags":[],"curatedItemIds":[]},{"id":"w090","word":"等待","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"待","targetIndex":1,"targetPinyin":"dài","distractors":["持","特","诗"],"tags":["foot-radical"],"curatedItemIds":[]},{"id":"w091","word":"好哦","lesson":"8","lessons":["8"],"isBlue":true,"targetChar":"哦","targetIndex":1,"targetPinyin":"o","distractors":["啊","吧","呢"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w092","word":"钻洞","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"钻","targetIndex":0,"targetPinyin":"zuān","distractors":["站","粘","占"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w093","word":"爬行","lesson":"8","lessons":["8"],"isBlue":false,"targetChar":"爬","targetIndex":0,"targetPinyin":"pá","distractors":["抓","瓜","叭"],"tags":[],"curatedItemIds":[]},{"id":"w094","word":"风吹日晒","lesson":"8","lessons":["8"],"isBlue":true,"targetChar":"晒","targetIndex":3,"targetPinyin":"shài","distractors":["洒","西","栖"],"tags":["idiom"],"curatedItemIds":[]},{"id":"w095","word":"恒心","lesson":"语文园地三","lessons":["语文园地三"],"isBlue":false,"targetChar":"恒","targetIndex":0,"targetPinyin":"héng","distractors":["根","痕","狠"],"tags":[],"curatedItemIds":[]},{"id":"w096","word":"神圣","lesson":"语文园地三","lessons":["语文园地三"],"isBlue":false,"targetChar":"神","targetIndex":0,"targetPinyin":"shén","distractors":["初","衫","袖"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w097","word":"萌发","lesson":"语文园地三","lessons":["语文园地三"],"isBlue":false,"targetChar":"萌","targetIndex":0,"targetPinyin":"méng","distractors":["明","朋","盟"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w098","word":"妥当","lesson":"语文园地三","lessons":["语文园地三"],"isBlue":false,"targetChar":"妥","targetIndex":0,"targetPinyin":"tuǒ","distractors":["安","稳","受"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w099","word":"车轴","lesson":"语文园地三","lessons":["语文园地三"],"isBlue":false,"targetChar":"轴","targetIndex":1,"targetPinyin":"zhóu","distractors":["由","油","抽"],"tags":[],"curatedItemIds":[]},{"id":"w100","word":"阁楼","lesson":"语文园地三","lessons":["语文园地三"],"isBlue":false,"targetChar":"阁","targetIndex":0,"targetPinyin":"gé","distractors":["各","格","胳"],"tags":[],"curatedItemIds":[]},{"id":"w101","word":"培植","lesson":"语文园地三","lessons":["语文园地三"],"isBlue":false,"targetChar":"植","targetIndex":1,"targetPinyin":"zhí","distractors":["值","直","置"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w102","word":"厘米","lesson":"语文园地三","lessons":["语文园地三"],"isBlue":false,"targetChar":"厘","targetIndex":0,"targetPinyin":"lí","distractors":["理","里","离"],"tags":[],"curatedItemIds":[]},{"id":"w103","word":"葫芦","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"芦","targetIndex":1,"targetPinyin":"lu","distractors":["户","炉","庐"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w104","word":"声明","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"明","targetIndex":1,"targetPinyin":"míng","distractors":["朋","鸣","盟"],"tags":["oracle-root"],"curatedItemIds":[]},{"id":"w105","word":"神仙","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"神","targetIndex":0,"targetPinyin":"shén","distractors":["补","衬","袖"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w106","word":"普通","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"普","targetIndex":0,"targetPinyin":"pǔ","distractors":["晋","谱","音"],"tags":[],"curatedItemIds":[]},{"id":"w107","word":"让步","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"步","targetIndex":1,"targetPinyin":"bù","distractors":["止","少","涉"],"tags":["oracle-root"],"curatedItemIds":[]},{"id":"w108","word":"条件","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"条","targetIndex":0,"targetPinyin":"tiáo","distractors":["各","冬","杀"],"tags":[],"curatedItemIds":[]},{"id":"w109","word":"指甲","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"甲","targetIndex":1,"targetPinyin":"jiǎ","distractors":["由","申","田"],"tags":[],"curatedItemIds":[]},{"id":"w110","word":"得到","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"得","targetIndex":0,"targetPinyin":"dé","distractors":["待","持","特"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w111","word":"衣服","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"衣","targetIndex":0,"targetPinyin":"yī","distractors":["依","神","视"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w112","word":"所以","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"以","targetIndex":1,"targetPinyin":"yǐ","distractors":["已","己","巳"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w113","word":"要是","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"要","targetIndex":0,"targetPinyin":"yào","distractors":["耍","西","票"],"tags":["micro-trap","polyphone"],"curatedItemIds":[]},{"id":"w114","word":"可怜","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"怜","targetIndex":1,"targetPinyin":"lián","distractors":["令","冷","玲"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w115","word":"最好","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"最","targetIndex":0,"targetPinyin":"zuì","distractors":["取","敢","聚"],"tags":[],"curatedItemIds":[]},{"id":"w116","word":"科学","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"科","targetIndex":0,"targetPinyin":"kē","distractors":["料","抖","斜"],"tags":[],"curatedItemIds":[]},{"id":"w117","word":"错误","lesson":"11","lessons":["11"],"isBlue":true,"targetChar":"错","targetIndex":0,"targetPinyin":"cuò","distractors":["惜","借","蜡"],"tags":[],"curatedItemIds":[]},{"id":"w118","word":"迷宫","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"迷","targetIndex":0,"targetPinyin":"mí","distractors":["谜","米","秘"],"tags":[],"curatedItemIds":[]},{"id":"w119","word":"肯定","lesson":"11","lessons":["11"],"isBlue":true,"targetChar":"肯","targetIndex":0,"targetPinyin":"kěn","distractors":["能","骨","育"],"tags":[],"curatedItemIds":[]},{"id":"w120","word":"冒险","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"冒","targetIndex":0,"targetPinyin":"mào","distractors":["帽","昌","晃"],"tags":[],"curatedItemIds":[]},{"id":"w121","word":"方式","lesson":"11","lessons":["11"],"isBlue":false,"targetChar":"式","targetIndex":1,"targetPinyin":"shì","distractors":["试","武","代"],"tags":[],"curatedItemIds":[]},{"id":"w122","word":"旅行","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"旅","targetIndex":0,"targetPinyin":"lǚ","distractors":["族","旋","旗"],"tags":[],"curatedItemIds":[]},{"id":"w123","word":"要好","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"要","targetIndex":0,"targetPinyin":"yào","distractors":["耍","西","票"],"tags":["micro-trap","polyphone"],"curatedItemIds":[]},{"id":"w124","word":"答应","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"答","targetIndex":0,"targetPinyin":"dā","distractors":["塔","搭","茶"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w125","word":"做梦","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"梦","targetIndex":1,"targetPinyin":"mèng","distractors":["林","禁","婪"],"tags":[],"curatedItemIds":[]},{"id":"w126","word":"来得及","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"及","targetIndex":2,"targetPinyin":"jí","distractors":["吸","级","极"],"tags":[],"curatedItemIds":[]},{"id":"w127","word":"救命","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"救","targetIndex":0,"targetPinyin":"jiù","distractors":["球","求","休"],"tags":[],"curatedItemIds":[]},{"id":"w128","word":"大吃一惊","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"惊","targetIndex":3,"targetPinyin":"jīng","distractors":["凉","景","掠"],"tags":["idiom"],"curatedItemIds":[]},{"id":"w129","word":"尾巴","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"尾","targetIndex":0,"targetPinyin":"wěi","distractors":["毛","屋","居"],"tags":[],"curatedItemIds":[]},{"id":"w130","word":"牙齿","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"齿","targetIndex":1,"targetPinyin":"chǐ","distractors":["龄","出","此"],"tags":[],"curatedItemIds":[]},{"id":"w131","word":"肚皮","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"皮","targetIndex":1,"targetPinyin":"pí","distractors":["坡","披","波"],"tags":["twin-sound"],"curatedItemIds":[]},{"id":"w132","word":"食物","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"物","targetIndex":1,"targetPinyin":"wù","distractors":["忽","勿","场"],"tags":[],"curatedItemIds":[]},{"id":"w133","word":"消化","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"消","targetIndex":0,"targetPinyin":"xiāo","distractors":["梢","稍","哨"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w134","word":"当然","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"然","targetIndex":1,"targetPinyin":"rán","distractors":["燃","狗","奖"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w135","word":"刚才","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"刚","targetIndex":0,"targetPinyin":"gāng","distractors":["钢","岗","纲"],"tags":[],"curatedItemIds":[]},{"id":"w136","word":"知觉","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"觉","targetIndex":1,"targetPinyin":"jué","distractors":["党","堂","常"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w137","word":"光亮","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"光","targetIndex":0,"targetPinyin":"guāng","distractors":["兴","晃","觉"],"tags":[],"curatedItemIds":[]},{"id":"w138","word":"另外","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"另","targetIndex":0,"targetPinyin":"lìng","distractors":["加","力","召"],"tags":[],"curatedItemIds":[]},{"id":"w139","word":"眼睛","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"睛","targetIndex":1,"targetPinyin":"jīng","distractors":["晴","情","清"],"tags":["eye-radical"],"curatedItemIds":[]},{"id":"w140","word":"卷曲","lesson":"12","lessons":["12"],"isBlue":true,"targetChar":"卷","targetIndex":0,"targetPinyin":"juǎn","distractors":["券","圈","胜"],"tags":["micro-trap","polyphone"],"curatedItemIds":["t6"]},{"id":"w141","word":"胃口","lesson":"12","lessons":["12"],"isBlue":true,"targetChar":"胃","targetIndex":0,"targetPinyin":"wèi","distractors":["肾","肤","胆"],"tags":["oracle-root"],"curatedItemIds":["m7"]},{"id":"w142","word":"尽管","lesson":"12","lessons":["12"],"isBlue":true,"targetChar":"管","targetIndex":1,"targetPinyin":"guǎn","distractors":["官","馆","棺"],"tags":["wood-grass","polyphone"],"curatedItemIds":["p11"]},{"id":"w143","word":"咬字","lesson":"12","lessons":["12"],"isBlue":false,"targetChar":"咬","targetIndex":0,"targetPinyin":"yǎo","distractors":["校","较","郊"],"tags":[],"curatedItemIds":[]},{"id":"w144","word":"申请","lesson":"语文园地四","lessons":["语文园地四"],"isBlue":false,"targetChar":"申","targetIndex":0,"targetPinyin":"shēn","distractors":["甲","由","电"],"tags":[],"curatedItemIds":[]},{"id":"w145","word":"介绍","lesson":"语文园地四","lessons":["语文园地四"],"isBlue":true,"targetChar":"介","targetIndex":0,"targetPinyin":"jiè","distractors":["界","价","阶"],"tags":[],"curatedItemIds":[]},{"id":"w146","word":"主旨","lesson":"语文园地四","lessons":["语文园地四"],"isBlue":false,"targetChar":"旨","targetIndex":1,"targetPinyin":"zhǐ","distractors":["指","脂","止"],"tags":[],"curatedItemIds":[]},{"id":"w147","word":"占领","lesson":"语文园地四","lessons":["语文园地四"],"isBlue":true,"targetChar":"领","targetIndex":1,"targetPinyin":"lǐng","distractors":["令","冷","怜"],"tags":["micro-trap"],"curatedItemIds":["p7"]},{"id":"w148","word":"乏力","lesson":"语文园地四","lessons":["语文园地四"],"isBlue":false,"targetChar":"乏","targetIndex":0,"targetPinyin":"fá","distractors":["之","芝","眨"],"tags":[],"curatedItemIds":[]},{"id":"w149","word":"宗旨","lesson":"语文园地四","lessons":["语文园地四"],"isBlue":false,"targetChar":"宗","targetIndex":0,"targetPinyin":"zōng","distractors":["棕","踪","综"],"tags":[],"curatedItemIds":[]},{"id":"w150","word":"母亲","lesson":"14","lessons":["14"],"isBlue":false,"targetChar":"亲","targetIndex":1,"targetPinyin":"qīn","distractors":["新","辛","砍"],"tags":[],"curatedItemIds":[]},{"id":"w151","word":"外祖父","lesson":"14","lessons":["14"],"isBlue":true,"targetChar":"祖","targetIndex":1,"targetPinyin":"zǔ","distractors":["组","姐","粗"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w152","word":"船夫","lesson":"14","lessons":["14"],"isBlue":false,"targetChar":"船","targetIndex":0,"targetPinyin":"chuán","distractors":["舟","般","航"],"tags":["oracle-root"],"curatedItemIds":[]},{"id":"w153","word":"羽毛","lesson":"14","lessons":["14"],"isBlue":false,"targetChar":"羽","targetIndex":0,"targetPinyin":"yǔ","distractors":["习","翠","扇"],"tags":["oracle-root"],"curatedItemIds":[]},{"id":"w154","word":"翠绿","lesson":"14","lessons":["14"],"isBlue":true,"targetChar":"翠","targetIndex":0,"targetPinyin":"cuì","distractors":["卒","醉","碎"],"tags":["micro-trap","oracle-root"],"curatedItemIds":[]},{"id":"w155","word":"静悄悄","lesson":"14","lessons":["14"],"isBlue":false,"targetChar":"悄","targetIndex":1,"targetPinyin":"qiāo","distractors":["消","哨","稍"],"tags":[],"curatedItemIds":[]},{"id":"w156","word":"翠鸟","lesson":"14","lessons":["14"],"isBlue":true,"targetChar":"翠","targetIndex":0,"targetPinyin":"cuì","distractors":["卒","醉","碎"],"tags":["micro-trap","oracle-root"],"curatedItemIds":[]},{"id":"w157","word":"捕鱼","lesson":"14","lessons":["14"],"isBlue":false,"targetChar":"捕","targetIndex":0,"targetPinyin":"bǔ","distractors":["铺","哺","补"],"tags":["hand-radical","fish-radical"],"curatedItemIds":[]},{"id":"w158","word":"搭船","lesson":"14","lessons":["14"],"isBlue":true,"targetChar":"搭","targetIndex":0,"targetPinyin":"dā","distractors":["答","塔","茶"],"tags":["hand-radical"],"curatedItemIds":[]},{"id":"w159","word":"披风","lesson":"14","lessons":["14"],"isBlue":true,"targetChar":"披","targetIndex":0,"targetPinyin":"pī","distractors":["坡","波","破"],"tags":["hand-radical","twin-sound"],"curatedItemIds":[]},{"id":"w160","word":"摇摆","lesson":"14","lessons":["14"],"isBlue":true,"targetChar":"摆","targetIndex":1,"targetPinyin":"bǎi","distractors":["罢","休","慢"],"tags":["hand-radical"],"curatedItemIds":[]},{"id":"w161","word":"停留","lesson":"14","lessons":["14"],"isBlue":true,"targetChar":"留","targetIndex":1,"targetPinyin":"liú","distractors":["流","刘","柳"],"tags":["oracle-root"],"curatedItemIds":[]},{"id":"w162","word":"蓝色","lesson":"14","lessons":["14"],"isBlue":true,"targetChar":"蓝","targetIndex":0,"targetPinyin":"lán","distractors":["篮","监","盐"],"tags":["wood-grass"],"curatedItemIds":["p10"]},{"id":"w163","word":"吞吞吐吐","lesson":"14","lessons":["14"],"isBlue":true,"targetChar":"吐","targetIndex":2,"targetPinyin":"tǔ","distractors":["杜","土","肚"],"tags":["idiom","polyphone"],"curatedItemIds":[]},{"id":"w164","word":"草地","lesson":"15","lessons":["15"],"isBlue":false,"targetChar":"草","targetIndex":0,"targetPinyin":"cǎo","distractors":["早","莫","苦"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w165","word":"蒲公英","lesson":"15","lessons":["15"],"isBlue":false,"targetChar":"蒲","targetIndex":0,"targetPinyin":"pú","distractors":["满","浦","捕"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w166","word":"盛开","lesson":"15","lessons":["15"],"isBlue":false,"targetChar":"盛","targetIndex":0,"targetPinyin":"shèng","distractors":["盆","盘","盖"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w167","word":"玩耍","lesson":"15","lessons":["15"],"isBlue":false,"targetChar":"耍","targetIndex":1,"targetPinyin":"shuǎ","distractors":["要","西","而"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w168","word":"一本正经","lesson":"15","lessons":["15"],"isBlue":false,"targetChar":"正","targetIndex":2,"targetPinyin":"zhèng","distractors":["止","歪","政"],"tags":["idiom","oracle-root"],"curatedItemIds":[]},{"id":"w169","word":"使劲","lesson":"15","lessons":["15"],"isBlue":false,"targetChar":"劲","targetIndex":1,"targetPinyin":"jìn","distractors":["经","颈","径"],"tags":[],"curatedItemIds":[]},{"id":"w170","word":"钓鱼","lesson":"15","lessons":["15"],"isBlue":false,"targetChar":"钓","targetIndex":0,"targetPinyin":"diào","distractors":["勾","匀","勺"],"tags":["micro-trap","fish-radical"],"curatedItemIds":["t7"]},{"id":"w171","word":"观察","lesson":"15","lessons":["15"],"isBlue":false,"targetChar":"观","targetIndex":0,"targetPinyin":"guān","distractors":["规","现","欢"],"tags":[],"curatedItemIds":[]},{"id":"w172","word":"合拢","lesson":"15","lessons":["15"],"isBlue":false,"targetChar":"拢","targetIndex":1,"targetPinyin":"lǒng","distractors":["龙","聋","笼"],"tags":["hand-radical","polyphone"],"curatedItemIds":[]},{"id":"w173","word":"张开","lesson":"15","lessons":["15"],"isBlue":false,"targetChar":"张","targetIndex":0,"targetPinyin":"zhāng","distractors":["长","帐","账"],"tags":[],"curatedItemIds":[]},{"id":"w174","word":"喜爱","lesson":"15","lessons":["15"],"isBlue":false,"targetChar":"爱","targetIndex":1,"targetPinyin":"ài","distractors":["受","妥","友"],"tags":[],"curatedItemIds":[]},{"id":"w175","word":"脸色","lesson":"15","lessons":["15"],"isBlue":true,"targetChar":"脸","targetIndex":0,"targetPinyin":"liǎn","distractors":["险","检","捡"],"tags":[],"curatedItemIds":[]},{"id":"w176","word":"哈欠","lesson":"15","lessons":["15"],"isBlue":true,"targetChar":"欠","targetIndex":1,"targetPinyin":"qiàn","distractors":["吹","次","欢"],"tags":[],"curatedItemIds":[]},{"id":"w177","word":"朝向","lesson":"15","lessons":["15"],"isBlue":true,"targetChar":"朝","targetIndex":0,"targetPinyin":"cháo","distractors":["潮","嘲","庙"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w178","word":"风景","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"景","targetIndex":1,"targetPinyin":"jǐng","distractors":["影","京","惊"],"tags":[],"curatedItemIds":[]},{"id":"w179","word":"优美","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"优","targetIndex":0,"targetPinyin":"yōu","distractors":["忧","犹","扰"],"tags":[],"curatedItemIds":[]},{"id":"w180","word":"物产","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"产","targetIndex":1,"targetPinyin":"chǎn","distractors":["严","彦","颜"],"tags":[],"curatedItemIds":[]},{"id":"w181","word":"交错","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"错","targetIndex":1,"targetPinyin":"cuò","distractors":["惜","借","蜡"],"tags":[],"curatedItemIds":[]},{"id":"w182","word":"岩石","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"岩","targetIndex":0,"targetPinyin":"yán","distractors":["炭","岸","山"],"tags":[],"curatedItemIds":[]},{"id":"w183","word":"鹿角","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"鹿","targetIndex":0,"targetPinyin":"lù","distractors":["磨","庆","广"],"tags":[],"curatedItemIds":[]},{"id":"w184","word":"成群结队","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"结","targetIndex":2,"targetPinyin":"jié","distractors":["洁","节","拮"],"tags":["idiom"],"curatedItemIds":[]},{"id":"w185","word":"布满","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"满","targetIndex":1,"targetPinyin":"mǎn","distractors":["瞒","蒲","闷"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w186","word":"条纹","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"纹","targetIndex":1,"targetPinyin":"wén","distractors":["文","蚊","雯"],"tags":[],"curatedItemIds":[]},{"id":"w187","word":"周身","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"周","targetIndex":0,"targetPinyin":"zhōu","distractors":["同","用","网"],"tags":[],"curatedItemIds":[]},{"id":"w188","word":"皮球","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"球","targetIndex":1,"targetPinyin":"qiú","distractors":["救","求","休"],"tags":[],"curatedItemIds":[]},{"id":"w189","word":"茂密","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"密","targetIndex":1,"targetPinyin":"mì","distractors":["蜜","秘","必"],"tags":["micro-trap"],"curatedItemIds":["t8"]},{"id":"w190","word":"肥料","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"料","targetIndex":1,"targetPinyin":"liào","distractors":["科","抖","斜"],"tags":[],"curatedItemIds":[]},{"id":"w191","word":"祖国","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"祖","targetIndex":0,"targetPinyin":"zǔ","distractors":["组","姐","粗"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w192","word":"事业","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"业","targetIndex":1,"targetPinyin":"yè","distractors":["亚","恶","显"],"tags":[],"curatedItemIds":[]},{"id":"w193","word":"发展","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"展","targetIndex":1,"targetPinyin":"zhǎn","distractors":["屋","层","届"],"tags":[],"curatedItemIds":[]},{"id":"w194","word":"平淡","lesson":"16","lessons":["16"],"isBlue":true,"targetChar":"淡","targetIndex":1,"targetPinyin":"dàn","distractors":["炎","谈","痰"],"tags":["water-radical","twin-sound"],"curatedItemIds":["m6"]},{"id":"w195","word":"深浅","lesson":"16","lessons":["16"],"isBlue":true,"targetChar":"浅","targetIndex":1,"targetPinyin":"qiǎn","distractors":["钱","线","贱"],"tags":["water-radical","micro-trap"],"curatedItemIds":["t2"]},{"id":"w196","word":"海底","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"底","targetIndex":1,"targetPinyin":"dǐ","distractors":["低","纸","抵"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w197","word":"划船","lesson":"16","lessons":["16"],"isBlue":true,"targetChar":"划","targetIndex":0,"targetPinyin":"huá","distractors":["伐","线","找"],"tags":["micro-trap","polyphone"],"curatedItemIds":[]},{"id":"w198","word":"深厚","lesson":"16","lessons":["16"],"isBlue":false,"targetChar":"厚","targetIndex":1,"targetPinyin":"hòu","distractors":["原","愿","历"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w199","word":"海滨","lesson":"17","lessons":["17"],"isBlue":false,"targetChar":"滨","targetIndex":1,"targetPinyin":"bīn","distractors":["宾","槟","缤"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w200","word":"街道","lesson":"17","lessons":["17"],"isBlue":false,"targetChar":"街","targetIndex":0,"targetPinyin":"jiē","distractors":["衔","行","卫"],"tags":[],"curatedItemIds":[]},{"id":"w201","word":"交界","lesson":"17","lessons":["17"],"isBlue":false,"targetChar":"界","targetIndex":1,"targetPinyin":"jiè","distractors":["介","价","阶"],"tags":[],"curatedItemIds":[]},{"id":"w202","word":"水平线","lesson":"17","lessons":["17"],"isBlue":true,"targetChar":"线","targetIndex":2,"targetPinyin":"xiàn","distractors":["浅","钱","贱"],"tags":["micro-trap"],"curatedItemIds":["t1"]},{"id":"w203","word":"机帆船","lesson":"17","lessons":["17"],"isBlue":false,"targetChar":"帆","targetIndex":1,"targetPinyin":"fān","distractors":["凡","烦","繁"],"tags":[],"curatedItemIds":[]},{"id":"w204","word":"来来往往","lesson":"17","lessons":["17"],"isBlue":false,"targetChar":"往","targetIndex":2,"targetPinyin":"wǎng","distractors":["住","狂","旺"],"tags":["idiom","foot-radical"],"curatedItemIds":[]},{"id":"w205","word":"朝阳","lesson":"17","lessons":["17"],"isBlue":false,"targetChar":"朝","targetIndex":0,"targetPinyin":"zhāo","distractors":["潮","嘲","庙"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w206","word":"渔民","lesson":"17","lessons":["17"],"isBlue":false,"targetChar":"渔","targetIndex":0,"targetPinyin":"yú","distractors":["鱼","鲁","鳄"],"tags":["water-radical","fish-radical"],"curatedItemIds":[]},{"id":"w207","word":"贝壳","lesson":"17","lessons":["17"],"isBlue":false,"targetChar":"壳","targetIndex":1,"targetPinyin":"ké","distractors":["亮","秃","壶"],"tags":[],"curatedItemIds":[]},{"id":"w208","word":"理睬","lesson":"17","lessons":["17"],"isBlue":false,"targetChar":"睬","targetIndex":1,"targetPinyin":"cǎi","distractors":["踩","采","彩"],"tags":["eye-radical","twin-sound"],"curatedItemIds":[]},{"id":"w209","word":"汽笛","lesson":"17","lessons":["17"],"isBlue":false,"targetChar":"汽","targetIndex":0,"targetPinyin":"qì","distractors":["气","吃","乞"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w210","word":"出海","lesson":"17","lessons":["17"],"isBlue":false,"targetChar":"海","targetIndex":1,"targetPinyin":"hǎi","distractors":["每","悔","梅"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w211","word":"银光闪闪","lesson":"17","lessons":["17"],"isBlue":false,"targetChar":"银","targetIndex":0,"targetPinyin":"yín","distractors":["很","跟","狠"],"tags":["idiom"],"curatedItemIds":[]},{"id":"w212","word":"散发","lesson":"17","lessons":["17"],"isBlue":false,"targetChar":"散","targetIndex":0,"targetPinyin":"sàn","distractors":["撒","撤","澈"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w213","word":"打扫","lesson":"17","lessons":["17"],"isBlue":false,"targetChar":"扫","targetIndex":1,"targetPinyin":"sǎo","distractors":["妇","归","雪"],"tags":["hand-radical"],"curatedItemIds":[]},{"id":"w214","word":"干净","lesson":"17","lessons":["17"],"isBlue":false,"targetChar":"净","targetIndex":1,"targetPinyin":"jìng","distractors":["静","挣","争"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w215","word":"棕树","lesson":"17","lessons":["17"],"isBlue":true,"targetChar":"棕","targetIndex":0,"targetPinyin":"zōng","distractors":["宗","踪","综"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w216","word":"灰色","lesson":"17","lessons":["17"],"isBlue":true,"targetChar":"灰","targetIndex":0,"targetPinyin":"huī","distractors":["恢","火","灭"],"tags":[],"curatedItemIds":[]},{"id":"w217","word":"跟从","lesson":"17","lessons":["17"],"isBlue":true,"targetChar":"跟","targetIndex":0,"targetPinyin":"gēn","distractors":["很","银","狠"],"tags":["foot-radical"],"curatedItemIds":[]},{"id":"w218","word":"透明","lesson":"17","lessons":["17"],"isBlue":true,"targetChar":"透","targetIndex":0,"targetPinyin":"tòu","distractors":["诱","锈","秀"],"tags":[],"curatedItemIds":[]},{"id":"w219","word":"除夕","lesson":"17","lessons":["17"],"isBlue":true,"targetChar":"夕","targetIndex":1,"targetPinyin":"xī","distractors":["歹","外","多"],"tags":[],"curatedItemIds":[]},{"id":"w220","word":"踩踏","lesson":"17","lessons":["17"],"isBlue":true,"targetChar":"踩","targetIndex":0,"targetPinyin":"cǎi","distractors":["睬","采","彩"],"tags":["foot-radical","twin-sound"],"curatedItemIds":["p1"]},{"id":"w221","word":"东北","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"北","targetIndex":1,"targetPinyin":"běi","distractors":["比","化","背"],"tags":[],"curatedItemIds":[]},{"id":"w222","word":"密密层层","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"密","targetIndex":0,"targetPinyin":"mì","distractors":["蜜","秘","必"],"tags":["micro-trap","idiom"],"curatedItemIds":[]},{"id":"w223","word":"严严实实","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"实","targetIndex":2,"targetPinyin":"shí","distractors":["买","头","奖"],"tags":["idiom"],"curatedItemIds":[]},{"id":"w224","word":"视线","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"视","targetIndex":0,"targetPinyin":"shì","distractors":["被","袖","初"],"tags":["eye-radical","micro-trap"],"curatedItemIds":["t5"]},{"id":"w225","word":"山谷","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"谷","targetIndex":1,"targetPinyin":"gǔ","distractors":["欲","俗","容"],"tags":[],"curatedItemIds":[]},{"id":"w226","word":"起来","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"起","targetIndex":0,"targetPinyin":"qǐ","distractors":["赶","超","赵"],"tags":[],"curatedItemIds":[]},{"id":"w227","word":"照射","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"射","targetIndex":1,"targetPinyin":"shè","distractors":["谢","躲","躺"],"tags":[],"curatedItemIds":[]},{"id":"w228","word":"各种各样","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"各","targetIndex":2,"targetPinyin":"gè","distractors":["备","条","名"],"tags":["idiom"],"curatedItemIds":[]},{"id":"w229","word":"花坛","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"坛","targetIndex":1,"targetPinyin":"tán","distractors":["云","运","元"],"tags":["soil"],"curatedItemIds":[]},{"id":"w230","word":"显得","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"显","targetIndex":0,"targetPinyin":"xiǎn","distractors":["湿","业","亚"],"tags":[],"curatedItemIds":[]},{"id":"w231","word":"苍翠","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"翠","targetIndex":1,"targetPinyin":"cuì","distractors":["卒","醉","碎"],"tags":["micro-trap","wood-grass"],"curatedItemIds":[]},{"id":"w232","word":"药材","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"材","targetIndex":1,"targetPinyin":"cái","distractors":["才","财","闭"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w233","word":"捕捉","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"捉","targetIndex":1,"targetPinyin":"zhuō","distractors":["足","促","走"],"tags":["hand-radical"],"curatedItemIds":[]},{"id":"w234","word":"野兔","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"兔","targetIndex":1,"targetPinyin":"tù","distractors":["免","晚","挽"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w235","word":"景色","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"景","targetIndex":0,"targetPinyin":"jǐng","distractors":["影","京","惊"],"tags":[],"curatedItemIds":[]},{"id":"w236","word":"宝库","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"库","targetIndex":1,"targetPinyin":"kù","distractors":["裤","床","广"],"tags":[],"curatedItemIds":[]},{"id":"w237","word":"抽打","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"抽","targetIndex":0,"targetPinyin":"chōu","distractors":["油","由","邮"],"tags":["hand-radical"],"curatedItemIds":[]},{"id":"w238","word":"封闭","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"闭","targetIndex":1,"targetPinyin":"bì","distractors":["闲","闷","闪"],"tags":[],"curatedItemIds":[]},{"id":"w239","word":"阻挡","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"挡","targetIndex":1,"targetPinyin":"dǎng","distractors":["当","党","堂"],"tags":["hand-radical"],"curatedItemIds":[]},{"id":"w240","word":"松软","lesson":"18","lessons":["18"],"isBlue":true,"targetChar":"软","targetIndex":1,"targetPinyin":"ruǎn","distractors":["砍","欢","吹"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w241","word":"刮风","lesson":"18","lessons":["18"],"isBlue":false,"targetChar":"刮","targetIndex":0,"targetPinyin":"guā","distractors":["乱","敌","舌"],"tags":[],"curatedItemIds":[]},{"id":"w242","word":"返回","lesson":"20","lessons":["20"],"isBlue":true,"targetChar":"返","targetIndex":0,"targetPinyin":"fǎn","distractors":["反","饭","板"],"tags":[],"curatedItemIds":[]},{"id":"w243","word":"看望","lesson":"20","lessons":["20"],"isBlue":true,"targetChar":"望","targetIndex":1,"targetPinyin":"wàng","distractors":["忘","忙","亡"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w244","word":"中断","lesson":"20","lessons":["20"],"isBlue":true,"targetChar":"断","targetIndex":1,"targetPinyin":"duàn","distractors":["继","联","级"],"tags":[],"curatedItemIds":[]},{"id":"w245","word":"清楚","lesson":"20","lessons":["20"],"isBlue":true,"targetChar":"楚","targetIndex":1,"targetPinyin":"chǔ","distractors":["蛋","林","梦"],"tags":[],"curatedItemIds":[]},{"id":"w246","word":"至于","lesson":"20","lessons":["20"],"isBlue":true,"targetChar":"至","targetIndex":0,"targetPinyin":"zhì","distractors":["屋","到","室"],"tags":[],"curatedItemIds":[]},{"id":"w247","word":"海岸","lesson":"20","lessons":["20"],"isBlue":true,"targetChar":"岸","targetIndex":1,"targetPinyin":"àn","distractors":["岩","炭","崖"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w248","word":"孤单","lesson":"20","lessons":["20"],"isBlue":true,"targetChar":"孤","targetIndex":0,"targetPinyin":"gū","distractors":["狐","抓","弧"],"tags":["micro-trap"],"curatedItemIds":["t9"]},{"id":"w249","word":"饮料","lesson":"20","lessons":["20"],"isBlue":true,"targetChar":"饮","targetIndex":0,"targetPinyin":"yǐn","distractors":["吹","软","欢"],"tags":[],"curatedItemIds":[]},{"id":"w250","word":"亦然","lesson":"20","lessons":["20"],"isBlue":true,"targetChar":"亦","targetIndex":0,"targetPinyin":"yì","distractors":["赤","变","弯"],"tags":[],"curatedItemIds":[]},{"id":"w251","word":"欲望","lesson":"20","lessons":["20"],"isBlue":true,"targetChar":"欲","targetIndex":0,"targetPinyin":"yù","distractors":["浴","谷","容"],"tags":[],"curatedItemIds":[]},{"id":"w252","word":"涂抹","lesson":"20","lessons":["20"],"isBlue":true,"targetChar":"抹","targetIndex":1,"targetPinyin":"mǒ","distractors":["未","末","味"],"tags":["hand-radical","micro-trap"],"curatedItemIds":[]},{"id":"w253","word":"适宜","lesson":"20","lessons":["20"],"isBlue":true,"targetChar":"宜","targetIndex":1,"targetPinyin":"yí","distractors":["直","且","具"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w254","word":"大自然","lesson":"21","lessons":["21"],"isBlue":false,"targetChar":"然","targetIndex":2,"targetPinyin":"rán","distractors":["燃","狗","奖"],"tags":[],"curatedItemIds":[]},{"id":"w255","word":"美妙","lesson":"21","lessons":["21"],"isBlue":false,"targetChar":"妙","targetIndex":1,"targetPinyin":"miào","distractors":["沙","吵","抄"],"tags":[],"curatedItemIds":[]},{"id":"w256","word":"音乐家","lesson":"21","lessons":["21"],"isBlue":false,"targetChar":"乐","targetIndex":1,"targetPinyin":"yuè","distractors":["东","牙","药"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w257","word":"手风琴","lesson":"21","lessons":["21"],"isBlue":false,"targetChar":"琴","targetIndex":2,"targetPinyin":"qín","distractors":["瑟","令","今"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w258","word":"歌手","lesson":"21","lessons":["21"],"isBlue":false,"targetChar":"歌","targetIndex":0,"targetPinyin":"gē","distractors":["哥","可","河"],"tags":[],"curatedItemIds":[]},{"id":"w259","word":"感受","lesson":"21","lessons":["21"],"isBlue":false,"targetChar":"受","targetIndex":1,"targetPinyin":"shòu","distractors":["爱","妥","彩"],"tags":[],"curatedItemIds":[]},{"id":"w260","word":"温柔","lesson":"21","lessons":["21"],"isBlue":false,"targetChar":"柔","targetIndex":1,"targetPinyin":"róu","distractors":["矛","雾","木"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w261","word":"合奏","lesson":"21","lessons":["21"],"isBlue":false,"targetChar":"奏","targetIndex":1,"targetPinyin":"zòu","distractors":["春","凑","秦"],"tags":[],"curatedItemIds":[]},{"id":"w262","word":"充满","lesson":"21","lessons":["21"],"isBlue":false,"targetChar":"满","targetIndex":1,"targetPinyin":"mǎn","distractors":["瞒","蒲","闷"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w263","word":"威力","lesson":"21","lessons":["21"],"isBlue":false,"targetChar":"威","targetIndex":0,"targetPinyin":"wēi","distractors":["戚","成","武"],"tags":[],"curatedItemIds":[]},{"id":"w264","word":"乐器","lesson":"21","lessons":["21"],"isBlue":false,"targetChar":"乐","targetIndex":0,"targetPinyin":"yuè","distractors":["东","牙","药"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w265","word":"屋顶","lesson":"21","lessons":["21"],"isBlue":false,"targetChar":"顶","targetIndex":1,"targetPinyin":"dǐng","distractors":["领","预","须"],"tags":[],"curatedItemIds":[]},{"id":"w266","word":"河流","lesson":"21","lessons":["21"],"isBlue":false,"targetChar":"流","targetIndex":1,"targetPinyin":"liú","distractors":["留","刘","柳"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w267","word":"轻快","lesson":"21","lessons":["21"],"isBlue":false,"targetChar":"轻","targetIndex":0,"targetPinyin":"qīng","distractors":["经","径","颈"],"tags":[],"curatedItemIds":[]},{"id":"w268","word":"合唱","lesson":"21","lessons":["21"],"isBlue":false,"targetChar":"唱","targetIndex":1,"targetPinyin":"chàng","distractors":["昌","喝","倡"],"tags":[],"curatedItemIds":[]},{"id":"w269","word":"水塘","lesson":"21","lessons":["21"],"isBlue":false,"targetChar":"塘","targetIndex":1,"targetPinyin":"táng","distractors":["糖","唐","康"],"tags":["soil","water-radical"],"curatedItemIds":[]},{"id":"w270","word":"汇合","lesson":"21","lessons":["21"],"isBlue":true,"targetChar":"汇","targetIndex":0,"targetPinyin":"huì","distractors":["江","池","沉"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w271","word":"鸟鸣","lesson":"21","lessons":["21"],"isBlue":true,"targetChar":"鸣","targetIndex":1,"targetPinyin":"míng","distractors":["鸭","鸡","鹅"],"tags":["oracle-root"],"curatedItemIds":["m1"]},{"id":"w272","word":"昆虫","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"昆","targetIndex":0,"targetPinyin":"kūn","distractors":["晃","昌","昂"],"tags":[],"curatedItemIds":[]},{"id":"w273","word":"万物","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"物","targetIndex":1,"targetPinyin":"wù","distractors":["忽","勿","场"],"tags":[],"curatedItemIds":[]},{"id":"w274","word":"沉思","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"沉","targetIndex":0,"targetPinyin":"chén","distractors":["枕","泛","汽"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w275","word":"搬家","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"搬","targetIndex":0,"targetPinyin":"bān","distractors":["般","盘","船"],"tags":["hand-radical"],"curatedItemIds":[]},{"id":"w276","word":"井然有序","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"序","targetIndex":3,"targetPinyin":"xù","distractors":["预","叙","抒"],"tags":["idiom"],"curatedItemIds":[]},{"id":"w277","word":"精神","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"神","targetIndex":1,"targetPinyin":"shén","distractors":["被","初","衫"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w278","word":"植物","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"植","targetIndex":0,"targetPinyin":"zhí","distractors":["值","直","置"],"tags":["wood-grass"],"curatedItemIds":[]},{"id":"w279","word":"千姿百态","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"姿","targetIndex":1,"targetPinyin":"zī","distractors":["资","次","咨"],"tags":["idiom"],"curatedItemIds":[]},{"id":"w280","word":"鲜美","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"鲜","targetIndex":0,"targetPinyin":"xiān","distractors":["样","洋","详"],"tags":["fish-radical","polyphone"],"curatedItemIds":[]},{"id":"w281","word":"池塘","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"塘","targetIndex":1,"targetPinyin":"táng","distractors":["糖","唐","康"],"tags":["soil","water-radical"],"curatedItemIds":[]},{"id":"w282","word":"秋高气爽","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"爽","targetIndex":3,"targetPinyin":"shuǎng","distractors":["霜","双","丧"],"tags":["idiom"],"curatedItemIds":[]},{"id":"w283","word":"倒映","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"映","targetIndex":1,"targetPinyin":"yìng","distractors":["央","盎","英"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w284","word":"游玩","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"游","targetIndex":0,"targetPinyin":"yóu","distractors":["放","防","房"],"tags":[],"curatedItemIds":[]},{"id":"w285","word":"画册","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"册","targetIndex":1,"targetPinyin":"cè","distractors":["删","栅","珊"],"tags":[],"curatedItemIds":[]},{"id":"w286","word":"无穷","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"穷","targetIndex":1,"targetPinyin":"qióng","distractors":["空","究","穿"],"tags":[],"curatedItemIds":[]},{"id":"w287","word":"奥秘","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"秘","targetIndex":1,"targetPinyin":"mì","distractors":["密","蜜","必"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w288","word":"无尽","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"尽","targetIndex":1,"targetPinyin":"jìn","distractors":["尺","层","冬"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w289","word":"鱼虾","lesson":"22","lessons":["22"],"isBlue":true,"targetChar":"虾","targetIndex":1,"targetPinyin":"xiā","distractors":["下","吓","贺"],"tags":["fish-radical"],"curatedItemIds":[]},{"id":"w290","word":"不仅","lesson":"22","lessons":["22"],"isBlue":true,"targetChar":"仅","targetIndex":1,"targetPinyin":"jǐn","distractors":["汉","欢","吹"],"tags":[],"curatedItemIds":[]},{"id":"w291","word":"光荣","lesson":"22","lessons":["22"],"isBlue":true,"targetChar":"荣","targetIndex":1,"targetPinyin":"róng","distractors":["劳","荧","萤"],"tags":[],"curatedItemIds":[]},{"id":"w292","word":"干枯","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"枯","targetIndex":1,"targetPinyin":"kū","distractors":["古","故","姑"],"tags":["wood-grass","polyphone"],"curatedItemIds":[]},{"id":"w293","word":"刺激","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"激","targetIndex":1,"targetPinyin":"jī","distractors":["微","徽","缴"],"tags":[],"curatedItemIds":[]},{"id":"w294","word":"香梨","lesson":"22","lessons":["22"],"isBlue":false,"targetChar":"梨","targetIndex":1,"targetPinyin":"lí","distractors":["利","俐","莉"],"tags":["wood-grass"],"curatedItemIds":["p13"]},{"id":"w295","word":"田螺","lesson":"语文园地七","lessons":["语文园地七"],"isBlue":false,"targetChar":"螺","targetIndex":1,"targetPinyin":"luó","distractors":["累","罗","锣"],"tags":[],"curatedItemIds":[]},{"id":"w296","word":"螃蟹","lesson":"语文园地七","lessons":["语文园地七"],"isBlue":false,"targetChar":"蟹","targetIndex":1,"targetPinyin":"xiè","distractors":["解","触","角"],"tags":[],"curatedItemIds":[]},{"id":"w297","word":"鲤鱼","lesson":"语文园地七","lessons":["语文园地七"],"isBlue":true,"targetChar":"鲤","targetIndex":0,"targetPinyin":"lǐ","distractors":["理","里","离"],"tags":["fish-radical"],"curatedItemIds":["p2"]},{"id":"w298","word":"鲫鱼","lesson":"语文园地七","lessons":["语文园地七"],"isBlue":true,"targetChar":"鲫","targetIndex":0,"targetPinyin":"jì","distractors":["即","既","节"],"tags":["fish-radical"],"curatedItemIds":[]},{"id":"w299","word":"鲨鱼","lesson":"语文园地七","lessons":["语文园地七"],"isBlue":true,"targetChar":"鲨","targetIndex":0,"targetPinyin":"shā","distractors":["沙","抄","吵"],"tags":["fish-radical"],"curatedItemIds":["p12","m4"]},{"id":"w300","word":"司令","lesson":"23","lessons":["23"],"isBlue":true,"targetChar":"令","targetIndex":1,"targetPinyin":"lìng","distractors":["今","冷","怜"],"tags":["micro-trap"],"curatedItemIds":["t4"]},{"id":"w301","word":"登山","lesson":"23","lessons":["23"],"isBlue":true,"targetChar":"登","targetIndex":0,"targetPinyin":"dēng","distractors":["橙","澄","瞪"],"tags":[],"curatedItemIds":[]},{"id":"w302","word":"跌倒","lesson":"23","lessons":["23"],"isBlue":true,"targetChar":"跌","targetIndex":0,"targetPinyin":"diē","distractors":["失","铁","秩"],"tags":["foot-radical"],"curatedItemIds":[]},{"id":"w303","word":"皆大欢喜","lesson":"23","lessons":["23"],"isBlue":true,"targetChar":"皆","targetIndex":0,"targetPinyin":"jiē","distractors":["比","谐","楷"],"tags":["idiom"],"curatedItemIds":[]},{"id":"w304","word":"放弃","lesson":"23","lessons":["23"],"isBlue":true,"targetChar":"放","targetIndex":0,"targetPinyin":"fàng","distractors":["防","坊","访"],"tags":["hand-radical"],"curatedItemIds":["p8"]},{"id":"w305","word":"坚持","lesson":"23","lessons":["23"],"isBlue":false,"targetChar":"持","targetIndex":1,"targetPinyin":"chí","distractors":["特","待","诗"],"tags":["hand-radical"],"curatedItemIds":[]},{"id":"w306","word":"击打","lesson":"23","lessons":["23"],"isBlue":true,"targetChar":"击","targetIndex":0,"targetPinyin":"jī","distractors":["出","山","由"],"tags":["hand-radical"],"curatedItemIds":[]},{"id":"w307","word":"生物","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"物","targetIndex":1,"targetPinyin":"wù","distractors":["忽","勿","场"],"tags":[],"curatedItemIds":[]},{"id":"w308","word":"从事","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"从","targetIndex":0,"targetPinyin":"cóng","distractors":["丛","众","纵"],"tags":[],"curatedItemIds":[]},{"id":"w309","word":"成就","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"就","targetIndex":1,"targetPinyin":"jiù","distractors":["京","凉","惊"],"tags":[],"curatedItemIds":[]},{"id":"w310","word":"学期","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"期","targetIndex":1,"targetPinyin":"qī","distractors":["其","旗","欺"],"tags":[],"curatedItemIds":[]},{"id":"w311","word":"考试","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"试","targetIndex":1,"targetPinyin":"shì","distractors":["式","武","代"],"tags":[],"curatedItemIds":[]},{"id":"w312","word":"平均","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"均","targetIndex":1,"targetPinyin":"jūn","distractors":["匀","钧","韵"],"tags":["soil"],"curatedItemIds":[]},{"id":"w313","word":"再三","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"再","targetIndex":0,"targetPinyin":"zài","distractors":["在","载","栽"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w314","word":"同意","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"同","targetIndex":0,"targetPinyin":"tóng","distractors":["司","周","问"],"tags":[],"curatedItemIds":[]},{"id":"w315","word":"难得","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"难","targetIndex":0,"targetPinyin":"nán","distractors":["谁","推","准"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w316","word":"值班","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"值","targetIndex":0,"targetPinyin":"zhí","distractors":["植","直","置"],"tags":[],"curatedItemIds":[]},{"id":"w317","word":"努力","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"努","targetIndex":0,"targetPinyin":"nǔ","distractors":["怒","奴","恕"],"tags":[],"curatedItemIds":[]},{"id":"w318","word":"满分","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"满","targetIndex":0,"targetPinyin":"mǎn","distractors":["瞒","蒲","闷"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w319","word":"国家","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"国","targetIndex":0,"targetPinyin":"guó","distractors":["困","园","围"],"tags":[],"curatedItemIds":[]},{"id":"w320","word":"地位","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"位","targetIndex":1,"targetPinyin":"wèi","distractors":["拉","立","泣"],"tags":[],"curatedItemIds":[]},{"id":"w321","word":"环节","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"环","targetIndex":0,"targetPinyin":"huán","distractors":["坏","还","杯"],"tags":[],"curatedItemIds":[]},{"id":"w322","word":"难度","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"度","targetIndex":1,"targetPinyin":"dù","distractors":["席","庆","广"],"tags":[],"curatedItemIds":[]},{"id":"w323","word":"刻苦","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"刻","targetIndex":0,"targetPinyin":"kè","distractors":["该","孩","咳"],"tags":[],"curatedItemIds":[]},{"id":"w324","word":"兴奋","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"兴","targetIndex":0,"targetPinyin":"xīng","distractors":["光","举","兵"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w325","word":"念书","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"念","targetIndex":0,"targetPinyin":"niàn","distractors":["令","今","冷"],"tags":["micro-trap"],"curatedItemIds":[]},{"id":"w326","word":"差不多","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"差","targetIndex":0,"targetPinyin":"chà","distractors":["着","羞","样"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w327","word":"退步","lesson":"24","lessons":["24"],"isBlue":true,"targetChar":"退","targetIndex":0,"targetPinyin":"tuì","distractors":["腿","眼","狠"],"tags":["oracle-root"],"curatedItemIds":[]},{"id":"w328","word":"名单","lesson":"24","lessons":["24"],"isBlue":false,"targetChar":"单","targetIndex":1,"targetPinyin":"dān","distractors":["甲","兽","早"],"tags":[],"curatedItemIds":[]},{"id":"w329","word":"手术台","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"术","targetIndex":1,"targetPinyin":"shù","distractors":["木","休","体"],"tags":[],"curatedItemIds":[]},{"id":"w330","word":"阵地","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"阵","targetIndex":0,"targetPinyin":"zhèn","distractors":["陈","陆","险"],"tags":[],"curatedItemIds":[]},{"id":"w331","word":"战斗","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"战","targetIndex":0,"targetPinyin":"zhàn","distractors":["站","粘","占"],"tags":["micro-trap","twin-sound"],"curatedItemIds":["p6"]},{"id":"w332","word":"打响","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"响","targetIndex":1,"targetPinyin":"xiǎng","distractors":["向","乡","享"],"tags":[],"curatedItemIds":[]},{"id":"w333","word":"当头一棒","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"棒","targetIndex":3,"targetPinyin":"bàng","distractors":["捧","奉","拌"],"tags":["idiom","wood-grass"],"curatedItemIds":[]},{"id":"w334","word":"消灭","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"灭","targetIndex":1,"targetPinyin":"miè","distractors":["火","灰","灵"],"tags":["water-radical"],"curatedItemIds":[]},{"id":"w335","word":"伤员","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"伤","targetIndex":0,"targetPinyin":"shāng","distractors":["扬","汤","场"],"tags":[],"curatedItemIds":[]},{"id":"w336","word":"陆续","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"续","targetIndex":1,"targetPinyin":"xù","distractors":["读","卖","实"],"tags":[],"curatedItemIds":[]},{"id":"w337","word":"血丝","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"血","targetIndex":0,"targetPinyin":"xuè","distractors":["皿","盘","益"],"tags":["oracle-root","polyphone"],"curatedItemIds":[]},{"id":"w338","word":"匆匆","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"匆","targetIndex":0,"targetPinyin":"cōng","distractors":["勿","忽","匀"],"tags":[],"curatedItemIds":[]},{"id":"w339","word":"医生","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"医","targetIndex":0,"targetPinyin":"yī","distractors":["匠","巨","匹"],"tags":[],"curatedItemIds":[]},{"id":"w340","word":"转告","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"转","targetIndex":0,"targetPinyin":"zhuǎn","distractors":["传","砖","专"],"tags":["polyphone"],"curatedItemIds":[]},{"id":"w341","word":"赶忙","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"赶","targetIndex":0,"targetPinyin":"gǎn","distractors":["起","超","赵"],"tags":[],"curatedItemIds":[]},{"id":"w342","word":"迅速","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"速","targetIndex":1,"targetPinyin":"sù","distractors":["束","赖","整"],"tags":[],"curatedItemIds":[]},{"id":"w343","word":"争分夺秒","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"秒","targetIndex":3,"targetPinyin":"miǎo","distractors":["吵","抄","沙"],"tags":["idiom"],"curatedItemIds":[]},{"id":"w344","word":"连续","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"续","targetIndex":1,"targetPinyin":"xù","distractors":["读","卖","实"],"tags":[],"curatedItemIds":[]},{"id":"w345","word":"取得","lesson":"25","lessons":["25"],"isBlue":false,"targetChar":"取","targetIndex":0,"targetPinyin":"qǔ","distractors":["敢","聚","最"],"tags":[],"curatedItemIds":[]},{"id":"w346","word":"地盘","lesson":"25","lessons":["25"],"isBlue":true,"targetChar":"盘","targetIndex":1,"targetPinyin":"pán","distractors":["般","搬","船"],"tags":["oracle-root"],"curatedItemIds":["p14"]},{"id":"w347","word":"怒目圆睁","lesson":"语文园地八","lessons":["语文园地八"],"isBlue":false,"targetChar":"睁","targetIndex":3,"targetPinyin":"zhēng","distractors":["争","静","净"],"tags":["eye-radical","idiom"],"curatedItemIds":[]},{"id":"w348","word":"眨眼","lesson":"语文园地八","lessons":["语文园地八"],"isBlue":false,"targetChar":"眨","targetIndex":0,"targetPinyin":"zhǎ","distractors":["乏","芝","泛"],"tags":["eye-radical"],"curatedItemIds":[]},{"id":"w349","word":"眼眶","lesson":"语文园地八","lessons":["语文园地八"],"isBlue":false,"targetChar":"眶","targetIndex":1,"targetPinyin":"kuàng","distractors":["框","筐","狂"],"tags":["eye-radical"],"curatedItemIds":[]},{"id":"w350","word":"目瞪口呆","lesson":"语文园地八","lessons":["语文园地八"],"isBlue":false,"targetChar":"瞪","targetIndex":1,"targetPinyin":"dèng","distractors":["登","橙","澄"],"tags":["eye-radical","idiom"],"curatedItemIds":[]},{"id":"w351","word":"耳闻目睹","lesson":"语文园地八","lessons":["语文园地八"],"isBlue":false,"targetChar":"睹","targetIndex":3,"targetPinyin":"dǔ","distractors":["猪","绪","煮"],"tags":["eye-radical","idiom"],"curatedItemIds":[]},{"id":"w352","word":"瞅见","lesson":"语文园地八","lessons":["语文园地八"],"isBlue":true,"targetChar":"瞅","targetIndex":0,"targetPinyin":"chǒu","distractors":["愁","秋","揪"],"tags":["eye-radical"],"curatedItemIds":["p3"]}];
+const FEEDBACK_DATA = {"version":1,"updatedAt":"2026-12-24","description":"汉字骑士反馈与动态权重配置（支持后续在对话中持续追加错词、听写记录与作文痛点）","weights":{"blueDefault":2,"blackDefault":1,"trapDefault":2.5,"missBoost":3.5,"recentDecay":0.15,"hesitationMs":8000,"hesitationBoost":1.2},"wordOverrides":[{"word":"水平线","weight":3,"pinned":true,"muted":false,"errorCount":2,"errorTag":"jian_vs_ge","source":"mvp-baseline","note":"头号微笔画陷阱：戋（两横）vs 戈（一横）"},{"word":"深浅","weight":3,"pinned":true,"muted":false,"errorCount":2,"errorTag":"jian_vs_ge","source":"mvp-baseline","note":"头号微笔画陷阱：浅（两横）vs 战（一横）"},{"word":"划船","weight":2.5,"pinned":false,"muted":false,"errorCount":1,"errorTag":"jian_vs_ge","source":"mvp-baseline","note":"与线/浅对照：划含戈（一横）"},{"word":"战斗","weight":2.5,"pinned":false,"muted":false,"errorCount":1,"errorTag":"jian_vs_ge","source":"mvp-baseline","note":"与浅对照：战含戈（一横）"},{"word":"未来","weight":2.5,"pinned":false,"muted":false,"errorCount":1,"errorTag":"wei_vs_mo","source":"mvp-baseline","note":"上短下长未 vs 上长下短末"},{"word":"司令","weight":2.5,"pinned":false,"muted":false,"errorCount":1,"errorTag":"ling_vs_jin","source":"mvp-baseline","note":"令下有点 vs 今无点"},{"word":"视线","weight":2.5,"pinned":false,"muted":false,"errorCount":1,"errorTag":"shi_vs_yi","source":"mvp-baseline","note":"示字旁一点 vs 衣字旁两点"},{"word":"卷曲","weight":2.5,"pinned":false,"muted":false,"errorCount":1,"errorTag":"juan_open","source":"mvp-baseline","note":"下部 㔾 左敞口，勿写成封口 巳"},{"word":"钓鱼","weight":2.5,"pinned":false,"muted":false,"errorCount":1,"errorTag":"diao_vs_gou","source":"mvp-baseline","note":"勺内一点 vs 勾内 厶"},{"word":"茂密","weight":2.5,"pinned":false,"muted":false,"errorCount":1,"errorTag":"mi_shan_vs_chong","source":"mvp-baseline","note":"底部山字，勿混蜂蜜虫"},{"word":"孤单","weight":2.5,"pinned":false,"muted":false,"errorCount":1,"errorTag":"gua_vs_zhua","source":"mvp-baseline","note":"右为瓜带点，勿少点成爪"},{"word":"翠绿","weight":2.2,"pinned":false,"muted":false,"errorCount":1,"errorTag":"yu_no_hook","source":"mvp-baseline","note":"上部羽字头无钩"},{"word":"玩耍","weight":2.2,"pinned":false,"muted":false,"errorCount":1,"errorTag":"shua_vs_yao","source":"mvp-baseline","note":"上部为而，勿混要"},{"word":"适宜","weight":2.2,"pinned":false,"muted":false,"errorCount":1,"errorTag":"yi_inner_strokes","source":"mvp-baseline","note":"宝盖头下且内两横"}],"radicalConfusionRules":[{"id":"hand_vs_foot","label":"提手旁 扌 易误写为足字旁 ⻊","tags":["hand-radical","foot-radical"],"boost":0.8,"source":"essay-那次骑车受伤真难忘 & mvp-baseline","note":"作文中出现摔/操等动作字易混淆，对扌/⻊相关词温和加权"}],"extraWords":[]};
 </script>
 <script>
 /* source: shared/engine.js */
@@ -742,7 +824,8 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
  * 架构约束（复刻 OWK）：
  *   - 本文件不允许 require / import 任何模块，也不直接读写 localStorage 或 SQLite。
  *   - 通过 UMD 导出：Node 使用 require('./shared/engine.js')，浏览器由 build-pages.js 内联得到 window.HK。
- *   - 所有判题、10 天打卡里程碑、抽奖资格与家庭码并集合并均以此文件为唯一真相源。
+ *   - 所有判题、10 天打卡里程碑、抽奖资格、全库加权抽样（weightedPick）、反馈闭环与家庭码并集合并
+ *     均以此文件为唯一真相源。
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -755,6 +838,7 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
   // 剔除易混字符 0 / O / 1 / I
   const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const FAM_CODE_RE = /^[A-Z0-9]{4,12}$/;
+  const RECENT_WINDOW = 24; // 最近 3 轮 × 8 题
 
   const DEFAULT_MILESTONES = [2, 5, 9];
   const DEFAULT_PRIZES = [
@@ -762,6 +846,16 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
     { id: 'ruler', name: '尺子' },
     { id: 'agate', name: '玛瑙石' }
   ];
+
+  const DEFAULT_WEIGHTS = {
+    blueDefault: 2.0,
+    blackDefault: 1.0,
+    trapDefault: 2.5,
+    missBoost: 3.5,
+    recentDecay: 0.15,
+    hesitationMs: 8000,
+    hesitationBoost: 1.2
+  };
 
   function prizeIdList(prizes) {
     const list = Array.isArray(prizes) && prizes.length ? prizes : DEFAULT_PRIZES;
@@ -779,6 +873,38 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
       }
     }
     return out;
+  }
+
+  function shuffle(arr, rng) {
+    const rand = typeof rng === 'function' ? rng : Math.random;
+    const out = (arr || []).slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  /** OWK 全池加权比例抽样（严禁先排序再截断前 K） */
+  function weightedPick(arr, weightOf, rng) {
+    if (!arr || !arr.length) return null;
+    const rand = typeof rng === 'function' ? rng : Math.random;
+    const ws = new Array(arr.length);
+    let total = 0;
+    for (let i = 0; i < arr.length; i++) {
+      const w = Math.max(0, Number(weightOf(arr[i])) || 0);
+      ws[i] = w;
+      total += w;
+    }
+    if (!(total > 0)) return arr[Math.floor(rand() * arr.length)];
+    let r = rand() * total;
+    for (let i = 0; i < arr.length; i++) {
+      r -= ws[i];
+      if (r <= 0) return arr[i];
+    }
+    return arr[arr.length - 1];
   }
 
   function parseWonTime(wonAt) {
@@ -834,6 +960,46 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
     return prizeIdList(prizes).filter(function (id) { return !wonIds.has(id); });
   }
 
+  function normalizeWordStats(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    const keys = Object.keys(raw);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      const v = raw[k];
+      if (!k || !v || typeof v !== 'object') continue;
+      out[k] = {
+        ok: Math.max(0, Number(v.ok) || 0),
+        err: Math.max(0, Number(v.err) || 0),
+        lastMs: Math.max(0, Number(v.lastMs) || 0),
+        lastAt: Math.max(0, Number(v.lastAt) || 0)
+      };
+    }
+    return out;
+  }
+
+  function mergeWordStats(aStats, bStats) {
+    const a = normalizeWordStats(aStats);
+    const b = normalizeWordStats(bStats);
+    const keys = uniqueInOrder(Object.keys(a).concat(Object.keys(b)));
+    const out = {};
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      const ea = a[k];
+      const eb = b[k];
+      if (ea && !eb) { out[k] = ea; continue; }
+      if (!ea && eb) { out[k] = eb; continue; }
+      const newer = eb.lastAt >= ea.lastAt ? eb : ea;
+      out[k] = {
+        ok: Math.max(ea.ok, eb.ok),
+        err: Math.max(ea.err, eb.err),
+        lastMs: newer.lastMs,
+        lastAt: Math.max(ea.lastAt, eb.lastAt)
+      };
+    }
+    return out;
+  }
+
   function defaultState(prizes) {
     return {
       currentDay: 1,
@@ -843,7 +1009,11 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
       remainingPrizes: prizeIdList(prizes),
       wonPrizes: [],
       stars: 0,
-      updatedAt: 0
+      updatedAt: 0,
+      wordStats: {},
+      missWords: [],
+      recentWords: [],
+      adventureRounds: 0
     };
   }
 
@@ -872,6 +1042,16 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
     const stars = Math.max(Number(raw.stars) || 0, solvedIds.length * 2);
     const updatedAt = Math.max(0, Number(raw.updatedAt) || 0);
 
+    const wordStats = normalizeWordStats(raw.wordStats);
+    const missWords = uniqueInOrder(
+      (Array.isArray(raw.missWords) ? raw.missWords : []).map(String).filter(Boolean)
+    );
+    const recentRaw = uniqueInOrder(
+      (Array.isArray(raw.recentWords) ? raw.recentWords : []).map(String).filter(Boolean)
+    );
+    const recentWords = recentRaw.slice(-RECENT_WINDOW);
+    const adventureRounds = Math.max(0, Number(raw.adventureRounds) || 0);
+
     return {
       currentDay: currentDay,
       qIndex: qIndex,
@@ -880,7 +1060,11 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
       remainingPrizes: remainingPrizes,
       wonPrizes: wonPrizes,
       stars: stars,
-      updatedAt: updatedAt
+      updatedAt: updatedAt,
+      wordStats: wordStats,
+      missWords: missWords,
+      recentWords: recentWords,
+      adventureRounds: adventureRounds
     };
   }
 
@@ -892,11 +1076,17 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
     if (!remoteState) return a;
 
     const newer = b.updatedAt > a.updatedAt ? b : a;
+    const older = newer === b ? a : b;
     const solvedIds = uniqueInOrder(a.solvedIds.concat(b.solvedIds));
     const completedDays = uniqueInOrder(a.completedDays.concat(b.completedDays)).sort(function (x, y) { return x - y; });
     const wonPrizes = mergeWonPrizes(a.wonPrizes, b.wonPrizes, pIds);
     const remainingPrizes = deriveRemainingPrizes(pIds, wonPrizes);
     const stars = Math.max(a.stars, b.stars, solvedIds.length * 2);
+    const wordStats = mergeWordStats(a.wordStats, b.wordStats);
+    // 保守取并集，避免薄弱词在跨设备合并时丢失
+    const missWords = uniqueInOrder(a.missWords.concat(b.missWords));
+    const recentWords = (newer.recentWords && newer.recentWords.length ? newer.recentWords : older.recentWords).slice(-RECENT_WINDOW);
+    const adventureRounds = Math.max(a.adventureRounds, b.adventureRounds);
 
     return {
       currentDay: newer.currentDay,
@@ -906,7 +1096,11 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
       remainingPrizes: remainingPrizes,
       wonPrizes: wonPrizes,
       stars: stars,
-      updatedAt: Math.max(a.updatedAt, b.updatedAt)
+      updatedAt: Math.max(a.updatedAt, b.updatedAt),
+      wordStats: wordStats,
+      missWords: missWords,
+      recentWords: recentWords,
+      adventureRounds: adventureRounds
     };
   }
 
@@ -927,7 +1121,8 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
   function modeLabel(mode) {
     if (mode === 'trap') return '🔬 微笔画找茬';
     if (mode === 'phonetic') return '⚔️ 偏旁拼字';
-    return '🎭 象形猜字';
+    if (mode === 'morph') return '🎭 象形猜字';
+    return '🔍 词语选字';
   }
 
   function gradeTrap(item, choice) {
@@ -1035,6 +1230,116 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
     };
   }
 
+  function gradeCloze(item, chosenChar) {
+    if (!item) return { ok: false, feedback: '题目数据缺失', voice: '' };
+    const isOk = chosenChar === item.char;
+    if (isOk) {
+      return {
+        ok: true,
+        feedback: '答对啦！「' + item.word + '」记牢咯！',
+        voice: '答对啦！' + item.word + '！'
+      };
+    }
+    return {
+      ok: false,
+      feedback: '再仔细想想哦，听听读音再选一次！',
+      voice: item.voiceHint || ('再想想' + item.word + '怎么写哦！')
+    };
+  }
+
+  function indexOverrides(feedback) {
+    const map = new Map();
+    const list = (feedback && Array.isArray(feedback.wordOverrides)) ? feedback.wordOverrides : [];
+    for (let i = 0; i < list.length; i++) {
+      const ov = list[i];
+      if (ov && ov.word) map.set(ov.word, ov);
+    }
+    return map;
+  }
+
+  /**
+   * 唯一权重入口函数：
+   *   muted -> 0
+   *   基础权重：wordOverride.weight 或 (micro-trap: 2.5 / isBlue: 2.0 / 黑字: 1.0)
+   *   + radicalConfusionRules 规则温和加权
+   *   + missWords 加权（+3.5）
+   *   + 迟疑耗时 > hesitationMs 加权（+1.2）
+   *   × recentWords 衰减（×0.15，抑制近 3 轮连撞）
+   */
+  function computeWordWeight(entry, state, feedback, overrideMap) {
+    if (!entry || !entry.word) return 0;
+    const fb = feedback || {};
+    const cfgW = Object.assign({}, DEFAULT_WEIGHTS, fb.weights || {});
+    const ovMap = overrideMap || indexOverrides(fb);
+    const ov = ovMap.get(entry.word);
+    if (ov && ov.muted) return 0;
+
+    const tags = Array.isArray(entry.tags) ? entry.tags : [];
+    let w;
+    if (ov && typeof ov.weight === 'number') {
+      w = Math.max(0, ov.weight);
+    } else if (tags.indexOf('micro-trap') >= 0) {
+      w = cfgW.trapDefault;
+    } else if (entry.isBlue) {
+      w = cfgW.blueDefault;
+    } else {
+      w = cfgW.blackDefault;
+    }
+
+    // 偏旁易混规则加权（如 扌 vs ⻊）
+    const rules = Array.isArray(fb.radicalConfusionRules) ? fb.radicalConfusionRules : [];
+    for (let i = 0; i < rules.length; i++) {
+      const rule = rules[i];
+      if (!rule || !Array.isArray(rule.tags)) continue;
+      const hit = rule.tags.some(function (t) { return tags.indexOf(t) >= 0; });
+      if (hit) w += Number(rule.boost) || 0;
+    }
+
+    if (state) {
+      if (Array.isArray(state.missWords) && state.missWords.indexOf(entry.word) >= 0) {
+        w += cfgW.missBoost;
+      }
+      const stat = state.wordStats && state.wordStats[entry.word];
+      if (stat && stat.lastMs > cfgW.hesitationMs) {
+        w += cfgW.hesitationBoost;
+      }
+      if (Array.isArray(state.recentWords) && state.recentWords.indexOf(entry.word) >= 0) {
+        w *= cfgW.recentDecay;
+      }
+    }
+
+    return Math.max(0, Number(w.toFixed(4)));
+  }
+
+  /** 将词条转化为严格闭卷零剧透的 cloze 选字题卡 */
+  function buildClozeItem(entry, rng) {
+    const idx = Number.isInteger(entry.targetIndex) ? entry.targetIndex : 0;
+    const before = entry.word.slice(0, idx);
+    const after = entry.word.slice(idx + 1);
+    const dists = Array.isArray(entry.distractors) ? entry.distractors.slice(0, 3) : [];
+    const choiceObjs = shuffle([
+      { g: entry.targetChar, ok: true }
+    ].concat(dists.map(function (d) { return { g: d, ok: false }; })), rng);
+
+    return {
+      id: 'c_' + entry.id,
+      wordId: entry.id,
+      mode: 'cloze',
+      char: entry.targetChar,
+      word: entry.word,
+      lesson: entry.lesson,
+      lessons: entry.lessons || [entry.lesson],
+      isBlue: !!entry.isBlue,
+      before: before,
+      after: after,
+      pinyin: entry.targetPinyin,
+      voicePrompt: '请听题：' + entry.word + '！选出空位里正确的字！',
+      voiceHint: '再仔细读一读词语，看看哪一个才是' + entry.word + '！',
+      choices: choiceObjs,
+      tags: entry.tags || []
+    };
+  }
+
   function createEngine(env) {
     const cfg = env || {};
     const items = Array.isArray(cfg.items) ? cfg.items : [];
@@ -1042,6 +1347,22 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
     const daysPlan = Array.isArray(cfg.daysPlan) ? cfg.daysPlan : [];
     const drawMilestones = Array.isArray(cfg.drawMilestones) ? cfg.drawMilestones : DEFAULT_MILESTONES;
     const prizes = Array.isArray(cfg.prizes) && cfg.prizes.length ? cfg.prizes : DEFAULT_PRIZES;
+    const lexicon = Array.isArray(cfg.lexicon) ? cfg.lexicon : [];
+    const feedback = cfg.feedback || {};
+
+    function fullPool() {
+      const seen = new Set();
+      const out = [];
+      const extra = Array.isArray(feedback.extraWords) ? feedback.extraWords : [];
+      const all = lexicon.concat(extra);
+      for (let i = 0; i < all.length; i++) {
+        const e = all[i];
+        if (!e || !e.word || seen.has(e.word)) continue;
+        seen.add(e.word);
+        out.push(e);
+      }
+      return out;
+    }
 
     function getDayIds(day) {
       const idx = Math.max(0, Math.min(daysPlan.length - 1, (Number(day) || 1) - 1));
@@ -1117,6 +1438,109 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
       return st;
     }
 
+    function recordWordFeedback(rawState, word, ok, ms, nowMs) {
+      const st = normalizeState(rawState, prizes);
+      if (!word) return st;
+      const ts = typeof nowMs === 'number' ? nowMs : Date.now();
+      const prev = st.wordStats[word] || { ok: 0, err: 0, lastMs: 0, lastAt: 0 };
+      st.wordStats[word] = {
+        ok: prev.ok + (ok ? 1 : 0),
+        err: prev.err + (ok ? 0 : 1),
+        lastMs: Math.max(0, Number(ms) || 0),
+        lastAt: ts
+      };
+      if (ok) {
+        st.missWords = st.missWords.filter(function (w) { return w !== word; });
+        const dedupRecent = st.recentWords.filter(function (w) { return w !== word; });
+        dedupRecent.push(word);
+        st.recentWords = dedupRecent.slice(-RECENT_WINDOW);
+      } else {
+        if (!st.missWords.includes(word)) st.missWords.push(word);
+      }
+      st.updatedAt = Math.max(st.updatedAt, ts);
+      return st;
+    }
+
+    function materializeCard(entry, rng) {
+      const rand = typeof rng === 'function' ? rng : Math.random;
+      if (Array.isArray(entry.curatedItemIds) && entry.curatedItemIds.length) {
+        const candidates = entry.curatedItemIds
+          .map(function (id) { return itemMap.get(id); })
+          .filter(Boolean);
+        if (candidates.length) {
+          const picked = candidates[Math.floor(rand() * candidates.length)];
+          return Object.assign({}, picked, {
+            wordId: entry.id,
+            lesson: entry.lesson,
+            lessons: entry.lessons || [entry.lesson],
+            isBlue: !!entry.isBlue
+          });
+        }
+      }
+      return buildClozeItem(entry, rand);
+    }
+
+    /**
+     * 抽取一轮全库闯关（默认 8 题）：
+     *   - 过滤 muted
+     *   - pinned 先洗牌再最多取 Math.min(2, Math.floor(count / 4)) 个（防洗掉，也不垄断全轮）
+     *   - 剩余名额用 weightedPick 全池加权抽样，严格轮内无重词、无重目标汉字
+     *   - 最后将选出题卡打散呈现
+     */
+    function pickAdventureRound(rawState, count, rng) {
+      const st = normalizeState(rawState, prizes);
+      const targetCount = Math.max(1, Number(count) || 8);
+      const rand = typeof rng === 'function' ? rng : Math.random;
+      const ovMap = indexOverrides(feedback);
+
+      const pool = fullPool().filter(function (e) {
+        const ov = ovMap.get(e.word);
+        return !(ov && ov.muted);
+      });
+      if (!pool.length) return [];
+
+      const picked = [];
+      const usedWords = new Set();
+      const usedChars = new Set();
+
+      // 1) pinned 先洗牌再插入（最多 2 个），且避开 recentWords 连续霸屏
+      const pinnedMax = Math.min(2, Math.floor(targetCount / 4));
+      const pinnedAll = shuffle(pool.filter(function (e) {
+        const ov = ovMap.get(e.word);
+        return ov && ov.pinned;
+      }), rand);
+      const pinnedFresh = pinnedAll.filter(function (e) { return !st.recentWords.includes(e.word); });
+      // 尊重 recentWords 冷却窗口，避免少数 pinned 词每轮霸占固定名额导致相邻轮重合
+      for (let i = 0; i < pinnedFresh.length && picked.length < pinnedMax; i++) {
+        const e = pinnedFresh[i];
+        if (usedWords.has(e.word) || usedChars.has(e.targetChar)) continue;
+        picked.push(e);
+        usedWords.add(e.word);
+        usedChars.add(e.targetChar);
+      }
+
+      // 2) 剩余名额全部走 weightedPick 全池抽样
+      let guard = 0;
+      while (picked.length < targetCount && guard < pool.length * 4) {
+        guard++;
+        const avail = pool.filter(function (e) {
+          return !usedWords.has(e.word) && !usedChars.has(e.targetChar);
+        });
+        if (!avail.length) break;
+        const chosen = weightedPick(avail, function (e) {
+          return computeWordWeight(e, st, feedback, ovMap);
+        }, rand);
+        if (!chosen) break;
+        picked.push(chosen);
+        usedWords.add(chosen.word);
+        usedChars.add(chosen.targetChar);
+      }
+
+      // 3) 整轮打散（pinned 已入选，不会被洗出）并物化题卡
+      const ordered = shuffle(picked, rand);
+      return ordered.map(function (e) { return materializeCard(e, rand); });
+    }
+
     function loadState() {
       const raw = typeof cfg.readState === 'function' ? cfg.readState() : null;
       return normalizeState(raw, prizes);
@@ -1137,6 +1561,9 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
       getDaysToNextDraw: getDaysToNextDraw,
       markItemSolved: markItemSolved,
       applyDrawWin: applyDrawWin,
+      recordWordFeedback: recordWordFeedback,
+      pickAdventureRound: pickAdventureRound,
+      fullPoolSize: function () { return fullPool().length; },
       defaultState: function () { return defaultState(prizes); },
       normalizeState: function (raw) { return normalizeState(raw, prizes); },
       mergeStates: function (a, b) { return mergeStates(a, b, prizes); },
@@ -1149,6 +1576,9 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
     STORAGE_KEY: STORAGE_KEY,
     FAM_CODE_KEY: FAM_CODE_KEY,
     CODE_ALPHABET: CODE_ALPHABET,
+    weightedPick: weightedPick,
+    computeWordWeight: computeWordWeight,
+    buildClozeItem: buildClozeItem,
     defaultState: defaultState,
     normalizeState: normalizeState,
     mergeStates: mergeStates,
@@ -1158,6 +1588,10 @@ const ORACLE_LIB = {"鸟":{"name":"鸟（象形根字）","oracle":"<svg class=\
     gradeTrap: gradeTrap,
     gradePhonetic: gradePhonetic,
     gradeMorph: gradeMorph,
+    gradeCloze: gradeCloze,
+    pickAdventureRound: function (env, state, count, rng) {
+      return createEngine(env).pickAdventureRound(state, count, rng);
+    },
     createEngine: createEngine
   };
 });
@@ -1175,6 +1609,8 @@ const ENGINE = HK.createEngine({
   daysPlan: DAYS_PLAN,
   drawMilestones: DRAW_MILESTONES,
   prizes: PRIZES,
+  lexicon: LEXICON,
+  feedback: FEEDBACK_DATA,
   readState: function () {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -1297,7 +1733,14 @@ function microLensSvg(type, part, isGood) {
 
 // ===================== 本地状态 & 家庭码同步（仅 M2 注入地址时启用） =====================
 let previewMode = false;
+let appMode = 'adventure'; // 'adventure' | 'quest10'
 let state = ENGINE.loadState();
+let advRound = [];
+let advIndex = 0;
+let advShowSummary = false;
+let advSolvedIdx = new Set();
+let advHadWrong = new Set();
+let advResults = [];
 let answered = false;
 let speaking = false;
 let mascotMood = 'curious'; // curious | happy | wiggle
@@ -1307,6 +1750,7 @@ let lastWonId = null;
 let qStartAt = Date.now();
 let _syncTimer = null;
 let _answerBuf = [];
+const ADV_ROUND_SIZE = 8;
 
 function saveState() {
   if (previewMode) return;
@@ -1446,16 +1890,64 @@ async function logStat(body) {
 }
 
 function recordAnswer(w, ok) {
-  if (!syncEnabled() || previewMode || !w) return;
+  if (!w) return;
   const ms = Math.max(0, Date.now() - qStartAt);
+  if (!previewMode && w.word) {
+    state = ENGINE.recordWordFeedback(state, w.word, !!ok, ms, Date.now());
+    saveState();
+  }
+  if (appMode === 'adventure') {
+    if (!ok) advHadWrong.add(advIndex);
+  }
+  if (!syncEnabled() || previewMode) return;
   _answerBuf.push({
-    day: state.currentDay,
+    day: appMode === 'adventure' ? 0 : state.currentDay,
     item_id: w.id,
     mode: w.mode,
     char: w.char,
     correct: !!ok,
     ms: ms
   });
+}
+
+function flushAdventureStats() {
+  if (!syncEnabled() || previewMode) return;
+  const buf = _answerBuf.slice();
+  _answerBuf = [];
+  if (!buf.length) return;
+  const total = buf.length;
+  const correct = buf.filter(x => x.correct).length;
+  const code = getFamCode();
+  const payload = {
+    code: code,
+    kind: 'day_complete',
+    round: {
+      day: 0,
+      stars: state.stars,
+      completed_days: state.completedDays.length,
+      correct: correct,
+      total: total
+    }
+  };
+  (async () => {
+    const r = await logStat(payload);
+    const rid = (r && r.id) || 0;
+    for (const a of buf) {
+      await logStat({
+        code: code,
+        kind: 'answer',
+        answer: {
+          round_id: rid,
+          day: a.day,
+          item_id: a.item_id,
+          mode: a.mode,
+          char: a.char,
+          correct: a.correct,
+          ms: a.ms
+        }
+      });
+    }
+  })();
 }
 
 function flushDayStats(day) {
@@ -1511,10 +2003,56 @@ function getUnlockedDraws() { return ENGINE.getUnlockedDraws(state); }
 function getPendingDraws() { return ENGINE.getPendingDraws(state); }
 function getDaysToNextDraw() { return ENGINE.getDaysToNextDraw(state); }
 function getDayIds(day = state.currentDay) { return ENGINE.getDayIds(day); }
-function getItem() { return ENGINE.getItem(state.currentDay, state.qIndex); }
+function getItem() {
+  if (appMode === 'adventure') {
+    if (!advRound.length) startAdventureRound(false);
+    return advRound[Math.max(0, Math.min(advRound.length - 1, advIndex))];
+  }
+  return ENGINE.getItem(state.currentDay, state.qIndex);
+}
 function modeLabel(mode) { return ENGINE.modeLabel(mode); }
 
+function startAdventureRound(doRender = true) {
+  if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+  advRound = ENGINE.pickAdventureRound(state, ADV_ROUND_SIZE);
+  advIndex = 0;
+  advShowSummary = false;
+  advSolvedIdx = new Set();
+  advHadWrong = new Set();
+  advResults = [];
+  _answerBuf = [];
+  answered = false;
+  mascotMood = 'curious';
+  if (doRender) render(false);
+}
+
+function switchMode(nextMode, doRender = true) {
+  if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+  appMode = nextMode === 'quest10' ? 'quest10' : 'adventure';
+  answered = false;
+  mascotMood = 'curious';
+  if (appMode === 'adventure' && (!advRound.length || advShowSummary)) {
+    startAdventureRound(false);
+  }
+  if (doRender) render(false);
+}
+
 function markItemSolved(id) {
+  if (appMode === 'adventure') {
+    const firstTry = !advHadWrong.has(advIndex);
+    if (!advSolvedIdx.has(advIndex)) {
+      advSolvedIdx.add(advIndex);
+      const cur = advRound[advIndex];
+      advResults.push({ word: cur ? cur.word : id, firstTry });
+      if (!previewMode) {
+        state.stars = (state.stars || 0) + 2;
+        saveState();
+      }
+    }
+    updateHud();
+    syncNextBtn();
+    return { justCompletedDay: false, justUnlockedDraw: false };
+  }
   const res = ENGINE.markItemSolved(state, id, Date.now());
   state = res.state;
   saveState();
@@ -1676,7 +2214,37 @@ function updateHud() {
     }).join('');
   }
 
+  const poolSizeEl = document.getElementById('pool-size-label');
+  if (poolSizeEl) poolSizeEl.textContent = String(ENGINE.fullPoolSize());
+
+  const tabAdv = document.getElementById('tab-adventure');
+  const tabQ10 = document.getElementById('tab-quest10');
+  if (tabAdv) tabAdv.classList.toggle('active', appMode === 'adventure');
+  if (tabQ10) tabQ10.classList.toggle('active', appMode === 'quest10');
+
+  const advStrip = document.getElementById('adv-strip');
   const strip = document.getElementById('day-strip');
+
+  if (appMode === 'adventure') {
+    if (strip) strip.style.display = 'none';
+    if (advStrip) {
+      advStrip.style.display = '';
+      const dots = advRound.map((_, idx) => {
+        const isDone = advSolvedIdx.has(idx);
+        const isAct = !advShowSummary && idx === advIndex;
+        return `<span class="adv-dot ${isDone ? 'done' : ''} ${isAct ? 'active' : ''}"></span>`;
+      }).join('');
+      const roundNum = (state.adventureRounds || 0) + (advShowSummary ? 0 : 1);
+      const missCount = Array.isArray(state.missWords) ? state.missWords.length : 0;
+      advStrip.innerHTML = `${dots}
+        <span class="adv-pill">第 ${roundNum} 轮 · ${Math.min(advSolvedIdx.size, advRound.length)}/${advRound.length || ADV_ROUND_SIZE}</span>
+        ${missCount > 0 ? `<span class="adv-pill" style="background:#fff7ed;border-color:#fdba74;color:#9a3412">🔥 错词巩固池 ${missCount} 词</span>` : ''}`;
+    }
+    return;
+  }
+
+  if (advStrip) advStrip.style.display = 'none';
+  if (strip) strip.style.display = '';
   strip.innerHTML = DAYS_PLAN.map((_, idx) => {
     const day = idx + 1;
     const isAct = day === state.currentDay;
@@ -1701,9 +2269,11 @@ function updateHud() {
 }
 
 function voiceBarHtml(w, reveal) {
-  const dayIds = getDayIds();
+  const pillText = appMode === 'adventure'
+    ? `本轮 · ${advIndex + 1}/${advRound.length || ADV_ROUND_SIZE}`
+    : `第 ${state.currentDay} 天 · ${state.qIndex + 1}/${getDayIds().length}`;
   return `<div class="voice-bar">
-    <span class="q-meta-pill">第 ${state.currentDay} 天 · ${state.qIndex + 1}/${dayIds.length}</span>
+    <span class="q-meta-pill">${pillText}</span>
     <span class="q-meta-pill ${w.mode}">${modeLabel(w.mode)}</span>
     <button class="btn-listen" id="btn-listen">
       <span>🔊 听题目</span>
@@ -1729,6 +2299,14 @@ function syncNextBtn() {
   const nb = document.getElementById('btn-next');
   if (!nb) return;
   nb.classList.remove('draw-cta');
+  if (appMode === 'adventure') {
+    if (advIndex >= advRound.length - 1) {
+      nb.textContent = advSolvedIdx.has(advIndex) ? '🎉 查看本轮成绩 →' : '结束本轮 →';
+    } else {
+      nb.textContent = '下一题 →';
+    }
+    return;
+  }
   const dayIds = getDayIds();
   const isLastOfDay = state.qIndex >= dayIds.length - 1;
   const isDayDone = state.completedDays.includes(state.currentDay);
@@ -1749,6 +2327,13 @@ function bindCommon(w, autoSpeak) {
   if (lb) lb.onclick = () => speak(w.voicePrompt);
   document.getElementById('btn-prev').onclick = () => {
     if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+    if (appMode === 'adventure') {
+      advIndex = advIndex > 0 ? advIndex - 1 : Math.max(0, advRound.length - 1);
+      answered = advSolvedIdx.has(advIndex);
+      mascotMood = 'curious';
+      render(true);
+      return;
+    }
     if (state.qIndex > 0) {
       state.qIndex--;
     } else if (state.currentDay > 1) {
@@ -1761,6 +2346,23 @@ function bindCommon(w, autoSpeak) {
   };
   document.getElementById('btn-next').onclick = () => {
     if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+    if (appMode === 'adventure') {
+      if (advIndex < advRound.length - 1) {
+        advIndex++;
+        answered = false;
+        mascotMood = 'curious';
+        render(true);
+      } else {
+        advShowSummary = true;
+        if (!previewMode) {
+          state.adventureRounds = (state.adventureRounds || 0) + 1;
+          saveState();
+        }
+        flushAdventureStats();
+        render(false);
+      }
+      return;
+    }
     const dayIds = getDayIds();
     const isLastOfDay = state.qIndex >= dayIds.length - 1;
     const isDayDone = state.completedDays.includes(state.currentDay);
@@ -1787,15 +2389,112 @@ function bindCommon(w, autoSpeak) {
   if (autoSpeak) speak(w.voicePrompt);
 }
 
-// ===================== 渲染 3 种纯闭卷题型 =====================
+// ===================== 渲染 4 种纯闭卷题型 + 全库轮次总结 =====================
 function render(autoSpeak = false) {
   updateHud();
   qStartAt = Date.now();
   const stage = document.getElementById('stage');
+  if (appMode === 'adventure' && advShowSummary) {
+    renderAdventureSummary(stage);
+    return;
+  }
   const w = getItem();
+  if (!w) return;
   if (w.mode === 'trap') renderTrap(stage, w, autoSpeak);
   else if (w.mode === 'phonetic') renderPhonetic(stage, w, autoSpeak);
-  else renderMorph(stage, w, autoSpeak);
+  else if (w.mode === 'morph') renderMorph(stage, w, autoSpeak);
+  else renderCloze(stage, w, autoSpeak);
+}
+
+function lessonText(lesson) {
+  if (!lesson) return '';
+  return String(lesson).startsWith('语文') ? String(lesson) : `第 ${lesson} 课`;
+}
+
+function renderCloze(stage, w, autoSpeak) {
+  stage.innerHTML = `
+    ${voiceBarHtml(w, false)}
+    <div class="play-area">
+      <div class="monster-row">
+        <div class="mascot-box" id="mascot">${mascotSvg(mascotMood)}</div>
+        <div class="choice-row" id="choices">
+          ${w.choices.map(ch => `
+            <button class="tile-btn" data-g="${ch.g}" type="button">
+              <span class="glyph">${glyphHtml(ch.g)}</span>
+            </button>`).join('')}
+        </div>
+      </div>
+      <div id="reveal-slot"></div>
+      <div class="fb-bubble" id="fb">先点「🔊 听题目」，再选空位里正确的汉字！</div>
+    </div>
+    ${navBarHtml()}`;
+
+  document.querySelectorAll('#choices .tile-btn').forEach(btn => {
+    btn.onclick = () => {
+      if (answered) return;
+      const g = btn.dataset.g;
+      const verdict = HK.gradeCloze(w, g);
+      const fb = document.getElementById('fb');
+      const mascot = document.getElementById('mascot');
+      recordAnswer(w, verdict.ok);
+      if (verdict.ok) {
+        answered = true;
+        const solveRes = markItemSolved(w.id);
+        btn.classList.add('correct'); chime('ok'); boomConfetti();
+        mascot.innerHTML = mascotSvg('happy'); mascot.className = 'mascot-box happy';
+        const blank = stage.querySelector('.blank-box');
+        blank.textContent = w.char; blank.classList.add('revealed');
+        const revealSlot = document.getElementById('reveal-slot');
+        const lLabel = (w.lessons || [w.lesson]).map(lessonText).join(' / ');
+        revealSlot.innerHTML = `
+          <div class="reveal-panel">
+            <div class="reveal-title">🎉 答对啦！「${w.word}」<span class="lesson-badge">${lLabel}</span> +2⭐</div>
+            <div class="reveal-rhyme">目标字：<b style="font-family:var(--hanzi-font);font-size:24px;margin:0 4px">${glyphHtml(w.char)}</b>（${w.pinyin}）</div>
+            ${ORACLE_LIB[w.char] ? `<button class="bone-btn-inline" type="button" data-evo="${w.char}" style="margin-top:8px">🦴 看「${w.char}」甲骨文演进</button>` : ''}
+          </div>`;
+        const evoInline = document.querySelector('#reveal-slot [data-evo]');
+        if (evoInline) evoInline.onclick = () => openEvoModal(evoInline.dataset.evo);
+        fb.className = 'fb-bubble ok'; fb.textContent = verdict.feedback;
+        handlePostSolve(revealSlot.querySelector('.reveal-panel'), solveRes);
+        speak(verdict.voice);
+      } else {
+        btn.classList.add('wrong'); chime('err');
+        mascot.innerHTML = mascotSvg('wiggle'); mascot.className = 'mascot-box wiggle';
+        fb.className = 'fb-bubble err'; fb.textContent = verdict.feedback;
+        speak(verdict.voice);
+      }
+    };
+  });
+  bindCommon(w, autoSpeak);
+}
+
+function renderAdventureSummary(stage) {
+  const total = advRound.length;
+  const firstTryCount = advResults.filter(r => r.firstTry).length;
+  const chips = advResults.map(r =>
+    `<span class="sum-word-chip ${r.firstTry ? 'ok' : 'retry'}">${r.firstTry ? '✓' : '↺'} ${r.word}</span>`
+  ).join('');
+  stage.innerHTML = `
+    <div class="play-area" style="padding:18px 8px">
+      <div class="summary-panel">
+        <div style="font-size:44px;line-height:1.1">🎉</div>
+        <h2 style="margin:8px 0 4px;font-size:24px;font-weight:900;color:#047857">本轮 ${total} 词闯关完成！</h2>
+        <div style="font-size:14.5px;color:#475569;font-weight:700">越练越熟练，错过的词会在后续闯关里自动巩固哦！</div>
+        <div class="summary-stats">
+          <div class="sum-stat"><div class="val">${firstTryCount}/${total}</div><div class="lbl">一次答对</div></div>
+          <div class="sum-stat"><div class="val">${state.adventureRounds || 0}</div><div class="lbl">累计闯关轮数</div></div>
+          <div class="sum-stat"><div class="val">${(state.missWords || []).length}</div><div class="lbl">待巩固错词</div></div>
+        </div>
+        <div class="summary-words">${chips}</div>
+        <div class="summary-actions">
+          <button type="button" class="nav-btn next" id="btn-adv-again">🔄 再来一轮</button>
+          <button type="button" class="nav-btn" id="btn-goto-quest10">📅 去10天打卡抽奖</button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('btn-adv-again').onclick = () => startAdventureRound(true);
+  document.getElementById('btn-goto-quest10').onclick = () => switchMode('quest10', true);
+  boomConfetti();
 }
 
 function renderTrap(stage, w, autoSpeak) {
@@ -2462,6 +3161,9 @@ function spinDraw() {
 document.getElementById('evo-close').onclick = () => document.getElementById('evo-backdrop').classList.remove('open');
 document.getElementById('evo-backdrop').onclick = (e) => { if (e.target.id === 'evo-backdrop') e.target.classList.remove('open'); };
 
+document.getElementById('tab-adventure').onclick = () => switchMode('adventure', true);
+document.getElementById('tab-quest10').onclick = () => switchMode('quest10', true);
+
 document.getElementById('draw-hud').onclick = openDrawModal;
 document.getElementById('draw-hud').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawModal(); } };
 document.getElementById('draw-close').onclick = closeDrawModal;
@@ -2471,10 +3173,15 @@ document.getElementById('btn-spin').onclick = spinDraw;
 const h = location.hash.replace('#', '');
 if (h === 'reset') {
   previewMode = false;
+  appMode = 'adventure';
   state = ENGINE.defaultState();
   try { localStorage.removeItem(STORAGE_KEY); } catch {}
+} else if (h === 'full-bank' || h === 'adventure' || h === '') {
+  appMode = 'adventure';
+  if (h === 'full-bank' || h === 'adventure') previewMode = false;
 } else if (h === 'draw-ready') {
   previewMode = true;
+  appMode = 'quest10';
   state = ENGINE.normalizeState({
     currentDay: 2, qIndex: 2,
     solvedIds: [...DAYS_PLAN[0], ...DAYS_PLAN[1]],
@@ -2484,6 +3191,7 @@ if (h === 'reset') {
   });
 } else if (h === 'draw-mid') {
   previewMode = true;
+  appMode = 'quest10';
   state = ENGINE.normalizeState({
     currentDay: 3, qIndex: 0,
     solvedIds: [...DAYS_PLAN[0], ...DAYS_PLAN[1]],
@@ -2493,21 +3201,25 @@ if (h === 'reset') {
   });
 } else if (/^day([1-9]|10)$/.test(h)) {
   previewMode = true;
+  appMode = 'quest10';
   state = ENGINE.defaultState();
   state.currentDay = Number(h.replace('day', ''));
   state.qIndex = 0;
 } else if (h === 'morph-oracle') {
   previewMode = true;
+  appMode = 'quest10';
   state = ENGINE.defaultState();
   state.currentDay = 1;
   state.qIndex = 2; // m1 鸣
 } else if (h === 'phonetic-oracle') {
   previewMode = true;
+  appMode = 'quest10';
   state = ENGINE.defaultState();
   state.currentDay = 1;
   state.qIndex = 1; // p1 踩
 }
 
+if (appMode === 'adventure') startAdventureRound(false);
 render(false);
 renderSyncFooter();
 if (h === 'draw-ready') {

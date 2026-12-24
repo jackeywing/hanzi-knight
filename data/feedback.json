@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-24",
+  "description": "汉字骑士反馈与动态权重配置（支持后续在对话中持续追加错词、听写记录与作文痛点）",
+  "weights": {
+    "blueDefault": 2,
+    "blackDefault": 1,
+    "trapDefault": 2.5,
+    "missBoost": 3.5,
+    "recentDecay": 0.15,
+    "hesitationMs": 8000,
+    "hesitationBoost": 1.2
+  },
+  "wordOverrides": [
+    {
+      "word": "水平线",
+      "weight": 3,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "jian_vs_ge",
+      "source": "mvp-baseline",
+      "note": "头号微笔画陷阱：戋（两横）vs 戈（一横）"
+    },
+    {
+      "word": "深浅",
+      "weight": 3,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "jian_vs_ge",
+      "source": "mvp-baseline",
+      "note": "头号微笔画陷阱：浅（两横）vs 战（一横）"
+    },
+    {
+      "word": "划船",
+      "weight": 2.5,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "jian_vs_ge",
+      "source": "mvp-baseline",
+      "note": "与线/浅对照：划含戈（一横）"
+    },
+    {
+      "word": "战斗",
+      "weight": 2.5,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "jian_vs_ge",
+      "source": "mvp-baseline",
+      "note": "与浅对照：战含戈（一横）"
+    },
+    {
+      "word": "未来",
+      "weight": 2.5,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "wei_vs_mo",
+      "source": "mvp-baseline",
+      "note": "上短下长未 vs 上长下短末"
+    },
+    {
+      "word": "司令",
+      "weight": 2.5,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "ling_vs_jin",
+      "source": "mvp-baseline",
+      "note": "令下有点 vs 今无点"
+    },
+    {
+      "word": "视线",
+      "weight": 2.5,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "shi_vs_yi",
+      "source": "mvp-baseline",
+      "note": "示字旁一点 vs 衣字旁两点"
+    },
+    {
+      "word": "卷曲",
+      "weight": 2.5,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "juan_open",
+      "source": "mvp-baseline",
+      "note": "下部 㔾 左敞口，勿写成封口 巳"
+    },
+    {
+      "word": "钓鱼",
+      "weight": 2.5,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "diao_vs_gou",
+      "source": "mvp-baseline",
+      "note": "勺内一点 vs 勾内 厶"
+    },
+    {
+      "word": "茂密",
+      "weight": 2.5,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "mi_shan_vs_chong",
+      "source": "mvp-baseline",
+      "note": "底部山字，勿混蜂蜜虫"
+    },
+    {
+      "word": "孤单",
+      "weight": 2.5,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "gua_vs_zhua",
+      "source": "mvp-baseline",
+      "note": "右为瓜带点，勿少点成爪"
+    },
+    {
+      "word": "翠绿",
+      "weight": 2.2,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "yu_no_hook",
+      "source": "mvp-baseline",
+      "note": "上部羽字头无钩"
+    },
+    {
+      "word": "玩耍",
+      "weight": 2.2,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "shua_vs_yao",
+      "source": "mvp-baseline",
+      "note": "上部为而，勿混要"
+    },
+    {
+      "word": "适宜",
+      "weight": 2.2,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "yi_inner_strokes",
+      "source": "mvp-baseline",
+      "note": "宝盖头下且内两横"
+    }
+  ],
+  "radicalConfusionRules": [
+    {
+      "id": "hand_vs_foot",
+      "label": "提手旁 扌 易误写为足字旁 ⻊",
+      "tags": [
+        "hand-radical",
+        "foot-radical"
+      ],
+      "boost": 0.8,
+      "source": "essay-那次骑车受伤真难忘 & mvp-baseline",
+      "note": "作文中出现摔/操等动作字易混淆，对扌/⻊相关词温和加权"
+    }
+  ],
+  "extraWords": []
+}

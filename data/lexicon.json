@@ -1,0 +1,7169 @@
+[
+  {
+    "id": "w001",
+    "word": "山坡",
+    "lesson": "1",
+    "lessons": [
+      "1"
+    ],
+    "isBlue": false,
+    "targetChar": "坡",
+    "targetIndex": 1,
+    "targetPinyin": "pō",
+    "distractors": [
+      "披",
+      "波",
+      "破"
+    ],
+    "tags": [
+      "soil",
+      "twin-sound"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w002",
+    "word": "学校",
+    "lesson": "1",
+    "lessons": [
+      "1"
+    ],
+    "isBlue": false,
+    "targetChar": "校",
+    "targetIndex": 1,
+    "targetPinyin": "xiào",
+    "distractors": [
+      "较",
+      "效",
+      "郊"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w003",
+    "word": "飘扬",
+    "lesson": "1",
+    "lessons": [
+      "1"
+    ],
+    "isBlue": true,
+    "targetChar": "飘",
+    "targetIndex": 0,
+    "targetPinyin": "piāo",
+    "distractors": [
+      "漂",
+      "标",
+      "票"
+    ],
+    "tags": [
+      "wind-radical",
+      "micro-trap"
+    ],
+    "curatedItemIds": [
+      "p5",
+      "m2"
+    ]
+  },
+  {
+    "id": "w004",
+    "word": "课文",
+    "lesson": "1",
+    "lessons": [
+      "1"
+    ],
+    "isBlue": false,
+    "targetChar": "课",
+    "targetIndex": 0,
+    "targetPinyin": "kè",
+    "distractors": [
+      "颗",
+      "棵",
+      "裹"
+    ],
+    "tags": [
+      "speech"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w005",
+    "word": "声音",
+    "lesson": "1",
+    "lessons": [
+      "1"
+    ],
+    "isBlue": false,
+    "targetChar": "声",
+    "targetIndex": 0,
+    "targetPinyin": "shēng",
+    "distractors": [
+      "生",
+      "身",
+      "升"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w006",
+    "word": "招引",
+    "lesson": "1",
+    "lessons": [
+      "1"
+    ],
+    "isBlue": false,
+    "targetChar": "招",
+    "targetIndex": 0,
+    "targetPinyin": "zhāo",
+    "distractors": [
+      "沼",
+      "昭",
+      "照"
+    ],
+    "tags": [
+      "hand-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w007",
+    "word": "热闹",
+    "lesson": "1",
+    "lessons": [
+      "1"
+    ],
+    "isBlue": false,
+    "targetChar": "闹",
+    "targetIndex": 1,
+    "targetPinyin": "nào",
+    "distractors": [
+      "闲",
+      "门",
+      "闪"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w008",
+    "word": "古老",
+    "lesson": "1",
+    "lessons": [
+      "1"
+    ],
+    "isBlue": false,
+    "targetChar": "古",
+    "targetIndex": 0,
+    "targetPinyin": "gǔ",
+    "distractors": [
+      "故",
+      "苦",
+      "估"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w009",
+    "word": "粗壮",
+    "lesson": "1",
+    "lessons": [
+      "1"
+    ],
+    "isBlue": false,
+    "targetChar": "壮",
+    "targetIndex": 1,
+    "targetPinyin": "zhuàng",
+    "distractors": [
+      "状",
+      "妆",
+      "庄"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w010",
+    "word": "枝干",
+    "lesson": "1",
+    "lessons": [
+      "1"
+    ],
+    "isBlue": false,
+    "targetChar": "干",
+    "targetIndex": 1,
+    "targetPinyin": "gàn",
+    "distractors": [
+      "于",
+      "千",
+      "刊"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w011",
+    "word": "洁白",
+    "lesson": "1",
+    "lessons": [
+      "1"
+    ],
+    "isBlue": false,
+    "targetChar": "洁",
+    "targetIndex": 0,
+    "targetPinyin": "jié",
+    "distractors": [
+      "结",
+      "节",
+      "拮"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w012",
+    "word": "足球",
+    "lesson": "1",
+    "lessons": [
+      "1"
+    ],
+    "isBlue": true,
+    "targetChar": "球",
+    "targetIndex": 1,
+    "targetPinyin": "qiú",
+    "distractors": [
+      "救",
+      "求",
+      "休"
+    ],
+    "tags": [
+      "foot-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w013",
+    "word": "招呼",
+    "lesson": "1",
+    "lessons": [
+      "1"
+    ],
+    "isBlue": true,
+    "targetChar": "招",
+    "targetIndex": 0,
+    "targetPinyin": "zhāo",
+    "distractors": [
+      "沼",
+      "昭",
+      "照"
+    ],
+    "tags": [
+      "hand-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w014",
+    "word": "读书",
+    "lesson": "1",
+    "lessons": [
+      "1"
+    ],
+    "isBlue": false,
+    "targetChar": "读",
+    "targetIndex": 0,
+    "targetPinyin": "dú",
+    "distractors": [
+      "续",
+      "卖",
+      "实"
+    ],
+    "tags": [
+      "speech"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w015",
+    "word": "轰响",
+    "lesson": "2",
+    "lessons": [
+      "2"
+    ],
+    "isBlue": false,
+    "targetChar": "轰",
+    "targetIndex": 0,
+    "targetPinyin": "hōng",
+    "distractors": [
+      "哄",
+      "烘",
+      "供"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w016",
+    "word": "阵雨",
+    "lesson": "2",
+    "lessons": [
+      "2"
+    ],
+    "isBlue": false,
+    "targetChar": "阵",
+    "targetIndex": 0,
+    "targetPinyin": "zhèn",
+    "distractors": [
+      "陈",
+      "陆",
+      "除"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w017",
+    "word": "湿润",
+    "lesson": "2",
+    "lessons": [
+      "2"
+    ],
+    "isBlue": false,
+    "targetChar": "润",
+    "targetIndex": 1,
+    "targetPinyin": "rùn",
+    "distractors": [
+      "闰",
+      "闲",
+      "闹"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w018",
+    "word": "风笛",
+    "lesson": "2",
+    "lessons": [
+      "2"
+    ],
+    "isBlue": false,
+    "targetChar": "笛",
+    "targetIndex": 1,
+    "targetPinyin": "dí",
+    "distractors": [
+      "苗",
+      "由",
+      "油"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w019",
+    "word": "狂欢",
+    "lesson": "2",
+    "lessons": [
+      "2"
+    ],
+    "isBlue": false,
+    "targetChar": "狂",
+    "targetIndex": 0,
+    "targetPinyin": "kuáng",
+    "distractors": [
+      "汪",
+      "旺",
+      "往"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w020",
+    "word": "觉得",
+    "lesson": "2",
+    "lessons": [
+      "2"
+    ],
+    "isBlue": false,
+    "targetChar": "觉",
+    "targetIndex": 0,
+    "targetPinyin": "jué",
+    "distractors": [
+      "党",
+      "堂",
+      "常"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w021",
+    "word": "功课",
+    "lesson": "2",
+    "lessons": [
+      "2"
+    ],
+    "isBlue": false,
+    "targetChar": "功",
+    "targetIndex": 0,
+    "targetPinyin": "gōng",
+    "distractors": [
+      "工",
+      "攻",
+      "红"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w022",
+    "word": "放学",
+    "lesson": "2",
+    "lessons": [
+      "2"
+    ],
+    "isBlue": false,
+    "targetChar": "放",
+    "targetIndex": 0,
+    "targetPinyin": "fàng",
+    "distractors": [
+      "防",
+      "坊",
+      "访"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w023",
+    "word": "老师",
+    "lesson": "2",
+    "lessons": [
+      "2"
+    ],
+    "isBlue": false,
+    "targetChar": "师",
+    "targetIndex": 1,
+    "targetPinyin": "shī",
+    "distractors": [
+      "帅",
+      "归",
+      "匝"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w024",
+    "word": "急急忙忙",
+    "lesson": "2",
+    "lessons": [
+      "2"
+    ],
+    "isBlue": false,
+    "targetChar": "忙",
+    "targetIndex": 2,
+    "targetPinyin": "máng",
+    "distractors": [
+      "茫",
+      "芒",
+      "盲"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w025",
+    "word": "处罚",
+    "lesson": "2",
+    "lessons": [
+      "2"
+    ],
+    "isBlue": true,
+    "targetChar": "罚",
+    "targetIndex": 1,
+    "targetPinyin": "fá",
+    "distractors": [
+      "伐",
+      "筏",
+      "代"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w026",
+    "word": "触碰",
+    "lesson": "2",
+    "lessons": [
+      "2"
+    ],
+    "isBlue": true,
+    "targetChar": "触",
+    "targetIndex": 0,
+    "targetPinyin": "chù",
+    "distractors": [
+      "角",
+      "解",
+      "浊"
+    ],
+    "tags": [
+      "hand-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w027",
+    "word": "金黄",
+    "lesson": "2",
+    "lessons": [
+      "2"
+    ],
+    "isBlue": true,
+    "targetChar": "黄",
+    "targetIndex": 1,
+    "targetPinyin": "huáng",
+    "distractors": [
+      "横",
+      "广",
+      "簧"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w028",
+    "word": "庭院",
+    "lesson": "4",
+    "lessons": [
+      "4",
+      "17"
+    ],
+    "isBlue": true,
+    "targetChar": "庭",
+    "targetIndex": 0,
+    "targetPinyin": "tíng",
+    "distractors": [
+      "挺",
+      "停",
+      "廷"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w029",
+    "word": "相信",
+    "lesson": "4",
+    "lessons": [
+      "4"
+    ],
+    "isBlue": true,
+    "targetChar": "相",
+    "targetIndex": 0,
+    "targetPinyin": "xiāng",
+    "distractors": [
+      "箱",
+      "想",
+      "霜"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w030",
+    "word": "未来",
+    "lesson": "4",
+    "lessons": [
+      "4"
+    ],
+    "isBlue": true,
+    "targetChar": "未",
+    "targetIndex": 0,
+    "targetPinyin": "wèi",
+    "distractors": [
+      "末",
+      "味",
+      "木"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": [
+      "t3"
+    ]
+  },
+  {
+    "id": "w031",
+    "word": "寒冷",
+    "lesson": "4",
+    "lessons": [
+      "4"
+    ],
+    "isBlue": false,
+    "targetChar": "冷",
+    "targetIndex": 1,
+    "targetPinyin": "lěng",
+    "distractors": [
+      "令",
+      "怜",
+      "玲"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w032",
+    "word": "路径",
+    "lesson": "4",
+    "lessons": [
+      "4"
+    ],
+    "isBlue": true,
+    "targetChar": "径",
+    "targetIndex": 1,
+    "targetPinyin": "jìng",
+    "distractors": [
+      "经",
+      "轻",
+      "颈"
+    ],
+    "tags": [
+      "foot-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w033",
+    "word": "歪斜",
+    "lesson": "4",
+    "lessons": [
+      "4"
+    ],
+    "isBlue": true,
+    "targetChar": "歪",
+    "targetIndex": 0,
+    "targetPinyin": "wāi",
+    "distractors": [
+      "正",
+      "止",
+      "否"
+    ],
+    "tags": [
+      "oracle-root"
+    ],
+    "curatedItemIds": [
+      "m5"
+    ]
+  },
+  {
+    "id": "w034",
+    "word": "枫叶",
+    "lesson": "4",
+    "lessons": [
+      "4"
+    ],
+    "isBlue": true,
+    "targetChar": "枫",
+    "targetIndex": 0,
+    "targetPinyin": "fēng",
+    "distractors": [
+      "凤",
+      "疯",
+      "风"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w035",
+    "word": "秋霜",
+    "lesson": "4",
+    "lessons": [
+      "4"
+    ],
+    "isBlue": true,
+    "targetChar": "霜",
+    "targetIndex": 1,
+    "targetPinyin": "shuāng",
+    "distractors": [
+      "雪",
+      "雾",
+      "相"
+    ],
+    "tags": [
+      "weather",
+      "oracle-root"
+    ],
+    "curatedItemIds": [
+      "p9",
+      "m3"
+    ]
+  },
+  {
+    "id": "w036",
+    "word": "挑战",
+    "lesson": "4",
+    "lessons": [
+      "4"
+    ],
+    "isBlue": true,
+    "targetChar": "挑",
+    "targetIndex": 0,
+    "targetPinyin": "tiǎo",
+    "distractors": [
+      "跳",
+      "桃",
+      "逃"
+    ],
+    "tags": [
+      "hand-radical",
+      "micro-trap"
+    ],
+    "curatedItemIds": [
+      "p4"
+    ]
+  },
+  {
+    "id": "w037",
+    "word": "深刻",
+    "lesson": "4",
+    "lessons": [
+      "4"
+    ],
+    "isBlue": true,
+    "targetChar": "刻",
+    "targetIndex": 1,
+    "targetPinyin": "kè",
+    "distractors": [
+      "该",
+      "孩",
+      "咳"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w038",
+    "word": "落叶",
+    "lesson": "4",
+    "lessons": [
+      "4",
+      "5"
+    ],
+    "isBlue": false,
+    "targetChar": "落",
+    "targetIndex": 0,
+    "targetPinyin": "luò",
+    "distractors": [
+      "洛",
+      "络",
+      "咯"
+    ],
+    "tags": [
+      "wood-grass",
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w039",
+    "word": "秋风",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": false,
+    "targetChar": "秋",
+    "targetIndex": 0,
+    "targetPinyin": "qiū",
+    "distractors": [
+      "愁",
+      "瞅",
+      "揪"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w040",
+    "word": "放晴",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": false,
+    "targetChar": "晴",
+    "targetIndex": 1,
+    "targetPinyin": "qíng",
+    "distractors": [
+      "情",
+      "清",
+      "睛"
+    ],
+    "tags": [
+      "weather"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w041",
+    "word": "明朗",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": false,
+    "targetChar": "朗",
+    "targetIndex": 1,
+    "targetPinyin": "lǎng",
+    "distractors": [
+      "浪",
+      "郎",
+      "狼"
+    ],
+    "tags": [
+      "oracle-root"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w042",
+    "word": "地面",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": false,
+    "targetChar": "地",
+    "targetIndex": 0,
+    "targetPinyin": "dì",
+    "distractors": [
+      "的",
+      "池",
+      "他"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w043",
+    "word": "亮晶晶",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": false,
+    "targetChar": "晶",
+    "targetIndex": 1,
+    "targetPinyin": "jīng",
+    "distractors": [
+      "品",
+      "昌",
+      "晴"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w044",
+    "word": "图案",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": true,
+    "targetChar": "案",
+    "targetIndex": 1,
+    "targetPinyin": "àn",
+    "distractors": [
+      "安",
+      "按",
+      "暗"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w045",
+    "word": "闪闪发光",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": false,
+    "targetChar": "闪",
+    "targetIndex": 0,
+    "targetPinyin": "shǎn",
+    "distractors": [
+      "问",
+      "间",
+      "闲"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w046",
+    "word": "尽头",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": false,
+    "targetChar": "尽",
+    "targetIndex": 0,
+    "targetPinyin": "jìn",
+    "distractors": [
+      "尺",
+      "层",
+      "冬"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w047",
+    "word": "排列",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": false,
+    "targetChar": "排",
+    "targetIndex": 0,
+    "targetPinyin": "pái",
+    "distractors": [
+      "徘",
+      "非",
+      "啡"
+    ],
+    "tags": [
+      "hand-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w048",
+    "word": "规则",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": false,
+    "targetChar": "规",
+    "targetIndex": 0,
+    "targetPinyin": "guī",
+    "distractors": [
+      "观",
+      "现",
+      "视"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w049",
+    "word": "凌乱",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": false,
+    "targetChar": "凌",
+    "targetIndex": 0,
+    "targetPinyin": "líng",
+    "distractors": [
+      "棱",
+      "陵",
+      "菱"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w050",
+    "word": "歌唱",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": false,
+    "targetChar": "唱",
+    "targetIndex": 1,
+    "targetPinyin": "chàng",
+    "distractors": [
+      "昌",
+      "喝",
+      "倡"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w051",
+    "word": "迟到",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": false,
+    "targetChar": "迟",
+    "targetIndex": 0,
+    "targetPinyin": "chí",
+    "distractors": [
+      "尺",
+      "持",
+      "驰"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w052",
+    "word": "珍珠",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": false,
+    "targetChar": "珠",
+    "targetIndex": 1,
+    "targetPinyin": "zhū",
+    "distractors": [
+      "株",
+      "诛",
+      "朱"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w053",
+    "word": "粘贴",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": true,
+    "targetChar": "粘",
+    "targetIndex": 0,
+    "targetPinyin": "zhān",
+    "distractors": [
+      "站",
+      "战",
+      "贴"
+    ],
+    "tags": [
+      "twin-sound",
+      "hand-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w054",
+    "word": "脚印",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": false,
+    "targetChar": "印",
+    "targetIndex": 1,
+    "targetPinyin": "yìn",
+    "distractors": [
+      "即",
+      "叩",
+      "卵"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w055",
+    "word": "展示",
+    "lesson": "5",
+    "lessons": [
+      "5"
+    ],
+    "isBlue": false,
+    "targetChar": "展",
+    "targetIndex": 0,
+    "targetPinyin": "zhǎn",
+    "distractors": [
+      "屋",
+      "层",
+      "届"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w056",
+    "word": "秋天",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "秋",
+    "targetIndex": 0,
+    "targetPinyin": "qiū",
+    "distractors": [
+      "愁",
+      "瞅",
+      "揪"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w057",
+    "word": "清凉",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "凉",
+    "targetIndex": 1,
+    "targetPinyin": "liáng",
+    "distractors": [
+      "谅",
+      "粮",
+      "惊"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w058",
+    "word": "炎热",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "炎",
+    "targetIndex": 0,
+    "targetPinyin": "yán",
+    "distractors": [
+      "淡",
+      "谈",
+      "痰"
+    ],
+    "tags": [
+      "twin-sound"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w059",
+    "word": "枫树",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "枫",
+    "targetIndex": 0,
+    "targetPinyin": "fēng",
+    "distractors": [
+      "疯",
+      "风",
+      "凤"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w060",
+    "word": "邮票",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "票",
+    "targetIndex": 1,
+    "targetPinyin": "piào",
+    "distractors": [
+      "飘",
+      "漂",
+      "标"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w061",
+    "word": "凉爽",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "爽",
+    "targetIndex": 1,
+    "targetPinyin": "shuǎng",
+    "distractors": [
+      "霜",
+      "双",
+      "丧"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w062",
+    "word": "果树",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "果",
+    "targetIndex": 0,
+    "targetPinyin": "guǒ",
+    "distractors": [
+      "棵",
+      "课",
+      "颗"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w063",
+    "word": "菊花",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "菊",
+    "targetIndex": 0,
+    "targetPinyin": "jú",
+    "distractors": [
+      "局",
+      "拘",
+      "鞠"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w064",
+    "word": "仙子",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "仙",
+    "targetIndex": 0,
+    "targetPinyin": "xiān",
+    "distractors": [
+      "山",
+      "灿",
+      "站"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w065",
+    "word": "频频",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "频",
+    "targetIndex": 0,
+    "targetPinyin": "pín",
+    "distractors": [
+      "步",
+      "涉",
+      "须"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w066",
+    "word": "气味",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "味",
+    "targetIndex": 1,
+    "targetPinyin": "wèi",
+    "distractors": [
+      "未",
+      "末",
+      "妹"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w067",
+    "word": "香甜",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "甜",
+    "targetIndex": 1,
+    "targetPinyin": "tián",
+    "distractors": [
+      "舌",
+      "刮",
+      "乱"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w068",
+    "word": "松果",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "松",
+    "targetIndex": 0,
+    "targetPinyin": "sōng",
+    "distractors": [
+      "公",
+      "颂",
+      "诵"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w069",
+    "word": "丰收",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "丰",
+    "targetIndex": 0,
+    "targetPinyin": "fēng",
+    "distractors": [
+      "峰",
+      "锋",
+      "蜂"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w070",
+    "word": "银杏",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": true,
+    "targetChar": "杏",
+    "targetIndex": 1,
+    "targetPinyin": "xìng",
+    "distractors": [
+      "呆",
+      "困",
+      "李"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w071",
+    "word": "你挤我碰",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "挤",
+    "targetIndex": 1,
+    "targetPinyin": "jǐ",
+    "distractors": [
+      "济",
+      "齐",
+      "剂"
+    ],
+    "tags": [
+      "hand-radical",
+      "idiom"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w072",
+    "word": "争抢",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "抢",
+    "targetIndex": 1,
+    "targetPinyin": "qiǎng",
+    "distractors": [
+      "枪",
+      "仓",
+      "苍"
+    ],
+    "tags": [
+      "hand-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w073",
+    "word": "勾住",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": true,
+    "targetChar": "勾",
+    "targetIndex": 0,
+    "targetPinyin": "gōu",
+    "distractors": [
+      "勺",
+      "钓",
+      "匀"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w074",
+    "word": "挖苦",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": true,
+    "targetChar": "挖",
+    "targetIndex": 0,
+    "targetPinyin": "wā",
+    "distractors": [
+      "坑",
+      "究",
+      "空"
+    ],
+    "tags": [
+      "hand-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w075",
+    "word": "加油",
+    "lesson": "6",
+    "lessons": [
+      "6"
+    ],
+    "isBlue": false,
+    "targetChar": "油",
+    "targetIndex": 1,
+    "targetPinyin": "yóu",
+    "distractors": [
+      "由",
+      "邮",
+      "抽"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w076",
+    "word": "门板",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "板",
+    "targetIndex": 1,
+    "targetPinyin": "bǎn",
+    "distractors": [
+      "饭",
+      "反",
+      "返"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w077",
+    "word": "准备",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "准",
+    "targetIndex": 0,
+    "targetPinyin": "zhǔn",
+    "distractors": [
+      "谁",
+      "推",
+      "难"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w078",
+    "word": "旁边",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "旁",
+    "targetIndex": 0,
+    "targetPinyin": "páng",
+    "distractors": [
+      "榜",
+      "膀",
+      "磅"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w079",
+    "word": "暴风雨",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "暴",
+    "targetIndex": 0,
+    "targetPinyin": "bào",
+    "distractors": [
+      "爆",
+      "瀑",
+      "堡"
+    ],
+    "tags": [
+      "weather"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w080",
+    "word": "安心",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "安",
+    "targetIndex": 0,
+    "targetPinyin": "ān",
+    "distractors": [
+      "按",
+      "案",
+      "暗"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w081",
+    "word": "低头",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "低",
+    "targetIndex": 0,
+    "targetPinyin": "dī",
+    "distractors": [
+      "底",
+      "抵",
+      "纸"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w082",
+    "word": "吃力",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "力",
+    "targetIndex": 1,
+    "targetPinyin": "lì",
+    "distractors": [
+      "刀",
+      "办",
+      "为"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w083",
+    "word": "再见",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "再",
+    "targetIndex": 0,
+    "targetPinyin": "zài",
+    "distractors": [
+      "在",
+      "载",
+      "栽"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w084",
+    "word": "母鸡",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "鸡",
+    "targetIndex": 1,
+    "targetPinyin": "jī",
+    "distractors": [
+      "戏",
+      "劝",
+      "汉"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w085",
+    "word": "注意",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "注",
+    "targetIndex": 0,
+    "targetPinyin": "zhù",
+    "distractors": [
+      "住",
+      "柱",
+      "驻"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w086",
+    "word": "屋子",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "屋",
+    "targetIndex": 0,
+    "targetPinyin": "wū",
+    "distractors": [
+      "至",
+      "到",
+      "室"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w087",
+    "word": "漂亮",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "漂",
+    "targetIndex": 0,
+    "targetPinyin": "piào",
+    "distractors": [
+      "飘",
+      "票",
+      "标"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w088",
+    "word": "意思",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "思",
+    "targetIndex": 1,
+    "targetPinyin": "si",
+    "distractors": [
+      "恩",
+      "田",
+      "细"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w089",
+    "word": "因此",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "因",
+    "targetIndex": 0,
+    "targetPinyin": "yīn",
+    "distractors": [
+      "困",
+      "园",
+      "围"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w090",
+    "word": "等待",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "待",
+    "targetIndex": 1,
+    "targetPinyin": "dài",
+    "distractors": [
+      "持",
+      "特",
+      "诗"
+    ],
+    "tags": [
+      "foot-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w091",
+    "word": "好哦",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": true,
+    "targetChar": "哦",
+    "targetIndex": 1,
+    "targetPinyin": "o",
+    "distractors": [
+      "啊",
+      "吧",
+      "呢"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w092",
+    "word": "钻洞",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "钻",
+    "targetIndex": 0,
+    "targetPinyin": "zuān",
+    "distractors": [
+      "站",
+      "粘",
+      "占"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w093",
+    "word": "爬行",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": false,
+    "targetChar": "爬",
+    "targetIndex": 0,
+    "targetPinyin": "pá",
+    "distractors": [
+      "抓",
+      "瓜",
+      "叭"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w094",
+    "word": "风吹日晒",
+    "lesson": "8",
+    "lessons": [
+      "8"
+    ],
+    "isBlue": true,
+    "targetChar": "晒",
+    "targetIndex": 3,
+    "targetPinyin": "shài",
+    "distractors": [
+      "洒",
+      "西",
+      "栖"
+    ],
+    "tags": [
+      "idiom"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w095",
+    "word": "恒心",
+    "lesson": "语文园地三",
+    "lessons": [
+      "语文园地三"
+    ],
+    "isBlue": false,
+    "targetChar": "恒",
+    "targetIndex": 0,
+    "targetPinyin": "héng",
+    "distractors": [
+      "根",
+      "痕",
+      "狠"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w096",
+    "word": "神圣",
+    "lesson": "语文园地三",
+    "lessons": [
+      "语文园地三"
+    ],
+    "isBlue": false,
+    "targetChar": "神",
+    "targetIndex": 0,
+    "targetPinyin": "shén",
+    "distractors": [
+      "初",
+      "衫",
+      "袖"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w097",
+    "word": "萌发",
+    "lesson": "语文园地三",
+    "lessons": [
+      "语文园地三"
+    ],
+    "isBlue": false,
+    "targetChar": "萌",
+    "targetIndex": 0,
+    "targetPinyin": "méng",
+    "distractors": [
+      "明",
+      "朋",
+      "盟"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w098",
+    "word": "妥当",
+    "lesson": "语文园地三",
+    "lessons": [
+      "语文园地三"
+    ],
+    "isBlue": false,
+    "targetChar": "妥",
+    "targetIndex": 0,
+    "targetPinyin": "tuǒ",
+    "distractors": [
+      "安",
+      "稳",
+      "受"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w099",
+    "word": "车轴",
+    "lesson": "语文园地三",
+    "lessons": [
+      "语文园地三"
+    ],
+    "isBlue": false,
+    "targetChar": "轴",
+    "targetIndex": 1,
+    "targetPinyin": "zhóu",
+    "distractors": [
+      "由",
+      "油",
+      "抽"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w100",
+    "word": "阁楼",
+    "lesson": "语文园地三",
+    "lessons": [
+      "语文园地三"
+    ],
+    "isBlue": false,
+    "targetChar": "阁",
+    "targetIndex": 0,
+    "targetPinyin": "gé",
+    "distractors": [
+      "各",
+      "格",
+      "胳"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w101",
+    "word": "培植",
+    "lesson": "语文园地三",
+    "lessons": [
+      "语文园地三"
+    ],
+    "isBlue": false,
+    "targetChar": "植",
+    "targetIndex": 1,
+    "targetPinyin": "zhí",
+    "distractors": [
+      "值",
+      "直",
+      "置"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w102",
+    "word": "厘米",
+    "lesson": "语文园地三",
+    "lessons": [
+      "语文园地三"
+    ],
+    "isBlue": false,
+    "targetChar": "厘",
+    "targetIndex": 0,
+    "targetPinyin": "lí",
+    "distractors": [
+      "理",
+      "里",
+      "离"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w103",
+    "word": "葫芦",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "芦",
+    "targetIndex": 1,
+    "targetPinyin": "lu",
+    "distractors": [
+      "户",
+      "炉",
+      "庐"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w104",
+    "word": "声明",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "明",
+    "targetIndex": 1,
+    "targetPinyin": "míng",
+    "distractors": [
+      "朋",
+      "鸣",
+      "盟"
+    ],
+    "tags": [
+      "oracle-root"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w105",
+    "word": "神仙",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "神",
+    "targetIndex": 0,
+    "targetPinyin": "shén",
+    "distractors": [
+      "补",
+      "衬",
+      "袖"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w106",
+    "word": "普通",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "普",
+    "targetIndex": 0,
+    "targetPinyin": "pǔ",
+    "distractors": [
+      "晋",
+      "谱",
+      "音"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w107",
+    "word": "让步",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "步",
+    "targetIndex": 1,
+    "targetPinyin": "bù",
+    "distractors": [
+      "止",
+      "少",
+      "涉"
+    ],
+    "tags": [
+      "oracle-root"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w108",
+    "word": "条件",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "条",
+    "targetIndex": 0,
+    "targetPinyin": "tiáo",
+    "distractors": [
+      "各",
+      "冬",
+      "杀"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w109",
+    "word": "指甲",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "甲",
+    "targetIndex": 1,
+    "targetPinyin": "jiǎ",
+    "distractors": [
+      "由",
+      "申",
+      "田"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w110",
+    "word": "得到",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "得",
+    "targetIndex": 0,
+    "targetPinyin": "dé",
+    "distractors": [
+      "待",
+      "持",
+      "特"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w111",
+    "word": "衣服",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "衣",
+    "targetIndex": 0,
+    "targetPinyin": "yī",
+    "distractors": [
+      "依",
+      "神",
+      "视"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w112",
+    "word": "所以",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "以",
+    "targetIndex": 1,
+    "targetPinyin": "yǐ",
+    "distractors": [
+      "已",
+      "己",
+      "巳"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w113",
+    "word": "要是",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "要",
+    "targetIndex": 0,
+    "targetPinyin": "yào",
+    "distractors": [
+      "耍",
+      "西",
+      "票"
+    ],
+    "tags": [
+      "micro-trap",
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w114",
+    "word": "可怜",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "怜",
+    "targetIndex": 1,
+    "targetPinyin": "lián",
+    "distractors": [
+      "令",
+      "冷",
+      "玲"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w115",
+    "word": "最好",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "最",
+    "targetIndex": 0,
+    "targetPinyin": "zuì",
+    "distractors": [
+      "取",
+      "敢",
+      "聚"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w116",
+    "word": "科学",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "科",
+    "targetIndex": 0,
+    "targetPinyin": "kē",
+    "distractors": [
+      "料",
+      "抖",
+      "斜"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w117",
+    "word": "错误",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": true,
+    "targetChar": "错",
+    "targetIndex": 0,
+    "targetPinyin": "cuò",
+    "distractors": [
+      "惜",
+      "借",
+      "蜡"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w118",
+    "word": "迷宫",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "迷",
+    "targetIndex": 0,
+    "targetPinyin": "mí",
+    "distractors": [
+      "谜",
+      "米",
+      "秘"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w119",
+    "word": "肯定",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": true,
+    "targetChar": "肯",
+    "targetIndex": 0,
+    "targetPinyin": "kěn",
+    "distractors": [
+      "能",
+      "骨",
+      "育"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w120",
+    "word": "冒险",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "冒",
+    "targetIndex": 0,
+    "targetPinyin": "mào",
+    "distractors": [
+      "帽",
+      "昌",
+      "晃"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w121",
+    "word": "方式",
+    "lesson": "11",
+    "lessons": [
+      "11"
+    ],
+    "isBlue": false,
+    "targetChar": "式",
+    "targetIndex": 1,
+    "targetPinyin": "shì",
+    "distractors": [
+      "试",
+      "武",
+      "代"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w122",
+    "word": "旅行",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "旅",
+    "targetIndex": 0,
+    "targetPinyin": "lǚ",
+    "distractors": [
+      "族",
+      "旋",
+      "旗"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w123",
+    "word": "要好",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "要",
+    "targetIndex": 0,
+    "targetPinyin": "yào",
+    "distractors": [
+      "耍",
+      "西",
+      "票"
+    ],
+    "tags": [
+      "micro-trap",
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w124",
+    "word": "答应",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "答",
+    "targetIndex": 0,
+    "targetPinyin": "dā",
+    "distractors": [
+      "塔",
+      "搭",
+      "茶"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w125",
+    "word": "做梦",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "梦",
+    "targetIndex": 1,
+    "targetPinyin": "mèng",
+    "distractors": [
+      "林",
+      "禁",
+      "婪"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w126",
+    "word": "来得及",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "及",
+    "targetIndex": 2,
+    "targetPinyin": "jí",
+    "distractors": [
+      "吸",
+      "级",
+      "极"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w127",
+    "word": "救命",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "救",
+    "targetIndex": 0,
+    "targetPinyin": "jiù",
+    "distractors": [
+      "球",
+      "求",
+      "休"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w128",
+    "word": "大吃一惊",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "惊",
+    "targetIndex": 3,
+    "targetPinyin": "jīng",
+    "distractors": [
+      "凉",
+      "景",
+      "掠"
+    ],
+    "tags": [
+      "idiom"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w129",
+    "word": "尾巴",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "尾",
+    "targetIndex": 0,
+    "targetPinyin": "wěi",
+    "distractors": [
+      "毛",
+      "屋",
+      "居"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w130",
+    "word": "牙齿",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "齿",
+    "targetIndex": 1,
+    "targetPinyin": "chǐ",
+    "distractors": [
+      "龄",
+      "出",
+      "此"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w131",
+    "word": "肚皮",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "皮",
+    "targetIndex": 1,
+    "targetPinyin": "pí",
+    "distractors": [
+      "坡",
+      "披",
+      "波"
+    ],
+    "tags": [
+      "twin-sound"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w132",
+    "word": "食物",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "物",
+    "targetIndex": 1,
+    "targetPinyin": "wù",
+    "distractors": [
+      "忽",
+      "勿",
+      "场"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w133",
+    "word": "消化",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "消",
+    "targetIndex": 0,
+    "targetPinyin": "xiāo",
+    "distractors": [
+      "梢",
+      "稍",
+      "哨"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w134",
+    "word": "当然",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "然",
+    "targetIndex": 1,
+    "targetPinyin": "rán",
+    "distractors": [
+      "燃",
+      "狗",
+      "奖"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w135",
+    "word": "刚才",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "刚",
+    "targetIndex": 0,
+    "targetPinyin": "gāng",
+    "distractors": [
+      "钢",
+      "岗",
+      "纲"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w136",
+    "word": "知觉",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "觉",
+    "targetIndex": 1,
+    "targetPinyin": "jué",
+    "distractors": [
+      "党",
+      "堂",
+      "常"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w137",
+    "word": "光亮",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "光",
+    "targetIndex": 0,
+    "targetPinyin": "guāng",
+    "distractors": [
+      "兴",
+      "晃",
+      "觉"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w138",
+    "word": "另外",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "另",
+    "targetIndex": 0,
+    "targetPinyin": "lìng",
+    "distractors": [
+      "加",
+      "力",
+      "召"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w139",
+    "word": "眼睛",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "睛",
+    "targetIndex": 1,
+    "targetPinyin": "jīng",
+    "distractors": [
+      "晴",
+      "情",
+      "清"
+    ],
+    "tags": [
+      "eye-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w140",
+    "word": "卷曲",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": true,
+    "targetChar": "卷",
+    "targetIndex": 0,
+    "targetPinyin": "juǎn",
+    "distractors": [
+      "券",
+      "圈",
+      "胜"
+    ],
+    "tags": [
+      "micro-trap",
+      "polyphone"
+    ],
+    "curatedItemIds": [
+      "t6"
+    ]
+  },
+  {
+    "id": "w141",
+    "word": "胃口",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": true,
+    "targetChar": "胃",
+    "targetIndex": 0,
+    "targetPinyin": "wèi",
+    "distractors": [
+      "肾",
+      "肤",
+      "胆"
+    ],
+    "tags": [
+      "oracle-root"
+    ],
+    "curatedItemIds": [
+      "m7"
+    ]
+  },
+  {
+    "id": "w142",
+    "word": "尽管",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": true,
+    "targetChar": "管",
+    "targetIndex": 1,
+    "targetPinyin": "guǎn",
+    "distractors": [
+      "官",
+      "馆",
+      "棺"
+    ],
+    "tags": [
+      "wood-grass",
+      "polyphone"
+    ],
+    "curatedItemIds": [
+      "p11"
+    ]
+  },
+  {
+    "id": "w143",
+    "word": "咬字",
+    "lesson": "12",
+    "lessons": [
+      "12"
+    ],
+    "isBlue": false,
+    "targetChar": "咬",
+    "targetIndex": 0,
+    "targetPinyin": "yǎo",
+    "distractors": [
+      "校",
+      "较",
+      "郊"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w144",
+    "word": "申请",
+    "lesson": "语文园地四",
+    "lessons": [
+      "语文园地四"
+    ],
+    "isBlue": false,
+    "targetChar": "申",
+    "targetIndex": 0,
+    "targetPinyin": "shēn",
+    "distractors": [
+      "甲",
+      "由",
+      "电"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w145",
+    "word": "介绍",
+    "lesson": "语文园地四",
+    "lessons": [
+      "语文园地四"
+    ],
+    "isBlue": true,
+    "targetChar": "介",
+    "targetIndex": 0,
+    "targetPinyin": "jiè",
+    "distractors": [
+      "界",
+      "价",
+      "阶"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w146",
+    "word": "主旨",
+    "lesson": "语文园地四",
+    "lessons": [
+      "语文园地四"
+    ],
+    "isBlue": false,
+    "targetChar": "旨",
+    "targetIndex": 1,
+    "targetPinyin": "zhǐ",
+    "distractors": [
+      "指",
+      "脂",
+      "止"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w147",
+    "word": "占领",
+    "lesson": "语文园地四",
+    "lessons": [
+      "语文园地四"
+    ],
+    "isBlue": true,
+    "targetChar": "领",
+    "targetIndex": 1,
+    "targetPinyin": "lǐng",
+    "distractors": [
+      "令",
+      "冷",
+      "怜"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": [
+      "p7"
+    ]
+  },
+  {
+    "id": "w148",
+    "word": "乏力",
+    "lesson": "语文园地四",
+    "lessons": [
+      "语文园地四"
+    ],
+    "isBlue": false,
+    "targetChar": "乏",
+    "targetIndex": 0,
+    "targetPinyin": "fá",
+    "distractors": [
+      "之",
+      "芝",
+      "眨"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w149",
+    "word": "宗旨",
+    "lesson": "语文园地四",
+    "lessons": [
+      "语文园地四"
+    ],
+    "isBlue": false,
+    "targetChar": "宗",
+    "targetIndex": 0,
+    "targetPinyin": "zōng",
+    "distractors": [
+      "棕",
+      "踪",
+      "综"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w150",
+    "word": "母亲",
+    "lesson": "14",
+    "lessons": [
+      "14"
+    ],
+    "isBlue": false,
+    "targetChar": "亲",
+    "targetIndex": 1,
+    "targetPinyin": "qīn",
+    "distractors": [
+      "新",
+      "辛",
+      "砍"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w151",
+    "word": "外祖父",
+    "lesson": "14",
+    "lessons": [
+      "14"
+    ],
+    "isBlue": true,
+    "targetChar": "祖",
+    "targetIndex": 1,
+    "targetPinyin": "zǔ",
+    "distractors": [
+      "组",
+      "姐",
+      "粗"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w152",
+    "word": "船夫",
+    "lesson": "14",
+    "lessons": [
+      "14"
+    ],
+    "isBlue": false,
+    "targetChar": "船",
+    "targetIndex": 0,
+    "targetPinyin": "chuán",
+    "distractors": [
+      "舟",
+      "般",
+      "航"
+    ],
+    "tags": [
+      "oracle-root"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w153",
+    "word": "羽毛",
+    "lesson": "14",
+    "lessons": [
+      "14"
+    ],
+    "isBlue": false,
+    "targetChar": "羽",
+    "targetIndex": 0,
+    "targetPinyin": "yǔ",
+    "distractors": [
+      "习",
+      "翠",
+      "扇"
+    ],
+    "tags": [
+      "oracle-root"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w154",
+    "word": "翠绿",
+    "lesson": "14",
+    "lessons": [
+      "14"
+    ],
+    "isBlue": true,
+    "targetChar": "翠",
+    "targetIndex": 0,
+    "targetPinyin": "cuì",
+    "distractors": [
+      "卒",
+      "醉",
+      "碎"
+    ],
+    "tags": [
+      "micro-trap",
+      "oracle-root"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w155",
+    "word": "静悄悄",
+    "lesson": "14",
+    "lessons": [
+      "14"
+    ],
+    "isBlue": false,
+    "targetChar": "悄",
+    "targetIndex": 1,
+    "targetPinyin": "qiāo",
+    "distractors": [
+      "消",
+      "哨",
+      "稍"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w156",
+    "word": "翠鸟",
+    "lesson": "14",
+    "lessons": [
+      "14"
+    ],
+    "isBlue": true,
+    "targetChar": "翠",
+    "targetIndex": 0,
+    "targetPinyin": "cuì",
+    "distractors": [
+      "卒",
+      "醉",
+      "碎"
+    ],
+    "tags": [
+      "micro-trap",
+      "oracle-root"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w157",
+    "word": "捕鱼",
+    "lesson": "14",
+    "lessons": [
+      "14"
+    ],
+    "isBlue": false,
+    "targetChar": "捕",
+    "targetIndex": 0,
+    "targetPinyin": "bǔ",
+    "distractors": [
+      "铺",
+      "哺",
+      "补"
+    ],
+    "tags": [
+      "hand-radical",
+      "fish-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w158",
+    "word": "搭船",
+    "lesson": "14",
+    "lessons": [
+      "14"
+    ],
+    "isBlue": true,
+    "targetChar": "搭",
+    "targetIndex": 0,
+    "targetPinyin": "dā",
+    "distractors": [
+      "答",
+      "塔",
+      "茶"
+    ],
+    "tags": [
+      "hand-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w159",
+    "word": "披风",
+    "lesson": "14",
+    "lessons": [
+      "14"
+    ],
+    "isBlue": true,
+    "targetChar": "披",
+    "targetIndex": 0,
+    "targetPinyin": "pī",
+    "distractors": [
+      "坡",
+      "波",
+      "破"
+    ],
+    "tags": [
+      "hand-radical",
+      "twin-sound"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w160",
+    "word": "摇摆",
+    "lesson": "14",
+    "lessons": [
+      "14"
+    ],
+    "isBlue": true,
+    "targetChar": "摆",
+    "targetIndex": 1,
+    "targetPinyin": "bǎi",
+    "distractors": [
+      "罢",
+      "休",
+      "慢"
+    ],
+    "tags": [
+      "hand-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w161",
+    "word": "停留",
+    "lesson": "14",
+    "lessons": [
+      "14"
+    ],
+    "isBlue": true,
+    "targetChar": "留",
+    "targetIndex": 1,
+    "targetPinyin": "liú",
+    "distractors": [
+      "流",
+      "刘",
+      "柳"
+    ],
+    "tags": [
+      "oracle-root"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w162",
+    "word": "蓝色",
+    "lesson": "14",
+    "lessons": [
+      "14"
+    ],
+    "isBlue": true,
+    "targetChar": "蓝",
+    "targetIndex": 0,
+    "targetPinyin": "lán",
+    "distractors": [
+      "篮",
+      "监",
+      "盐"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": [
+      "p10"
+    ]
+  },
+  {
+    "id": "w163",
+    "word": "吞吞吐吐",
+    "lesson": "14",
+    "lessons": [
+      "14"
+    ],
+    "isBlue": true,
+    "targetChar": "吐",
+    "targetIndex": 2,
+    "targetPinyin": "tǔ",
+    "distractors": [
+      "杜",
+      "土",
+      "肚"
+    ],
+    "tags": [
+      "idiom",
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w164",
+    "word": "草地",
+    "lesson": "15",
+    "lessons": [
+      "15"
+    ],
+    "isBlue": false,
+    "targetChar": "草",
+    "targetIndex": 0,
+    "targetPinyin": "cǎo",
+    "distractors": [
+      "早",
+      "莫",
+      "苦"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w165",
+    "word": "蒲公英",
+    "lesson": "15",
+    "lessons": [
+      "15"
+    ],
+    "isBlue": false,
+    "targetChar": "蒲",
+    "targetIndex": 0,
+    "targetPinyin": "pú",
+    "distractors": [
+      "满",
+      "浦",
+      "捕"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w166",
+    "word": "盛开",
+    "lesson": "15",
+    "lessons": [
+      "15"
+    ],
+    "isBlue": false,
+    "targetChar": "盛",
+    "targetIndex": 0,
+    "targetPinyin": "shèng",
+    "distractors": [
+      "盆",
+      "盘",
+      "盖"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w167",
+    "word": "玩耍",
+    "lesson": "15",
+    "lessons": [
+      "15"
+    ],
+    "isBlue": false,
+    "targetChar": "耍",
+    "targetIndex": 1,
+    "targetPinyin": "shuǎ",
+    "distractors": [
+      "要",
+      "西",
+      "而"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w168",
+    "word": "一本正经",
+    "lesson": "15",
+    "lessons": [
+      "15"
+    ],
+    "isBlue": false,
+    "targetChar": "正",
+    "targetIndex": 2,
+    "targetPinyin": "zhèng",
+    "distractors": [
+      "止",
+      "歪",
+      "政"
+    ],
+    "tags": [
+      "idiom",
+      "oracle-root"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w169",
+    "word": "使劲",
+    "lesson": "15",
+    "lessons": [
+      "15"
+    ],
+    "isBlue": false,
+    "targetChar": "劲",
+    "targetIndex": 1,
+    "targetPinyin": "jìn",
+    "distractors": [
+      "经",
+      "颈",
+      "径"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w170",
+    "word": "钓鱼",
+    "lesson": "15",
+    "lessons": [
+      "15"
+    ],
+    "isBlue": false,
+    "targetChar": "钓",
+    "targetIndex": 0,
+    "targetPinyin": "diào",
+    "distractors": [
+      "勾",
+      "匀",
+      "勺"
+    ],
+    "tags": [
+      "micro-trap",
+      "fish-radical"
+    ],
+    "curatedItemIds": [
+      "t7"
+    ]
+  },
+  {
+    "id": "w171",
+    "word": "观察",
+    "lesson": "15",
+    "lessons": [
+      "15"
+    ],
+    "isBlue": false,
+    "targetChar": "观",
+    "targetIndex": 0,
+    "targetPinyin": "guān",
+    "distractors": [
+      "规",
+      "现",
+      "欢"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w172",
+    "word": "合拢",
+    "lesson": "15",
+    "lessons": [
+      "15"
+    ],
+    "isBlue": false,
+    "targetChar": "拢",
+    "targetIndex": 1,
+    "targetPinyin": "lǒng",
+    "distractors": [
+      "龙",
+      "聋",
+      "笼"
+    ],
+    "tags": [
+      "hand-radical",
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w173",
+    "word": "张开",
+    "lesson": "15",
+    "lessons": [
+      "15"
+    ],
+    "isBlue": false,
+    "targetChar": "张",
+    "targetIndex": 0,
+    "targetPinyin": "zhāng",
+    "distractors": [
+      "长",
+      "帐",
+      "账"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w174",
+    "word": "喜爱",
+    "lesson": "15",
+    "lessons": [
+      "15"
+    ],
+    "isBlue": false,
+    "targetChar": "爱",
+    "targetIndex": 1,
+    "targetPinyin": "ài",
+    "distractors": [
+      "受",
+      "妥",
+      "友"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w175",
+    "word": "脸色",
+    "lesson": "15",
+    "lessons": [
+      "15"
+    ],
+    "isBlue": true,
+    "targetChar": "脸",
+    "targetIndex": 0,
+    "targetPinyin": "liǎn",
+    "distractors": [
+      "险",
+      "检",
+      "捡"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w176",
+    "word": "哈欠",
+    "lesson": "15",
+    "lessons": [
+      "15"
+    ],
+    "isBlue": true,
+    "targetChar": "欠",
+    "targetIndex": 1,
+    "targetPinyin": "qiàn",
+    "distractors": [
+      "吹",
+      "次",
+      "欢"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w177",
+    "word": "朝向",
+    "lesson": "15",
+    "lessons": [
+      "15"
+    ],
+    "isBlue": true,
+    "targetChar": "朝",
+    "targetIndex": 0,
+    "targetPinyin": "cháo",
+    "distractors": [
+      "潮",
+      "嘲",
+      "庙"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w178",
+    "word": "风景",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "景",
+    "targetIndex": 1,
+    "targetPinyin": "jǐng",
+    "distractors": [
+      "影",
+      "京",
+      "惊"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w179",
+    "word": "优美",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "优",
+    "targetIndex": 0,
+    "targetPinyin": "yōu",
+    "distractors": [
+      "忧",
+      "犹",
+      "扰"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w180",
+    "word": "物产",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "产",
+    "targetIndex": 1,
+    "targetPinyin": "chǎn",
+    "distractors": [
+      "严",
+      "彦",
+      "颜"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w181",
+    "word": "交错",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "错",
+    "targetIndex": 1,
+    "targetPinyin": "cuò",
+    "distractors": [
+      "惜",
+      "借",
+      "蜡"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w182",
+    "word": "岩石",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "岩",
+    "targetIndex": 0,
+    "targetPinyin": "yán",
+    "distractors": [
+      "炭",
+      "岸",
+      "山"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w183",
+    "word": "鹿角",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "鹿",
+    "targetIndex": 0,
+    "targetPinyin": "lù",
+    "distractors": [
+      "磨",
+      "庆",
+      "广"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w184",
+    "word": "成群结队",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "结",
+    "targetIndex": 2,
+    "targetPinyin": "jié",
+    "distractors": [
+      "洁",
+      "节",
+      "拮"
+    ],
+    "tags": [
+      "idiom"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w185",
+    "word": "布满",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "满",
+    "targetIndex": 1,
+    "targetPinyin": "mǎn",
+    "distractors": [
+      "瞒",
+      "蒲",
+      "闷"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w186",
+    "word": "条纹",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "纹",
+    "targetIndex": 1,
+    "targetPinyin": "wén",
+    "distractors": [
+      "文",
+      "蚊",
+      "雯"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w187",
+    "word": "周身",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "周",
+    "targetIndex": 0,
+    "targetPinyin": "zhōu",
+    "distractors": [
+      "同",
+      "用",
+      "网"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w188",
+    "word": "皮球",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "球",
+    "targetIndex": 1,
+    "targetPinyin": "qiú",
+    "distractors": [
+      "救",
+      "求",
+      "休"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w189",
+    "word": "茂密",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "密",
+    "targetIndex": 1,
+    "targetPinyin": "mì",
+    "distractors": [
+      "蜜",
+      "秘",
+      "必"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": [
+      "t8"
+    ]
+  },
+  {
+    "id": "w190",
+    "word": "肥料",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "料",
+    "targetIndex": 1,
+    "targetPinyin": "liào",
+    "distractors": [
+      "科",
+      "抖",
+      "斜"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w191",
+    "word": "祖国",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "祖",
+    "targetIndex": 0,
+    "targetPinyin": "zǔ",
+    "distractors": [
+      "组",
+      "姐",
+      "粗"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w192",
+    "word": "事业",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "业",
+    "targetIndex": 1,
+    "targetPinyin": "yè",
+    "distractors": [
+      "亚",
+      "恶",
+      "显"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w193",
+    "word": "发展",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "展",
+    "targetIndex": 1,
+    "targetPinyin": "zhǎn",
+    "distractors": [
+      "屋",
+      "层",
+      "届"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w194",
+    "word": "平淡",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": true,
+    "targetChar": "淡",
+    "targetIndex": 1,
+    "targetPinyin": "dàn",
+    "distractors": [
+      "炎",
+      "谈",
+      "痰"
+    ],
+    "tags": [
+      "water-radical",
+      "twin-sound"
+    ],
+    "curatedItemIds": [
+      "m6"
+    ]
+  },
+  {
+    "id": "w195",
+    "word": "深浅",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": true,
+    "targetChar": "浅",
+    "targetIndex": 1,
+    "targetPinyin": "qiǎn",
+    "distractors": [
+      "钱",
+      "线",
+      "贱"
+    ],
+    "tags": [
+      "water-radical",
+      "micro-trap"
+    ],
+    "curatedItemIds": [
+      "t2"
+    ]
+  },
+  {
+    "id": "w196",
+    "word": "海底",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "底",
+    "targetIndex": 1,
+    "targetPinyin": "dǐ",
+    "distractors": [
+      "低",
+      "纸",
+      "抵"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w197",
+    "word": "划船",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": true,
+    "targetChar": "划",
+    "targetIndex": 0,
+    "targetPinyin": "huá",
+    "distractors": [
+      "伐",
+      "线",
+      "找"
+    ],
+    "tags": [
+      "micro-trap",
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w198",
+    "word": "深厚",
+    "lesson": "16",
+    "lessons": [
+      "16"
+    ],
+    "isBlue": false,
+    "targetChar": "厚",
+    "targetIndex": 1,
+    "targetPinyin": "hòu",
+    "distractors": [
+      "原",
+      "愿",
+      "历"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w199",
+    "word": "海滨",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": false,
+    "targetChar": "滨",
+    "targetIndex": 1,
+    "targetPinyin": "bīn",
+    "distractors": [
+      "宾",
+      "槟",
+      "缤"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w200",
+    "word": "街道",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": false,
+    "targetChar": "街",
+    "targetIndex": 0,
+    "targetPinyin": "jiē",
+    "distractors": [
+      "衔",
+      "行",
+      "卫"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w201",
+    "word": "交界",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": false,
+    "targetChar": "界",
+    "targetIndex": 1,
+    "targetPinyin": "jiè",
+    "distractors": [
+      "介",
+      "价",
+      "阶"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w202",
+    "word": "水平线",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": true,
+    "targetChar": "线",
+    "targetIndex": 2,
+    "targetPinyin": "xiàn",
+    "distractors": [
+      "浅",
+      "钱",
+      "贱"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": [
+      "t1"
+    ]
+  },
+  {
+    "id": "w203",
+    "word": "机帆船",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": false,
+    "targetChar": "帆",
+    "targetIndex": 1,
+    "targetPinyin": "fān",
+    "distractors": [
+      "凡",
+      "烦",
+      "繁"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w204",
+    "word": "来来往往",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": false,
+    "targetChar": "往",
+    "targetIndex": 2,
+    "targetPinyin": "wǎng",
+    "distractors": [
+      "住",
+      "狂",
+      "旺"
+    ],
+    "tags": [
+      "idiom",
+      "foot-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w205",
+    "word": "朝阳",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": false,
+    "targetChar": "朝",
+    "targetIndex": 0,
+    "targetPinyin": "zhāo",
+    "distractors": [
+      "潮",
+      "嘲",
+      "庙"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w206",
+    "word": "渔民",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": false,
+    "targetChar": "渔",
+    "targetIndex": 0,
+    "targetPinyin": "yú",
+    "distractors": [
+      "鱼",
+      "鲁",
+      "鳄"
+    ],
+    "tags": [
+      "water-radical",
+      "fish-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w207",
+    "word": "贝壳",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": false,
+    "targetChar": "壳",
+    "targetIndex": 1,
+    "targetPinyin": "ké",
+    "distractors": [
+      "亮",
+      "秃",
+      "壶"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w208",
+    "word": "理睬",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": false,
+    "targetChar": "睬",
+    "targetIndex": 1,
+    "targetPinyin": "cǎi",
+    "distractors": [
+      "踩",
+      "采",
+      "彩"
+    ],
+    "tags": [
+      "eye-radical",
+      "twin-sound"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w209",
+    "word": "汽笛",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": false,
+    "targetChar": "汽",
+    "targetIndex": 0,
+    "targetPinyin": "qì",
+    "distractors": [
+      "气",
+      "吃",
+      "乞"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w210",
+    "word": "出海",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": false,
+    "targetChar": "海",
+    "targetIndex": 1,
+    "targetPinyin": "hǎi",
+    "distractors": [
+      "每",
+      "悔",
+      "梅"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w211",
+    "word": "银光闪闪",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": false,
+    "targetChar": "银",
+    "targetIndex": 0,
+    "targetPinyin": "yín",
+    "distractors": [
+      "很",
+      "跟",
+      "狠"
+    ],
+    "tags": [
+      "idiom"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w212",
+    "word": "散发",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": false,
+    "targetChar": "散",
+    "targetIndex": 0,
+    "targetPinyin": "sàn",
+    "distractors": [
+      "撒",
+      "撤",
+      "澈"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w213",
+    "word": "打扫",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": false,
+    "targetChar": "扫",
+    "targetIndex": 1,
+    "targetPinyin": "sǎo",
+    "distractors": [
+      "妇",
+      "归",
+      "雪"
+    ],
+    "tags": [
+      "hand-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w214",
+    "word": "干净",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": false,
+    "targetChar": "净",
+    "targetIndex": 1,
+    "targetPinyin": "jìng",
+    "distractors": [
+      "静",
+      "挣",
+      "争"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w215",
+    "word": "棕树",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": true,
+    "targetChar": "棕",
+    "targetIndex": 0,
+    "targetPinyin": "zōng",
+    "distractors": [
+      "宗",
+      "踪",
+      "综"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w216",
+    "word": "灰色",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": true,
+    "targetChar": "灰",
+    "targetIndex": 0,
+    "targetPinyin": "huī",
+    "distractors": [
+      "恢",
+      "火",
+      "灭"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w217",
+    "word": "跟从",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": true,
+    "targetChar": "跟",
+    "targetIndex": 0,
+    "targetPinyin": "gēn",
+    "distractors": [
+      "很",
+      "银",
+      "狠"
+    ],
+    "tags": [
+      "foot-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w218",
+    "word": "透明",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": true,
+    "targetChar": "透",
+    "targetIndex": 0,
+    "targetPinyin": "tòu",
+    "distractors": [
+      "诱",
+      "锈",
+      "秀"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w219",
+    "word": "除夕",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": true,
+    "targetChar": "夕",
+    "targetIndex": 1,
+    "targetPinyin": "xī",
+    "distractors": [
+      "歹",
+      "外",
+      "多"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w220",
+    "word": "踩踏",
+    "lesson": "17",
+    "lessons": [
+      "17"
+    ],
+    "isBlue": true,
+    "targetChar": "踩",
+    "targetIndex": 0,
+    "targetPinyin": "cǎi",
+    "distractors": [
+      "睬",
+      "采",
+      "彩"
+    ],
+    "tags": [
+      "foot-radical",
+      "twin-sound"
+    ],
+    "curatedItemIds": [
+      "p1"
+    ]
+  },
+  {
+    "id": "w221",
+    "word": "东北",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "北",
+    "targetIndex": 1,
+    "targetPinyin": "běi",
+    "distractors": [
+      "比",
+      "化",
+      "背"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w222",
+    "word": "密密层层",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "密",
+    "targetIndex": 0,
+    "targetPinyin": "mì",
+    "distractors": [
+      "蜜",
+      "秘",
+      "必"
+    ],
+    "tags": [
+      "micro-trap",
+      "idiom"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w223",
+    "word": "严严实实",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "实",
+    "targetIndex": 2,
+    "targetPinyin": "shí",
+    "distractors": [
+      "买",
+      "头",
+      "奖"
+    ],
+    "tags": [
+      "idiom"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w224",
+    "word": "视线",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "视",
+    "targetIndex": 0,
+    "targetPinyin": "shì",
+    "distractors": [
+      "被",
+      "袖",
+      "初"
+    ],
+    "tags": [
+      "eye-radical",
+      "micro-trap"
+    ],
+    "curatedItemIds": [
+      "t5"
+    ]
+  },
+  {
+    "id": "w225",
+    "word": "山谷",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "谷",
+    "targetIndex": 1,
+    "targetPinyin": "gǔ",
+    "distractors": [
+      "欲",
+      "俗",
+      "容"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w226",
+    "word": "起来",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "起",
+    "targetIndex": 0,
+    "targetPinyin": "qǐ",
+    "distractors": [
+      "赶",
+      "超",
+      "赵"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w227",
+    "word": "照射",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "射",
+    "targetIndex": 1,
+    "targetPinyin": "shè",
+    "distractors": [
+      "谢",
+      "躲",
+      "躺"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w228",
+    "word": "各种各样",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "各",
+    "targetIndex": 2,
+    "targetPinyin": "gè",
+    "distractors": [
+      "备",
+      "条",
+      "名"
+    ],
+    "tags": [
+      "idiom"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w229",
+    "word": "花坛",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "坛",
+    "targetIndex": 1,
+    "targetPinyin": "tán",
+    "distractors": [
+      "云",
+      "运",
+      "元"
+    ],
+    "tags": [
+      "soil"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w230",
+    "word": "显得",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "显",
+    "targetIndex": 0,
+    "targetPinyin": "xiǎn",
+    "distractors": [
+      "湿",
+      "业",
+      "亚"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w231",
+    "word": "苍翠",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "翠",
+    "targetIndex": 1,
+    "targetPinyin": "cuì",
+    "distractors": [
+      "卒",
+      "醉",
+      "碎"
+    ],
+    "tags": [
+      "micro-trap",
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w232",
+    "word": "药材",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "材",
+    "targetIndex": 1,
+    "targetPinyin": "cái",
+    "distractors": [
+      "才",
+      "财",
+      "闭"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w233",
+    "word": "捕捉",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "捉",
+    "targetIndex": 1,
+    "targetPinyin": "zhuō",
+    "distractors": [
+      "足",
+      "促",
+      "走"
+    ],
+    "tags": [
+      "hand-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w234",
+    "word": "野兔",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "兔",
+    "targetIndex": 1,
+    "targetPinyin": "tù",
+    "distractors": [
+      "免",
+      "晚",
+      "挽"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w235",
+    "word": "景色",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "景",
+    "targetIndex": 0,
+    "targetPinyin": "jǐng",
+    "distractors": [
+      "影",
+      "京",
+      "惊"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w236",
+    "word": "宝库",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "库",
+    "targetIndex": 1,
+    "targetPinyin": "kù",
+    "distractors": [
+      "裤",
+      "床",
+      "广"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w237",
+    "word": "抽打",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "抽",
+    "targetIndex": 0,
+    "targetPinyin": "chōu",
+    "distractors": [
+      "油",
+      "由",
+      "邮"
+    ],
+    "tags": [
+      "hand-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w238",
+    "word": "封闭",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "闭",
+    "targetIndex": 1,
+    "targetPinyin": "bì",
+    "distractors": [
+      "闲",
+      "闷",
+      "闪"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w239",
+    "word": "阻挡",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "挡",
+    "targetIndex": 1,
+    "targetPinyin": "dǎng",
+    "distractors": [
+      "当",
+      "党",
+      "堂"
+    ],
+    "tags": [
+      "hand-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w240",
+    "word": "松软",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": true,
+    "targetChar": "软",
+    "targetIndex": 1,
+    "targetPinyin": "ruǎn",
+    "distractors": [
+      "砍",
+      "欢",
+      "吹"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w241",
+    "word": "刮风",
+    "lesson": "18",
+    "lessons": [
+      "18"
+    ],
+    "isBlue": false,
+    "targetChar": "刮",
+    "targetIndex": 0,
+    "targetPinyin": "guā",
+    "distractors": [
+      "乱",
+      "敌",
+      "舌"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w242",
+    "word": "返回",
+    "lesson": "20",
+    "lessons": [
+      "20"
+    ],
+    "isBlue": true,
+    "targetChar": "返",
+    "targetIndex": 0,
+    "targetPinyin": "fǎn",
+    "distractors": [
+      "反",
+      "饭",
+      "板"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w243",
+    "word": "看望",
+    "lesson": "20",
+    "lessons": [
+      "20"
+    ],
+    "isBlue": true,
+    "targetChar": "望",
+    "targetIndex": 1,
+    "targetPinyin": "wàng",
+    "distractors": [
+      "忘",
+      "忙",
+      "亡"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w244",
+    "word": "中断",
+    "lesson": "20",
+    "lessons": [
+      "20"
+    ],
+    "isBlue": true,
+    "targetChar": "断",
+    "targetIndex": 1,
+    "targetPinyin": "duàn",
+    "distractors": [
+      "继",
+      "联",
+      "级"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w245",
+    "word": "清楚",
+    "lesson": "20",
+    "lessons": [
+      "20"
+    ],
+    "isBlue": true,
+    "targetChar": "楚",
+    "targetIndex": 1,
+    "targetPinyin": "chǔ",
+    "distractors": [
+      "蛋",
+      "林",
+      "梦"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w246",
+    "word": "至于",
+    "lesson": "20",
+    "lessons": [
+      "20"
+    ],
+    "isBlue": true,
+    "targetChar": "至",
+    "targetIndex": 0,
+    "targetPinyin": "zhì",
+    "distractors": [
+      "屋",
+      "到",
+      "室"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w247",
+    "word": "海岸",
+    "lesson": "20",
+    "lessons": [
+      "20"
+    ],
+    "isBlue": true,
+    "targetChar": "岸",
+    "targetIndex": 1,
+    "targetPinyin": "àn",
+    "distractors": [
+      "岩",
+      "炭",
+      "崖"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w248",
+    "word": "孤单",
+    "lesson": "20",
+    "lessons": [
+      "20"
+    ],
+    "isBlue": true,
+    "targetChar": "孤",
+    "targetIndex": 0,
+    "targetPinyin": "gū",
+    "distractors": [
+      "狐",
+      "抓",
+      "弧"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": [
+      "t9"
+    ]
+  },
+  {
+    "id": "w249",
+    "word": "饮料",
+    "lesson": "20",
+    "lessons": [
+      "20"
+    ],
+    "isBlue": true,
+    "targetChar": "饮",
+    "targetIndex": 0,
+    "targetPinyin": "yǐn",
+    "distractors": [
+      "吹",
+      "软",
+      "欢"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w250",
+    "word": "亦然",
+    "lesson": "20",
+    "lessons": [
+      "20"
+    ],
+    "isBlue": true,
+    "targetChar": "亦",
+    "targetIndex": 0,
+    "targetPinyin": "yì",
+    "distractors": [
+      "赤",
+      "变",
+      "弯"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w251",
+    "word": "欲望",
+    "lesson": "20",
+    "lessons": [
+      "20"
+    ],
+    "isBlue": true,
+    "targetChar": "欲",
+    "targetIndex": 0,
+    "targetPinyin": "yù",
+    "distractors": [
+      "浴",
+      "谷",
+      "容"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w252",
+    "word": "涂抹",
+    "lesson": "20",
+    "lessons": [
+      "20"
+    ],
+    "isBlue": true,
+    "targetChar": "抹",
+    "targetIndex": 1,
+    "targetPinyin": "mǒ",
+    "distractors": [
+      "未",
+      "末",
+      "味"
+    ],
+    "tags": [
+      "hand-radical",
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w253",
+    "word": "适宜",
+    "lesson": "20",
+    "lessons": [
+      "20"
+    ],
+    "isBlue": true,
+    "targetChar": "宜",
+    "targetIndex": 1,
+    "targetPinyin": "yí",
+    "distractors": [
+      "直",
+      "且",
+      "具"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w254",
+    "word": "大自然",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": false,
+    "targetChar": "然",
+    "targetIndex": 2,
+    "targetPinyin": "rán",
+    "distractors": [
+      "燃",
+      "狗",
+      "奖"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w255",
+    "word": "美妙",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": false,
+    "targetChar": "妙",
+    "targetIndex": 1,
+    "targetPinyin": "miào",
+    "distractors": [
+      "沙",
+      "吵",
+      "抄"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w256",
+    "word": "音乐家",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": false,
+    "targetChar": "乐",
+    "targetIndex": 1,
+    "targetPinyin": "yuè",
+    "distractors": [
+      "东",
+      "牙",
+      "药"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w257",
+    "word": "手风琴",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": false,
+    "targetChar": "琴",
+    "targetIndex": 2,
+    "targetPinyin": "qín",
+    "distractors": [
+      "瑟",
+      "令",
+      "今"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w258",
+    "word": "歌手",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": false,
+    "targetChar": "歌",
+    "targetIndex": 0,
+    "targetPinyin": "gē",
+    "distractors": [
+      "哥",
+      "可",
+      "河"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w259",
+    "word": "感受",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": false,
+    "targetChar": "受",
+    "targetIndex": 1,
+    "targetPinyin": "shòu",
+    "distractors": [
+      "爱",
+      "妥",
+      "彩"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w260",
+    "word": "温柔",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": false,
+    "targetChar": "柔",
+    "targetIndex": 1,
+    "targetPinyin": "róu",
+    "distractors": [
+      "矛",
+      "雾",
+      "木"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w261",
+    "word": "合奏",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": false,
+    "targetChar": "奏",
+    "targetIndex": 1,
+    "targetPinyin": "zòu",
+    "distractors": [
+      "春",
+      "凑",
+      "秦"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w262",
+    "word": "充满",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": false,
+    "targetChar": "满",
+    "targetIndex": 1,
+    "targetPinyin": "mǎn",
+    "distractors": [
+      "瞒",
+      "蒲",
+      "闷"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w263",
+    "word": "威力",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": false,
+    "targetChar": "威",
+    "targetIndex": 0,
+    "targetPinyin": "wēi",
+    "distractors": [
+      "戚",
+      "成",
+      "武"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w264",
+    "word": "乐器",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": false,
+    "targetChar": "乐",
+    "targetIndex": 0,
+    "targetPinyin": "yuè",
+    "distractors": [
+      "东",
+      "牙",
+      "药"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w265",
+    "word": "屋顶",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": false,
+    "targetChar": "顶",
+    "targetIndex": 1,
+    "targetPinyin": "dǐng",
+    "distractors": [
+      "领",
+      "预",
+      "须"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w266",
+    "word": "河流",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": false,
+    "targetChar": "流",
+    "targetIndex": 1,
+    "targetPinyin": "liú",
+    "distractors": [
+      "留",
+      "刘",
+      "柳"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w267",
+    "word": "轻快",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": false,
+    "targetChar": "轻",
+    "targetIndex": 0,
+    "targetPinyin": "qīng",
+    "distractors": [
+      "经",
+      "径",
+      "颈"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w268",
+    "word": "合唱",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": false,
+    "targetChar": "唱",
+    "targetIndex": 1,
+    "targetPinyin": "chàng",
+    "distractors": [
+      "昌",
+      "喝",
+      "倡"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w269",
+    "word": "水塘",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": false,
+    "targetChar": "塘",
+    "targetIndex": 1,
+    "targetPinyin": "táng",
+    "distractors": [
+      "糖",
+      "唐",
+      "康"
+    ],
+    "tags": [
+      "soil",
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w270",
+    "word": "汇合",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": true,
+    "targetChar": "汇",
+    "targetIndex": 0,
+    "targetPinyin": "huì",
+    "distractors": [
+      "江",
+      "池",
+      "沉"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w271",
+    "word": "鸟鸣",
+    "lesson": "21",
+    "lessons": [
+      "21"
+    ],
+    "isBlue": true,
+    "targetChar": "鸣",
+    "targetIndex": 1,
+    "targetPinyin": "míng",
+    "distractors": [
+      "鸭",
+      "鸡",
+      "鹅"
+    ],
+    "tags": [
+      "oracle-root"
+    ],
+    "curatedItemIds": [
+      "m1"
+    ]
+  },
+  {
+    "id": "w272",
+    "word": "昆虫",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "昆",
+    "targetIndex": 0,
+    "targetPinyin": "kūn",
+    "distractors": [
+      "晃",
+      "昌",
+      "昂"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w273",
+    "word": "万物",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "物",
+    "targetIndex": 1,
+    "targetPinyin": "wù",
+    "distractors": [
+      "忽",
+      "勿",
+      "场"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w274",
+    "word": "沉思",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "沉",
+    "targetIndex": 0,
+    "targetPinyin": "chén",
+    "distractors": [
+      "枕",
+      "泛",
+      "汽"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w275",
+    "word": "搬家",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "搬",
+    "targetIndex": 0,
+    "targetPinyin": "bān",
+    "distractors": [
+      "般",
+      "盘",
+      "船"
+    ],
+    "tags": [
+      "hand-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w276",
+    "word": "井然有序",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "序",
+    "targetIndex": 3,
+    "targetPinyin": "xù",
+    "distractors": [
+      "预",
+      "叙",
+      "抒"
+    ],
+    "tags": [
+      "idiom"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w277",
+    "word": "精神",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "神",
+    "targetIndex": 1,
+    "targetPinyin": "shén",
+    "distractors": [
+      "被",
+      "初",
+      "衫"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w278",
+    "word": "植物",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "植",
+    "targetIndex": 0,
+    "targetPinyin": "zhí",
+    "distractors": [
+      "值",
+      "直",
+      "置"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w279",
+    "word": "千姿百态",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "姿",
+    "targetIndex": 1,
+    "targetPinyin": "zī",
+    "distractors": [
+      "资",
+      "次",
+      "咨"
+    ],
+    "tags": [
+      "idiom"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w280",
+    "word": "鲜美",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "鲜",
+    "targetIndex": 0,
+    "targetPinyin": "xiān",
+    "distractors": [
+      "样",
+      "洋",
+      "详"
+    ],
+    "tags": [
+      "fish-radical",
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w281",
+    "word": "池塘",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "塘",
+    "targetIndex": 1,
+    "targetPinyin": "táng",
+    "distractors": [
+      "糖",
+      "唐",
+      "康"
+    ],
+    "tags": [
+      "soil",
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w282",
+    "word": "秋高气爽",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "爽",
+    "targetIndex": 3,
+    "targetPinyin": "shuǎng",
+    "distractors": [
+      "霜",
+      "双",
+      "丧"
+    ],
+    "tags": [
+      "idiom"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w283",
+    "word": "倒映",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "映",
+    "targetIndex": 1,
+    "targetPinyin": "yìng",
+    "distractors": [
+      "央",
+      "盎",
+      "英"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w284",
+    "word": "游玩",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "游",
+    "targetIndex": 0,
+    "targetPinyin": "yóu",
+    "distractors": [
+      "放",
+      "防",
+      "房"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w285",
+    "word": "画册",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "册",
+    "targetIndex": 1,
+    "targetPinyin": "cè",
+    "distractors": [
+      "删",
+      "栅",
+      "珊"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w286",
+    "word": "无穷",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "穷",
+    "targetIndex": 1,
+    "targetPinyin": "qióng",
+    "distractors": [
+      "空",
+      "究",
+      "穿"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w287",
+    "word": "奥秘",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "秘",
+    "targetIndex": 1,
+    "targetPinyin": "mì",
+    "distractors": [
+      "密",
+      "蜜",
+      "必"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w288",
+    "word": "无尽",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "尽",
+    "targetIndex": 1,
+    "targetPinyin": "jìn",
+    "distractors": [
+      "尺",
+      "层",
+      "冬"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w289",
+    "word": "鱼虾",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": true,
+    "targetChar": "虾",
+    "targetIndex": 1,
+    "targetPinyin": "xiā",
+    "distractors": [
+      "下",
+      "吓",
+      "贺"
+    ],
+    "tags": [
+      "fish-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w290",
+    "word": "不仅",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": true,
+    "targetChar": "仅",
+    "targetIndex": 1,
+    "targetPinyin": "jǐn",
+    "distractors": [
+      "汉",
+      "欢",
+      "吹"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w291",
+    "word": "光荣",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": true,
+    "targetChar": "荣",
+    "targetIndex": 1,
+    "targetPinyin": "róng",
+    "distractors": [
+      "劳",
+      "荧",
+      "萤"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w292",
+    "word": "干枯",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "枯",
+    "targetIndex": 1,
+    "targetPinyin": "kū",
+    "distractors": [
+      "古",
+      "故",
+      "姑"
+    ],
+    "tags": [
+      "wood-grass",
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w293",
+    "word": "刺激",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "激",
+    "targetIndex": 1,
+    "targetPinyin": "jī",
+    "distractors": [
+      "微",
+      "徽",
+      "缴"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w294",
+    "word": "香梨",
+    "lesson": "22",
+    "lessons": [
+      "22"
+    ],
+    "isBlue": false,
+    "targetChar": "梨",
+    "targetIndex": 1,
+    "targetPinyin": "lí",
+    "distractors": [
+      "利",
+      "俐",
+      "莉"
+    ],
+    "tags": [
+      "wood-grass"
+    ],
+    "curatedItemIds": [
+      "p13"
+    ]
+  },
+  {
+    "id": "w295",
+    "word": "田螺",
+    "lesson": "语文园地七",
+    "lessons": [
+      "语文园地七"
+    ],
+    "isBlue": false,
+    "targetChar": "螺",
+    "targetIndex": 1,
+    "targetPinyin": "luó",
+    "distractors": [
+      "累",
+      "罗",
+      "锣"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w296",
+    "word": "螃蟹",
+    "lesson": "语文园地七",
+    "lessons": [
+      "语文园地七"
+    ],
+    "isBlue": false,
+    "targetChar": "蟹",
+    "targetIndex": 1,
+    "targetPinyin": "xiè",
+    "distractors": [
+      "解",
+      "触",
+      "角"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w297",
+    "word": "鲤鱼",
+    "lesson": "语文园地七",
+    "lessons": [
+      "语文园地七"
+    ],
+    "isBlue": true,
+    "targetChar": "鲤",
+    "targetIndex": 0,
+    "targetPinyin": "lǐ",
+    "distractors": [
+      "理",
+      "里",
+      "离"
+    ],
+    "tags": [
+      "fish-radical"
+    ],
+    "curatedItemIds": [
+      "p2"
+    ]
+  },
+  {
+    "id": "w298",
+    "word": "鲫鱼",
+    "lesson": "语文园地七",
+    "lessons": [
+      "语文园地七"
+    ],
+    "isBlue": true,
+    "targetChar": "鲫",
+    "targetIndex": 0,
+    "targetPinyin": "jì",
+    "distractors": [
+      "即",
+      "既",
+      "节"
+    ],
+    "tags": [
+      "fish-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w299",
+    "word": "鲨鱼",
+    "lesson": "语文园地七",
+    "lessons": [
+      "语文园地七"
+    ],
+    "isBlue": true,
+    "targetChar": "鲨",
+    "targetIndex": 0,
+    "targetPinyin": "shā",
+    "distractors": [
+      "沙",
+      "抄",
+      "吵"
+    ],
+    "tags": [
+      "fish-radical"
+    ],
+    "curatedItemIds": [
+      "p12",
+      "m4"
+    ]
+  },
+  {
+    "id": "w300",
+    "word": "司令",
+    "lesson": "23",
+    "lessons": [
+      "23"
+    ],
+    "isBlue": true,
+    "targetChar": "令",
+    "targetIndex": 1,
+    "targetPinyin": "lìng",
+    "distractors": [
+      "今",
+      "冷",
+      "怜"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": [
+      "t4"
+    ]
+  },
+  {
+    "id": "w301",
+    "word": "登山",
+    "lesson": "23",
+    "lessons": [
+      "23"
+    ],
+    "isBlue": true,
+    "targetChar": "登",
+    "targetIndex": 0,
+    "targetPinyin": "dēng",
+    "distractors": [
+      "橙",
+      "澄",
+      "瞪"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w302",
+    "word": "跌倒",
+    "lesson": "23",
+    "lessons": [
+      "23"
+    ],
+    "isBlue": true,
+    "targetChar": "跌",
+    "targetIndex": 0,
+    "targetPinyin": "diē",
+    "distractors": [
+      "失",
+      "铁",
+      "秩"
+    ],
+    "tags": [
+      "foot-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w303",
+    "word": "皆大欢喜",
+    "lesson": "23",
+    "lessons": [
+      "23"
+    ],
+    "isBlue": true,
+    "targetChar": "皆",
+    "targetIndex": 0,
+    "targetPinyin": "jiē",
+    "distractors": [
+      "比",
+      "谐",
+      "楷"
+    ],
+    "tags": [
+      "idiom"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w304",
+    "word": "放弃",
+    "lesson": "23",
+    "lessons": [
+      "23"
+    ],
+    "isBlue": true,
+    "targetChar": "放",
+    "targetIndex": 0,
+    "targetPinyin": "fàng",
+    "distractors": [
+      "防",
+      "坊",
+      "访"
+    ],
+    "tags": [
+      "hand-radical"
+    ],
+    "curatedItemIds": [
+      "p8"
+    ]
+  },
+  {
+    "id": "w305",
+    "word": "坚持",
+    "lesson": "23",
+    "lessons": [
+      "23"
+    ],
+    "isBlue": false,
+    "targetChar": "持",
+    "targetIndex": 1,
+    "targetPinyin": "chí",
+    "distractors": [
+      "特",
+      "待",
+      "诗"
+    ],
+    "tags": [
+      "hand-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w306",
+    "word": "击打",
+    "lesson": "23",
+    "lessons": [
+      "23"
+    ],
+    "isBlue": true,
+    "targetChar": "击",
+    "targetIndex": 0,
+    "targetPinyin": "jī",
+    "distractors": [
+      "出",
+      "山",
+      "由"
+    ],
+    "tags": [
+      "hand-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w307",
+    "word": "生物",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "物",
+    "targetIndex": 1,
+    "targetPinyin": "wù",
+    "distractors": [
+      "忽",
+      "勿",
+      "场"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w308",
+    "word": "从事",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "从",
+    "targetIndex": 0,
+    "targetPinyin": "cóng",
+    "distractors": [
+      "丛",
+      "众",
+      "纵"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w309",
+    "word": "成就",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "就",
+    "targetIndex": 1,
+    "targetPinyin": "jiù",
+    "distractors": [
+      "京",
+      "凉",
+      "惊"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w310",
+    "word": "学期",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "期",
+    "targetIndex": 1,
+    "targetPinyin": "qī",
+    "distractors": [
+      "其",
+      "旗",
+      "欺"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w311",
+    "word": "考试",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "试",
+    "targetIndex": 1,
+    "targetPinyin": "shì",
+    "distractors": [
+      "式",
+      "武",
+      "代"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w312",
+    "word": "平均",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "均",
+    "targetIndex": 1,
+    "targetPinyin": "jūn",
+    "distractors": [
+      "匀",
+      "钧",
+      "韵"
+    ],
+    "tags": [
+      "soil"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w313",
+    "word": "再三",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "再",
+    "targetIndex": 0,
+    "targetPinyin": "zài",
+    "distractors": [
+      "在",
+      "载",
+      "栽"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w314",
+    "word": "同意",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "同",
+    "targetIndex": 0,
+    "targetPinyin": "tóng",
+    "distractors": [
+      "司",
+      "周",
+      "问"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w315",
+    "word": "难得",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "难",
+    "targetIndex": 0,
+    "targetPinyin": "nán",
+    "distractors": [
+      "谁",
+      "推",
+      "准"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w316",
+    "word": "值班",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "值",
+    "targetIndex": 0,
+    "targetPinyin": "zhí",
+    "distractors": [
+      "植",
+      "直",
+      "置"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w317",
+    "word": "努力",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "努",
+    "targetIndex": 0,
+    "targetPinyin": "nǔ",
+    "distractors": [
+      "怒",
+      "奴",
+      "恕"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w318",
+    "word": "满分",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "满",
+    "targetIndex": 0,
+    "targetPinyin": "mǎn",
+    "distractors": [
+      "瞒",
+      "蒲",
+      "闷"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w319",
+    "word": "国家",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "国",
+    "targetIndex": 0,
+    "targetPinyin": "guó",
+    "distractors": [
+      "困",
+      "园",
+      "围"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w320",
+    "word": "地位",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "位",
+    "targetIndex": 1,
+    "targetPinyin": "wèi",
+    "distractors": [
+      "拉",
+      "立",
+      "泣"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w321",
+    "word": "环节",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "环",
+    "targetIndex": 0,
+    "targetPinyin": "huán",
+    "distractors": [
+      "坏",
+      "还",
+      "杯"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w322",
+    "word": "难度",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "度",
+    "targetIndex": 1,
+    "targetPinyin": "dù",
+    "distractors": [
+      "席",
+      "庆",
+      "广"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w323",
+    "word": "刻苦",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "刻",
+    "targetIndex": 0,
+    "targetPinyin": "kè",
+    "distractors": [
+      "该",
+      "孩",
+      "咳"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w324",
+    "word": "兴奋",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "兴",
+    "targetIndex": 0,
+    "targetPinyin": "xīng",
+    "distractors": [
+      "光",
+      "举",
+      "兵"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w325",
+    "word": "念书",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "念",
+    "targetIndex": 0,
+    "targetPinyin": "niàn",
+    "distractors": [
+      "令",
+      "今",
+      "冷"
+    ],
+    "tags": [
+      "micro-trap"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w326",
+    "word": "差不多",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "差",
+    "targetIndex": 0,
+    "targetPinyin": "chà",
+    "distractors": [
+      "着",
+      "羞",
+      "样"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w327",
+    "word": "退步",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": true,
+    "targetChar": "退",
+    "targetIndex": 0,
+    "targetPinyin": "tuì",
+    "distractors": [
+      "腿",
+      "眼",
+      "狠"
+    ],
+    "tags": [
+      "oracle-root"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w328",
+    "word": "名单",
+    "lesson": "24",
+    "lessons": [
+      "24"
+    ],
+    "isBlue": false,
+    "targetChar": "单",
+    "targetIndex": 1,
+    "targetPinyin": "dān",
+    "distractors": [
+      "甲",
+      "兽",
+      "早"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w329",
+    "word": "手术台",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "术",
+    "targetIndex": 1,
+    "targetPinyin": "shù",
+    "distractors": [
+      "木",
+      "休",
+      "体"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w330",
+    "word": "阵地",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "阵",
+    "targetIndex": 0,
+    "targetPinyin": "zhèn",
+    "distractors": [
+      "陈",
+      "陆",
+      "险"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w331",
+    "word": "战斗",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "战",
+    "targetIndex": 0,
+    "targetPinyin": "zhàn",
+    "distractors": [
+      "站",
+      "粘",
+      "占"
+    ],
+    "tags": [
+      "micro-trap",
+      "twin-sound"
+    ],
+    "curatedItemIds": [
+      "p6"
+    ]
+  },
+  {
+    "id": "w332",
+    "word": "打响",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "响",
+    "targetIndex": 1,
+    "targetPinyin": "xiǎng",
+    "distractors": [
+      "向",
+      "乡",
+      "享"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w333",
+    "word": "当头一棒",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "棒",
+    "targetIndex": 3,
+    "targetPinyin": "bàng",
+    "distractors": [
+      "捧",
+      "奉",
+      "拌"
+    ],
+    "tags": [
+      "idiom",
+      "wood-grass"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w334",
+    "word": "消灭",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "灭",
+    "targetIndex": 1,
+    "targetPinyin": "miè",
+    "distractors": [
+      "火",
+      "灰",
+      "灵"
+    ],
+    "tags": [
+      "water-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w335",
+    "word": "伤员",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "伤",
+    "targetIndex": 0,
+    "targetPinyin": "shāng",
+    "distractors": [
+      "扬",
+      "汤",
+      "场"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w336",
+    "word": "陆续",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "续",
+    "targetIndex": 1,
+    "targetPinyin": "xù",
+    "distractors": [
+      "读",
+      "卖",
+      "实"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w337",
+    "word": "血丝",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "血",
+    "targetIndex": 0,
+    "targetPinyin": "xuè",
+    "distractors": [
+      "皿",
+      "盘",
+      "益"
+    ],
+    "tags": [
+      "oracle-root",
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w338",
+    "word": "匆匆",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "匆",
+    "targetIndex": 0,
+    "targetPinyin": "cōng",
+    "distractors": [
+      "勿",
+      "忽",
+      "匀"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w339",
+    "word": "医生",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "医",
+    "targetIndex": 0,
+    "targetPinyin": "yī",
+    "distractors": [
+      "匠",
+      "巨",
+      "匹"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w340",
+    "word": "转告",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "转",
+    "targetIndex": 0,
+    "targetPinyin": "zhuǎn",
+    "distractors": [
+      "传",
+      "砖",
+      "专"
+    ],
+    "tags": [
+      "polyphone"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w341",
+    "word": "赶忙",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "赶",
+    "targetIndex": 0,
+    "targetPinyin": "gǎn",
+    "distractors": [
+      "起",
+      "超",
+      "赵"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w342",
+    "word": "迅速",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "速",
+    "targetIndex": 1,
+    "targetPinyin": "sù",
+    "distractors": [
+      "束",
+      "赖",
+      "整"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w343",
+    "word": "争分夺秒",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "秒",
+    "targetIndex": 3,
+    "targetPinyin": "miǎo",
+    "distractors": [
+      "吵",
+      "抄",
+      "沙"
+    ],
+    "tags": [
+      "idiom"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w344",
+    "word": "连续",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "续",
+    "targetIndex": 1,
+    "targetPinyin": "xù",
+    "distractors": [
+      "读",
+      "卖",
+      "实"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w345",
+    "word": "取得",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": false,
+    "targetChar": "取",
+    "targetIndex": 0,
+    "targetPinyin": "qǔ",
+    "distractors": [
+      "敢",
+      "聚",
+      "最"
+    ],
+    "tags": [],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w346",
+    "word": "地盘",
+    "lesson": "25",
+    "lessons": [
+      "25"
+    ],
+    "isBlue": true,
+    "targetChar": "盘",
+    "targetIndex": 1,
+    "targetPinyin": "pán",
+    "distractors": [
+      "般",
+      "搬",
+      "船"
+    ],
+    "tags": [
+      "oracle-root"
+    ],
+    "curatedItemIds": [
+      "p14"
+    ]
+  },
+  {
+    "id": "w347",
+    "word": "怒目圆睁",
+    "lesson": "语文园地八",
+    "lessons": [
+      "语文园地八"
+    ],
+    "isBlue": false,
+    "targetChar": "睁",
+    "targetIndex": 3,
+    "targetPinyin": "zhēng",
+    "distractors": [
+      "争",
+      "静",
+      "净"
+    ],
+    "tags": [
+      "eye-radical",
+      "idiom"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w348",
+    "word": "眨眼",
+    "lesson": "语文园地八",
+    "lessons": [
+      "语文园地八"
+    ],
+    "isBlue": false,
+    "targetChar": "眨",
+    "targetIndex": 0,
+    "targetPinyin": "zhǎ",
+    "distractors": [
+      "乏",
+      "芝",
+      "泛"
+    ],
+    "tags": [
+      "eye-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w349",
+    "word": "眼眶",
+    "lesson": "语文园地八",
+    "lessons": [
+      "语文园地八"
+    ],
+    "isBlue": false,
+    "targetChar": "眶",
+    "targetIndex": 1,
+    "targetPinyin": "kuàng",
+    "distractors": [
+      "框",
+      "筐",
+      "狂"
+    ],
+    "tags": [
+      "eye-radical"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w350",
+    "word": "目瞪口呆",
+    "lesson": "语文园地八",
+    "lessons": [
+      "语文园地八"
+    ],
+    "isBlue": false,
+    "targetChar": "瞪",
+    "targetIndex": 1,
+    "targetPinyin": "dèng",
+    "distractors": [
+      "登",
+      "橙",
+      "澄"
+    ],
+    "tags": [
+      "eye-radical",
+      "idiom"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w351",
+    "word": "耳闻目睹",
+    "lesson": "语文园地八",
+    "lessons": [
+      "语文园地八"
+    ],
+    "isBlue": false,
+    "targetChar": "睹",
+    "targetIndex": 3,
+    "targetPinyin": "dǔ",
+    "distractors": [
+      "猪",
+      "绪",
+      "煮"
+    ],
+    "tags": [
+      "eye-radical",
+      "idiom"
+    ],
+    "curatedItemIds": []
+  },
+  {
+    "id": "w352",
+    "word": "瞅见",
+    "lesson": "语文园地八",
+    "lessons": [
+      "语文园地八"
+    ],
+    "isBlue": true,
+    "targetChar": "瞅",
+    "targetIndex": 0,
+    "targetPinyin": "chǒu",
+    "distractors": [
+      "愁",
+      "秋",
+      "揪"
+    ],
+    "tags": [
+      "eye-radical"
+    ],
+    "curatedItemIds": [
+      "p3"
+    ]
+  }
+]

@@ -1,17 +1,20 @@
 /**
- * backend/validate-content.js — 题库、防剧透、甲骨文覆盖与构建产物自动化体检
+ * backend/validate-content.js — 题库、全量词库、反馈数据、防剧透、甲骨文覆盖与构建产物自动化体检
  */
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 
+const HK = require('../shared/engine.js');
 const ROOT = path.join(__dirname, '..');
 
 const items = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'items.json'), 'utf8'));
 const daysPlanData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'days-plan.json'), 'utf8'));
 const oracleLib = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'oracle-lib.json'), 'utf8'));
+const lexicon = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'lexicon.json'), 'utf8'));
+const feedbackData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'feedback.json'), 'utf8'));
 
-// 1. 题库规模与结构覆盖
+// 1. 精做题库规模与结构覆盖
 assert.strictEqual(items.length, 30, 'ITEMS 总题数必须为 30');
 const trapItems = items.filter((x) => x.mode === 'trap');
 const phoneticItems = items.filter((x) => x.mode === 'phonetic');
@@ -54,7 +57,55 @@ daysPlanData.days.forEach((dayIds, idx) => {
 });
 assert.strictEqual(coveredIds.size, 30, 'DAYS_PLAN 必须覆盖全部 30 题');
 
-// 3. 防剧透审计
+// 3. 全量词库 data/lexicon.json 校验
+const EXPECTED_LESSONS = [
+  '1', '2', '4', '5', '6', '8', '语文园地三',
+  '11', '12', '语文园地四', '14', '15', '16', '17', '18',
+  '20', '21', '22', '语文园地七', '23', '24', '25', '语文园地八'
+];
+const lexWords = new Set();
+const lexLessons = new Set();
+const boundCurated = new Set();
+const TONE_OR_NEUTRAL_RE = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]|^(o|si|lu)$/;
+
+for (const e of lexicon) {
+  assert.ok(e.word && typeof e.word === 'string', 'lexicon 词条缺少 word');
+  assert.ok(!lexWords.has(e.word), 'lexicon 存在重复词: ' + e.word);
+  lexWords.add(e.word);
+  assert.ok(Number.isInteger(e.targetIndex) && e.targetIndex >= 0 && e.targetIndex < e.word.length, 'targetIndex 越界: ' + e.word);
+  assert.strictEqual(e.word[e.targetIndex], e.targetChar, `word[targetIndex] !== targetChar: ${e.word}`);
+  assert.ok(TONE_OR_NEUTRAL_RE.test(e.targetPinyin), `拼音缺少声调或非法: ${e.word} -> ${e.targetPinyin}`);
+  assert.ok(Array.isArray(e.distractors) && e.distractors.length === 3, `干扰字必须恰好 3 个: ${e.word}`);
+  const distSet = new Set(e.distractors);
+  assert.strictEqual(distSet.size, 3, `干扰字存在重复: ${e.word} -> ${JSON.stringify(e.distractors)}`);
+  for (const d of e.distractors) {
+    assert.strictEqual(Array.from(d).length, 1, `干扰字必须为单字: ${e.word} -> ${d}`);
+    assert.notStrictEqual(d, e.targetChar, `干扰字不能等于目标字: ${e.word} -> ${d}`);
+  }
+  for (const l of (e.lessons || [e.lesson])) lexLessons.add(l);
+  for (const cid of (e.curatedItemIds || [])) {
+    assert.ok(itemMap.has(cid), `curatedItemId 不存在: ${e.word} -> ${cid}`);
+    boundCurated.add(cid);
+  }
+}
+
+assert.strictEqual(lexicon.length, 352, 'lexicon 唯一词数应为 352（354 条目合并落叶/庭院）');
+for (const l of EXPECTED_LESSONS) {
+  assert.ok(lexLessons.has(l), 'lexicon 缺少课次/园地: ' + l);
+}
+assert.strictEqual(boundCurated.size, 30, '全部 30 道精做题必须全部绑定到 lexicon');
+
+// 4. data/feedback.json 校验
+assert.ok(feedbackData && typeof feedbackData === 'object', 'feedback.json 格式非法');
+const extraSet = new Set((feedbackData.extraWords || []).map((x) => x.word));
+for (const [k, v] of Object.entries(feedbackData.weights || {})) {
+  assert.ok(typeof v === 'number' && Number.isFinite(v) && v >= 0, `feedback.weights.${k} 非法: ${v}`);
+}
+for (const ov of (feedbackData.wordOverrides || [])) {
+  assert.ok(lexWords.has(ov.word) || extraSet.has(ov.word), `feedback.wordOverrides 未命中词库: ${ov.word}`);
+}
+
+// 5. 防剧透审计（items.json + 全量 352 条 buildClozeItem 提示词）
 const DIR_SPOILER_RE = /左形右声|右形左声|上形下声|下形上声|左边|右边|上面|下面/;
 // 注意：“看清楚一点 / 看仔细一点”为口语程度副词，非笔画剧透
 const STROKE_SPOILER_RE = /一横|两横|封口|敞口|加点|少点|两点|(?<!清楚|仔细|差)一点/;
@@ -80,7 +131,6 @@ for (const item of items) {
     assert.ok(!DIR_SPOILER_RE.test(txt), `[防剧透-方向] ${item.id}.${field}: ${txt}`);
     assert.ok(!STROKE_SPOILER_RE.test(txt), `[防剧透-笔画] ${item.id}.${field}: ${txt}`);
     if (isWrongTip) {
-      // wrongTips 允许指出学生误选的干扰偏旁名称，但严禁泄露正确偏旁名称
       const answerRadRe = RADICAL_NAME_MAP[item.radical];
       if (answerRadRe) {
         assert.ok(!answerRadRe.test(txt), `[防剧透-正确偏旁名] ${item.id}.${field}: ${txt}`);
@@ -91,7 +141,16 @@ for (const item of items) {
   }
 }
 
-// 4. ORACLE_LIB 覆盖率校验
+for (const e of lexicon) {
+  const card = HK.buildClozeItem(e);
+  for (const [field, txt] of [['voicePrompt', card.voicePrompt], ['voiceHint', card.voiceHint]]) {
+    assert.ok(!DIR_SPOILER_RE.test(txt), `[cloze防剧透-方向] ${e.word}.${field}: ${txt}`);
+    assert.ok(!STROKE_SPOILER_RE.test(txt), `[cloze防剧透-笔画] ${e.word}.${field}: ${txt}`);
+    assert.ok(!RADICAL_NAME_SPOILER_RE.test(txt), `[cloze防剧透-偏旁名] ${e.word}.${field}: ${txt}`);
+  }
+}
+
+// 6. ORACLE_LIB 覆盖率校验
 const oracleKeys = Object.keys(oracleLib);
 assert.strictEqual(oracleKeys.length, 28, 'ORACLE_LIB 必须包含 28 项');
 assert.strictEqual(oracleLib['⻊'].name, '足字旁（象形偏旁）', '⻊ 标题必须为 足字旁（象形偏旁）');
@@ -110,7 +169,7 @@ for (const t of trapItems) {
   }
 }
 
-// 5. 若构建产物存在，额外校验已移除项与外链字体
+// 7. 若构建产物存在，额外校验已移除项与外链字体
 const builtPath = path.join(ROOT, 'docs', 'index.html');
 if (fs.existsSync(builtPath)) {
   const built = fs.readFileSync(builtPath, 'utf8');
@@ -118,11 +177,15 @@ if (fs.existsSync(builtPath)) {
   assert.ok(!REMOVED_RE.test(built), 'docs/index.html 仍包含已移除的听写练字相关内容');
   assert.ok(!built.includes('fonts.googleapis.com'), 'docs/index.html 不可包含 Google Fonts 外链');
   assert.ok(built.includes('window.HK_SYNC_OFF='), 'docs/index.html 缺少 window.HK_SYNC_OFF 注入');
+  assert.ok(built.includes('LEXICON') && built.includes('FEEDBACK_DATA'), 'docs/index.html 缺少 LEXICON/FEEDBACK_DATA 注入');
 }
 
+const blueCount = lexicon.filter((x) => x.isBlue).length;
 console.log('validate-content: OK');
 console.log('  items:', items.length, '(trap=' + trapItems.length + ', phonetic=' + phoneticItems.length + ', morph=' + morphItems.length + ')');
+console.log('  lexicon:', lexicon.length, '(blue=' + blueCount + ', black=' + (lexicon.length - blueCount) + ', lessons=' + lexLessons.size + ', curatedBound=' + boundCurated.size + ')');
+console.log('  feedback overrides:', (feedbackData.wordOverrides || []).length, '| rules:', (feedbackData.radicalConfusionRules || []).length);
 console.log('  phonetic pos:', JSON.stringify(posCounts));
 console.log('  days:', daysPlanData.days.length, '| milestones:', JSON.stringify(daysPlanData.drawMilestones));
 console.log('  oracle keys:', oracleKeys.length, '(100% coverage verified)');
-console.log('  anti-spoiler: PASS');
+console.log('  anti-spoiler: PASS (items + 352 cloze cards)');

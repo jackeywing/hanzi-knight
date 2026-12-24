@@ -673,6 +673,77 @@
     transition: opacity .2s ease;
   }
   .sync-toast.show { opacity: 0.94; }
+
+  /* Mode Switch Bar (below .topbar, never crowds .topbar) */
+  .mode-bar {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin: 9px 0 8px;
+  }
+  .mode-tab {
+    border: 2.5px solid #cbd5e1; background: #ffffff; color: #475569;
+    border-radius: 999px; padding: 6px 18px; font-size: 13.5px; font-weight: 900;
+    box-shadow: 0 3px 0 #cbd5e1; transition: all .12s; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .mode-tab:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbd5e1; }
+  .mode-tab.active {
+    background: linear-gradient(180deg, #38bdf8, #0ea5e9); color: #ffffff;
+    border-color: #0284c7; box-shadow: 0 3px 0 #0369a1;
+  }
+  .mode-tab.active.quest {
+    background: linear-gradient(180deg, #fbbf24, #f59e0b); color: #451a03;
+    border-color: #d97706; box-shadow: 0 3px 0 #b45309;
+  }
+  .adv-strip {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin: 0 0 10px; flex-wrap: wrap;
+  }
+  .adv-dot {
+    width: 30px; height: 10px; border-radius: 999px; background: #e2e8f0;
+    border: 1.5px solid #cbd5e1; transition: all .2s;
+  }
+  .adv-dot.active { background: #38bdf8; border-color: #0284c7; width: 42px; }
+  .adv-dot.done { background: #34d399; border-color: #059669; }
+  .adv-pill {
+    font-size: 12px; font-weight: 800; color: #0369a1;
+    background: #f0f9ff; border: 1.5px solid #7dd3fc; border-radius: 999px;
+    padding: 2px 10px; white-space: nowrap;
+  }
+  .q-meta-pill.cloze { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+  .lesson-badge {
+    display: inline-block; font-size: 12.5px; font-weight: 800;
+    padding: 2px 10px; border-radius: 999px;
+    background: #e0f2fe; color: #0369a1; border: 1.5px solid #7dd3fc;
+    margin: 0 4px; vertical-align: middle;
+  }
+  .summary-panel {
+    width: 100%; max-width: 680px; border-radius: 26px; padding: 28px 26px;
+    background: linear-gradient(155deg, #ecfdf5, #fefce8, #f0f9ff);
+    border: 3px solid #34d399; box-shadow: 0 8px 0 #a7f3d0;
+    text-align: center; animation: popIn .35s ease;
+  }
+  .summary-stats {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    flex-wrap: wrap; margin: 16px 0 20px;
+  }
+  .sum-stat {
+    background: #ffffff; border: 2.5px solid #bae6fd; border-radius: 18px;
+    padding: 12px 20px; min-width: 120px;
+  }
+  .sum-stat .val { font-size: 28px; font-weight: 900; color: #0284c7; line-height: 1.1; }
+  .sum-stat .lbl { font-size: 12.5px; font-weight: 800; color: #64748b; margin-top: 4px; }
+  .summary-words {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 22px;
+  }
+  .sum-word-chip {
+    background: #ffffff; border: 2px solid #cbd5e1; border-radius: 999px;
+    padding: 4px 12px; font-size: 15px; font-weight: 800; color: #0f172a;
+  }
+  .sum-word-chip.ok { border-color: #34d399; background: #ecfdf5; color: #047857; }
+  .sum-word-chip.retry { border-color: #fdba74; background: #fff7ed; color: #9a3412; }
+  .summary-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  /* Compact day-strip spacing so mode-bar + cross fit cleanly in 1280x820 */
+  .day-strip { margin: 2px 0 10px; }
 </style>
 </head>
 <body>
@@ -692,6 +763,15 @@
       <div class="header-pool" id="header-pool"></div>
     </div>
   </header>
+
+  <!-- Mode Switch Bar -->
+  <nav class="mode-bar" aria-label="闯关模式切换">
+    <button type="button" class="mode-tab active" id="tab-adventure">⚔️ 全库闯关（<span id="pool-size-label">352</span>词）</button>
+    <button type="button" class="mode-tab quest" id="tab-quest10">📅 10天打卡（抽奖）</button>
+  </nav>
+
+  <!-- Adventure Round Progress (shown in adventure mode) -->
+  <div class="adv-strip" id="adv-strip" style="display:none" aria-label="本轮闯关进度"></div>
 
   <!-- 10-Day Quest Strip (🎁 on Days 2, 5, 9) -->
   <nav class="day-strip" id="day-strip" aria-label="10天闯关进度"></nav>
@@ -742,6 +822,8 @@ const ENGINE = HK.createEngine({
   daysPlan: DAYS_PLAN,
   drawMilestones: DRAW_MILESTONES,
   prizes: PRIZES,
+  lexicon: LEXICON,
+  feedback: FEEDBACK_DATA,
   readState: function () {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -864,7 +946,14 @@ function microLensSvg(type, part, isGood) {
 
 // ===================== 本地状态 & 家庭码同步（仅 M2 注入地址时启用） =====================
 let previewMode = false;
+let appMode = 'adventure'; // 'adventure' | 'quest10'
 let state = ENGINE.loadState();
+let advRound = [];
+let advIndex = 0;
+let advShowSummary = false;
+let advSolvedIdx = new Set();
+let advHadWrong = new Set();
+let advResults = [];
 let answered = false;
 let speaking = false;
 let mascotMood = 'curious'; // curious | happy | wiggle
@@ -874,6 +963,7 @@ let lastWonId = null;
 let qStartAt = Date.now();
 let _syncTimer = null;
 let _answerBuf = [];
+const ADV_ROUND_SIZE = 8;
 
 function saveState() {
   if (previewMode) return;
@@ -1013,16 +1103,64 @@ async function logStat(body) {
 }
 
 function recordAnswer(w, ok) {
-  if (!syncEnabled() || previewMode || !w) return;
+  if (!w) return;
   const ms = Math.max(0, Date.now() - qStartAt);
+  if (!previewMode && w.word) {
+    state = ENGINE.recordWordFeedback(state, w.word, !!ok, ms, Date.now());
+    saveState();
+  }
+  if (appMode === 'adventure') {
+    if (!ok) advHadWrong.add(advIndex);
+  }
+  if (!syncEnabled() || previewMode) return;
   _answerBuf.push({
-    day: state.currentDay,
+    day: appMode === 'adventure' ? 0 : state.currentDay,
     item_id: w.id,
     mode: w.mode,
     char: w.char,
     correct: !!ok,
     ms: ms
   });
+}
+
+function flushAdventureStats() {
+  if (!syncEnabled() || previewMode) return;
+  const buf = _answerBuf.slice();
+  _answerBuf = [];
+  if (!buf.length) return;
+  const total = buf.length;
+  const correct = buf.filter(x => x.correct).length;
+  const code = getFamCode();
+  const payload = {
+    code: code,
+    kind: 'day_complete',
+    round: {
+      day: 0,
+      stars: state.stars,
+      completed_days: state.completedDays.length,
+      correct: correct,
+      total: total
+    }
+  };
+  (async () => {
+    const r = await logStat(payload);
+    const rid = (r && r.id) || 0;
+    for (const a of buf) {
+      await logStat({
+        code: code,
+        kind: 'answer',
+        answer: {
+          round_id: rid,
+          day: a.day,
+          item_id: a.item_id,
+          mode: a.mode,
+          char: a.char,
+          correct: a.correct,
+          ms: a.ms
+        }
+      });
+    }
+  })();
 }
 
 function flushDayStats(day) {
@@ -1078,10 +1216,56 @@ function getUnlockedDraws() { return ENGINE.getUnlockedDraws(state); }
 function getPendingDraws() { return ENGINE.getPendingDraws(state); }
 function getDaysToNextDraw() { return ENGINE.getDaysToNextDraw(state); }
 function getDayIds(day = state.currentDay) { return ENGINE.getDayIds(day); }
-function getItem() { return ENGINE.getItem(state.currentDay, state.qIndex); }
+function getItem() {
+  if (appMode === 'adventure') {
+    if (!advRound.length) startAdventureRound(false);
+    return advRound[Math.max(0, Math.min(advRound.length - 1, advIndex))];
+  }
+  return ENGINE.getItem(state.currentDay, state.qIndex);
+}
 function modeLabel(mode) { return ENGINE.modeLabel(mode); }
 
+function startAdventureRound(doRender = true) {
+  if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+  advRound = ENGINE.pickAdventureRound(state, ADV_ROUND_SIZE);
+  advIndex = 0;
+  advShowSummary = false;
+  advSolvedIdx = new Set();
+  advHadWrong = new Set();
+  advResults = [];
+  _answerBuf = [];
+  answered = false;
+  mascotMood = 'curious';
+  if (doRender) render(false);
+}
+
+function switchMode(nextMode, doRender = true) {
+  if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+  appMode = nextMode === 'quest10' ? 'quest10' : 'adventure';
+  answered = false;
+  mascotMood = 'curious';
+  if (appMode === 'adventure' && (!advRound.length || advShowSummary)) {
+    startAdventureRound(false);
+  }
+  if (doRender) render(false);
+}
+
 function markItemSolved(id) {
+  if (appMode === 'adventure') {
+    const firstTry = !advHadWrong.has(advIndex);
+    if (!advSolvedIdx.has(advIndex)) {
+      advSolvedIdx.add(advIndex);
+      const cur = advRound[advIndex];
+      advResults.push({ word: cur ? cur.word : id, firstTry });
+      if (!previewMode) {
+        state.stars = (state.stars || 0) + 2;
+        saveState();
+      }
+    }
+    updateHud();
+    syncNextBtn();
+    return { justCompletedDay: false, justUnlockedDraw: false };
+  }
   const res = ENGINE.markItemSolved(state, id, Date.now());
   state = res.state;
   saveState();
@@ -1243,7 +1427,37 @@ function updateHud() {
     }).join('');
   }
 
+  const poolSizeEl = document.getElementById('pool-size-label');
+  if (poolSizeEl) poolSizeEl.textContent = String(ENGINE.fullPoolSize());
+
+  const tabAdv = document.getElementById('tab-adventure');
+  const tabQ10 = document.getElementById('tab-quest10');
+  if (tabAdv) tabAdv.classList.toggle('active', appMode === 'adventure');
+  if (tabQ10) tabQ10.classList.toggle('active', appMode === 'quest10');
+
+  const advStrip = document.getElementById('adv-strip');
   const strip = document.getElementById('day-strip');
+
+  if (appMode === 'adventure') {
+    if (strip) strip.style.display = 'none';
+    if (advStrip) {
+      advStrip.style.display = '';
+      const dots = advRound.map((_, idx) => {
+        const isDone = advSolvedIdx.has(idx);
+        const isAct = !advShowSummary && idx === advIndex;
+        return `<span class="adv-dot ${isDone ? 'done' : ''} ${isAct ? 'active' : ''}"></span>`;
+      }).join('');
+      const roundNum = (state.adventureRounds || 0) + (advShowSummary ? 0 : 1);
+      const missCount = Array.isArray(state.missWords) ? state.missWords.length : 0;
+      advStrip.innerHTML = `${dots}
+        <span class="adv-pill">第 ${roundNum} 轮 · ${Math.min(advSolvedIdx.size, advRound.length)}/${advRound.length || ADV_ROUND_SIZE}</span>
+        ${missCount > 0 ? `<span class="adv-pill" style="background:#fff7ed;border-color:#fdba74;color:#9a3412">🔥 错词巩固池 ${missCount} 词</span>` : ''}`;
+    }
+    return;
+  }
+
+  if (advStrip) advStrip.style.display = 'none';
+  if (strip) strip.style.display = '';
   strip.innerHTML = DAYS_PLAN.map((_, idx) => {
     const day = idx + 1;
     const isAct = day === state.currentDay;
@@ -1268,9 +1482,11 @@ function updateHud() {
 }
 
 function voiceBarHtml(w, reveal) {
-  const dayIds = getDayIds();
+  const pillText = appMode === 'adventure'
+    ? `本轮 · ${advIndex + 1}/${advRound.length || ADV_ROUND_SIZE}`
+    : `第 ${state.currentDay} 天 · ${state.qIndex + 1}/${getDayIds().length}`;
   return `<div class="voice-bar">
-    <span class="q-meta-pill">第 ${state.currentDay} 天 · ${state.qIndex + 1}/${dayIds.length}</span>
+    <span class="q-meta-pill">${pillText}</span>
     <span class="q-meta-pill ${w.mode}">${modeLabel(w.mode)}</span>
     <button class="btn-listen" id="btn-listen">
       <span>🔊 听题目</span>
@@ -1296,6 +1512,14 @@ function syncNextBtn() {
   const nb = document.getElementById('btn-next');
   if (!nb) return;
   nb.classList.remove('draw-cta');
+  if (appMode === 'adventure') {
+    if (advIndex >= advRound.length - 1) {
+      nb.textContent = advSolvedIdx.has(advIndex) ? '🎉 查看本轮成绩 →' : '结束本轮 →';
+    } else {
+      nb.textContent = '下一题 →';
+    }
+    return;
+  }
   const dayIds = getDayIds();
   const isLastOfDay = state.qIndex >= dayIds.length - 1;
   const isDayDone = state.completedDays.includes(state.currentDay);
@@ -1316,6 +1540,13 @@ function bindCommon(w, autoSpeak) {
   if (lb) lb.onclick = () => speak(w.voicePrompt);
   document.getElementById('btn-prev').onclick = () => {
     if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+    if (appMode === 'adventure') {
+      advIndex = advIndex > 0 ? advIndex - 1 : Math.max(0, advRound.length - 1);
+      answered = advSolvedIdx.has(advIndex);
+      mascotMood = 'curious';
+      render(true);
+      return;
+    }
     if (state.qIndex > 0) {
       state.qIndex--;
     } else if (state.currentDay > 1) {
@@ -1328,6 +1559,23 @@ function bindCommon(w, autoSpeak) {
   };
   document.getElementById('btn-next').onclick = () => {
     if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+    if (appMode === 'adventure') {
+      if (advIndex < advRound.length - 1) {
+        advIndex++;
+        answered = false;
+        mascotMood = 'curious';
+        render(true);
+      } else {
+        advShowSummary = true;
+        if (!previewMode) {
+          state.adventureRounds = (state.adventureRounds || 0) + 1;
+          saveState();
+        }
+        flushAdventureStats();
+        render(false);
+      }
+      return;
+    }
     const dayIds = getDayIds();
     const isLastOfDay = state.qIndex >= dayIds.length - 1;
     const isDayDone = state.completedDays.includes(state.currentDay);
@@ -1354,15 +1602,112 @@ function bindCommon(w, autoSpeak) {
   if (autoSpeak) speak(w.voicePrompt);
 }
 
-// ===================== 渲染 3 种纯闭卷题型 =====================
+// ===================== 渲染 4 种纯闭卷题型 + 全库轮次总结 =====================
 function render(autoSpeak = false) {
   updateHud();
   qStartAt = Date.now();
   const stage = document.getElementById('stage');
+  if (appMode === 'adventure' && advShowSummary) {
+    renderAdventureSummary(stage);
+    return;
+  }
   const w = getItem();
+  if (!w) return;
   if (w.mode === 'trap') renderTrap(stage, w, autoSpeak);
   else if (w.mode === 'phonetic') renderPhonetic(stage, w, autoSpeak);
-  else renderMorph(stage, w, autoSpeak);
+  else if (w.mode === 'morph') renderMorph(stage, w, autoSpeak);
+  else renderCloze(stage, w, autoSpeak);
+}
+
+function lessonText(lesson) {
+  if (!lesson) return '';
+  return String(lesson).startsWith('语文') ? String(lesson) : `第 ${lesson} 课`;
+}
+
+function renderCloze(stage, w, autoSpeak) {
+  stage.innerHTML = `
+    ${voiceBarHtml(w, false)}
+    <div class="play-area">
+      <div class="monster-row">
+        <div class="mascot-box" id="mascot">${mascotSvg(mascotMood)}</div>
+        <div class="choice-row" id="choices">
+          ${w.choices.map(ch => `
+            <button class="tile-btn" data-g="${ch.g}" type="button">
+              <span class="glyph">${glyphHtml(ch.g)}</span>
+            </button>`).join('')}
+        </div>
+      </div>
+      <div id="reveal-slot"></div>
+      <div class="fb-bubble" id="fb">先点「🔊 听题目」，再选空位里正确的汉字！</div>
+    </div>
+    ${navBarHtml()}`;
+
+  document.querySelectorAll('#choices .tile-btn').forEach(btn => {
+    btn.onclick = () => {
+      if (answered) return;
+      const g = btn.dataset.g;
+      const verdict = HK.gradeCloze(w, g);
+      const fb = document.getElementById('fb');
+      const mascot = document.getElementById('mascot');
+      recordAnswer(w, verdict.ok);
+      if (verdict.ok) {
+        answered = true;
+        const solveRes = markItemSolved(w.id);
+        btn.classList.add('correct'); chime('ok'); boomConfetti();
+        mascot.innerHTML = mascotSvg('happy'); mascot.className = 'mascot-box happy';
+        const blank = stage.querySelector('.blank-box');
+        blank.textContent = w.char; blank.classList.add('revealed');
+        const revealSlot = document.getElementById('reveal-slot');
+        const lLabel = (w.lessons || [w.lesson]).map(lessonText).join(' / ');
+        revealSlot.innerHTML = `
+          <div class="reveal-panel">
+            <div class="reveal-title">🎉 答对啦！「${w.word}」<span class="lesson-badge">${lLabel}</span> +2⭐</div>
+            <div class="reveal-rhyme">目标字：<b style="font-family:var(--hanzi-font);font-size:24px;margin:0 4px">${glyphHtml(w.char)}</b>（${w.pinyin}）</div>
+            ${ORACLE_LIB[w.char] ? `<button class="bone-btn-inline" type="button" data-evo="${w.char}" style="margin-top:8px">🦴 看「${w.char}」甲骨文演进</button>` : ''}
+          </div>`;
+        const evoInline = document.querySelector('#reveal-slot [data-evo]');
+        if (evoInline) evoInline.onclick = () => openEvoModal(evoInline.dataset.evo);
+        fb.className = 'fb-bubble ok'; fb.textContent = verdict.feedback;
+        handlePostSolve(revealSlot.querySelector('.reveal-panel'), solveRes);
+        speak(verdict.voice);
+      } else {
+        btn.classList.add('wrong'); chime('err');
+        mascot.innerHTML = mascotSvg('wiggle'); mascot.className = 'mascot-box wiggle';
+        fb.className = 'fb-bubble err'; fb.textContent = verdict.feedback;
+        speak(verdict.voice);
+      }
+    };
+  });
+  bindCommon(w, autoSpeak);
+}
+
+function renderAdventureSummary(stage) {
+  const total = advRound.length;
+  const firstTryCount = advResults.filter(r => r.firstTry).length;
+  const chips = advResults.map(r =>
+    `<span class="sum-word-chip ${r.firstTry ? 'ok' : 'retry'}">${r.firstTry ? '✓' : '↺'} ${r.word}</span>`
+  ).join('');
+  stage.innerHTML = `
+    <div class="play-area" style="padding:18px 8px">
+      <div class="summary-panel">
+        <div style="font-size:44px;line-height:1.1">🎉</div>
+        <h2 style="margin:8px 0 4px;font-size:24px;font-weight:900;color:#047857">本轮 ${total} 词闯关完成！</h2>
+        <div style="font-size:14.5px;color:#475569;font-weight:700">越练越熟练，错过的词会在后续闯关里自动巩固哦！</div>
+        <div class="summary-stats">
+          <div class="sum-stat"><div class="val">${firstTryCount}/${total}</div><div class="lbl">一次答对</div></div>
+          <div class="sum-stat"><div class="val">${state.adventureRounds || 0}</div><div class="lbl">累计闯关轮数</div></div>
+          <div class="sum-stat"><div class="val">${(state.missWords || []).length}</div><div class="lbl">待巩固错词</div></div>
+        </div>
+        <div class="summary-words">${chips}</div>
+        <div class="summary-actions">
+          <button type="button" class="nav-btn next" id="btn-adv-again">🔄 再来一轮</button>
+          <button type="button" class="nav-btn" id="btn-goto-quest10">📅 去10天打卡抽奖</button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('btn-adv-again').onclick = () => startAdventureRound(true);
+  document.getElementById('btn-goto-quest10').onclick = () => switchMode('quest10', true);
+  boomConfetti();
 }
 
 function renderTrap(stage, w, autoSpeak) {
@@ -2029,6 +2374,9 @@ function spinDraw() {
 document.getElementById('evo-close').onclick = () => document.getElementById('evo-backdrop').classList.remove('open');
 document.getElementById('evo-backdrop').onclick = (e) => { if (e.target.id === 'evo-backdrop') e.target.classList.remove('open'); };
 
+document.getElementById('tab-adventure').onclick = () => switchMode('adventure', true);
+document.getElementById('tab-quest10').onclick = () => switchMode('quest10', true);
+
 document.getElementById('draw-hud').onclick = openDrawModal;
 document.getElementById('draw-hud').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawModal(); } };
 document.getElementById('draw-close').onclick = closeDrawModal;
@@ -2038,10 +2386,15 @@ document.getElementById('btn-spin').onclick = spinDraw;
 const h = location.hash.replace('#', '');
 if (h === 'reset') {
   previewMode = false;
+  appMode = 'adventure';
   state = ENGINE.defaultState();
   try { localStorage.removeItem(STORAGE_KEY); } catch {}
+} else if (h === 'full-bank' || h === 'adventure' || h === '') {
+  appMode = 'adventure';
+  if (h === 'full-bank' || h === 'adventure') previewMode = false;
 } else if (h === 'draw-ready') {
   previewMode = true;
+  appMode = 'quest10';
   state = ENGINE.normalizeState({
     currentDay: 2, qIndex: 2,
     solvedIds: [...DAYS_PLAN[0], ...DAYS_PLAN[1]],
@@ -2051,6 +2404,7 @@ if (h === 'reset') {
   });
 } else if (h === 'draw-mid') {
   previewMode = true;
+  appMode = 'quest10';
   state = ENGINE.normalizeState({
     currentDay: 3, qIndex: 0,
     solvedIds: [...DAYS_PLAN[0], ...DAYS_PLAN[1]],
@@ -2060,21 +2414,25 @@ if (h === 'reset') {
   });
 } else if (/^day([1-9]|10)$/.test(h)) {
   previewMode = true;
+  appMode = 'quest10';
   state = ENGINE.defaultState();
   state.currentDay = Number(h.replace('day', ''));
   state.qIndex = 0;
 } else if (h === 'morph-oracle') {
   previewMode = true;
+  appMode = 'quest10';
   state = ENGINE.defaultState();
   state.currentDay = 1;
   state.qIndex = 2; // m1 鸣
 } else if (h === 'phonetic-oracle') {
   previewMode = true;
+  appMode = 'quest10';
   state = ENGINE.defaultState();
   state.currentDay = 1;
   state.qIndex = 1; // p1 踩
 }
 
+if (appMode === 'adventure') startAdventureRound(false);
 render(false);
 renderSyncFooter();
 if (h === 'draw-ready') {

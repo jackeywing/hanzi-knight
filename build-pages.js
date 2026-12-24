@@ -2,7 +2,7 @@
  * build-pages.js — 构建 GitHub Pages 静态产物 docs/index.html
  *
  * 复刻 OWK 构建防回归模式：
- *   · 内联 data/（items / days-plan / oracle-lib）
+ *   · 内联 data/（items / days-plan / oracle-lib / lexicon / feedback）
  *   · 内联 shared/engine.js（剥离 shebang，得到 window.HK，单一真相源）
  *   · 注入 window.HK_SYNC_BASE / window.HK_SYNC_OFF（必须在 writeFileSync 之前）
  *   · 对所有 <script> 块执行 new Function 语法自检
@@ -17,6 +17,8 @@ const OUT_DIR = path.join(ROOT, 'docs');
 const items = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'items.json'), 'utf8'));
 const daysPlanData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'days-plan.json'), 'utf8'));
 const oracleLib = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'oracle-lib.json'), 'utf8'));
+const lexicon = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'lexicon.json'), 'utf8'));
+const feedbackData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'feedback.json'), 'utf8'));
 
 const engineSrc = fs.readFileSync(path.join(ROOT, 'shared', 'engine.js'), 'utf8')
   .replace(/^#![^\n]*\n/, '');
@@ -31,6 +33,8 @@ const dataScript = [
   'const ITEMS = ' + safeJson(items) + ';',
   'const DAYS_PLAN_DATA = ' + safeJson(daysPlanData) + ';',
   'const ORACLE_LIB = ' + safeJson(oracleLib) + ';',
+  'const LEXICON = ' + safeJson(lexicon) + ';',
+  'const FEEDBACK_DATA = ' + safeJson(feedbackData) + ';',
   '</script>'
 ].join('\n');
 
@@ -80,6 +84,14 @@ if (scriptCount < 3) {
 }
 console.log('syntax check: OK (' + scriptCount + ' script blocks)');
 
+// 引擎导出自检（确保共享模块导出完整）
+const HK_MOD = require('./shared/engine.js');
+for (const fn of ['weightedPick', 'pickAdventureRound', 'gradeCloze', 'gradePhonetic', 'gradeMorph', 'mergeStates', 'createEngine']) {
+  if (typeof HK_MOD[fn] !== 'function') {
+    throw new Error('shared/engine.js 缺少导出函数: HK.' + fn);
+  }
+}
+
 // 防回归断言：必需标记
 const REQUIRED_MARKERS = [
   'HK.createEngine',
@@ -87,8 +99,13 @@ const REQUIRED_MARKERS = [
   'HK.mergeStates',
   'HK.gradePhonetic',
   'HK.gradeMorph',
+  'HK.gradeCloze',
+  'weightedPick',
+  'pickAdventureRound',
   'ORACLE_LIB',
   'DAYS_PLAN',
+  'LEXICON',
+  'FEEDBACK_DATA',
   '距下次抽奖还剩',
   'window.HK_SYNC_OFF='
 ];
@@ -130,4 +147,10 @@ fs.writeFileSync(outPath, html, 'utf8');
 
 console.log('wrote docs/index.html', (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1) + ' KB');
 console.log('HK_SYNC_OFF=' + (SYNC_URL ? 'false (' + SYNC_URL + ')' : 'true (local-only mode)'));
-console.log('embedded: items=' + items.length + ', days=' + daysPlanData.days.length + ', oracle=' + Object.keys(oracleLib).length);
+console.log(
+  'embedded: items=' + items.length
+  + ', lexicon=' + lexicon.length
+  + ', overrides=' + (feedbackData.wordOverrides || []).length
+  + ', days=' + daysPlanData.days.length
+  + ', oracle=' + Object.keys(oracleLib).length
+);
