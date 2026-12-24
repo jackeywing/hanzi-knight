@@ -340,7 +340,8 @@ if (!Array.isArray(userOverrides.extraWords)) userOverrides.extraWords = [];
 function buildEngine() {
   return HK.createEngine({
     items: ITEMS,
-    daysPlan: DAYS_PLAN,
+    daysPlan: DAYS_PLAN_DATA.days,
+    scopedDays: DAYS_PLAN_DATA.scopedDays,
     drawMilestones: DRAW_MILESTONES,
     prizes: PRIZES,
     lexicon: LEXICON,
@@ -407,6 +408,7 @@ function speak(text) {
 
 let SUMMARY = null;
 let selectedLesson = '';
+let scopeOnly = true;
 
 function upsertOverride(word, patch) {
   const idx = userOverrides.wordOverrides.findIndex(o => o.word === word);
@@ -418,35 +420,58 @@ function upsertOverride(word, patch) {
 
 function renderKpi(s) {
   const banner = document.getElementById('scope-banner');
-  if (banner && s.scope && s.scope.activeLessons) {
+  const hasScope = !!(s.scope && s.scope.activeLessons);
+  const activeSet = hasScope ? new Set(s.scope.activeLessons.map(String)) : null;
+  if (banner && hasScope) {
     const label = s.scope.scopeLabel || s.scope.activeLessons.join(', ');
-    if (!document.getElementById('scope-badge-line')) {
-      banner.insertAdjacentHTML('afterbegin', `<div id="scope-badge-line" style="margin-bottom:4px;font-weight:900;color:#0369a1">🎯 当前测试范围：${label}（${s.scope.activeCount} / ${s.scope.totalCount} 词）</div>`);
-    } else {
-      document.getElementById('scope-badge-line').textContent = `🎯 当前测试范围：${label}（${s.scope.activeCount} / ${s.scope.totalCount} 词）`;
+    let line = document.getElementById('scope-badge-line');
+    if (!line) {
+      banner.insertAdjacentHTML('afterbegin', `<div id="scope-badge-line" style="margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:900;color:#0369a1"></div>`);
+      line = document.getElementById('scope-badge-line');
     }
+    line.innerHTML = `<span>🎯 当前测试范围：${label}（${s.scope.activeCount} / ${s.scope.totalCount} 词）</span>
+      <button type="button" class="btn soft" id="btn-toggle-scope" style="padding:3px 10px;font-size:12px">
+        ${scopeOnly ? `显示全部 ${s.scope.totalCount} 词` : `仅看 ${label}（${s.scope.activeCount}词）`}
+      </button>`;
+    const tbtn = document.getElementById('btn-toggle-scope');
+    if (tbtn) tbtn.onclick = () => { scopeOnly = !scopeOnly; selectedLesson = ''; renderKpi(SUMMARY); renderLessons(SUMMARY); renderTable(); };
   }
+  const viewRows = (hasScope && scopeOnly) ? s.rows.filter(r => r.inActiveScope) : s.rows;
+  const totalWords = viewRows.length;
+  const blueCount = viewRows.filter(r => r.isBlue).length;
+  const blackCount = totalWords - blueCount;
+  const extraCount = viewRows.filter(r => r.isExtra).length;
+  const curatedCount = viewRows.filter(r => r.isCurated).length;
+  const reviewedCount = viewRows.filter(r => r.reviewed).length;
+  const masteredCount = viewRows.filter(r => r.status === 'mastered').length;
+  const missCount = viewRows.filter(r => r.status === 'miss').length;
+  const totalErrors = viewRows.reduce((a, r) => a + r.errCount, 0);
+  const pinnedCount = viewRows.filter(r => r.pinned).length;
+  const mutedCount = viewRows.filter(r => r.muted).length;
+  const avgWeight = totalWords ? (viewRows.reduce((a, r) => a + r.currentWeight, 0) / totalWords).toFixed(2) : '0.00';
+  const reviewPct = totalWords ? Math.round((reviewedCount / totalWords) * 100) : 0;
+
   document.getElementById('kpi-grid').innerHTML = `
     <div class="kpi-card">
-      <div class="k">单词总数</div>
-      <div class="v">${s.totalWords}</div>
-      <div class="sub">蓝字 ${s.blueCount} · 黑字 ${s.blackCount}${s.extraCount ? ` · 补充 ${s.extraCount}` : ''}</div>
+      <div class="k">${hasScope && scopeOnly ? '当前范围词数' : '单词总数'}</div>
+      <div class="v">${totalWords}</div>
+      <div class="sub">蓝字 ${blueCount} · 黑字 ${blackCount}${extraCount ? ` · 补充 ${extraCount}` : ''}</div>
     </div>
     <div class="kpi-card">
       <div class="k">复习进度</div>
-      <div class="v mint">${s.reviewedCount}/${s.totalWords}</div>
-      <div class="sub">已覆盖 ${s.reviewPct}% · 已掌握 ${s.masteredCount} 词</div>
-      <div class="pbar"><i style="width:${s.reviewPct}%"></i></div>
+      <div class="v mint">${reviewedCount}/${totalWords}</div>
+      <div class="sub">已覆盖 ${reviewPct}% · 已掌握 ${masteredCount} 词</div>
+      <div class="pbar"><i style="width:${reviewPct}%"></i></div>
     </div>
     <div class="kpi-card">
       <div class="k">权重与标记</div>
-      <div class="v amber">${s.avgWeight}</div>
-      <div class="sub">平均权重 · 📌 置顶 ${s.pinnedCount} · 🔇 屏蔽 ${s.mutedCount}</div>
+      <div class="v amber">${avgWeight}</div>
+      <div class="sub">平均权重 · 📌 置顶 ${pinnedCount} · 🔇 屏蔽 ${mutedCount}</div>
     </div>
     <div class="kpi-card">
       <div class="k">出错次数</div>
-      <div class="v ${s.totalErrors ? 'red' : 'mint'}">${s.totalErrors}</div>
-      <div class="sub">待巩固错词 ${s.missCount} 词 · 精做题 ${s.curatedCount}</div>
+      <div class="v ${totalErrors ? 'red' : 'mint'}">${totalErrors}</div>
+      <div class="sub">待巩固错词 ${missCount} 词 · 精做题 ${curatedCount}</div>
     </div>`;
 }
 
@@ -455,15 +480,18 @@ function lessonLabel(l) {
 }
 
 function renderLessons(s) {
+  const hasScope = !!(s.scope && s.scope.activeLessons);
+  const activeSet = hasScope ? new Set(s.scope.activeLessons.map(String)) : null;
+  const visibleLessons = (hasScope && scopeOnly) ? s.lessons.filter(l => activeSet.has(String(l.lesson))) : s.lessons;
   const sel = document.getElementById('f-lesson');
   const prev = selectedLesson || sel.value;
-  sel.innerHTML = '<option value="">全部课次</option>' + s.lessons.map(l =>
+  sel.innerHTML = '<option value="">全部课次</option>' + visibleLessons.map(l =>
     `<option value="${l.lesson}">${lessonLabel(l.lesson)} (${l.reviewed}/${l.total})</option>`
   ).join('');
-  sel.value = prev;
+  sel.value = visibleLessons.some(l => l.lesson === prev) ? prev : '';
 
   const grid = document.getElementById('lesson-grid');
-  grid.innerHTML = s.lessons.map(l => {
+  grid.innerHTML = visibleLessons.map(l => {
     const pct = l.total ? Math.round((l.reviewed / l.total) * 100) : 0;
     const active = selectedLesson === l.lesson ? 'active' : '';
     return `<button type="button" class="l-chip ${active}" data-lesson="${l.lesson}">
@@ -504,7 +532,9 @@ function renderTable() {
   const status = document.getElementById('f-status').value;
   const sort = document.getElementById('f-sort').value;
 
-  let list = SUMMARY.rows.filter(r => {
+  const hasScope = !!(SUMMARY.scope && SUMMARY.scope.activeLessons);
+  const baseRows = (hasScope && scopeOnly) ? SUMMARY.rows.filter(r => r.inActiveScope) : SUMMARY.rows;
+  let list = baseRows.filter(r => {
     if (q && !(r.word.toLowerCase().includes(q) || (r.pinyin || '').toLowerCase().includes(q) || (r.note || '').toLowerCase().includes(q))) return false;
     if (lesson && !(r.lessons || [r.lesson]).includes(lesson)) return false;
     if (kind === 'blue' && !r.isBlue) return false;
@@ -522,7 +552,7 @@ function renderTable() {
   else if (sort === 'blue-first') list.sort((a, b) => (b.isBlue - a.isBlue) || b.currentWeight - a.currentWeight);
   else list.sort((a, b) => a.index - b.index);
 
-  document.getElementById('tbl-cnt').textContent = `（显示 ${list.length} / ${SUMMARY.totalWords} 词）`;
+  document.getElementById('tbl-cnt').textContent = `（显示 ${list.length} / ${baseRows.length} 词）`;
 
   const wOpts = [null, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5];
   const tb = document.getElementById('rows');

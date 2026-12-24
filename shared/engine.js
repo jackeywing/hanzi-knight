@@ -619,11 +619,16 @@
     const cfg = env || {};
     const items = Array.isArray(cfg.items) ? cfg.items : [];
     const itemMap = new Map(items.map(function (x) { return [x.id, x]; }));
-    const daysPlan = Array.isArray(cfg.daysPlan) ? cfg.daysPlan : [];
     const drawMilestones = Array.isArray(cfg.drawMilestones) ? cfg.drawMilestones : DEFAULT_MILESTONES;
     const prizes = Array.isArray(cfg.prizes) && cfg.prizes.length ? cfg.prizes : DEFAULT_PRIZES;
     const lexicon = Array.isArray(cfg.lexicon) ? cfg.lexicon : [];
     const feedback = mergeFeedbackData(cfg.feedback || {}, cfg.userOverrides || {});
+    const scopeKey = Array.isArray(feedback.activeLessons) && feedback.activeLessons.length > 0
+      ? feedback.activeLessons.map(String).join(',')
+      : '';
+    const daysPlan = (scopeKey && cfg.scopedDays && Array.isArray(cfg.scopedDays[scopeKey]))
+      ? cfg.scopedDays[scopeKey]
+      : (Array.isArray(cfg.daysPlan) ? cfg.daysPlan : []);
 
     function fullPool() {
       const seen = new Set();
@@ -804,6 +809,22 @@
       const picked = [];
       const usedWords = new Set();
       const usedChars = new Set();
+      const entryChars = function (e) {
+        const cs = [e.targetChar];
+        if (Array.isArray(e.curatedItemIds)) {
+          e.curatedItemIds.forEach(function (cid) {
+            const it = itemMap.get(cid);
+            if (it && it.char) cs.push(it.char);
+          });
+        }
+        return cs;
+      };
+      const hasCharConflict = function (e) {
+        return entryChars(e).some(function (c) { return usedChars.has(c); });
+      };
+      const markCharsUsed = function (e) {
+        entryChars(e).forEach(function (c) { usedChars.add(c); });
+      };
 
       // 1) pinned 先洗牌再插入（最多 2 个），且避开 recentWords 连续霸屏
       const pinnedMax = Math.min(2, Math.floor(targetCount / 4));
@@ -815,10 +836,10 @@
       // 尊重 recentWords 冷却窗口，避免少数 pinned 词每轮霸占固定名额导致相邻轮重合
       for (let i = 0; i < pinnedFresh.length && picked.length < pinnedMax; i++) {
         const e = pinnedFresh[i];
-        if (usedWords.has(e.word) || usedChars.has(e.targetChar)) continue;
+        if (usedWords.has(e.word) || hasCharConflict(e)) continue;
         picked.push(e);
         usedWords.add(e.word);
-        usedChars.add(e.targetChar);
+        markCharsUsed(e);
       }
 
       // 2) 剩余名额全部走 weightedPick 全池抽样
@@ -826,7 +847,7 @@
       while (picked.length < targetCount && guard < pool.length * 4) {
         guard++;
         const avail = pool.filter(function (e) {
-          return !usedWords.has(e.word) && !usedChars.has(e.targetChar);
+          return !usedWords.has(e.word) && !hasCharConflict(e);
         });
         if (!avail.length) break;
         const chosen = weightedPick(avail, function (e) {
@@ -835,7 +856,7 @@
         if (!chosen) break;
         picked.push(chosen);
         usedWords.add(chosen.word);
-        usedChars.add(chosen.targetChar);
+        markCharsUsed(chosen);
       }
 
       // 3) 整轮打散（pinned 已入选，不会被洗出）并物化题卡
@@ -930,6 +951,7 @@
 
     return {
       getDayIds: getDayIds,
+      getDaysPlan: function () { return daysPlan; },
       getItem: getItem,
       modeLabel: modeLabel,
       getUnlockedDraws: getUnlockedDraws,

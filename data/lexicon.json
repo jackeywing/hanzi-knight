@@ -19,7 +19,9 @@
       "soil",
       "twin-sound"
     ],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_m1"
+    ]
   },
   {
     "id": "w002",
@@ -183,7 +185,9 @@
       "庄"
     ],
     "tags": [],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_t5"
+    ]
   },
   {
     "id": "w010",
@@ -204,7 +208,9 @@
     "tags": [
       "polyphone"
     ],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_m2"
+    ]
   },
   {
     "id": "w011",
@@ -246,7 +252,9 @@
     "tags": [
       "foot-radical"
     ],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_p2"
+    ]
   },
   {
     "id": "w013",
@@ -267,7 +275,9 @@
     "tags": [
       "hand-radical"
     ],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_p1"
+    ]
   },
   {
     "id": "w014",
@@ -347,7 +357,9 @@
     "tags": [
       "water-radical"
     ],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_t8"
+    ]
   },
   {
     "id": "w018",
@@ -368,7 +380,9 @@
     "tags": [
       "wood-grass"
     ],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_p3"
+    ]
   },
   {
     "id": "w019",
@@ -427,7 +441,9 @@
       "红"
     ],
     "tags": [],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_m3"
+    ]
   },
   {
     "id": "w022",
@@ -446,7 +462,9 @@
       "访"
     ],
     "tags": [],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_p4"
+    ]
   },
   {
     "id": "w023",
@@ -503,7 +521,9 @@
       "代"
     ],
     "tags": [],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_t4"
+    ]
   },
   {
     "id": "w026",
@@ -563,7 +583,9 @@
       "廷"
     ],
     "tags": [],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_t2"
+    ]
   },
   {
     "id": "w029",
@@ -628,7 +650,9 @@
     "tags": [
       "micro-trap"
     ],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_t6"
+    ]
   },
   {
     "id": "w032",
@@ -824,7 +848,9 @@
     "tags": [
       "weather"
     ],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_m5"
+    ]
   },
   {
     "id": "w041",
@@ -845,7 +871,9 @@
     "tags": [
       "oracle-root"
     ],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_m4"
+    ]
   },
   {
     "id": "w042",
@@ -902,7 +930,9 @@
       "暗"
     ],
     "tags": [],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_p6"
+    ]
   },
   {
     "id": "w045",
@@ -982,7 +1012,9 @@
       "视"
     ],
     "tags": [],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_t3"
+    ]
   },
   {
     "id": "w049",
@@ -1080,7 +1112,9 @@
       "twin-sound",
       "hand-radical"
     ],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_p5"
+    ]
   },
   {
     "id": "w054",
@@ -1099,7 +1133,9 @@
       "卵"
     ],
     "tags": [],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_t7"
+    ]
   },
   {
     "id": "w055",
@@ -1200,7 +1236,9 @@
     "tags": [
       "wood-grass"
     ],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_m7"
+    ]
   },
   {
     "id": "w060",
@@ -1280,7 +1318,9 @@
     "tags": [
       "wood-grass"
     ],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_p7"
+    ]
   },
   {
     "id": "w064",
@@ -1398,7 +1438,9 @@
       "蜂"
     ],
     "tags": [],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_t9"
+    ]
   },
   {
     "id": "w070",
@@ -1419,7 +1461,9 @@
     "tags": [
       "wood-grass"
     ],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_m6"
+    ]
   },
   {
     "id": "w071",
@@ -1483,7 +1527,9 @@
     "tags": [
       "micro-trap"
     ],
-    "curatedItemIds": []
+    "curatedItemIds": [
+      "u1_t1"
+    ]
   },
   {
     "id": "w074",

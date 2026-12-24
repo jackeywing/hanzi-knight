@@ -1095,5 +1095,778 @@
     },
     "voicePrompt": "请听题：胃口的胃！身体里装满饭菜的小肉袋，快来拼出这个字吧！",
     "rhyme": "上下象形：装满食物的小肉袋，就是消化食物的「胃」！"
+  },
+  {
+    "id": "u1_t1",
+    "mode": "trap",
+    "char": "勾",
+    "word": "勾住",
+    "before": "",
+    "after": "住",
+    "pinyin": "gōu",
+    "voicePrompt": "请听题：勾住的勾！选出正确的字！",
+    "voiceHint": "再仔细看看哦，它和勺子的勺不一样！",
+    "choices": [
+      {
+        "g": "勾",
+        "ok": true
+      },
+      {
+        "g": "勺",
+        "ok": false
+      }
+    ],
+    "compare": {
+      "leftChar": "勾",
+      "leftPart": "勾",
+      "leftWord": "勾住",
+      "leftTag": "里面厶",
+      "rightChar": "勺",
+      "rightPart": "勺",
+      "rightWord": "勺子/钓",
+      "rightTag": "里面一点"
+    },
+    "rhyme": "「勾」住里面是个小三角 厶，钓鱼「勺」子里面一点！"
+  },
+  {
+    "id": "u1_t2",
+    "mode": "trap",
+    "char": "庭",
+    "word": "庭院",
+    "before": "",
+    "after": "院",
+    "pinyin": "tíng",
+    "voicePrompt": "请听题：庭院的庭！应该用哪个偏旁？",
+    "voiceHint": "想想庭院是宽敞的地方，不是走路哦！",
+    "choices": [
+      {
+        "g": "广",
+        "ok": true
+      },
+      {
+        "g": "辶",
+        "ok": false
+      }
+    ],
+    "compare": {
+      "leftChar": "庭",
+      "leftPart": "广",
+      "leftWord": "庭院",
+      "leftTag": "广字头",
+      "rightChar": "延",
+      "rightPart": "辶",
+      "rightWord": "延长",
+      "rightTag": "走之底"
+    },
+    "rhyme": "宽敞大屋「庭」院配广字头，走远「延」长才是廴！"
+  },
+  {
+    "id": "u1_t3",
+    "mode": "trap",
+    "char": "规",
+    "word": "规则",
+    "before": "",
+    "after": "则",
+    "pinyin": "guī",
+    "voicePrompt": "请听题：规则的规！选出正确的部件！",
+    "voiceHint": "再仔细想想，要睁大眼睛看清楚规则哦！",
+    "choices": [
+      {
+        "g": "见",
+        "ok": true
+      },
+      {
+        "g": "贝",
+        "ok": false
+      }
+    ],
+    "compare": {
+      "leftChar": "规",
+      "leftPart": "见",
+      "leftWord": "规则",
+      "leftTag": "竖弯钩见",
+      "rightChar": "则",
+      "rightPart": "贝",
+      "rightWord": "容易混贝",
+      "rightTag": "竖撇点贝"
+    },
+    "rhyme": "眼「见」为实守「规」则，竖弯钩稳稳站住！"
+  },
+  {
+    "id": "u1_t4",
+    "mode": "trap",
+    "char": "罚",
+    "word": "处罚",
+    "before": "处",
+    "after": "",
+    "pinyin": "fá",
+    "voicePrompt": "请听题：处罚的罚！选出正确的部件！",
+    "voiceHint": "再仔细辨认一下，这个字顶着一张小网哦！",
+    "choices": [
+      {
+        "g": "罒",
+        "ok": true
+      },
+      {
+        "g": "皿",
+        "ok": false
+      }
+    ],
+    "compare": {
+      "leftChar": "罚",
+      "leftPart": "罒",
+      "leftWord": "处罚",
+      "leftTag": "四字头/网",
+      "rightChar": "孟",
+      "rightPart": "皿",
+      "rightWord": "容易混皿",
+      "rightTag": "底部器皿"
+    },
+    "rhyme": "用「罒」网住错处叫处「罚」，不是盛饭的器皿「皿」！"
+  },
+  {
+    "id": "u1_t5",
+    "mode": "trap",
+    "char": "壮",
+    "word": "粗壮",
+    "before": "粗",
+    "after": "",
+    "pinyin": "zhuàng",
+    "voicePrompt": "请听题：粗壮的壮！选出正确的部件！",
+    "voiceHint": "想想大树像一位勇敢的小武士，不是泥土哦！",
+    "choices": [
+      {
+        "g": "士",
+        "ok": true
+      },
+      {
+        "g": "土",
+        "ok": false
+      }
+    ],
+    "compare": {
+      "leftChar": "壮",
+      "leftPart": "士",
+      "leftWord": "粗壮",
+      "leftTag": "上长下短士",
+      "rightChar": "土",
+      "rightPart": "土",
+      "rightWord": "泥土",
+      "rightTag": "上短下长土"
+    },
+    "rhyme": "上长下短是勇「士」，大树粗「壮」力气大！"
+  },
+  {
+    "id": "u1_t6",
+    "mode": "trap",
+    "char": "冷",
+    "word": "寒冷",
+    "before": "寒",
+    "after": "",
+    "pinyin": "lěng",
+    "voicePrompt": "请听题：寒冷的冷！应该用哪个偏旁？",
+    "voiceHint": "想想冬天结冰刺骨，不是流淌的水哦！",
+    "choices": [
+      {
+        "g": "冫",
+        "ok": true
+      },
+      {
+        "g": "氵",
+        "ok": false
+      }
+    ],
+    "compare": {
+      "leftChar": "冷",
+      "leftPart": "冫",
+      "leftWord": "寒冷",
+      "leftTag": "两点水(冰)",
+      "rightChar": "江",
+      "rightPart": "氵",
+      "rightWord": "江水",
+      "rightTag": "三点水(水)"
+    },
+    "rhyme": "冬日结冰「冫」才寒「冷」，小河流水才是「氵」！"
+  },
+  {
+    "id": "u1_t7",
+    "mode": "trap",
+    "char": "印",
+    "word": "脚印",
+    "before": "脚",
+    "after": "",
+    "pinyin": "yìn",
+    "voicePrompt": "请听题：脚印的印！选出正确的部件！",
+    "voiceHint": "再看清楚哦，这个部件像一只小印章！",
+    "choices": [
+      {
+        "g": "卩",
+        "ok": true
+      },
+      {
+        "g": "阝",
+        "ok": false
+      }
+    ],
+    "compare": {
+      "leftChar": "印",
+      "leftPart": "卩",
+      "leftWord": "脚印",
+      "leftTag": "单耳旁 卩",
+      "rightChar": "阳",
+      "rightPart": "阝",
+      "rightWord": "容易混阝",
+      "rightTag": "双耳旁 阝"
+    },
+    "rhyme": "脚「印」踩出单耳「卩」，千万别写成双耳「阝」！"
+  },
+  {
+    "id": "u1_t8",
+    "mode": "trap",
+    "char": "湿",
+    "word": "湿润",
+    "before": "",
+    "after": "润",
+    "pinyin": "shī",
+    "voicePrompt": "请听题：湿润的湿！选出正确的部件！",
+    "voiceHint": "再想想，太阳晒在地面上才冒水汽哦！",
+    "choices": [
+      {
+        "g": "显",
+        "ok": true
+      },
+      {
+        "g": "旦",
+        "ok": false
+      }
+    ],
+    "compare": {
+      "leftChar": "湿",
+      "leftPart": "显",
+      "leftWord": "湿润",
+      "leftTag": "日下有业",
+      "rightChar": "但",
+      "rightPart": "旦",
+      "rightWord": "元旦",
+      "rightTag": "日下仅一横"
+    },
+    "rhyme": "「氵」加「显」才叫「湿」润，少写笔画就变错啦！"
+  },
+  {
+    "id": "u1_t9",
+    "mode": "trap",
+    "char": "丰",
+    "word": "丰收",
+    "before": "",
+    "after": "收",
+    "pinyin": "fēng",
+    "voicePrompt": "请听题：丰收的丰！快找出真正的丰！",
+    "voiceHint": "想想田里庄稼长得满满当当，竖画稳稳穿出来！",
+    "choices": [
+      {
+        "g": "丰",
+        "ok": true
+      },
+      {
+        "g": "王",
+        "ok": false
+      }
+    ],
+    "compare": {
+      "leftChar": "丰",
+      "leftPart": "丰",
+      "leftWord": "丰收",
+      "leftTag": "三横竖出头",
+      "rightChar": "王",
+      "rightPart": "王",
+      "rightWord": "大王",
+      "rightTag": "竖不出头"
+    },
+    "rhyme": "庄稼「丰」收竖出头，大「王」戴帽竖封顶！"
+  },
+  {
+    "id": "u1_p1",
+    "mode": "phonetic",
+    "char": "招",
+    "word": "招呼",
+    "before": "",
+    "after": "呼",
+    "pinyin": "zhāo",
+    "soundPart": "召",
+    "radical": "扌",
+    "pos": "left",
+    "structLabel": "左形右声",
+    "voicePrompt": "请拼出招呼的第一个字！提示：见到朋友挥挥手！",
+    "wrongTips": {
+      "口": "口加召变成号召的召或叨啦，挥手打招呼要用和手有关的偏旁！",
+      "⻊": "那是脚的偏旁，挥手打招呼要用和手有关的偏旁！"
+    },
+    "choices": [
+      "扌",
+      "口",
+      "⻊"
+    ],
+    "rhyme": "左形右声：伸出小手摇一摇，热情打「招」呼！",
+    "structureZoom": {
+      "badge": "手 → 扌（提）",
+      "changeTitle": "提手旁收窄，末笔斜提有力",
+      "detail": "「手」做左偏旁变作「扌」，整体写瘦让给右边的「召」，末笔斜提有力！",
+      "beforePart": "手",
+      "afterNote": "扌（提）",
+      "highlights": [
+        {
+          "x": 20,
+          "y": 72,
+          "w": 42,
+          "h": 34,
+          "kind": "primary",
+          "label": "提"
+        }
+      ]
+    }
+  },
+  {
+    "id": "u1_p2",
+    "mode": "phonetic",
+    "char": "球",
+    "word": "足球",
+    "before": "足",
+    "after": "",
+    "pinyin": "qiú",
+    "soundPart": "求",
+    "radical": "王",
+    "pos": "left",
+    "structLabel": "左形右声",
+    "voicePrompt": "请拼出足球的第二个字！提示：古时候珍贵漂亮的玉石！",
+    "wrongTips": {
+      "氵": "那是水，圆圆的玉球要选和玉石有关的偏旁！",
+      "扌": "那是手，足球的球用的是玉石变来的偏旁哦！"
+    },
+    "choices": [
+      "王",
+      "氵",
+      "扌"
+    ],
+    "rhyme": "左形右声：斜玉旁（王）加求，滚圆珍贵就是「球」！",
+    "structureZoom": {
+      "badge": "末横 → 提",
+      "changeTitle": "王字旁做左旁，末横变为提",
+      "detail": "「王」在左边叫斜玉旁，最下面一横斜向上变成提，给右边的「求」让出空间！",
+      "beforePart": "王",
+      "afterNote": "王旁（提）",
+      "highlights": [
+        {
+          "x": 18,
+          "y": 86,
+          "w": 44,
+          "h": 30,
+          "kind": "primary",
+          "label": "横变提"
+        }
+      ]
+    }
+  },
+  {
+    "id": "u1_p3",
+    "mode": "phonetic",
+    "char": "笛",
+    "word": "风笛",
+    "before": "风",
+    "after": "",
+    "pinyin": "dí",
+    "soundPart": "由",
+    "radical": "⺮",
+    "pos": "top",
+    "structLabel": "上形下声",
+    "voicePrompt": "请拼出风笛的第二个字！提示：古代吹奏的乐器多用什么植物做？",
+    "wrongTips": {
+      "艹": "那是花草，吹响的风笛是用空心的竹子做的哦！",
+      "雨": "不是天气现象，想想能做笛子的植物！"
+    },
+    "choices": [
+      "⺮",
+      "艹",
+      "雨"
+    ],
+    "rhyme": "上形下声：空心竹子做风「笛」，风儿一吹响嘟嘟！",
+    "structureZoom": {
+      "badge": "竖钩 → 短点",
+      "changeTitle": "竹字头压扁，竖和竖钩变短点",
+      "detail": "「竹」放在上面压扁成竹字头，两竖简化为短点，稳稳盖住下面的「由」！",
+      "beforePart": "竹",
+      "afterNote": "竹字头（变点）",
+      "highlights": [
+        {
+          "x": 26,
+          "y": 24,
+          "w": 108,
+          "h": 34,
+          "kind": "primary",
+          "label": "竖钩变点"
+        }
+      ]
+    }
+  },
+  {
+    "id": "u1_p4",
+    "mode": "phonetic",
+    "char": "放",
+    "word": "放学",
+    "before": "",
+    "after": "学",
+    "pinyin": "fàng",
+    "soundPart": "方",
+    "radical": "攵",
+    "pos": "right",
+    "structLabel": "右形左声",
+    "voicePrompt": "请拼出放学的第一个字！提示：古代用手拿着小木枝轻轻驱赶！",
+    "wrongTips": {
+      "氵": "再想想和手拿小棍有关的偏旁！",
+      "木": "再想想和手拿小棍有关的偏旁！"
+    },
+    "choices": [
+      "攵",
+      "氵",
+      "木"
+    ],
+    "rhyme": "右形左声：方表音、攵是手持小棍，叮铃一响「放」学啦！",
+    "structureZoom": {
+      "badge": "左收窄让右",
+      "changeTitle": "方在左边收窄，反文舒展",
+      "detail": "「方」在左边整体写紧凑，右边「攵」撇捺舒展站稳全字！",
+      "beforePart": "方",
+      "afterNote": "窄方配攵",
+      "highlights": [
+        {
+          "x": 22,
+          "y": 30,
+          "w": 54,
+          "h": 100,
+          "kind": "primary",
+          "label": "左收窄"
+        }
+      ]
+    }
+  },
+  {
+    "id": "u1_p5",
+    "mode": "phonetic",
+    "char": "粘",
+    "word": "粘贴",
+    "before": "",
+    "after": "贴",
+    "pinyin": "zhān",
+    "soundPart": "占",
+    "radical": "米",
+    "pos": "left",
+    "structLabel": "左形右声",
+    "voicePrompt": "请拼出粘贴的第一个字！提示：古人用煮软的粮食熬浆糊哦！",
+    "wrongTips": {
+      "贝": "贝加占变成贴纸的贴啦，熬浆糊要用粮食偏旁！",
+      "氵": "再想想黏糊糊的米饭浆糊！"
+    },
+    "choices": [
+      "米",
+      "贝",
+      "氵"
+    ],
+    "rhyme": "左形右声：米熬浆糊才「粘」牢，贝壳交换叫「贴」纸！",
+    "structureZoom": {
+      "badge": "捺 → 点",
+      "changeTitle": "米字旁在左，长捺收成短点",
+      "detail": "「米」做左偏旁时写瘦，右下角的长捺收成短点，给「占」让出位置！",
+      "beforePart": "米",
+      "afterNote": "米旁（捺变点）",
+      "highlights": [
+        {
+          "x": 46,
+          "y": 76,
+          "w": 28,
+          "h": 28,
+          "kind": "primary",
+          "label": "捺变点"
+        }
+      ]
+    }
+  },
+  {
+    "id": "u1_p6",
+    "mode": "phonetic",
+    "char": "案",
+    "word": "图案",
+    "before": "图",
+    "after": "",
+    "pinyin": "àn",
+    "soundPart": "安",
+    "radical": "木",
+    "pos": "bottom",
+    "structLabel": "下形上声",
+    "voicePrompt": "请拼出图案的第二个字！提示：古时候画画用的书桌是用什么做的？",
+    "wrongTips": {
+      "皿": "那是盘子器皿，古人的书桌是木头做的哦！",
+      "土": "书桌不是泥土做的，想想大树！"
+    },
+    "choices": [
+      "木",
+      "皿",
+      "土"
+    ],
+    "rhyme": "下形上声：安表音、木是书桌，桌上画好「图」案！",
+    "structureZoom": {
+      "badge": "木底横宽托上",
+      "changeTitle": "木在下面托全字，横宽撇捺展",
+      "detail": "「安」在上面写紧凑，「木」在下面横画拉长、撇捺舒展稳稳托住全字！",
+      "beforePart": "木",
+      "afterNote": "宽底木",
+      "highlights": [
+        {
+          "x": 24,
+          "y": 84,
+          "w": 112,
+          "h": 52,
+          "kind": "primary",
+          "label": "宽底托上"
+        }
+      ]
+    }
+  },
+  {
+    "id": "u1_p7",
+    "mode": "phonetic",
+    "char": "菊",
+    "word": "菊花",
+    "before": "",
+    "after": "花",
+    "pinyin": "jú",
+    "soundPart": "匊",
+    "radical": "艹",
+    "pos": "top",
+    "structLabel": "上形下声",
+    "voicePrompt": "请拼出菊花的第一个字！提示：秋天开放的漂亮花朵属于什么？",
+    "wrongTips": {
+      "雨": "不是天气现象，菊花是一种花草植物哦！",
+      "⺮": "菊花不是竹子，要选和花草有关的偏旁！"
+    },
+    "choices": [
+      "艹",
+      "雨",
+      "⺮"
+    ],
+    "rhyme": "上形下声：花草植物顶个「艹」，金秋盛开「菊」花香！",
+    "structureZoom": {
+      "badge": "草字头扁宽",
+      "changeTitle": "草字头写扁宽，盖住下面匊",
+      "detail": "「艹」在上面写得扁宽，两短竖向内微斜，稳稳盖住下面的「匊」！",
+      "beforePart": "艹",
+      "afterNote": "扁宽草字头",
+      "highlights": [
+        {
+          "x": 26,
+          "y": 20,
+          "w": 108,
+          "h": 32,
+          "kind": "primary",
+          "label": "扁宽盖下"
+        }
+      ]
+    }
+  },
+  {
+    "id": "u1_m1",
+    "mode": "morph",
+    "char": "坡",
+    "word": "山坡",
+    "before": "山",
+    "after": "",
+    "pinyin": "pō",
+    "oracleKey": "土",
+    "requiredLayout": "lr",
+    "structLabel": "左形右声",
+    "answer": [
+      "土",
+      "皮"
+    ],
+    "pool": [
+      "皮",
+      "氵",
+      "土",
+      "石"
+    ],
+    "comboMap": {
+      "lr:土+皮": "坡",
+      "lr:氵+皮": "波",
+      "lr:石+皮": "破"
+    },
+    "voicePrompt": "请听题：山坡的坡！泥土堆起来的斜斜小山表皮，快来拼出这个字吧！",
+    "rhyme": "左形右声：泥土山「坡」有土旁，水波「波」浪三点水！"
+  },
+  {
+    "id": "u1_m2",
+    "mode": "morph",
+    "char": "枝",
+    "word": "枝干",
+    "before": "",
+    "after": "干",
+    "pinyin": "zhī",
+    "oracleKey": "木",
+    "requiredLayout": "lr",
+    "structLabel": "左形右声",
+    "answer": [
+      "木",
+      "支"
+    ],
+    "pool": [
+      "支",
+      "扌",
+      "木",
+      "氵"
+    ],
+    "comboMap": {
+      "lr:木+支": "枝",
+      "lr:扌+支": "技"
+    },
+    "voicePrompt": "请听题：枝干的枝！大树伸出来的树枝，快来拼出这个字吧！",
+    "rhyme": "左形右声：树木长出小「枝」条，动手本领叫「技」术！"
+  },
+  {
+    "id": "u1_m3",
+    "mode": "morph",
+    "char": "课",
+    "word": "功课",
+    "before": "功",
+    "after": "",
+    "pinyin": "kè",
+    "oracleKey": "讠",
+    "requiredLayout": "lr",
+    "structLabel": "左形右声",
+    "answer": [
+      "讠",
+      "果"
+    ],
+    "pool": [
+      "果",
+      "氵",
+      "讠",
+      "木"
+    ],
+    "comboMap": {
+      "lr:讠+果": "课",
+      "lr:木+果": "棵"
+    },
+    "voicePrompt": "请听题：功课的课！老师用说话讲出知识的果实，快来拼出这个字吧！",
+    "rhyme": "左形右声：说话讲学叫功「课」，一「棵」大树木字旁！"
+  },
+  {
+    "id": "u1_m4",
+    "mode": "morph",
+    "char": "明",
+    "word": "明朗",
+    "before": "",
+    "after": "朗",
+    "pinyin": "míng",
+    "oracleKey": "日",
+    "requiredLayout": "lr",
+    "structLabel": "左右会意",
+    "answer": [
+      "日",
+      "月"
+    ],
+    "pool": [
+      "月",
+      "木",
+      "日",
+      "田"
+    ],
+    "comboMap": {
+      "lr:日+月": "明",
+      "lr:日+木": "果"
+    },
+    "voicePrompt": "请听题：明朗的明！太阳和月亮一起发光，快来拼出这个字吧！",
+    "rhyme": "左右会意：太阳「日」加月亮「月」，亮晶晶就是「明」朗！"
+  },
+  {
+    "id": "u1_m5",
+    "mode": "morph",
+    "char": "晴",
+    "word": "放晴",
+    "before": "放",
+    "after": "",
+    "pinyin": "qíng",
+    "oracleKey": "日",
+    "requiredLayout": "lr",
+    "structLabel": "左形右声",
+    "answer": [
+      "日",
+      "青"
+    ],
+    "pool": [
+      "青",
+      "氵",
+      "日",
+      "目"
+    ],
+    "comboMap": {
+      "lr:日+青": "晴",
+      "lr:氵+青": "清",
+      "lr:目+青": "睛"
+    },
+    "voicePrompt": "请听题：放晴的晴！太阳公公出来照亮天空，快来拼出这个字吧！",
+    "rhyme": "左形右声：太阳出来天气「晴」，清水「清」，眼睛「睛」！"
+  },
+  {
+    "id": "u1_m6",
+    "mode": "morph",
+    "char": "杏",
+    "word": "银杏",
+    "before": "银",
+    "after": "",
+    "pinyin": "xìng",
+    "oracleKey": "木",
+    "requiredLayout": "tb",
+    "structLabel": "上下会意",
+    "answer": [
+      "木",
+      "口"
+    ],
+    "pool": [
+      "口",
+      "木",
+      "日",
+      "田"
+    ],
+    "comboMap": {
+      "tb:木+口": "杏",
+      "lr:木+口": "呆"
+    },
+    "voicePrompt": "请听题：银杏的杏！果树结出圆圆的果子，快来拼出这个字吧！",
+    "rhyme": "上下会意：大树「木」配小「口」，金黄「银杏」真好看！"
+  },
+  {
+    "id": "u1_m7",
+    "mode": "morph",
+    "char": "枫",
+    "word": "枫树",
+    "before": "",
+    "after": "树",
+    "pinyin": "fēng",
+    "oracleKey": "木",
+    "requiredLayout": "lr",
+    "structLabel": "左形右声",
+    "answer": [
+      "木",
+      "风"
+    ],
+    "pool": [
+      "风",
+      "氵",
+      "木",
+      "票"
+    ],
+    "comboMap": {
+      "lr:木+风": "枫",
+      "lr:票+风": "飘"
+    },
+    "voicePrompt": "请听题：枫树的枫！秋风一吹叶子红彤彤的大树，快来拼出这个字吧！",
+    "rhyme": "左形右声：树木迎着秋「风」摇，红叶飘飘是「枫」树！"
   }
 ]

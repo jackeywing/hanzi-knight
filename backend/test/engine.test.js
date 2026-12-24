@@ -18,6 +18,7 @@ const itemMap = Object.fromEntries(items.map((x) => [x.id, x]));
 const engine = HK.createEngine({
   items,
   daysPlan: daysPlanData.days,
+  scopedDays: daysPlanData.scopedDays,
   drawMilestones: daysPlanData.drawMilestones,
   prizes: daysPlanData.prizes,
   lexicon,
@@ -117,6 +118,23 @@ assert.strictEqual(fbState.recentWords.length, 24, 'recentWords 窗口上限必�
   const activeSet = scopeInfo.activeLessons ? new Set(scopeInfo.activeLessons.map(String)) : null;
   if (activeSet) {
     assert.strictEqual(scopeInfo.activeCount, 75, '1-6课（一二单元）范围词数应为 75');
+    // 校验每日必做全部 10 天（30题）100% 出自 activeLessons
+    const dp = engine.getDaysPlan();
+    assert.strictEqual(dp.length, 10, 'scoped 每日必做必须为 10 天');
+    const dayLessonsHit = new Set();
+    let dayOutOfScope = 0;
+    for (let d = 0; d < dp.length; d++) {
+      for (const id of dp[d]) {
+        const matched = lexicon.filter((e) => (e.curatedItemIds || []).includes(id));
+        const ls = matched.flatMap((e) => (e.lessons || [e.lesson]).map(String));
+        if (!ls.some((l) => activeSet.has(l))) dayOutOfScope++;
+        ls.forEach((l) => { if (activeSet.has(l)) dayLessonsHit.add(l); });
+      }
+    }
+    assert.strictEqual(dayOutOfScope, 0, '每日必做 10 天内不可出现超范围课次的题');
+    for (const l of activeSet) {
+      assert.ok(dayLessonsHit.has(l), '每日必做 10 天未覆盖课次: ' + l);
+    }
   }
 
   const rng = mulberry32(20261224);

@@ -1043,7 +1043,6 @@
 <!-- HK_ENGINE_INJECT -->
 <script>
 // ===================== 引擎与数据绑定（单一真相源: shared/engine.js） =====================
-const DAYS_PLAN = DAYS_PLAN_DATA.days;
 const DRAW_MILESTONES = DAYS_PLAN_DATA.drawMilestones;
 const PRIZES = DAYS_PLAN_DATA.prizes;
 const STORAGE_KEY = HK.STORAGE_KEY;
@@ -1059,7 +1058,8 @@ function readUserOverrides() {
 
 const ENGINE = HK.createEngine({
   items: ITEMS,
-  daysPlan: DAYS_PLAN,
+  daysPlan: DAYS_PLAN_DATA.days,
+  scopedDays: DAYS_PLAN_DATA.scopedDays,
   drawMilestones: DRAW_MILESTONES,
   prizes: PRIZES,
   lexicon: LEXICON,
@@ -1077,6 +1077,7 @@ const ENGINE = HK.createEngine({
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch {}
   }
 });
+const DAYS_PLAN = ENGINE.getDaysPlan();
 
 // ===================== 图形 SVG（原样复用 MVP） =====================
 function prizeSvg(id, size = 84) {
@@ -1161,6 +1162,20 @@ function morphPicSvg(id) {
   if (id === 'm5') return wrap(`<rect x="22" y="80" width="76" height="14" rx="6" fill="#94a3b8"/><rect x="44" y="22" width="26" height="58" rx="7" fill="#fbbf24" stroke="#d97706" stroke-width="3" transform="rotate(-24 57 52)"/>`);
   // m6: 淡 (平淡) — 水滴浇向小火苗
   if (id === 'm6') return wrap(`<path d="M74 28 C58 46 50 62 56 76 C62 88 86 88 92 74 C98 60 88 46 74 28 Z" fill="#fb923c" stroke="#ea580c" stroke-width="3"/><path d="M36 30 Q20 56 36 74 Q52 56 36 30 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/><circle cx="24" cy="64" r="6" fill="#7dd3fc"/>`);
+  // u1_m1: 坡 (山坡) — 翠绿小土坡与小花
+  if (id === 'u1_m1') return wrap(`<path d="M8 94 Q42 30 112 94 Z" fill="#86efac" stroke="#16a34a" stroke-width="3"/><path d="M18 94 Q46 52 86 94" fill="#d97706" opacity="0.28"/><circle cx="88" cy="30" r="11" fill="#fde047" stroke="#f59e0b" stroke-width="2.5"/><path d="M38 66 Q44 54 50 66" stroke="#15803d" stroke-width="3" fill="none" stroke-linecap="round"/>`);
+  // u1_m2: 枝 (枝干) — 棕色树枝与嫩绿新叶
+  if (id === 'u1_m2') return wrap(`<path d="M22 98 Q46 66 98 28" stroke="#78350f" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M56 64 Q42 42 26 38" stroke="#78350f" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="76" cy="32" rx="14" ry="8" transform="rotate(-35 76 32)" fill="#4ade80" stroke="#16a34a" stroke-width="2.5"/><ellipse cx="26" cy="34" rx="13" ry="7" transform="rotate(20 26 34)" fill="#86efac" stroke="#16a34a" stroke-width="2.5"/>`);
+  // u1_m3: 课 (功课) — 翻开的课本与小铅笔
+  if (id === 'u1_m3') return wrap(`<rect x="18" y="30" width="40" height="58" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><rect x="62" y="30" width="40" height="58" rx="6" fill="#fefce8" stroke="#d97706" stroke-width="3"/><line x1="26" y1="46" x2="50" y2="46" stroke="#92400e" stroke-width="2.5"/><line x1="26" y1="58" x2="50" y2="58" stroke="#92400e" stroke-width="2.5"/><line x1="70" y1="46" x2="94" y2="46" stroke="#92400e" stroke-width="2.5"/><line x1="70" y1="58" x2="94" y2="58" stroke="#92400e" stroke-width="2.5"/>`);
+  // u1_m4: 明 (明朗) — 太阳和弯月并排发光
+  if (id === 'u1_m4') return wrap(`<circle cx="42" cy="58" r="22" fill="#fbbf24" stroke="#d97706" stroke-width="3"/><path d="M84 34 A24 24 0 1 0 92 80 A17 17 0 1 1 84 34 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="2.8"/><circle cx="62" cy="24" r="3" fill="#f59e0b"/><circle cx="96" cy="26" r="2.5" fill="#f59e0b"/>`);
+  // u1_m5: 晴 (放晴) — 大太阳与小白云
+  if (id === 'u1_m5') return wrap(`<circle cx="60" cy="52" r="24" fill="#fbbf24" stroke="#ea580c" stroke-width="3"/><g stroke="#f59e0b" stroke-width="4" stroke-linecap="round"><line x1="60" y1="14" x2="60" y2="23"/><line x1="60" y1="81" x2="60" y2="90"/><line x1="22" y1="52" x2="31" y2="52"/><line x1="89" y1="52" x2="98" y2="52"/><line x1="33" y1="25" x2="40" y2="32"/><line x1="80" y1="72" x2="87" y2="79"/></g><path d="M40 88 Q36 74 50 74 Q56 62 72 68 Q84 68 84 82 Q84 90 72 90 L44 90 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.8"/>`);
+  // u1_m6: 杏 (银杏) — 金黄扇形银杏叶
+  if (id === 'u1_m6') return wrap(`<path d="M60 94 L60 66" stroke="#92400e" stroke-width="5" stroke-linecap="round"/><path d="M60 68 Q16 52 24 22 Q48 16 60 32 Q72 16 96 22 Q104 52 60 68 Z" fill="#fde047" stroke="#ca8a04" stroke-width="3" stroke-linejoin="round"/><path d="M60 64 L40 28 M60 64 L80 28 M60 64 L60 34" stroke="#d97706" stroke-width="2" opacity="0.65"/>`);
+  // u1_m7: 枫 (枫树) — 火红枫叶与秋风
+  if (id === 'u1_m7') return wrap(`<path d="M60 96 L60 72" stroke="#78350f" stroke-width="4.5" stroke-linecap="round"/><path d="M60 16 L70 38 L92 32 L78 52 L96 64 L72 66 L68 78 L52 78 L48 66 L24 64 L42 52 L28 32 L50 38 Z" fill="#f97316" stroke="#c2410c" stroke-width="2.8" stroke-linejoin="round"/>`);
   // m7: 胃 (胃口) — 圆圆的小肉袋
   return wrap(`<path d="M40 24 Q18 52 34 82 Q52 104 82 82 Q104 60 84 36 Q68 18 52 28 Z" fill="#fda4af" stroke="#e11d48" stroke-width="3"/><path d="M42 52 Q60 64 78 52 M48 68 Q62 76 74 66" stroke="#fff1f2" stroke-width="3.5" fill="none" stroke-linecap="round"/>`);
 }
@@ -1854,7 +1869,15 @@ function updateHud() {
     }
     tabAdv.classList.toggle('active', appMode === 'adventure');
   }
-  if (tabQ10) tabQ10.classList.toggle('active', appMode === 'quest10');
+  if (tabQ10) {
+    if (scope.activeLessons) {
+      const shortLabel = scope.scopeLabel ? scope.scopeLabel.replace(/（.*）/, '') : '当前范围';
+      tabQ10.textContent = '📅 每日必做（' + shortLabel + ' · 3大板块）';
+    } else {
+      tabQ10.textContent = '📅 每日必做（3大板块）';
+    }
+    tabQ10.classList.toggle('active', appMode === 'quest10');
+  }
 
   const advStrip = document.getElementById('adv-strip');
   const strip = document.getElementById('day-strip');

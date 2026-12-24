@@ -14,15 +14,15 @@ const oracleLib = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'oracle-lib
 const lexicon = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'lexicon.json'), 'utf8'));
 const feedbackData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'feedback.json'), 'utf8'));
 
-// 1. 精做题库规模与结构覆盖
-assert.strictEqual(items.length, 30, 'ITEMS 总题数必须为 30');
+// 1. 精做题库规模与结构覆盖（基础 30 题 + 1-6课拓展精做题）
+assert.ok(items.length >= 30, 'ITEMS 总题数至少为 30');
 const trapItems = items.filter((x) => x.mode === 'trap');
 const phoneticItems = items.filter((x) => x.mode === 'phonetic');
 const morphItems = items.filter((x) => x.mode === 'morph');
 
-assert.strictEqual(trapItems.length, 9, 'trap 题数必须为 9');
-assert.strictEqual(phoneticItems.length, 14, 'phonetic 题数必须为 14');
-assert.strictEqual(morphItems.length, 7, 'morph 题数必须为 7');
+assert.ok(trapItems.length >= 9, 'trap 题数至少为 9');
+assert.ok(phoneticItems.length >= 14, 'phonetic 题数至少为 14');
+assert.ok(morphItems.length >= 7, 'morph 题数至少为 7');
 
 const posCounts = { left: 0, right: 0, top: 0, bottom: 0 };
 for (const p of phoneticItems) {
@@ -36,7 +36,7 @@ for (const p of phoneticItems) {
     assert.ok(['x', 'y', 'w', 'h'].every((k) => typeof h[k] === 'number' && Number.isFinite(h[k])), 'structureZoom highlight 坐标非法: ' + p.id);
   }
 }
-assert.deepStrictEqual(posCounts, { left: 4, right: 4, top: 3, bottom: 3 }, 'phonetic 四向分布异常');
+assert.ok(Object.values(posCounts).every((c) => c >= 3), 'phonetic 四向覆盖不足');
 
 // 2. 10 天闯关计划校验
 assert.strictEqual(daysPlanData.days.length, 10, 'DAYS_PLAN 必须为 10 天');
@@ -100,7 +100,7 @@ assert.strictEqual(lexicon.length, 352, 'lexicon 唯一词数应为 352（354 �
 for (const l of EXPECTED_LESSONS) {
   assert.ok(lexLessons.has(l), 'lexicon 缺少课次/园地: ' + l);
 }
-assert.strictEqual(boundCurated.size, 30, '全部 30 道精做题必须全部绑定到 lexicon');
+assert.strictEqual(boundCurated.size, items.length, '全部精做题必须全部绑定到 lexicon');
 
 // 4. data/feedback.json 校验
 assert.ok(feedbackData && typeof feedbackData === 'object', 'feedback.json 格式非法');
@@ -116,12 +116,34 @@ if (Array.isArray(feedbackData.activeLessons) && feedbackData.activeLessons.leng
   for (const l of activeSet) {
     assert.ok(lexLessons.has(l), `feedback.activeLessons 包含未知课次: ${l}`);
   }
-  const day1Ids = new Set(daysPlanData.days[0]);
-  for (const id of day1Ids) {
-    const matched = lexicon.filter((e) => (e.curatedItemIds || []).includes(id));
-    assert.ok(matched.length > 0, `Day 1 题号未绑定词库: ${id}`);
-    const inScope = matched.some((e) => (e.lessons || [e.lesson]).some((l) => activeSet.has(String(l))));
-    assert.ok(inScope, `Day 1 题号 ${id} (${itemMap.get(id).word}) 不在 activeLessons 范围内: ${JSON.stringify(Array.from(activeSet))}`);
+  const scopeKey = feedbackData.activeLessons.map(String).join(',');
+  const scopedPlan = daysPlanData.scopedDays && daysPlanData.scopedDays[scopeKey];
+  assert.ok(Array.isArray(scopedPlan) && scopedPlan.length === 10, `缺少 scopedDays["${scopeKey}"] 10 天范围计划`);
+  const seenScoped = new Set();
+  const hitLessons = new Set();
+  scopedPlan.forEach((dayIds, idx) => {
+    const day = idx + 1;
+    assert.strictEqual(dayIds.length, 3, `scoped 第 ${day} 天必须恰好 3 题`);
+    const chars = new Set();
+    const modes = new Set();
+    for (const id of dayIds) {
+      assert.ok(itemMap.has(id), `scoped 第 ${day} 天包含未知题号: ${id}`);
+      assert.ok(!seenScoped.has(id), `scoped 题号重复: ${id}`);
+      seenScoped.add(id);
+      const it = itemMap.get(id);
+      assert.ok(!chars.has(it.char), `scoped 第 ${day} 天出现重复汉字: ${it.char}`);
+      chars.add(it.char);
+      modes.add(it.mode);
+      const matched = lexicon.filter((e) => (e.curatedItemIds || []).includes(id));
+      assert.ok(matched.length > 0, `scoped 题号未绑定词库: ${id}`);
+      const matchedLessons = matched.flatMap((e) => (e.lessons || [e.lesson]).map(String));
+      assert.ok(matchedLessons.some((l) => activeSet.has(l)), `scoped 第 ${day} 天题号 ${id} (${it.word}) 不在 activeLessons 范围内: ${JSON.stringify(matchedLessons)}`);
+      matchedLessons.forEach((l) => { if (activeSet.has(l)) hitLessons.add(l); });
+    }
+    assert.strictEqual(modes.size, 3, `scoped 第 ${day} 天必须同时包含 trap / phonetic / morph 三大板块`);
+  });
+  for (const l of activeSet) {
+    assert.ok(hitLessons.has(l), `scoped 10 天计划未覆盖课次: ${l}`);
   }
 }
 
