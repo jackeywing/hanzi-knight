@@ -115,37 +115,76 @@
     content: "✓"; margin-left: 2px; color: #059669; font-weight: 900; text-decoration: none; display: inline-block;
   }
 
-  /* 10-Day Quest Strip */
+  /* 10-Day Milestone Progress Bar */
   .day-strip {
-    display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin: 10px 0 12px;
+    background: #ffffff; border: 2.5px solid #bae6fd; border-radius: 18px;
+    padding: 8px 24px 7px; margin: 2px 0 10px;
+    box-shadow: 0 4px 0 #e0f2fe;
   }
-  @media (max-width: 760px) { .day-strip { grid-template-columns: repeat(5, 1fr); } }
-  .day-btn {
-    position: relative; border: 2.5px solid #e2e8f0; background: #ffffff; color: #475569;
-    border-radius: 13px; padding: 7px 4px; font-size: 13px; font-weight: 800;
-    box-shadow: 0 3px 0 #cbd5e1; transition: all .12s; white-space: nowrap;
-    display: flex; align-items: center; justify-content: center; gap: 2px;
+  .dp-track-wrap {
+    position: relative; height: 46px; margin: 0 10px;
   }
-  .day-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbd5e1; }
-  .day-btn.active {
+  .dp-track {
+    position: absolute; left: 0; right: 0; top: 9px; height: 10px;
+    border-radius: 999px; background: #e2e8f0; overflow: hidden;
+    box-shadow: inset 0 1px 2px rgba(15,23,42,0.08);
+  }
+  .dp-fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #34d399, #10b981, #38bdf8);
+    transition: width .35s cubic-bezier(.22,1,.36,1);
+  }
+  .day-node {
+    position: absolute; top: 0; transform: translateX(-50%);
+    border: none; background: transparent; padding: 0; margin: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    cursor: pointer; color: #64748b; transition: transform .12s;
+  }
+  .day-node:hover { transform: translateX(-50%) translateY(-1px); }
+  .day-node:active { transform: translateX(-50%) scale(0.95); }
+  .dp-dot-wrap {
+    height: 28px; display: flex; align-items: center; justify-content: center;
+  }
+  .dp-dot {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2.5px solid #cbd5e1; background: #ffffff; color: #475569;
+    font-size: 12px; font-weight: 900; line-height: 1;
+    display: grid; place-items: center;
+    box-shadow: 0 2px 0 rgba(15,23,42,0.08); transition: all .18s ease;
+  }
+  .day-node.milestone .dp-dot {
+    width: 28px; height: 28px; font-size: 14px;
+    border-color: #f59e0b; background: #fffbeb; color: #92400e;
+  }
+  .day-node.completed .dp-dot {
+    border-color: #059669;
+    background: linear-gradient(180deg, #34d399, #10b981);
+    color: #ffffff; font-size: 13px;
+  }
+  .day-node.completed.milestone .dp-dot {
+    border-color: #059669;
+    background: linear-gradient(180deg, #fde047, #34d399);
+    color: #065f46; font-size: 14px;
+  }
+  .day-node.active .dp-dot {
+    width: 28px; height: 28px;
+    border-color: #0284c7;
+    box-shadow: 0 0 0 4px rgba(14,165,233,0.22);
+  }
+  .day-node.active:not(.completed):not(.milestone) .dp-dot {
     background: linear-gradient(180deg, #38bdf8, #0ea5e9); color: #ffffff;
-    border-color: #0284c7; box-shadow: 0 3px 0 #0369a1;
   }
-  .day-btn.completed {
-    background: linear-gradient(180deg, #ecfdf5, #d1fae5); color: #047857;
-    border-color: #34d399; box-shadow: 0 3px 0 #6ee7b7;
+  .dp-lbl {
+    font-size: 11.5px; font-weight: 800; line-height: 1.2; white-space: nowrap;
+    color: #64748b;
   }
-  .day-btn.completed.active {
-    background: linear-gradient(180deg, #34d399, #10b981); color: #ffffff;
-    border-color: #059669; box-shadow: 0 3px 0 #047857;
-  }
-  .day-btn .gift-dot {
-    position: absolute; top: -8px; right: -4px; font-size: 13px; line-height: 1;
-    filter: drop-shadow(0 1px 1px rgba(0,0,0,0.12));
-  }
-  .day-btn.milestone:not(.completed):not(.active) {
-    border-color: #fbbf24; background: #fffbeb; color: #92400e;
-    box-shadow: 0 3px 0 #fde68a;
+  .day-node.milestone .dp-lbl { color: #b45309; }
+  .day-node.completed .dp-lbl { color: #047857; }
+  .day-node.active .dp-lbl { color: #0284c7; font-weight: 900; }
+  @media (max-width: 640px) {
+    .day-strip { padding: 8px 14px 6px; }
+    .dp-track-wrap { margin: 0 12px; }
+    .dp-lbl { font-size: 10px; }
   }
 
   /* Main Game Card */
@@ -742,8 +781,6 @@
   .sum-word-chip.ok { border-color: #34d399; background: #ecfdf5; color: #047857; }
   .sum-word-chip.retry { border-color: #fdba74; background: #fff7ed; color: #9a3412; }
   .summary-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
-  /* Compact day-strip spacing so mode-bar + cross fit cleanly in 1280x820 */
-  .day-strip { margin: 2px 0 10px; }
 </style>
 <script>window.HK_SYNC_BASE="";window.HK_SYNC_OFF=true;</script>
 </head>
@@ -774,8 +811,8 @@
   <!-- Adventure Round Progress (shown in adventure mode) -->
   <div class="adv-strip" id="adv-strip" style="display:none" aria-label="本轮闯关进度"></div>
 
-  <!-- 10-Day Quest Strip (🎁 on Days 2, 5, 9) -->
-  <nav class="day-strip" id="day-strip" aria-label="10天闯关进度"></nav>
+  <!-- 10-Day Milestone Progress Bar (🎁 on Days 2, 5, 9) -->
+  <nav class="day-strip" id="day-strip" aria-label="10天闯关进度条"></nav>
 
   <!-- Main Stage -->
   <main class="stage-card" id="stage"></main>
@@ -2245,18 +2282,27 @@ function updateHud() {
 
   if (advStrip) advStrip.style.display = 'none';
   if (strip) strip.style.display = '';
-  strip.innerHTML = DAYS_PLAN.map((_, idx) => {
+  const pct = Math.min(100, Math.round((doneCount / DAYS_PLAN.length) * 100));
+  const nodesHtml = DAYS_PLAN.map((_, idx) => {
     const day = idx + 1;
     const isAct = day === state.currentDay;
     const isDone = state.completedDays.includes(day);
     const isMilestone = DRAW_MILESTONES.includes(day);
-    return `<button type="button" class="day-btn ${isAct ? 'active' : ''} ${isDone ? 'completed' : ''} ${isMilestone ? 'milestone' : ''}" data-day="${day}">
-      <span>第${day}天</span>${isDone ? '<span style="font-size:11px">✓</span>' : ''}
-      ${isMilestone ? `<span class="gift-dot">${isDone ? '✨' : '🎁'}</span>` : ''}
+    const icon = isDone ? (isMilestone ? '✨' : '✓') : (isMilestone ? '🎁' : String(day));
+    const title = isMilestone
+      ? `第${day}天 · 抽奖里程碑${isDone ? '（已完成）' : ''}`
+      : `第${day}天${isDone ? '（已完成）' : ''}`;
+    return `<button type="button" class="day-node ${isAct ? 'active' : ''} ${isDone ? 'completed' : ''} ${isMilestone ? 'milestone' : ''}" data-day="${day}" style="left:${day * 10}%" title="${title}" aria-label="${title}">
+      <span class="dp-dot-wrap"><span class="dp-dot">${icon}</span></span>
+      <span class="dp-lbl">第${day}天</span>
     </button>`;
   }).join('');
+  strip.innerHTML = `<div class="dp-track-wrap">
+    <div class="dp-track"><div class="dp-fill" style="width:${pct}%"></div></div>
+    ${nodesHtml}
+  </div>`;
 
-  strip.querySelectorAll('.day-btn').forEach(btn => {
+  strip.querySelectorAll('.day-node').forEach(btn => {
     btn.onclick = () => {
       if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
       state.currentDay = Number(btn.dataset.day);
