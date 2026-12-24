@@ -1411,6 +1411,8 @@ function logoutAccount() {
   openLoginModal();
 }
 
+let _syncStatus = 'idle'; // 'idle' | 'ok' | 'err'
+
 function renderSyncFooter() {
   const host = document.getElementById('sync-footer-host');
   if (!host) return;
@@ -1418,8 +1420,16 @@ function renderSyncFooter() {
   const userTag = HK.isSessionValid(session)
     ? `<button type="button" id="btn-logout">👤 ${session.account} · 退出</button>`
     : `<button type="button" id="btn-open-login">🔑 登录</button>`;
+  let syncPill = '';
+  if (!IS_SANDBOX && syncEnabled()) {
+    if (_syncStatus === 'ok') {
+      syncPill = `<span style="color:#047857;font-size:12px;font-weight:800;padding:3px 10px;background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:999px">☁️ 已同步</span>`;
+    } else if (_syncStatus === 'err') {
+      syncPill = `<span style="color:#b45309;font-size:12px;font-weight:800;padding:3px 10px;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:999px">⚠️ 离线仅存本机</span>`;
+    }
+  }
   host.innerHTML = `<div class="footer-links">
-    <a href="${IS_SANDBOX ? './lexicon.html?sandbox=1' : './lexicon.html'}">🗂️ 词库管理</a>
+    ${syncPill}
     ${userTag}
   </div>`;
   const loBtn = document.getElementById('btn-logout');
@@ -1432,10 +1442,12 @@ async function syncPull() {
   if (!syncEnabled() || previewMode) return null;
   try {
     const r = await fetch(window.HK_SYNC_BASE + '/api/state/' + getFamCode(), { cache: 'no-store' });
-    if (!r.ok) return null;
+    if (!r.ok) { _syncStatus = 'err'; return null; }
     const d = await r.json();
+    _syncStatus = 'ok';
     return d && d.payload ? d.payload : null;
   } catch {
+    _syncStatus = 'err';
     return null;
   }
 }
@@ -1443,13 +1455,17 @@ async function syncPull() {
 async function syncPush() {
   if (!syncEnabled() || previewMode) return false;
   try {
-    await fetch(window.HK_SYNC_BASE + '/api/state/' + getFamCode(), {
+    const r = await fetch(window.HK_SYNC_BASE + '/api/state/' + getFamCode(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ payload: state })
     });
-    return true;
+    _syncStatus = r.ok ? 'ok' : 'err';
+    renderSyncFooter();
+    return r.ok;
   } catch {
+    _syncStatus = 'err';
+    renderSyncFooter();
     return false;
   }
 }

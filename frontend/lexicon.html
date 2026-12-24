@@ -207,6 +207,7 @@
       </div>
     </div>
     <div class="top-actions">
+      <span class="nav-pill" id="cloud-sync-badge" style="cursor:default;background:#f8fafc;color:#475569;border-color:#cbd5e1">☁️ 检查同步中…</span>
       <a class="nav-pill" href="./index.html#full-bank">🎮 返回闯关</a>
       <a class="nav-pill" href="./index.html#day1">📅 10天打卡</a>
       <button class="nav-pill danger" type="button" id="btn-logout">🚪 退出登录</button>
@@ -246,6 +247,8 @@
     </div>
     <div class="ctl" style="margin-bottom:4px">
       <button class="btn amber" type="button" id="btn-export">📋 复制覆写 JSON</button>
+      <button class="btn soft" type="button" id="btn-export-progress">📤 导出练习进度</button>
+      <button class="btn soft" type="button" id="btn-import-progress">📥 导入练习进度</button>
       <button class="btn danger" type="button" id="btn-reset-ov">♻️ 重置本地调权</button>
       <span class="msg" id="uw-msg"></span>
     </div>
@@ -681,6 +684,35 @@ document.getElementById('btn-export').onclick = () => {
   }
 };
 
+document.getElementById('btn-export-progress').onclick = () => {
+  const payload = JSON.stringify(getState());
+  try {
+    navigator.clipboard.writeText(payload);
+    setMsg('📤 已复制当前设备练习进度 JSON，可粘贴到另一台设备「📥 导入练习进度」无损合并');
+  } catch {
+    prompt('复制以下练习进度 JSON：', payload);
+  }
+};
+
+document.getElementById('btn-import-progress').onclick = async () => {
+  const raw = prompt('请粘贴从 iPad / 其他设备导出的练习进度 JSON：');
+  if (!raw || !raw.trim()) return;
+  try {
+    const parsed = JSON.parse(raw.trim());
+    const merged = HK.mergeStates(getState(), parsed, PRIZES);
+    writeJson(STORAGE_KEY, merged);
+    refresh();
+    if (syncEnabled()) {
+      const ok = await syncPushToCloud(merged);
+      setMsg(ok ? '✅ 已合并导入练习进度并同步到云端！' : '✅ 已合并导入到本机（云端暂不可达）');
+    } else {
+      setMsg('✅ 已合并导入练习进度到当前环境');
+    }
+  } catch {
+    setMsg('⚠️ 导入失败：JSON 格式不正确', true);
+  }
+};
+
 document.getElementById('btn-reset-ov').onclick = () => {
   if (!confirm('确定清空本浏览器的所有手动调权与补充词？')) return;
   userOverrides = { wordOverrides: [], extraWords: [] };
@@ -695,7 +727,74 @@ document.getElementById('btn-reset-ov').onclick = () => {
   el.oninput = () => { if (id === 'f-lesson') { selectedLesson = el.value; renderLessons(SUMMARY); } renderTable(); };
   el.onchange = el.oninput;
 });
-document.getElementById('btn-refresh').onclick = refresh;
+function syncEnabled() {
+  if (IS_SANDBOX) return false;
+  return !window.HK_SYNC_OFF && typeof window.HK_SYNC_BASE === 'string' && window.HK_SYNC_BASE.length > 0;
+}
+
+function setCloudBadge(kind, text) {
+  const el = document.getElementById('cloud-sync-badge');
+  if (!el) return;
+  el.textContent = text;
+  if (kind === 'ok') {
+    el.style.background = '#ecfdf5'; el.style.color = '#065f46'; el.style.borderColor = '#6ee7b7';
+  } else if (kind === 'err') {
+    el.style.background = '#fffbeb'; el.style.color = '#92400e'; el.style.borderColor = '#fbbf24';
+  } else if (kind === 'sandbox') {
+    el.style.background = '#fef3c7'; el.style.color = '#92400e'; el.style.borderColor = '#f59e0b';
+  } else {
+    el.style.background = '#f8fafc'; el.style.color = '#475569'; el.style.borderColor = '#cbd5e1';
+  }
+}
+
+async function syncPullFromCloud() {
+  if (!syncEnabled()) return null;
+  try {
+    const r = await fetch(window.HK_SYNC_BASE + '/api/state/ALAN', { cache: 'no-store' });
+    if (!r.ok) return null;
+    const d = await r.json();
+    return d && d.payload ? d.payload : null;
+  } catch {
+    return null;
+  }
+}
+
+async function syncPushToCloud(st) {
+  if (!syncEnabled()) return false;
+  try {
+    const r = await fetch(window.HK_SYNC_BASE + '/api/state/ALAN', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ payload: st })
+    });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function syncFromCloudAndRefresh() {
+  refresh();
+  if (IS_SANDBOX) { setCloudBadge('sandbox', '🧪 沙盒隔离模式'); return; }
+  if (!syncEnabled()) { setCloudBadge('err', '⚠️ 仅本机存储'); return; }
+  setCloudBadge('idle', '☁️ 同步中…');
+  const remote = await syncPullFromCloud();
+  if (remote) {
+    const local = getState();
+    const merged = HK.mergeStates(local, remote, PRIZES);
+    writeJson(STORAGE_KEY, merged);
+    if ((local.updatedAt || 0) > (remote.updatedAt || 0)) {
+      await syncPushToCloud(merged);
+    }
+    const hhmm = new Date().toTimeString().slice(0, 5);
+    setCloudBadge('ok', `☁️ 云端已同步 ${hhmm}`);
+    refresh();
+  } else {
+    setCloudBadge('err', '⚠️ 云端连接失败（仅本机）');
+  }
+}
+
+document.getElementById('btn-refresh').onclick = syncFromCloudAndRefresh;
 
 // Shared Login Gate
 function openLogin() { document.getElementById('login-backdrop').classList.add('open'); }
@@ -722,7 +821,7 @@ if (IS_SANDBOX) {
   const bn = document.getElementById('scope-banner');
   if (bn) bn.insertAdjacentHTML('afterbegin', '<div style="margin-bottom:6px;font-weight:900;color:#92400e;background:#fef3c7;border:1.5px dashed #f59e0b;border-radius:10px;padding:5px 10px">🧪 沙盒走查模式：当前读写独立沙盒键（_sandbox），不污染线上数据。</div>');
 }
-refresh();
+syncFromCloudAndRefresh();
 if (!IS_SANDBOX && location.hash !== '#preview' && !HK.isSessionValid(readJson(HK.AUTH_SESSION_KEY, null))) {
   openLogin();
 }
