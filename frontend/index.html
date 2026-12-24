@@ -497,6 +497,59 @@
   .pulse { animation: pulseA 1.3s infinite ease-in-out; }
   @keyframes pulseA { 0%,100%{opacity:.95} 50%{opacity:.4} }
 
+  /* Post-answer Enlarged Structure Zoom Card (Phonetic / Morph stroke changes) */
+  .struct-zoom-card {
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    margin: 12px auto 6px; padding: 14px 16px; border-radius: 20px;
+    background: #ffffff; border: 2.5px solid #c4b5fd;
+    box-shadow: 0 5px 0 #ede9fe; text-align: left;
+    animation: popIn .38s cubic-bezier(.22,1,.36,1);
+    max-width: 660px; flex-wrap: wrap;
+  }
+  .sz-stage {
+    flex: 0 0 auto; width: 158px; height: 158px; border-radius: 18px;
+    background: #fffbeb; border: 2.5px solid #fbbf24;
+    display: grid; place-items: center; position: relative;
+    box-shadow: 0 4px 0 #fde68a;
+  }
+  .sz-svg { width: 154px; height: 154px; display: block; overflow: visible; }
+  .sz-hl-primary {
+    fill: rgba(239,68,68,0.16); stroke: #ef4444; stroke-width: 2.8;
+    animation: pulseA 1.25s infinite ease-in-out;
+  }
+  .sz-hl-secondary {
+    fill: rgba(245,158,11,0.16); stroke: #f59e0b; stroke-width: 2.2;
+    stroke-dasharray: 4 3; animation: pulseA 1.5s infinite ease-in-out;
+  }
+  .sz-info { flex: 1 1 260px; display: flex; flex-direction: column; gap: 8px; min-width: 220px; }
+  .sz-formula {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 16px; font-weight: 900; color: #0f172a;
+  }
+  .sz-change-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12.5px; font-weight: 900; padding: 3px 10px; border-radius: 999px;
+    background: #ffe4e6; color: #be123c; border: 1.5px solid #fb7185;
+  }
+  .sz-morph-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 14px; font-weight: 800; color: #475569;
+  }
+  .sz-part-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 2px 10px; border-radius: 10px; font-family: var(--hanzi-font); font-size: 20px; font-weight: 700;
+  }
+  .sz-part-chip.before { background: #f1f5f9; border: 1.5px solid #cbd5e1; color: #334155; }
+  .sz-part-chip.after { background: #fef2f2; border: 1.5px solid #f87171; color: #b91c1c; font-family: var(--ui-font); font-size: 13.5px; font-weight: 900; }
+  .sz-detail {
+    font-size: 14px; font-weight: 700; color: #334155; line-height: 1.55;
+    background: #f8fafc; border-left: 4px solid #8b5cf6; border-radius: 0 10px 10px 0;
+    padding: 7px 10px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sz-hl-primary, .sz-hl-secondary, .struct-zoom-card, .reveal-panel { animation: none !important; }
+  }
+
   /* Oracle Bone & Seal Script Evolution Styles + Shimmer/Glow Affordance */
   .m-frame.clickable {
     cursor: pointer; position: relative; overflow: hidden;
@@ -1110,6 +1163,59 @@ function morphPicSvg(id) {
   if (id === 'm6') return wrap(`<path d="M74 28 C58 46 50 62 56 76 C62 88 86 88 92 74 C98 60 88 46 74 28 Z" fill="#fb923c" stroke="#ea580c" stroke-width="3"/><path d="M36 30 Q20 56 36 74 Q52 56 36 30 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/><circle cx="24" cy="64" r="6" fill="#7dd3fc"/>`);
   // m7: 胃 (胃口) — 圆圆的小肉袋
   return wrap(`<path d="M40 24 Q18 52 34 82 Q52 104 82 82 Q104 60 84 36 Q68 18 52 28 Z" fill="#fda4af" stroke="#e11d48" stroke-width="3"/><path d="M42 52 Q60 64 78 52 M48 68 Q62 76 74 66" stroke="#fff1f2" stroke-width="3.5" fill="none" stroke-linecap="round"/>`);
+}
+
+function structureZoomHtml(w) {
+  const sz = w && w.structureZoom;
+  if (!sz) return '';
+  const hls = (sz.highlights || []).map((h, i) => {
+    const isPrimary = h.kind !== 'secondary';
+    const cls = isPrimary ? 'sz-hl-primary' : 'sz-hl-secondary';
+    const tagBg = isPrimary ? '#ef4444' : '#d97706';
+    const label = h.label || '';
+    const tagW = Math.max(38, label.length * 11 + 10);
+    // Keep tag inside viewBox [2..158]
+    const rawTx = h.x + h.w / 2 - tagW / 2;
+    const tx = Math.max(2, Math.min(158 - tagW, rawTx));
+    const ty = h.y > 105 ? h.y - 18 : Math.max(2, h.y - 17);
+    const pillY = ty;
+    return `<rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="7" class="${cls}"/>` +
+      (label ? `<g>
+        <rect x="${tx}" y="${pillY}" width="${tagW}" height="15" rx="7.5" fill="${tagBg}"/>
+        <text x="${tx + tagW / 2}" y="${pillY + 11}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#ffffff">${label}</text>
+      </g>` : '');
+  }).join('');
+
+  const p1 = (w.pos === 'left' || w.pos === 'top') ? (w.radical || (w.answer && w.answer[0]) || '') : (w.soundPart || (w.answer && w.answer[0]) || '');
+  const p2 = (w.pos === 'left' || w.pos === 'top') ? (w.soundPart || (w.answer && w.answer[1]) || '') : (w.radical || (w.answer && w.answer[1]) || '');
+  const formulaHtml = (p1 && p2)
+    ? `<span>${p1} + ${p2} → <span style="font-family:var(--hanzi-font);font-size:22px;color:#047857">${w.char}</span></span>`
+    : `<span style="font-family:var(--hanzi-font);font-size:22px;color:#047857">${w.char}</span>`;
+
+  return `<div class="struct-zoom-card" id="struct-zoom-card">
+    <div class="sz-stage">
+      <svg class="sz-svg" viewBox="0 0 160 160" aria-label="${w.char} 字最终结构放大图">
+        <rect x="6" y="6" width="148" height="148" rx="12" fill="none" stroke="#f59e0b" stroke-width="1.6" opacity="0.55"/>
+        <line x1="80" y1="6" x2="80" y2="154" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.45"/>
+        <line x1="6" y1="80" x2="154" y2="80" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.45"/>
+        <text x="80" y="122" text-anchor="middle" font-family="Kaiti SC, STKaiti, KaiTi, serif" font-size="116" fill="#0f172a">${w.char}</text>
+        ${hls}
+      </svg>
+    </div>
+    <div class="sz-info">
+      <div class="sz-formula">
+        ${formulaHtml}
+        <span class="sz-change-pill">✨ ${sz.badge}</span>
+      </div>
+      ${sz.beforePart ? `<div class="sz-morph-row">
+        <span class="sz-part-chip before">${sz.beforePart}</span>
+        <span>→</span>
+        <span class="sz-part-chip after">${sz.afterNote || sz.badge}</span>
+        <span style="font-size:12.5px;color:#64748b">${sz.changeTitle}</span>
+      </div>` : ''}
+      <div class="sz-detail">${sz.detail}</div>
+    </div>
+  </div>`;
 }
 
 function microLensSvg(type, part, isGood) {
@@ -2227,6 +2333,7 @@ function renderPhonetic(stage, w, autoSpeak) {
         revealSlot.innerHTML = `
           <div class="reveal-panel">
             <div class="reveal-title">🎉 合体成功！<span style="font-family:var(--hanzi-font);font-size:40px;margin:0 6px">${w.char}</span>（${w.word}）<span class="struct-badge">${w.structLabel}</span> +2⭐</div>
+            ${structureZoomHtml(w)}
             <div class="reveal-rhyme">${w.rhyme}</div>
           </div>`;
         handlePostSolve(revealSlot.querySelector('.reveal-panel'), solveRes);
@@ -2466,6 +2573,7 @@ function renderMorph(stage, w, autoSpeak) {
       revealSlot.innerHTML = `
         <div class="reveal-panel">
           <div class="reveal-title">🎉 拼对啦！${slots[0]} + ${slots[1]} =「${w.char}」（${w.word}）<span class="struct-badge">${w.structLabel}</span> +2⭐</div>
+          ${structureZoomHtml(w)}
           <div class="reveal-rhyme">${w.rhyme}</div>
         </div>`;
       handlePostSolve(revealSlot.querySelector('.reveal-panel'), solveRes);
@@ -2773,7 +2881,7 @@ document.getElementById('login-modal').onsubmit = (e) => {
 };
 
 const h = location.hash.replace('#', '');
-const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle';
+const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang';
 if (h === 'reset') {
   previewMode = false;
   appMode = 'quest10';
@@ -2827,6 +2935,17 @@ if (h === 'reset') {
   }
   state.currentDay = pDay;
   state.qIndex = pIdx; // p1 踩踏（⻊ 足字旁）
+} else if (h === 'reveal-shuang') {
+  previewMode = true;
+  appMode = 'quest10';
+  state = ENGINE.defaultState();
+  let sDay = 3, sIdx = 1;
+  for (let di = 0; di < DAYS_PLAN.length; di++) {
+    const qi = DAYS_PLAN[di].indexOf('p9');
+    if (qi >= 0) { sDay = di + 1; sIdx = qi; break; }
+  }
+  state.currentDay = sDay;
+  state.qIndex = sIdx; // p9 秋霜
 }
 
 if (appMode === 'adventure') startAdventureRound(false);
@@ -2839,6 +2958,25 @@ if (h === 'draw-ready') {
   if (pf) pf.click();
 } else if (h === 'phonetic-oracle') {
   openEvoModal('⻊');
+} else if (h === 'reveal-shuang') {
+  const sw = getItem();
+  const revealSlot = document.getElementById('reveal-slot');
+  if (sw && revealSlot) {
+    answered = true;
+    const blank = document.querySelector('.blank-box');
+    if (blank) { blank.textContent = sw.char; blank.classList.add('revealed'); }
+    const topSlot = document.querySelector('.dock-slot[data-pos="top"]');
+    if (topSlot) { topSlot.innerHTML = glyphHtml(sw.radical); topSlot.classList.add('filled'); }
+    document.querySelectorAll('.dock-slot:not([data-pos="top"])').forEach(el => el.classList.add('dimmed'));
+    revealSlot.innerHTML = `
+      <div class="reveal-panel">
+        <div class="reveal-title">🎉 合体成功！<span style="font-family:var(--hanzi-font);font-size:40px;margin:0 6px">${sw.char}</span>（${sw.word}）<span class="struct-badge">${sw.structLabel}</span> +2⭐</div>
+        ${structureZoomHtml(sw)}
+        <div class="reveal-rhyme">${sw.rhyme}</div>
+      </div>`;
+    const fbEl = document.getElementById('fb');
+    if (fbEl) { fbEl.className = 'fb-bubble ok'; fbEl.textContent = '拼字大成功！原来它是「' + sw.structLabel + '」结构！'; }
+  }
 }
 if (h === 'login' || (!isPreviewHash && !isLoggedIn())) {
   openLoginModal();

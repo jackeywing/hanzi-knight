@@ -28,6 +28,13 @@ const posCounts = { left: 0, right: 0, top: 0, bottom: 0 };
 for (const p of phoneticItems) {
   assert.ok(posCounts.hasOwnProperty(p.pos), 'phonetic pos 非法: ' + p.id + ' -> ' + p.pos);
   posCounts[p.pos]++;
+  const sz = p.structureZoom;
+  assert.ok(sz && typeof sz === 'object', 'phonetic 缺少 structureZoom: ' + p.id);
+  assert.ok(sz.badge && sz.changeTitle && sz.detail, 'structureZoom 文案不完整: ' + p.id);
+  assert.ok(Array.isArray(sz.highlights) && sz.highlights.length >= 1, 'structureZoom 缺少 highlights: ' + p.id);
+  for (const h of sz.highlights) {
+    assert.ok(['x', 'y', 'w', 'h'].every((k) => typeof h[k] === 'number' && Number.isFinite(h[k])), 'structureZoom highlight 坐标非法: ' + p.id);
+  }
 }
 assert.deepStrictEqual(posCounts, { left: 4, right: 4, top: 3, bottom: 3 }, 'phonetic 四向分布异常');
 
