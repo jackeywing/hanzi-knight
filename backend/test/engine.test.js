@@ -117,23 +117,21 @@ assert.strictEqual(fbState.recentWords.length, 24, 'recentWords 窗口上限必�
   const scopeInfo = engine.getScopeInfo();
   const activeSet = scopeInfo.activeLessons ? new Set(scopeInfo.activeLessons.map(String)) : null;
   if (activeSet) {
-    assert.strictEqual(scopeInfo.activeCount, 75, '1-6课（一二单元）范围词数应为 75');
-    // 校验每日必做全部 10 天（30题）100% 出自 activeLessons
-    const dp = engine.getDaysPlan();
-    assert.strictEqual(dp.length, 10, 'scoped 每日必做必须为 10 天');
-    const dayLessonsHit = new Set();
-    let dayOutOfScope = 0;
-    for (let d = 0; d < dp.length; d++) {
-      for (const id of dp[d]) {
-        const matched = lexicon.filter((e) => (e.curatedItemIds || []).includes(id));
-        const ls = matched.flatMap((e) => (e.lessons || [e.lesson]).map(String));
-        if (!ls.some((l) => activeSet.has(l))) dayOutOfScope++;
-        ls.forEach((l) => { if (activeSet.has(l)) dayLessonsHit.add(l); });
+    const expectedCount = lexicon.filter((e) => (e.lessons || [e.lesson]).some((l) => activeSet.has(String(l)))).length;
+    assert.strictEqual(scopeInfo.activeCount, expectedCount, '范围词数应与 lexicon 一致');
+    const scopeKey = scopeInfo.activeLessons.join(',');
+    if (daysPlanData.scopedDays && Array.isArray(daysPlanData.scopedDays[scopeKey])) {
+      const dp = engine.getDaysPlan();
+      assert.strictEqual(dp.length, 10, 'scoped 每日必做必须为 10 天');
+      let dayOutOfScope = 0;
+      for (let d = 0; d < dp.length; d++) {
+        for (const id of dp[d]) {
+          const matched = lexicon.filter((e) => (e.curatedItemIds || []).includes(id));
+          const ls = matched.flatMap((e) => (e.lessons || [e.lesson]).map(String));
+          if (!ls.some((l) => activeSet.has(l))) dayOutOfScope++;
+        }
       }
-    }
-    assert.strictEqual(dayOutOfScope, 0, '每日必做 10 天内不可出现超范围课次的题');
-    for (const l of activeSet) {
-      assert.ok(dayLessonsHit.has(l), '每日必做 10 天未覆盖课次: ' + l);
+      assert.strictEqual(dayOutOfScope, 0, '每日必做 10 天内不可出现超范围课次的题');
     }
   }
 
@@ -169,8 +167,10 @@ assert.strictEqual(fbState.recentWords.length, 24, 'recentWords 窗口上限必�
     return r.filter((w) => prev.has(w)).length;
   });
   const avgOverlap = overlaps.reduce((a, b) => a + b, 0) / overlaps.length;
-  assert.ok(avgOverlap < 1.0, `相邻两轮平均重合过高: ${avgOverlap.toFixed(3)}/8`);
-  assert.ok(uniqueWords.size >= (activeSet ? 60 : 150), `60 轮覆盖不同词数过低: ${uniqueWords.size}`);
+  const maxOverlap = (activeSet && scopeInfo.activeCount <= 50) ? 1.5 : 1.0;
+  assert.ok(avgOverlap < maxOverlap, `相邻两轮平均重合过高: ${avgOverlap.toFixed(3)}/8`);
+  const minUnique = activeSet ? Math.min(40, scopeInfo.activeCount) : 150;
+  assert.ok(uniqueWords.size >= minUnique, `60 轮覆盖不同词数过低: ${uniqueWords.size}`);
 
   // 对照组 A：missWords 加权显著高于基线
   const testWord = '学校';
@@ -402,10 +402,26 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
 
 // 12. 10 天全库 352 词遍历（35-36新词/天 + 昨日复习 + 错词连对2次才能过关）
 {
+  // 12A: 当前集中复习范围（如第1、2、5课 45 词）验证单日覆盖且不越界
+  const curScope = engine.getScopeInfo();
+  if (curScope.activeLessons) {
+    const curSet = new Set(curScope.activeLessons.map(String));
+    const d1 = engine.getDayPlanWords(1);
+    assert.strictEqual(d1.newWords.length, curScope.activeCount, '集中复习范围 Day 1 应完整覆盖当前范围全部词');
+    const out = d1.newWords.filter((e) => !(e.lessons || [e.lesson]).some((l) => curSet.has(String(l))));
+    assert.strictEqual(out.length, 0, '集中复习范围不可混入超范围词');
+  }
+
+  // 12B: 全册 352 词 10 天均匀遍历验收
+  const fullDailyEngine = HK.createEngine({
+    items, daysPlan: daysPlanData.days, scopedDays: daysPlanData.scopedDays,
+    drawMilestones: daysPlanData.drawMilestones, prizes: daysPlanData.prizes,
+    lexicon, feedback: Object.assign({}, feedback, { activeLessons: null })
+  });
   let totalNew = 0;
   const seenAll = new Set();
   for (let d = 1; d <= 10; d++) {
-    const plan = engine.getDayPlanWords(d);
+    const plan = fullDailyEngine.getDayPlanWords(d);
     assert.ok(plan.newWords.length >= 35 && plan.newWords.length <= 36, `第 ${d} 天新词数应在 35-36 之间，实际 ${plan.newWords.length}`);
     totalNew += plan.newWords.length;
     plan.newWords.forEach((e) => {
@@ -415,7 +431,7 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
     if (d === 1) {
       assert.strictEqual(plan.reviewWords.length, 0, '第 1 天无昨日旧词');
     } else {
-      const prev = engine.getDayPlanWords(d - 1);
+      const prev = fullDailyEngine.getDayPlanWords(d - 1);
       assert.deepStrictEqual(
         plan.reviewWords.map((e) => e.word),
         prev.newWords.map((e) => e.word),

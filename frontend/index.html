@@ -1996,7 +1996,12 @@ function updateHud() {
     tabAdv.classList.toggle('active', appMode === 'adventure');
   }
   if (tabQ10) {
-    tabQ10.textContent = '📅 每日必做（新词+复习）';
+    if (scope.activeLessons) {
+      const lbl = scope.scopeLabel ? scope.scopeLabel.replace(/（.*）/, '') : '当前范围';
+      tabQ10.textContent = '📅 今日必做（' + lbl + '）';
+    } else {
+      tabQ10.textContent = '📅 每日必做（新词+复习）';
+    }
     tabQ10.classList.toggle('active', appMode === 'quest10');
   }
 

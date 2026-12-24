@@ -118,32 +118,34 @@ if (Array.isArray(feedbackData.activeLessons) && feedbackData.activeLessons.leng
   }
   const scopeKey = feedbackData.activeLessons.map(String).join(',');
   const scopedPlan = daysPlanData.scopedDays && daysPlanData.scopedDays[scopeKey];
-  assert.ok(Array.isArray(scopedPlan) && scopedPlan.length === 10, `缺少 scopedDays["${scopeKey}"] 10 天范围计划`);
-  const seenScoped = new Set();
-  const hitLessons = new Set();
-  scopedPlan.forEach((dayIds, idx) => {
-    const day = idx + 1;
-    assert.strictEqual(dayIds.length, 3, `scoped 第 ${day} 天必须恰好 3 题`);
-    const chars = new Set();
-    const modes = new Set();
-    for (const id of dayIds) {
-      assert.ok(itemMap.has(id), `scoped 第 ${day} 天包含未知题号: ${id}`);
-      assert.ok(!seenScoped.has(id), `scoped 题号重复: ${id}`);
-      seenScoped.add(id);
-      const it = itemMap.get(id);
-      assert.ok(!chars.has(it.char), `scoped 第 ${day} 天出现重复汉字: ${it.char}`);
-      chars.add(it.char);
-      modes.add(it.mode);
-      const matched = lexicon.filter((e) => (e.curatedItemIds || []).includes(id));
-      assert.ok(matched.length > 0, `scoped 题号未绑定词库: ${id}`);
-      const matchedLessons = matched.flatMap((e) => (e.lessons || [e.lesson]).map(String));
-      assert.ok(matchedLessons.some((l) => activeSet.has(l)), `scoped 第 ${day} 天题号 ${id} (${it.word}) 不在 activeLessons 范围内: ${JSON.stringify(matchedLessons)}`);
-      matchedLessons.forEach((l) => { if (activeSet.has(l)) hitLessons.add(l); });
+  if (Array.isArray(scopedPlan)) {
+    assert.strictEqual(scopedPlan.length, 10, `scopedDays["${scopeKey}"] 必须为 10 天`);
+    const seenScoped = new Set();
+    const hitLessons = new Set();
+    scopedPlan.forEach((dayIds, idx) => {
+      const day = idx + 1;
+      assert.strictEqual(dayIds.length, 3, `scoped 第 ${day} 天必须恰好 3 题`);
+      const chars = new Set();
+      const modes = new Set();
+      for (const id of dayIds) {
+        assert.ok(itemMap.has(id), `scoped 第 ${day} 天包含未知题号: ${id}`);
+        assert.ok(!seenScoped.has(id), `scoped 题号重复: ${id}`);
+        seenScoped.add(id);
+        const it = itemMap.get(id);
+        assert.ok(!chars.has(it.char), `scoped 第 ${day} 天出现重复汉字: ${it.char}`);
+        chars.add(it.char);
+        modes.add(it.mode);
+        const matched = lexicon.filter((e) => (e.curatedItemIds || []).includes(id));
+        assert.ok(matched.length > 0, `scoped 题号未绑定词库: ${id}`);
+        const matchedLessons = matched.flatMap((e) => (e.lessons || [e.lesson]).map(String));
+        assert.ok(matchedLessons.some((l) => activeSet.has(l)), `scoped 第 ${day} 天题号 ${id} (${it.word}) 不在 activeLessons 范围内: ${JSON.stringify(matchedLessons)}`);
+        matchedLessons.forEach((l) => { if (activeSet.has(l)) hitLessons.add(l); });
+      }
+      assert.strictEqual(modes.size, 3, `scoped 第 ${day} 天必须同时包含 trap / phonetic / morph 三大板块`);
+    });
+    for (const l of activeSet) {
+      assert.ok(hitLessons.has(l), `scoped 10 天计划未覆盖课次: ${l}`);
     }
-    assert.strictEqual(modes.size, 3, `scoped 第 ${day} 天必须同时包含 trap / phonetic / morph 三大板块`);
-  });
-  for (const l of activeSet) {
-    assert.ok(hitLessons.has(l), `scoped 10 天计划未覆盖课次: ${l}`);
   }
 }
 

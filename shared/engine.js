@@ -847,12 +847,18 @@
     }
 
     function computeDailyBuckets() {
-      const pool = fullPool();
+      const pool = activePool();
       const total = pool.length;
       const numDays = 10;
+      const activeSet = getActiveLessonSet();
+      const buckets = [];
+      if (activeSet && total <= 50) {
+        // 考前集中复习范围（如第1、2、5课共45词）：单日完整覆盖全部范围词，不泄露超范围课次
+        for (let d = 0; d < numDays; d++) buckets.push(pool.slice());
+        return buckets;
+      }
       const base = Math.floor(total / numDays);
       const rem = total % numDays;
-      const buckets = [];
       let off = 0;
       for (let d = 0; d < numDays; d++) {
         const size = base + (d < rem ? 1 : 0);
