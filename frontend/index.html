@@ -1458,6 +1458,7 @@ async function syncPush() {
     const r = await fetch(window.HK_SYNC_BASE + '/api/state/' + getFamCode(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
       body: JSON.stringify({ payload: state })
     });
     _syncStatus = r.ok ? 'ok' : 'err';
@@ -3250,6 +3251,10 @@ if (h === 'login' || (!IS_SANDBOX && !isPreviewHash && !isLoggedIn())) {
   openLoginModal();
 }
 syncInit();
+if (!IS_SANDBOX && !previewMode) {
+  window.addEventListener('online', () => { syncInit(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) syncPush(); });
+}
 </script>
 </body>
 </html>

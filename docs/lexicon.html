@@ -2001,22 +2001,36 @@ async function syncFromCloudAndRefresh() {
   if (!syncEnabled()) { setCloudBadge('err', '⚠️ 仅本机存储'); return; }
   setCloudBadge('idle', '☁️ 同步中…');
   const remote = await syncPullFromCloud();
+  const local = getState();
   if (remote) {
-    const local = getState();
-    const merged = HK.mergeStates(local, remote, PRIZES);
+    const normRemote = HK.normalizeState(remote, PRIZES);
+    const merged = HK.mergeStates(local, normRemote, PRIZES);
     writeJson(STORAGE_KEY, merged);
-    if ((local.updatedAt || 0) > (remote.updatedAt || 0)) {
+    if (JSON.stringify(merged) !== JSON.stringify(normRemote)) {
       await syncPushToCloud(merged);
     }
     const hhmm = new Date().toTimeString().slice(0, 5);
     setCloudBadge('ok', `☁️ 云端已同步 ${hhmm}`);
     refresh();
   } else {
+    const hasLocal = Object.keys(local.wordStats || {}).length > 0 || (local.solvedIds || []).length > 0;
+    if (hasLocal) {
+      const pushed = await syncPushToCloud(local);
+      if (pushed) {
+        const hhmm = new Date().toTimeString().slice(0, 5);
+        setCloudBadge('ok', `☁️ 云端已同步 ${hhmm}`);
+        return;
+      }
+    }
     setCloudBadge('err', '⚠️ 云端连接失败（仅本机）');
   }
 }
 
 document.getElementById('btn-refresh').onclick = syncFromCloudAndRefresh;
+if (!IS_SANDBOX) {
+  window.addEventListener('online', syncFromCloudAndRefresh);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromCloudAndRefresh(); });
+}
 
 // Shared Login Gate
 function openLogin() { document.getElementById('login-backdrop').classList.add('open'); }

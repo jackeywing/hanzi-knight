@@ -12,8 +12,8 @@
  */
 
 const CODE_RE = /^\/api\/state\/([A-Za-z0-9]{4,12})$/;
-const MAX_BODY = 16 * 1024;
-const MAX_PAYLOAD = 100000;
+const MAX_BODY = 128 * 1024;
+const MAX_PAYLOAD = 120 * 1024;
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
