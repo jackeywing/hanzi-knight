@@ -1274,6 +1274,65 @@ let _syncTimer = null;
 let _answerBuf = [];
 const ADV_ROUND_SIZE = 8;
 
+// 10天全库遍历队列（35-36新词/天 + 昨日复习 + 错词连对2次）
+let dailyTab = 'new'; // 'new' | 'review' | 'retry'
+let dailyQueue = { day: 0, tab: '', cards: [], idx: 0 };
+let _cardCache = new Map();
+let _lastDailyRes = null;
+let _overrideItem = null; // 仅用于 #reveal-shuang / #morph-oracle / #phonetic-oracle 预览
+
+function getCardForWord(entry) {
+  if (!entry) return null;
+  const key = state.currentDay + ':' + entry.word;
+  if (_cardCache.has(key)) return _cardCache.get(key);
+  const card = ENGINE.materializeWordCard(entry);
+  _cardCache.set(key, card);
+  return card;
+}
+
+function buildDailyQueue(day, tab, preserveIdx = false) {
+  const plan = ENGINE.getDayPlanWords(day);
+  const prog = ENGINE.getDayProgress(state, day);
+  let pool = [];
+  if (tab === 'new') {
+    pool = plan.newWords.slice().sort((a, b) => {
+      const ca = (a.curatedItemIds && a.curatedItemIds.length) ? 0 : 1;
+      const cb = (b.curatedItemIds && b.curatedItemIds.length) ? 0 : 1;
+      return ca - cb;
+    });
+  } else if (tab === 'review') {
+    pool = plan.reviewWords.slice();
+  } else {
+    pool = plan.allWords.filter(e => {
+      const s = prog.wordStatus(e.word);
+      return s.hadError && !s.mastered;
+    });
+  }
+  const prevIdx = (preserveIdx && dailyQueue.day === day && dailyQueue.tab === tab) ? dailyQueue.idx : 0;
+  const cards = pool.map(getCardForWord).filter(Boolean);
+  let idx = Math.max(0, Math.min(cards.length - 1, prevIdx));
+  if (!preserveIdx) {
+    const firstUn = cards.findIndex(c => !prog.wordStatus(c.word).mastered);
+    idx = firstUn >= 0 ? firstUn : 0;
+  }
+  dailyQueue = { day, tab, cards, idx };
+  return dailyQueue;
+}
+
+function requeueWordSoon(card, gap = 3) {
+  if (!card || !dailyQueue.cards.length) return;
+  const insertAt = Math.min(dailyQueue.cards.length, dailyQueue.idx + 1 + gap);
+  dailyQueue.cards.splice(insertAt, 0, card);
+}
+
+function pickBestTabForDay(day) {
+  const prog = ENGINE.getDayProgress(state, day);
+  if (prog.newMastered < prog.newTotal) return 'new';
+  if (prog.reviewTotal > 0 && prog.reviewMastered < prog.reviewTotal) return 'review';
+  if (prog.retryPending > 0) return 'retry';
+  return 'new';
+}
+
 function saveState() {
   if (previewMode) return;
   state.updatedAt = Math.max(state.updatedAt || 0, Date.now());
@@ -1419,6 +1478,18 @@ function recordAnswer(w, ok) {
   }
   if (appMode === 'adventure') {
     if (!ok) advHadWrong.add(advIndex);
+  } else if (!previewMode && w.word) {
+    _lastDailyRes = ENGINE.recordDailyWordResult(state, state.currentDay, w.word, !!ok, ms, Date.now());
+    state = _lastDailyRes.state;
+    saveState();
+    updateHud();
+    syncNextBtn();
+    if (_lastDailyRes.justCompletedDay) {
+      flushDayStats(state.currentDay);
+    }
+    if (!ok || _lastDailyRes.needsMoreStreak) {
+      requeueWordSoon(w, 3);
+    }
   }
   if (!syncEnabled() || previewMode) return;
   _answerBuf.push({
@@ -1525,11 +1596,16 @@ function getPendingDraws() { return ENGINE.getPendingDraws(state); }
 function getDaysToNextDraw() { return ENGINE.getDaysToNextDraw(state); }
 function getDayIds(day = state.currentDay) { return ENGINE.getDayIds(day); }
 function getItem() {
+  if (_overrideItem) return _overrideItem;
   if (appMode === 'adventure') {
     if (!advRound.length) startAdventureRound(false);
     return advRound[Math.max(0, Math.min(advRound.length - 1, advIndex))];
   }
-  return ENGINE.getItem(state.currentDay, state.qIndex);
+  if (dailyQueue.day !== state.currentDay || dailyQueue.tab !== dailyTab) {
+    buildDailyQueue(state.currentDay, dailyTab, false);
+  }
+  if (!dailyQueue.cards.length) return null;
+  return dailyQueue.cards[Math.max(0, Math.min(dailyQueue.cards.length - 1, dailyQueue.idx))] || null;
 }
 function modeLabel(mode) { return ENGINE.modeLabel(mode); }
 
@@ -1574,14 +1650,17 @@ function markItemSolved(id) {
     syncNextBtn();
     return { justCompletedDay: false, justUnlockedDraw: false };
   }
+  if (_lastDailyRes) {
+    return {
+      justCompletedDay: !!_lastDailyRes.justCompletedDay,
+      justUnlockedDraw: !!_lastDailyRes.justUnlockedDraw
+    };
+  }
   const res = ENGINE.markItemSolved(state, id, Date.now());
   state = res.state;
   saveState();
   updateHud();
   syncNextBtn();
-  if (res.justCompletedDay) {
-    flushDayStats(state.currentDay);
-  }
   return res;
 }
 
@@ -1716,17 +1795,25 @@ function resolveAudioClips(text) {
   if (m && map['再仔细读一读词语，选出正确的字哦！'] && map[m[1]]) {
     return [map['再仔细读一读词语，选出正确的字哦！'], map[m[1]]];
   }
-  // 拆分常见拼接反馈句，保证全链路命中自然神经网络女声 MP3
+  // 拆分常见拼接反馈句，保证全链路命中自然神经网络女声 MP3（剥离末尾标点避免回落机械音）
   const prefixes = ['答对啦！', '合体成功！', '拼对啦！'];
   for (const p of prefixes) {
     if (text.startsWith(p)) {
       const rest = text.slice(p.length).trim();
-      if (map[p] && rest && map[rest]) return [map[p], map[rest]];
-      if (rest && map[rest]) return [map[rest]];
+      const cleanRest = rest.replace(/[！!。，,？?]+$/g, '');
+      const hitRest = map[rest] || map[cleanRest];
+      if (map[p] && hitRest) return [map[p], hitRest];
+      if (hitRest) return [hitRest];
+      if (map[p]) return [map[p]];
     }
   }
-  m = text.match(/^哎呀，拼成了([^！]+)；?！/);
-  if (m && map[m[1]]) return [map[m[1]]];
+  if (text.startsWith('哎呀，拼成了')) {
+    if (map['哎呀，拼成别的字啦！再想想我们要拼的字哦！']) {
+      return [map['哎呀，拼成别的字啦！再想想我们要拼的字哦！']];
+    }
+    const m2 = text.match(/^哎呀，拼成了([^！]+)；?！/);
+    if (m2 && map[m2[1]]) return [map[m2[1]]];
+  }
   return null;
 }
 
@@ -1870,12 +1957,7 @@ function updateHud() {
     tabAdv.classList.toggle('active', appMode === 'adventure');
   }
   if (tabQ10) {
-    if (scope.activeLessons) {
-      const shortLabel = scope.scopeLabel ? scope.scopeLabel.replace(/（.*）/, '') : '当前范围';
-      tabQ10.textContent = '📅 每日必做（' + shortLabel + ' · 3大板块）';
-    } else {
-      tabQ10.textContent = '📅 每日必做（3大板块）';
-    }
+    tabQ10.textContent = '📅 每日必做（新词+复习）';
     tabQ10.classList.toggle('active', appMode === 'quest10');
   }
 
@@ -1925,8 +2007,10 @@ function updateHud() {
   strip.querySelectorAll('.day-node').forEach(btn => {
     btn.onclick = () => {
       if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+      _overrideItem = null;
       state.currentDay = Number(btn.dataset.day);
-      state.qIndex = 0;
+      dailyTab = pickBestTabForDay(state.currentDay);
+      buildDailyQueue(state.currentDay, dailyTab, false);
       answered = false; mascotMood = 'curious';
       saveState();
       render(true);
@@ -1936,32 +2020,45 @@ function updateHud() {
 
 function sectionBarHtml() {
   if (appMode !== 'quest10') return '';
-  const ids = getDayIds();
-  const modeCounts = {};
-  ids.forEach(id => {
-    const it = ITEMS.find(x => x.id === id);
-    if (it) modeCounts[it.mode] = (modeCounts[it.mode] || 0) + 1;
-  });
-  const modeSeen = {};
-  const btns = ids.map((id, idx) => {
-    const it = ITEMS.find(x => x.id === id);
-    if (!it) return '';
-    modeSeen[it.mode] = (modeSeen[it.mode] || 0) + 1;
-    const suffix = modeCounts[it.mode] > 1 ? ` ${modeSeen[it.mode]}` : '';
-    const isAct = idx === state.qIndex;
-    const isDone = state.solvedIds.includes(id);
-    return `<button type="button" class="sec-btn ${it.mode} ${isAct ? 'active' : ''} ${isDone ? 'done' : ''}" data-qidx="${idx}">
-      <span>${modeLabel(it.mode)}${suffix}</span>
-      <span class="sec-status">${isDone ? '✓ 已完成' : (isAct ? '进行中' : '去挑战')}</span>
-    </button>`;
-  }).join('');
-  return `<div class="section-bar" id="section-bar" aria-label="今日三大必做板块">${btns}</div>`;
+  const prog = ENGINE.getDayProgress(state, state.currentDay);
+  const tabs = [
+    {
+      id: 'new', cls: 'phonetic',
+      label: `🆕 今日新词 ${prog.newMastered}/${prog.newTotal}`,
+      status: prog.newMastered >= prog.newTotal ? '✓ 已完成' : (dailyTab === 'new' ? '进行中' : '去挑战'),
+      done: prog.newMastered >= prog.newTotal && prog.newTotal > 0
+    },
+    {
+      id: 'review', cls: 'morph',
+      label: prog.reviewTotal ? `🔁 昨日复习 ${prog.reviewMastered}/${prog.reviewTotal}` : '🔁 昨日复习（第1天无）',
+      status: prog.reviewTotal === 0 ? '跳过' : (prog.reviewMastered >= prog.reviewTotal ? '✓ 已完成' : (dailyTab === 'review' ? '进行中' : '去复习')),
+      done: prog.reviewTotal > 0 && prog.reviewMastered >= prog.reviewTotal
+    },
+    {
+      id: 'retry', cls: 'trap',
+      label: `🔥 错词连对2次 ${prog.retryPending}`,
+      status: prog.retryPending === 0 ? '✓ 已清零' : (dailyTab === 'retry' ? '巩固中' : '去巩固'),
+      done: prog.retryPending === 0
+    }
+  ];
+  const btns = tabs.map(t => `<button type="button" class="sec-btn ${t.cls} ${dailyTab === t.id ? 'active' : ''} ${t.done ? 'done' : ''}" data-dtab="${t.id}">
+      <span>${t.label}</span>
+      <span class="sec-status">${t.status}</span>
+    </button>`).join('');
+  return `<div class="section-bar" id="section-bar" aria-label="今日新词与复习板块">${btns}</div>`;
 }
 
 function voiceBarHtml(w, reveal) {
-  const pillText = appMode === 'adventure'
-    ? `本轮 · ${advIndex + 1}/${advRound.length || ADV_ROUND_SIZE}`
-    : `第 ${state.currentDay} 天 · ${state.qIndex + 1}/${getDayIds().length}`;
+  let pillText;
+  if (appMode === 'adventure') {
+    pillText = `本轮 · ${advIndex + 1}/${advRound.length || ADV_ROUND_SIZE}`;
+  } else {
+    const prog = ENGINE.getDayProgress(state, state.currentDay);
+    const stInfo = w && w.word ? prog.wordStatus(w.word) : null;
+    const streakTip = (stInfo && stInfo.hadError && !stInfo.mastered) ? ` · 连对${stInfo.streak}/2` : '';
+    const tabLbl = dailyTab === 'new' ? '新词' : (dailyTab === 'review' ? '复习' : '错词');
+    pillText = `第${state.currentDay}天 · ${tabLbl} ${dailyQueue.idx + 1}/${Math.max(1, dailyQueue.cards.length)}${streakTip}`;
+  }
   return `${sectionBarHtml()}<div class="voice-bar">
     <span class="q-meta-pill">${pillText}</span>
     <span class="q-meta-pill ${w.mode}">${modeLabel(w.mode)}</span>
@@ -1997,15 +2094,13 @@ function syncNextBtn() {
     }
     return;
   }
-  const dayIds = getDayIds();
-  const isLastOfDay = state.qIndex >= dayIds.length - 1;
-  const isDayDone = state.completedDays.includes(state.currentDay);
-  if (isLastOfDay && isDayDone && getPendingDraws() > 0 && state.remainingPrizes.length > 0) {
+  const prog = ENGINE.getDayProgress(state, state.currentDay);
+  if (prog.isComplete && getPendingDraws() > 0 && state.remainingPrizes.length > 0) {
     nb.textContent = '🎁 解锁抽奖！马上抽 →';
     nb.classList.add('draw-cta');
-  } else if (isLastOfDay && isDayDone && state.currentDay < 10) {
+  } else if (prog.isComplete && state.currentDay < 10) {
     nb.textContent = `进入第 ${state.currentDay + 1} 天 →`;
-  } else if (isLastOfDay && state.currentDay === 10 && state.completedDays.length === 10) {
+  } else if (prog.isComplete && state.currentDay === 10 && state.completedDays.length === 10) {
     nb.textContent = '🏆 查看抽奖池';
   } else {
     nb.textContent = '下一题 →';
@@ -2018,10 +2113,11 @@ function bindCommon(w, autoSpeak) {
     sb.querySelectorAll('.sec-btn').forEach(btn => {
       btn.onclick = () => {
         if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
-        state.qIndex = Number(btn.dataset.qidx);
+        _overrideItem = null;
+        dailyTab = btn.dataset.dtab || 'new';
+        buildDailyQueue(state.currentDay, dailyTab, false);
         answered = false;
         mascotMood = 'curious';
-        saveState();
         render(true);
       };
     });
@@ -2037,15 +2133,10 @@ function bindCommon(w, autoSpeak) {
       render(true);
       return;
     }
-    if (state.qIndex > 0) {
-      state.qIndex--;
-    } else if (state.currentDay > 1) {
-      state.currentDay--;
-      state.qIndex = getDayIds().length - 1;
-    } else {
-      state.qIndex = getDayIds().length - 1;
-    }
-    answered = false; mascotMood = 'curious'; saveState(); render(true);
+    _overrideItem = null;
+    if (dailyQueue.idx > 0) dailyQueue.idx--;
+    else dailyQueue.idx = Math.max(0, dailyQueue.cards.length - 1);
+    answered = false; mascotMood = 'curious'; render(true);
   };
   document.getElementById('btn-next').onclick = () => {
     if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
@@ -2066,47 +2157,80 @@ function bindCommon(w, autoSpeak) {
       }
       return;
     }
-    const dayIds = getDayIds();
-    const isDayDone = state.completedDays.includes(state.currentDay);
-    const allSolved = dayIds.every(id => state.solvedIds.includes(id));
-    if ((allSolved || isDayDone) && getPendingDraws() > 0 && state.remainingPrizes.length > 0) {
+    _overrideItem = null;
+    const prog = ENGINE.getDayProgress(state, state.currentDay);
+    if (prog.isComplete && getPendingDraws() > 0 && state.remainingPrizes.length > 0) {
       openDrawModal();
       return;
     }
-    if (allSolved && state.currentDay === 10 && state.completedDays.length === 10) {
-      openDrawModal();
-      return;
-    }
-    // 优先跳转到当天尚未完成的下一个板块（支持儿童自由选择顺序）
-    const nextUnsolved = dayIds.findIndex((id, idx) => idx !== state.qIndex && !state.solvedIds.includes(id));
-    if (nextUnsolved !== -1) {
-      state.qIndex = nextUnsolved;
-    } else if (state.qIndex < dayIds.length - 1) {
-      state.qIndex++;
-    } else if (state.currentDay < 10) {
-      state.currentDay++;
-      state.qIndex = 0;
+    if (dailyQueue.idx < dailyQueue.cards.length - 1) {
+      dailyQueue.idx++;
     } else {
-      state.currentDay = 1;
-      state.qIndex = 0;
+      const nextTab = pickBestTabForDay(state.currentDay);
+      if (nextTab !== dailyTab && !(nextTab === 'new' && prog.newMastered >= prog.newTotal)) {
+        dailyTab = nextTab;
+        buildDailyQueue(state.currentDay, dailyTab, false);
+      } else if (prog.isComplete && state.currentDay < 10) {
+        state.currentDay++;
+        dailyTab = pickBestTabForDay(state.currentDay);
+        buildDailyQueue(state.currentDay, dailyTab, false);
+        saveState();
+      } else {
+        buildDailyQueue(state.currentDay, dailyTab, false);
+      }
     }
-    answered = false; mascotMood = 'curious'; saveState(); render(true);
+    answered = false; mascotMood = 'curious'; render(true);
   };
   syncNextBtn();
   if (autoSpeak) speak(w.voicePrompt);
+}
+
+function renderDailyEmptyState(stage) {
+  const prog = ENGINE.getDayProgress(state, state.currentDay);
+  const title = prog.isComplete
+    ? `🎉 第 ${state.currentDay} 天全部打卡完成！`
+    : (dailyTab === 'review' && prog.reviewTotal === 0 ? '第 1 天没有昨日旧词哦' : (dailyTab === 'retry' ? '✨ 目前没有需要连对 2 次的错词！' : '本板块已全部过关！'));
+  const nextAction = prog.isComplete
+    ? (state.currentDay < 10 ? `<button type="button" class="nav-btn next" id="btn-go-next-day">进入第 ${state.currentDay + 1} 天 →</button>` : `<button type="button" class="nav-btn next" id="btn-go-draw">🏆 查看抽奖池</button>`)
+    : `<button type="button" class="nav-btn next" id="btn-go-best-tab">前往未完成板块 →</button>`;
+  stage.innerHTML = `${sectionBarHtml()}
+    <div class="play-area" style="padding:36px 16px">
+      <div class="summary-panel">
+        <div style="font-size:48px;line-height:1.1">${prog.isComplete ? '🏆' : '🌟'}</div>
+        <h2 style="margin:10px 0 6px;font-size:24px;color:#065f46">${title}</h2>
+        <p style="font-size:15px;font-weight:700;color:#475569;margin:0 0 18px">
+          今日新词 ${prog.newMastered}/${prog.newTotal} · 昨日复习 ${prog.reviewMastered}/${prog.reviewTotal} · 待巩固错词 ${prog.retryPending} 词
+        </p>
+        ${nextAction}
+      </div>
+    </div>`;
+  const sb = document.getElementById('section-bar');
+  if (sb) sb.querySelectorAll('.sec-btn').forEach(btn => {
+    btn.onclick = () => { dailyTab = btn.dataset.dtab || 'new'; buildDailyQueue(state.currentDay, dailyTab, false); answered = false; render(true); };
+  });
+  const gnd = document.getElementById('btn-go-next-day');
+  if (gnd) gnd.onclick = () => { state.currentDay++; dailyTab = 'new'; buildDailyQueue(state.currentDay, dailyTab, false); answered = false; saveState(); render(true); };
+  const gd = document.getElementById('btn-go-draw');
+  if (gd) gd.onclick = openDrawModal;
+  const gbt = document.getElementById('btn-go-best-tab');
+  if (gbt) gbt.onclick = () => { dailyTab = pickBestTabForDay(state.currentDay); buildDailyQueue(state.currentDay, dailyTab, false); answered = false; render(true); };
 }
 
 // ===================== 渲染 4 种纯闭卷题型 + 全库轮次总结 =====================
 function render(autoSpeak = false) {
   updateHud();
   qStartAt = Date.now();
+  _lastDailyRes = null;
   const stage = document.getElementById('stage');
   if (appMode === 'adventure' && advShowSummary) {
     renderAdventureSummary(stage);
     return;
   }
   const w = getItem();
-  if (!w) return;
+  if (!w) {
+    if (appMode === 'quest10') renderDailyEmptyState(stage);
+    return;
+  }
   if (w.mode === 'trap') renderTrap(stage, w, autoSpeak);
   else if (w.mode === 'phonetic') renderPhonetic(stage, w, autoSpeak);
   else if (w.mode === 'morph') renderMorph(stage, w, autoSpeak);
@@ -2161,9 +2285,11 @@ function renderCloze(stage, w, autoSpeak) {
           </div>`;
         const evoInline = document.querySelector('#reveal-slot [data-evo]');
         if (evoInline) evoInline.onclick = () => openEvoModal(evoInline.dataset.evo);
-        fb.className = 'fb-bubble ok'; fb.textContent = verdict.feedback;
+        const needMore = appMode === 'quest10' && _lastDailyRes && _lastDailyRes.needsMoreStreak;
+        fb.className = 'fb-bubble ok';
+        fb.textContent = needMore ? `🔥 错词巩固：已连对 ${_lastDailyRes.streak}/2 次！稍后再答对 1 次就彻底过关！` : verdict.feedback;
         handlePostSolve(revealSlot.querySelector('.reveal-panel'), solveRes);
-        speak(verdict.voice);
+        speak(needMore ? '答对啦！再连对一次就彻底记住咯！' : verdict.voice);
       } else {
         btn.classList.add('wrong'); chime('err');
         mascot.innerHTML = mascotSvg('wiggle'); mascot.className = 'mascot-box wiggle';
@@ -2260,10 +2386,13 @@ function renderTrap(stage, w, autoSpeak) {
           </div>`;
         const evoInline = document.querySelector('#reveal-slot [data-evo]');
         if (evoInline) evoInline.onclick = () => openEvoModal(evoInline.dataset.evo);
+        const needMore = appMode === 'quest10' && _lastDailyRes && _lastDailyRes.needsMoreStreak;
         fb.className = 'fb-bubble ok';
-        fb.textContent = solveRes.justUnlockedDraw ? '太棒啦！完成里程碑，解锁抽奖啦！' : verdict.feedback;
+        fb.textContent = solveRes.justUnlockedDraw
+          ? '太棒啦！完成里程碑，解锁抽奖啦！'
+          : (needMore ? `🔥 错词巩固：已连对 ${_lastDailyRes.streak}/2 次！稍后再答对 1 次就彻底过关！` : verdict.feedback);
         handlePostSolve(revealSlot.querySelector('.reveal-panel'), solveRes);
-        speak(verdict.voice);
+        speak(needMore ? '答对啦！再连对一次就彻底记住咯！' : verdict.voice);
       } else {
         btn.classList.add('wrong'); chime('err');
         mascot.innerHTML = mascotSvg('wiggle'); mascot.className = 'mascot-box wiggle';
@@ -2361,9 +2490,12 @@ function renderPhonetic(stage, w, autoSpeak) {
           </div>`;
         handlePostSolve(revealSlot.querySelector('.reveal-panel'), solveRes);
       }, 240);
+      const needMore = appMode === 'quest10' && _lastDailyRes && _lastDailyRes.needsMoreStreak;
       fb.className = 'fb-bubble ok';
-      fb.textContent = solveRes.justUnlockedDraw ? '拼字成功！完成里程碑，解锁抽奖啦！' : verdict.feedback;
-      speak(verdict.voice);
+      fb.textContent = solveRes.justUnlockedDraw
+        ? '拼字成功！完成里程碑，解锁抽奖啦！'
+        : (needMore ? `🔥 错词巩固：已连对 ${_lastDailyRes.streak}/2 次！稍后再答对 1 次就彻底过关！` : verdict.feedback);
+      speak(needMore ? '答对啦！再连对一次就彻底记住咯！' : verdict.voice);
     } else if (verdict.status === 'wrong_pos') {
       chime('err');
       mascot.innerHTML = mascotSvg('wiggle'); mascot.className = 'mascot-box wiggle';
@@ -2600,9 +2732,12 @@ function renderMorph(stage, w, autoSpeak) {
           <div class="reveal-rhyme">${w.rhyme}</div>
         </div>`;
       handlePostSolve(revealSlot.querySelector('.reveal-panel'), solveRes);
+      const needMore = appMode === 'quest10' && _lastDailyRes && _lastDailyRes.needsMoreStreak;
       fb.className = 'fb-bubble ok';
-      fb.textContent = solveRes.justUnlockedDraw ? '拼字成功！完成里程碑，解锁抽奖啦！' : verdict.feedback;
-      speak(verdict.voice);
+      fb.textContent = solveRes.justUnlockedDraw
+        ? '拼字成功！完成里程碑，解锁抽奖啦！'
+        : (needMore ? `🔥 错词巩固：已连对 ${_lastDailyRes.streak}/2 次！稍后再答对 1 次就彻底过关！` : verdict.feedback);
+      speak(needMore ? '答对啦！再连对一次就彻底记住咯！' : verdict.voice);
     } else if (verdict.status === 'wrong_char') {
       chime('err');
       slotEls.forEach(el => el.classList.add('bad'));
@@ -2945,30 +3080,17 @@ if (h === 'reset') {
   previewMode = true;
   appMode = 'quest10';
   state = ENGINE.defaultState();
-  state.currentDay = 1;
-  state.qIndex = 2; // m1 鸣
+  _overrideItem = ITEMS.find(x => x.id === 'm1') || null;
 } else if (h === 'phonetic-oracle') {
   previewMode = true;
   appMode = 'quest10';
   state = ENGINE.defaultState();
-  let pDay = 1, pIdx = 1;
-  for (let di = 0; di < DAYS_PLAN.length; di++) {
-    const qi = DAYS_PLAN[di].indexOf('p1');
-    if (qi >= 0) { pDay = di + 1; pIdx = qi; break; }
-  }
-  state.currentDay = pDay;
-  state.qIndex = pIdx; // p1 踩踏（⻊ 足字旁）
+  _overrideItem = ITEMS.find(x => x.id === 'p1') || null;
 } else if (h === 'reveal-shuang') {
   previewMode = true;
   appMode = 'quest10';
   state = ENGINE.defaultState();
-  let sDay = 3, sIdx = 1;
-  for (let di = 0; di < DAYS_PLAN.length; di++) {
-    const qi = DAYS_PLAN[di].indexOf('p9');
-    if (qi >= 0) { sDay = di + 1; sIdx = qi; break; }
-  }
-  state.currentDay = sDay;
-  state.qIndex = sIdx; // p9 秋霜
+  _overrideItem = ITEMS.find(x => x.id === 'p9') || null;
 }
 
 if (appMode === 'adventure') startAdventureRound(false);

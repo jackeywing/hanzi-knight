@@ -288,8 +288,63 @@
       wordStats: {},
       missWords: [],
       recentWords: [],
-      adventureRounds: 0
+      adventureRounds: 0,
+      dailyProgress: {}
     };
+  }
+
+  function normalizeDailyProgress(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    const days = Object.keys(raw);
+    for (let i = 0; i < days.length; i++) {
+      const dk = String(days[i]);
+      const dObj = raw[dk];
+      if (!dObj || typeof dObj !== 'object') continue;
+      const normDay = {};
+      const words = Object.keys(dObj);
+      for (let j = 0; j < words.length; j++) {
+        const w = words[j];
+        const e = dObj[w];
+        if (!w || !e || typeof e !== 'object') continue;
+        normDay[w] = {
+          hadError: !!e.hadError,
+          streak: Math.max(0, Number(e.streak) || 0),
+          mastered: !!e.mastered
+        };
+      }
+      out[dk] = normDay;
+    }
+    return out;
+  }
+
+  function mergeDailyProgress(aMap, bMap) {
+    const a = normalizeDailyProgress(aMap);
+    const b = normalizeDailyProgress(bMap);
+    const out = {};
+    const dayKeys = uniqueInOrder(Object.keys(a).concat(Object.keys(b)));
+    for (let i = 0; i < dayKeys.length; i++) {
+      const dk = dayKeys[i];
+      const da = a[dk] || {};
+      const db = b[dk] || {};
+      const mergedDay = {};
+      const words = uniqueInOrder(Object.keys(da).concat(Object.keys(db)));
+      for (let j = 0; j < words.length; j++) {
+        const w = words[j];
+        const ea = da[w];
+        const eb = db[w];
+        if (ea && !eb) { mergedDay[w] = ea; continue; }
+        if (!ea && eb) { mergedDay[w] = eb; continue; }
+        const hadError = !!(ea.hadError || eb.hadError);
+        const mastered = !!(ea.mastered || eb.mastered);
+        const streak = mastered
+          ? Math.max(ea.streak, eb.streak, hadError ? 2 : 1)
+          : Math.max(ea.streak, eb.streak);
+        mergedDay[w] = { hadError: hadError, streak: streak, mastered: mastered };
+      }
+      out[dk] = mergedDay;
+    }
+    return out;
   }
 
   function normalizeState(raw, prizes) {
@@ -326,6 +381,7 @@
     );
     const recentWords = recentRaw.slice(-RECENT_WINDOW);
     const adventureRounds = Math.max(0, Number(raw.adventureRounds) || 0);
+    const dailyProgress = normalizeDailyProgress(raw.dailyProgress);
 
     return {
       currentDay: currentDay,
@@ -339,7 +395,8 @@
       wordStats: wordStats,
       missWords: missWords,
       recentWords: recentWords,
-      adventureRounds: adventureRounds
+      adventureRounds: adventureRounds,
+      dailyProgress: dailyProgress
     };
   }
 
@@ -362,6 +419,7 @@
     const missWords = uniqueInOrder(a.missWords.concat(b.missWords));
     const recentWords = (newer.recentWords && newer.recentWords.length ? newer.recentWords : older.recentWords).slice(-RECENT_WINDOW);
     const adventureRounds = Math.max(a.adventureRounds, b.adventureRounds);
+    const dailyProgress = mergeDailyProgress(a.dailyProgress, b.dailyProgress);
 
     return {
       currentDay: newer.currentDay,
@@ -375,7 +433,8 @@
       wordStats: wordStats,
       missWords: missWords,
       recentWords: recentWords,
-      adventureRounds: adventureRounds
+      adventureRounds: adventureRounds,
+      dailyProgress: dailyProgress
     };
   }
 
@@ -787,6 +846,151 @@
       return buildClozeItem(entry, rand);
     }
 
+    function computeDailyBuckets() {
+      const pool = fullPool();
+      const total = pool.length;
+      const numDays = 10;
+      const base = Math.floor(total / numDays);
+      const rem = total % numDays;
+      const buckets = [];
+      let off = 0;
+      for (let d = 0; d < numDays; d++) {
+        const size = base + (d < rem ? 1 : 0);
+        buckets.push(pool.slice(off, off + size));
+        off += size;
+      }
+      return buckets;
+    }
+
+    function getDayPlanWords(day) {
+      const d = Math.max(1, Math.min(10, Number(day) || 1));
+      const buckets = computeDailyBuckets();
+      const newWords = buckets[d - 1] || [];
+      const reviewWords = d > 1 ? (buckets[d - 2] || []) : [];
+      const seen = new Set();
+      const allWords = [];
+      newWords.concat(reviewWords).forEach(function (e) {
+        if (e && e.word && !seen.has(e.word)) {
+          seen.add(e.word);
+          allWords.push(e);
+        }
+      });
+      return { day: d, newWords: newWords, reviewWords: reviewWords, allWords: allWords };
+    }
+
+    function getDayProgress(rawState, day) {
+      const st = normalizeState(rawState, prizes);
+      const plan = getDayPlanWords(day);
+      const dMap = (st.dailyProgress && st.dailyProgress[String(plan.day)]) || {};
+      const statusOf = function (w) {
+        const e = dMap[w];
+        if (!e) return { hadError: false, streak: 0, mastered: false, needed: 1 };
+        return {
+          hadError: !!e.hadError,
+          streak: Math.max(0, Number(e.streak) || 0),
+          mastered: !!e.mastered,
+          needed: e.hadError ? 2 : 1
+        };
+      };
+      const newMastered = plan.newWords.filter(function (e) { return statusOf(e.word).mastered; }).length;
+      const reviewMastered = plan.reviewWords.filter(function (e) { return statusOf(e.word).mastered; }).length;
+      const retryPending = plan.allWords.filter(function (e) {
+        const s = statusOf(e.word);
+        return s.hadError && !s.mastered;
+      }).length;
+      const totalRequired = plan.allWords.length;
+      const totalMastered = plan.allWords.filter(function (e) { return statusOf(e.word).mastered; }).length;
+      return {
+        day: plan.day,
+        newTotal: plan.newWords.length,
+        newMastered: newMastered,
+        reviewTotal: plan.reviewWords.length,
+        reviewMastered: reviewMastered,
+        retryPending: retryPending,
+        totalRequired: totalRequired,
+        totalMastered: totalMastered,
+        isComplete: totalRequired > 0 && totalMastered === totalRequired,
+        wordStatus: statusOf
+      };
+    }
+
+    function recordDailyWordResult(rawState, day, word, ok, ms, nowMs) {
+      const d = Math.max(1, Math.min(10, Number(day) || 1));
+      const dk = String(d);
+      const ts = typeof nowMs === 'number' ? nowMs : Date.now();
+      const prevNorm = normalizeState(rawState, prizes);
+      const wasPreviouslyMissed = prevNorm.missWords.indexOf(word) >= 0;
+      const prevDayMap = prevNorm.dailyProgress[dk] || {};
+      const prevEntry = prevDayMap[word] || { hadError: false, streak: 0, mastered: false };
+
+      let st = recordWordFeedback(prevNorm, word, !!ok, ms, ts);
+      const dMap = st.dailyProgress[dk] || (st.dailyProgress[dk] = {});
+      const entry = {
+        hadError: !!(prevEntry.hadError || (!ok) || wasPreviouslyMissed),
+        streak: Math.max(0, Number(prevEntry.streak) || 0),
+        mastered: !!prevEntry.mastered
+      };
+      let justMastered = false;
+
+      if (!ok) {
+        entry.hadError = true;
+        entry.streak = 0;
+        entry.mastered = false;
+        if (st.missWords.indexOf(word) < 0) st.missWords.push(word);
+      } else {
+        if (!entry.hadError) {
+          entry.streak = 1;
+          if (!entry.mastered) {
+            entry.mastered = true;
+            justMastered = true;
+            st.stars = (st.stars || 0) + 2;
+          }
+        } else {
+          entry.streak = entry.streak + 1;
+          if (entry.streak >= 2) {
+            if (!entry.mastered) {
+              entry.mastered = true;
+              justMastered = true;
+              st.stars = (st.stars || 0) + 2;
+            }
+          } else {
+            entry.mastered = false;
+            // 尚未连续答对 2 次，继续保留在 missWords 中
+            if (st.missWords.indexOf(word) < 0) st.missWords.push(word);
+          }
+        }
+      }
+      dMap[word] = entry;
+      st.updatedAt = Math.max(st.updatedAt || 0, ts);
+
+      let justCompletedDay = false;
+      let justUnlockedDraw = false;
+      const prog = getDayProgress(st, d);
+      if (prog.isComplete && st.completedDays.indexOf(d) < 0) {
+        st.completedDays.push(d);
+        st.completedDays.sort(function (a, b) { return a - b; });
+        justCompletedDay = true;
+        if (getPendingDraws(st) > 0 && st.remainingPrizes.length > 0) {
+          justUnlockedDraw = true;
+        }
+      }
+
+      return {
+        state: st,
+        entry: entry,
+        justMastered: justMastered,
+        needsMoreStreak: entry.hadError && !entry.mastered,
+        streak: entry.streak,
+        progress: prog,
+        justCompletedDay: justCompletedDay,
+        justUnlockedDraw: justUnlockedDraw
+      };
+    }
+
+    function materializeWordCard(entry, rng) {
+      return materializeCard(entry, rng);
+    }
+
     /**
      * 抽取一轮全库闯关（默认 8 题）：
      *   - 过滤 muted
@@ -952,6 +1156,10 @@
     return {
       getDayIds: getDayIds,
       getDaysPlan: function () { return daysPlan; },
+      getDayPlanWords: getDayPlanWords,
+      getDayProgress: getDayProgress,
+      recordDailyWordResult: recordDailyWordResult,
+      materializeWordCard: materializeWordCard,
       getItem: getItem,
       modeLabel: modeLabel,
       getUnlockedDraws: getUnlockedDraws,

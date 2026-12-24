@@ -230,6 +230,45 @@ for (const page of ['index.html', 'lexicon.html']) {
 }
 
 const blueCount = lexicon.filter((x) => x.isBlue).length;
+
+// 8. 音频索引全覆盖校验（确保所有词音、题干、口诀、错题提示、常用反馈句均命中 zh-CN-XiaoxiaoNeural MP3）
+const audioIdxPath = path.join(ROOT, 'docs', 'audio', 'index.json');
+if (fs.existsSync(audioIdxPath)) {
+  const audioIdx = JSON.parse(fs.readFileSync(audioIdxPath, 'utf8'));
+  const aMap = (audioIdx && audioIdx.map) || {};
+  const missing = [];
+  for (const e of lexicon) {
+    if (!aMap[e.word]) missing.push('word:' + e.word);
+  }
+  for (const it of items) {
+    for (const f of ['word', 'voicePrompt', 'voiceHint', 'rhyme']) {
+      if (it[f] && !aMap[it[f]]) missing.push(it.id + '.' + f);
+    }
+    if (it.wrongTips && typeof it.wrongTips === 'object') {
+      for (const [k, v] of Object.entries(it.wrongTips)) {
+        if (v && !aMap[v]) missing.push(it.id + '.wrongTips[' + k + ']');
+      }
+    }
+  }
+  for (const [k, v] of Object.entries(oracleLib)) {
+    if (v.note && !aMap[v.note]) missing.push('oracle:' + k);
+  }
+  for (const phrase of [
+    '请听题',
+    '选出空位里正确的字！',
+    '再仔细读一读词语，选出正确的字哦！',
+    '答对啦！',
+    '合体成功！',
+    '拼对啦！',
+    '答对啦！再连对一次就彻底记住咯！',
+    '哎呀，拼成别的字啦！再想想我们要拼的字哦！'
+  ]) {
+    if (!aMap[phrase]) missing.push('phrase:' + phrase);
+  }
+  assert.strictEqual(missing.length, 0, '音频索引缺失条目: ' + missing.slice(0, 10).join(', '));
+  console.log('  audio coverage: 100% PASS (' + Object.keys(aMap).length + ' neural clips)');
+}
+
 console.log('validate-content: OK');
 console.log('  items:', items.length, '(trap=' + trapItems.length + ', phonetic=' + phoneticItems.length + ', morph=' + morphItems.length + ')');
 console.log('  lexicon:', lexicon.length, '(blue=' + blueCount + ', black=' + (lexicon.length - blueCount) + ', lessons=' + lexLessons.size + ', curatedBound=' + boundCurated.size + ')');

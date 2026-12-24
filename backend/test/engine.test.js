@@ -400,4 +400,91 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
   assert.strictEqual(sum.rows.find((r) => r.word === '学校').currentWeight, 0);
 }
 
+// 12. 10 天全库 352 词遍历（35-36新词/天 + 昨日复习 + 错词连对2次才能过关）
+{
+  let totalNew = 0;
+  const seenAll = new Set();
+  for (let d = 1; d <= 10; d++) {
+    const plan = engine.getDayPlanWords(d);
+    assert.ok(plan.newWords.length >= 35 && plan.newWords.length <= 36, `第 ${d} 天新词数应在 35-36 之间，实际 ${plan.newWords.length}`);
+    totalNew += plan.newWords.length;
+    plan.newWords.forEach((e) => {
+      assert.ok(!seenAll.has(e.word), `10 天新词出现重复: ${e.word}`);
+      seenAll.add(e.word);
+    });
+    if (d === 1) {
+      assert.strictEqual(plan.reviewWords.length, 0, '第 1 天无昨日旧词');
+    } else {
+      const prev = engine.getDayPlanWords(d - 1);
+      assert.deepStrictEqual(
+        plan.reviewWords.map((e) => e.word),
+        prev.newWords.map((e) => e.word),
+        `第 ${d} 天复习词必须等于第 ${d - 1} 天新词`
+      );
+    }
+  }
+  assert.strictEqual(totalNew, lexicon.length, '10 天新词总数必须遍历全部 352 词');
+
+  // 错词连续答对 2 次规则测试
+  let ds = engine.defaultState();
+  const d1Words = engine.getDayPlanWords(1).newWords.map((e) => e.word);
+  const wErr = d1Words[0];
+  // 答错一次 -> 标记 hadError, streak=0, mastered=false
+  let dr = engine.recordDailyWordResult(ds, 1, wErr, false, 2000, 100);
+  ds = dr.state;
+  assert.strictEqual(dr.entry.hadError, true);
+  assert.strictEqual(dr.entry.streak, 0);
+  assert.strictEqual(dr.entry.mastered, false);
+  assert.ok(ds.missWords.includes(wErr));
+
+  // 第 1 次答对 -> streak=1, 仍未掌握, 仍在 missWords
+  dr = engine.recordDailyWordResult(ds, 1, wErr, true, 1500, 200);
+  ds = dr.state;
+  assert.strictEqual(dr.entry.streak, 1);
+  assert.strictEqual(dr.entry.mastered, false);
+  assert.strictEqual(dr.needsMoreStreak, true);
+  assert.ok(ds.missWords.includes(wErr), '连对 1/2 次时仍应保留在 missWords');
+
+  // 中途又错 -> streak 重置为 0
+  dr = engine.recordDailyWordResult(ds, 1, wErr, false, 1800, 300);
+  ds = dr.state;
+  assert.strictEqual(dr.entry.streak, 0);
+  assert.strictEqual(dr.entry.mastered, false);
+
+  // 连续答对 2 次 -> mastered=true, 移出 missWords
+  dr = engine.recordDailyWordResult(ds, 1, wErr, true, 1200, 400);
+  ds = dr.state;
+  assert.strictEqual(dr.entry.streak, 1);
+  assert.strictEqual(dr.entry.mastered, false);
+  dr = engine.recordDailyWordResult(ds, 1, wErr, true, 1100, 500);
+  ds = dr.state;
+  assert.strictEqual(dr.entry.streak, 2);
+  assert.strictEqual(dr.entry.mastered, true);
+  assert.ok(!ds.missWords.includes(wErr), '连对 2 次后应移出 missWords');
+
+  // 其余词全部答对后才算当天打卡成功
+  for (let i = 1; i < d1Words.length; i++) {
+    assert.strictEqual(engine.getDayProgress(ds, 1).isComplete, false);
+    dr = engine.recordDailyWordResult(ds, 1, d1Words[i], true, 1000, 600 + i);
+    ds = dr.state;
+  }
+  assert.strictEqual(engine.getDayProgress(ds, 1).isComplete, true);
+  assert.ok(ds.completedDays.includes(1));
+
+  // mergeStates 合并 dailyProgress
+  const other = engine.defaultState();
+  other.dailyProgress = { '1': { [wErr]: { hadError: true, streak: 1, mastered: false } } };
+  const mergedDp = HK.mergeStates(ds, other, daysPlanData.prizes);
+  assert.strictEqual(mergedDp.dailyProgress['1'][wErr].mastered, true);
+  assert.strictEqual(mergedDp.dailyProgress['1'][wErr].streak, 2);
+
+  // 音频拆分校验："答对啦！山坡！" 剥离末尾感叹号后命中神经网络 MP3
+  const audioIdx = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'audio', 'index.json'), 'utf8'));
+  const aMap = audioIdx.map || {};
+  const clozeVoice = HK.gradeCloze(HK.buildClozeItem(lexicon[0]), lexicon[0].targetChar).voice;
+  assert.ok(clozeVoice.startsWith('答对啦！'));
+  const rest = clozeVoice.slice('答对啦！'.length).replace(/[！!。，,？?]+$/g, '');
+  assert.ok(aMap['答对啦！'] && aMap[rest], `答对音频未命中 MP3: ${clozeVoice}`);
+}
+
 console.log('engine.test: ALL PASS');

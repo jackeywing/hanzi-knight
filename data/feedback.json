@@ -2,8 +2,8 @@
   "version": 1,
   "updatedAt": "2026-12-24",
   "description": "汉字骑士反馈与动态权重配置（支持后续在对话中持续追加错词、听写记录与作文痛点）",
-  "activeLessons": ["1", "2", "4", "5", "6"],
-  "scopeLabel": "1-6课（一二单元）",
+  "activeLessons": null,
+  "scopeLabel": "全册352词（10天遍历）",
   "weights": {
     "blueDefault": 2,
     "blackDefault": 1,
