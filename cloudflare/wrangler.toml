@@ -1,0 +1,16 @@
+name = "hk-sync"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+
+# 独立家庭码同步存储（严禁复用 OWK 的 OWK_KV）。
+# 部署前运行: wrangler kv namespace create HK_KV
+[[kv_namespaces]]
+binding = "HK_KV"
+id = "<FILL_FROM_wrangler_kv_namespace_create>"
+
+# 独立只读统计库（严禁复用 OWK 的 owk-stats）。
+# 部署前运行: wrangler d1 create hk-stats
+[[d1_databases]]
+binding = "hk_stats"
+database_name = "hk-stats"
+database_id = "<FILL_FROM_wrangler_d1_create>"

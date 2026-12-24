@@ -1,0 +1,12 @@
+{
+  "name": "hanzi-knight",
+  "version": "1.0.0",
+  "description": "汉字骑士 · 三上（10天闯关 + 图形化抽奖池 + 家庭码同步）",
+  "private": true,
+  "scripts": {
+    "pages": "node build-pages.js",
+    "validate": "node backend/validate-content.js",
+    "test:engine": "node backend/test/engine.test.js",
+    "test": "node backend/test/engine.test.js && node backend/validate-content.js"
+  }
+}
