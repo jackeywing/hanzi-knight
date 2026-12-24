@@ -956,10 +956,29 @@
   @media (max-width: 640px) {
     .section-bar { grid-template-columns: 1fr; gap: 6px; }
   }
+
+  /* Isolated QA Sandbox Toolbar (only shown on ?sandbox=1 or #sandbox) */
+  .sandbox-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap; padding: 8px 14px; margin-bottom: 10px;
+    border-radius: 16px; border: 2.5px dashed #f59e0b;
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    color: #92400e; font-size: 12.5px; font-weight: 800;
+  }
+  .sandbox-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .sb-btn {
+    padding: 4px 10px; border-radius: 999px; border: 1.5px solid #d97706;
+    background: #ffffff; color: #92400e; font-size: 12px; font-weight: 800;
+    cursor: pointer; text-decoration: none; font-family: inherit; white-space: nowrap;
+  }
+  .sb-btn:hover { background: #fde68a; }
+  .sb-btn.danger { border-color: #e11d48; color: #be123c; }
+  .sb-btn.danger:hover { background: #ffe4e6; }
 </style>
 </head>
 <body>
 <div class="app">
+  <div id="sandbox-bar-host"></div>
   <!-- Minimalist Child HUD + Lucky Draw Countdown & Prize Pool -->
   <header class="topbar">
     <div class="brand">
@@ -1045,11 +1064,13 @@
 // ===================== 引擎与数据绑定（单一真相源: shared/engine.js） =====================
 const DRAW_MILESTONES = DAYS_PLAN_DATA.drawMilestones;
 const PRIZES = DAYS_PLAN_DATA.prizes;
-const STORAGE_KEY = HK.STORAGE_KEY;
+const IS_SANDBOX = new URLSearchParams(location.search).get('sandbox') === '1' || location.hash === '#sandbox';
+const STORAGE_KEY = IS_SANDBOX ? (HK.STORAGE_KEY + '_sandbox') : HK.STORAGE_KEY;
+const OVERRIDES_KEY = IS_SANDBOX ? (HK.USER_OVERRIDES_KEY + '_sandbox') : HK.USER_OVERRIDES_KEY;
 
 function readUserOverrides() {
   try {
-    const raw = localStorage.getItem(HK.USER_OVERRIDES_KEY);
+    const raw = localStorage.getItem(OVERRIDES_KEY);
     return raw ? JSON.parse(raw) : {};
   } catch {
     return {};
@@ -1350,6 +1371,7 @@ function showSyncToast(msg) {
 }
 
 function syncEnabled() {
+  if (IS_SANDBOX) return false;
   return !window.HK_SYNC_OFF && typeof window.HK_SYNC_BASE === 'string' && window.HK_SYNC_BASE.length > 0;
 }
 
@@ -1397,7 +1419,7 @@ function renderSyncFooter() {
     ? `<button type="button" id="btn-logout">👤 ${session.account} · 退出</button>`
     : `<button type="button" id="btn-open-login">🔑 登录</button>`;
   host.innerHTML = `<div class="footer-links">
-    <a href="./lexicon.html">🗂️ 词库管理</a>
+    <a href="${IS_SANDBOX ? './lexicon.html?sandbox=1' : './lexicon.html'}">🗂️ 词库管理</a>
     ${userTag}
   </div>`;
   const loBtn = document.getElementById('btn-logout');
@@ -3093,7 +3115,92 @@ if (h === 'reset') {
   _overrideItem = ITEMS.find(x => x.id === 'p9') || null;
 }
 
+function renderSandboxBar() {
+  if (!IS_SANDBOX) return;
+  const host = document.getElementById('sandbox-bar-host');
+  if (!host) return;
+  host.innerHTML = `<div class="sandbox-bar" role="region" aria-label="沙盒走查工具栏">
+    <span>🧪 沙盒走查模式 · 已断开云端同步 & 独立本地存储（不污染线上数据）</span>
+    <div class="sandbox-actions">
+      <button type="button" class="sb-btn danger" id="sb-reset">🔄 重置沙盒</button>
+      <button type="button" class="sb-btn" id="sb-almost-done">⚡ 仅剩1词（测打卡/抽奖）</button>
+      <button type="button" class="sb-btn" id="sb-sim-miss">🔥 模拟错词（测连对2次）</button>
+      <button type="button" class="sb-btn" id="sb-shuang">🔍 预览「霜」高亮</button>
+      <a class="sb-btn" href="./lexicon.html?sandbox=1">🗂️ 沙盒词库后台</a>
+    </div>
+  </div>`;
+  document.getElementById('sb-reset').onclick = () => {
+    _overrideItem = null;
+    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(OVERRIDES_KEY); } catch {}
+    state = ENGINE.defaultState();
+    dailyTab = 'new';
+    _cardCache.clear();
+    buildDailyQueue(state.currentDay, dailyTab, false);
+    answered = false;
+    mascotMood = 'curious';
+    render(false);
+    showSyncToast('🧪 沙盒数据已重置');
+  };
+  document.getElementById('sb-almost-done').onclick = () => {
+    _overrideItem = null;
+    const plan = ENGINE.getDayPlanWords(state.currentDay);
+    const cur = getItem();
+    const keepWord = cur && cur.word ? cur.word : (plan.allWords[0] && plan.allWords[0].word);
+    const dk = String(state.currentDay);
+    state.dailyProgress[dk] = state.dailyProgress[dk] || {};
+    plan.allWords.forEach(e => {
+      if (e.word === keepWord) {
+        delete state.dailyProgress[dk][e.word];
+      } else {
+        state.dailyProgress[dk][e.word] = { hadError: false, streak: 1, mastered: true };
+      }
+    });
+    saveState();
+    buildDailyQueue(state.currentDay, dailyTab, false);
+    answered = false;
+    render(false);
+    showSyncToast(`⚡ 已设为仅剩「${keepWord}」1 词，答对即可打卡`);
+  };
+  document.getElementById('sb-sim-miss').onclick = () => {
+    _overrideItem = null;
+    const cur = getItem();
+    if (!cur || !cur.word) return;
+    const r = ENGINE.recordDailyWordResult(state, state.currentDay, cur.word, false, 1500, Date.now());
+    state = r.state;
+    saveState();
+    dailyTab = 'retry';
+    buildDailyQueue(state.currentDay, 'retry', false);
+    answered = false;
+    render(false);
+    showSyncToast(`🔥 已将「${cur.word}」标为错词，请体验连对 2 次`);
+  };
+  document.getElementById('sb-shuang').onclick = () => {
+    _overrideItem = ITEMS.find(x => x.id === 'p9') || null;
+    appMode = 'quest10';
+    answered = true;
+    render(false);
+    const sw = getItem();
+    const revealSlot = document.getElementById('reveal-slot');
+    if (sw && revealSlot) {
+      const blank = document.querySelector('.blank-box');
+      if (blank) { blank.textContent = sw.char; blank.classList.add('revealed'); }
+      const topSlot = document.querySelector('.dock-slot[data-pos="top"]');
+      if (topSlot) { topSlot.innerHTML = glyphHtml(sw.radical); topSlot.classList.add('filled'); }
+      document.querySelectorAll('.dock-slot:not([data-pos="top"])').forEach(el => el.classList.add('dimmed'));
+      revealSlot.innerHTML = `
+        <div class="reveal-panel">
+          <div class="reveal-title">🎉 合体成功！<span style="font-family:var(--hanzi-font);font-size:40px;margin:0 6px">${sw.char}</span>（${sw.word}）<span class="struct-badge">${sw.structLabel}</span> +2⭐</div>
+          ${structureZoomHtml(sw)}
+          <div class="reveal-rhyme">${sw.rhyme}</div>
+        </div>`;
+      const fbEl = document.getElementById('fb');
+      if (fbEl) { fbEl.className = 'fb-bubble ok'; fbEl.textContent = '拼字大成功！原来它是「' + sw.structLabel + '」结构！'; }
+    }
+  };
+}
+
 if (appMode === 'adventure') startAdventureRound(false);
+renderSandboxBar();
 render(false);
 renderSyncFooter();
 if (h === 'draw-ready') {
@@ -3123,7 +3230,7 @@ if (h === 'draw-ready') {
     if (fbEl) { fbEl.className = 'fb-bubble ok'; fbEl.textContent = '拼字大成功！原来它是「' + sw.structLabel + '」结构！'; }
   }
 }
-if (h === 'login' || (!isPreviewHash && !isLoggedIn())) {
+if (h === 'login' || (!IS_SANDBOX && !isPreviewHash && !isLoggedIn())) {
   openLoginModal();
 }
 syncInit();

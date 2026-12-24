@@ -325,6 +325,9 @@
 const DAYS_PLAN = DAYS_PLAN_DATA.days;
 const DRAW_MILESTONES = DAYS_PLAN_DATA.drawMilestones;
 const PRIZES = DAYS_PLAN_DATA.prizes;
+const IS_SANDBOX = new URLSearchParams(location.search).get('sandbox') === '1' || location.hash === '#sandbox';
+const STORAGE_KEY = IS_SANDBOX ? (HK.STORAGE_KEY + '_sandbox') : HK.STORAGE_KEY;
+const OVERRIDES_KEY = IS_SANDBOX ? (HK.USER_OVERRIDES_KEY + '_sandbox') : HK.USER_OVERRIDES_KEY;
 
 function readJson(key, fallback) {
   try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch { return fallback; }
@@ -333,7 +336,7 @@ function writeJson(key, val) {
   try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
 }
 
-let userOverrides = readJson(HK.USER_OVERRIDES_KEY, { wordOverrides: [], extraWords: [] });
+let userOverrides = readJson(OVERRIDES_KEY, { wordOverrides: [], extraWords: [] });
 if (!Array.isArray(userOverrides.wordOverrides)) userOverrides.wordOverrides = [];
 if (!Array.isArray(userOverrides.extraWords)) userOverrides.extraWords = [];
 
@@ -351,7 +354,7 @@ function buildEngine() {
 }
 
 function getState() {
-  return HK.normalizeState(readJson(HK.STORAGE_KEY, null), PRIZES);
+  return HK.normalizeState(readJson(STORAGE_KEY, null), PRIZES);
 }
 
 // 贴近千问标准女声：优先播放预生成神经网络 MP3，兜底优选中文标准女声
@@ -414,7 +417,7 @@ function upsertOverride(word, patch) {
   const idx = userOverrides.wordOverrides.findIndex(o => o.word === word);
   if (idx >= 0) userOverrides.wordOverrides[idx] = Object.assign({}, userOverrides.wordOverrides[idx], patch, { word });
   else userOverrides.wordOverrides.push(Object.assign({ word }, patch));
-  writeJson(HK.USER_OVERRIDES_KEY, userOverrides);
+  writeJson(OVERRIDES_KEY, userOverrides);
   refresh();
 }
 
@@ -600,7 +603,7 @@ function renderTable() {
       const existing = userOverrides.wordOverrides.find(o => o.word === w);
       if (v === null && existing) {
         delete existing.weight;
-        writeJson(HK.USER_OVERRIDES_KEY, userOverrides);
+        writeJson(OVERRIDES_KEY, userOverrides);
         refresh();
       } else {
         upsertOverride(w, { weight: v });
@@ -681,7 +684,7 @@ document.getElementById('btn-export').onclick = () => {
 document.getElementById('btn-reset-ov').onclick = () => {
   if (!confirm('确定清空本浏览器的所有手动调权与补充词？')) return;
   userOverrides = { wordOverrides: [], extraWords: [] };
-  writeJson(HK.USER_OVERRIDES_KEY, userOverrides);
+  writeJson(OVERRIDES_KEY, userOverrides);
   selectedLesson = '';
   refresh();
   setMsg('♻️ 已恢复默认权重配置');
@@ -711,8 +714,16 @@ document.getElementById('login-modal').onsubmit = (e) => {
   closeLogin();
 };
 
+if (IS_SANDBOX) {
+  const backLinks = document.querySelectorAll('.top-actions a');
+  backLinks.forEach(a => {
+    if (a.getAttribute('href').includes('index.html')) a.setAttribute('href', './index.html?sandbox=1');
+  });
+  const bn = document.getElementById('scope-banner');
+  if (bn) bn.insertAdjacentHTML('afterbegin', '<div style="margin-bottom:6px;font-weight:900;color:#92400e;background:#fef3c7;border:1.5px dashed #f59e0b;border-radius:10px;padding:5px 10px">🧪 沙盒走查模式：当前读写独立沙盒键（_sandbox），不污染线上数据。</div>');
+}
 refresh();
-if (location.hash !== '#preview' && !HK.isSessionValid(readJson(HK.AUTH_SESSION_KEY, null))) {
+if (!IS_SANDBOX && location.hash !== '#preview' && !HK.isSessionValid(readJson(HK.AUTH_SESSION_KEY, null))) {
   openLogin();
 }
 </script>
