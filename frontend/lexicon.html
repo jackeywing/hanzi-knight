@@ -213,7 +213,7 @@
     </div>
   </header>
 
-  <div class="banner">
+  <div class="banner" id="scope-banner">
     ✅ <b>本页调权与补充词保存在当前浏览器同源 localStorage（<code>hk_user_overrides_v1</code>）</b>，
     与闯关页实时共享，<b>修改后返回闯关页立即影响抽题权重</b>；也可点击「📋 复制覆写 JSON」贴回对话同步进仓库 <code>data/feedback.json</code>。
   </div>
@@ -417,6 +417,15 @@ function upsertOverride(word, patch) {
 }
 
 function renderKpi(s) {
+  const banner = document.getElementById('scope-banner');
+  if (banner && s.scope && s.scope.activeLessons) {
+    const label = s.scope.scopeLabel || s.scope.activeLessons.join(', ');
+    if (!document.getElementById('scope-badge-line')) {
+      banner.insertAdjacentHTML('afterbegin', `<div id="scope-badge-line" style="margin-bottom:4px;font-weight:900;color:#0369a1">🎯 当前测试范围：${label}（${s.scope.activeCount} / ${s.scope.totalCount} 词）</div>`);
+    } else {
+      document.getElementById('scope-badge-line').textContent = `🎯 当前测试范围：${label}（${s.scope.activeCount} / ${s.scope.totalCount} 词）`;
+    }
+  }
   document.getElementById('kpi-grid').innerHTML = `
     <div class="kpi-card">
       <div class="k">单词总数</div>

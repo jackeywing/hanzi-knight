@@ -1734,12 +1734,20 @@ function updateHud() {
     }).join('');
   }
 
-  const poolSizeEl = document.getElementById('pool-size-label');
-  if (poolSizeEl) poolSizeEl.textContent = String(ENGINE.fullPoolSize());
-
+  const scope = ENGINE.getScopeInfo();
   const tabAdv = document.getElementById('tab-adventure');
   const tabQ10 = document.getElementById('tab-quest10');
-  if (tabAdv) tabAdv.classList.toggle('active', appMode === 'adventure');
+  if (tabAdv) {
+    if (scope.activeLessons) {
+      const shortLabel = scope.scopeLabel ? scope.scopeLabel.replace(/（.*）/, '') : '当前范围';
+      tabAdv.innerHTML = '⚔️ ' + shortLabel + '拓展（<span id="pool-size-label">' + scope.activeCount + '</span>词）';
+      tabAdv.title = '当前测试词库范围：' + (scope.scopeLabel || scope.activeLessons.join(',')) + '（共 ' + scope.activeCount + ' 词）';
+    } else {
+      tabAdv.innerHTML = '⚔️ 全库拓展（<span id="pool-size-label">' + scope.totalCount + '</span>词）';
+      tabAdv.title = '全量词库拓展（共 ' + scope.totalCount + ' 词）';
+    }
+    tabAdv.classList.toggle('active', appMode === 'adventure');
+  }
   if (tabQ10) tabQ10.classList.toggle('active', appMode === 'quest10');
 
   const advStrip = document.getElementById('adv-strip');
@@ -2812,8 +2820,13 @@ if (h === 'reset') {
   previewMode = true;
   appMode = 'quest10';
   state = ENGINE.defaultState();
-  state.currentDay = 1;
-  state.qIndex = 1; // p1 踩
+  let pDay = 1, pIdx = 1;
+  for (let di = 0; di < DAYS_PLAN.length; di++) {
+    const qi = DAYS_PLAN[di].indexOf('p1');
+    if (qi >= 0) { pDay = di + 1; pIdx = qi; break; }
+  }
+  state.currentDay = pDay;
+  state.qIndex = pIdx; // p1 踩踏（⻊ 足字旁）
 }
 
 if (appMode === 'adventure') startAdventureRound(false);

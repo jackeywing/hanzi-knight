@@ -639,6 +639,33 @@
       return out;
     }
 
+    function getActiveLessonSet() {
+      if (Array.isArray(feedback.activeLessons) && feedback.activeLessons.length > 0) {
+        return new Set(feedback.activeLessons.map(String));
+      }
+      return null;
+    }
+
+    function activePool() {
+      const pool = fullPool();
+      const activeSet = getActiveLessonSet();
+      if (!activeSet) return pool;
+      return pool.filter(function (e) {
+        const ls = Array.isArray(e.lessons) && e.lessons.length ? e.lessons : [e.lesson];
+        return ls.some(function (l) { return activeSet.has(String(l)); });
+      });
+    }
+
+    function getScopeInfo() {
+      const activeSet = getActiveLessonSet();
+      return {
+        activeLessons: activeSet ? Array.from(activeSet) : null,
+        scopeLabel: activeSet && feedback.scopeLabel ? String(feedback.scopeLabel) : '',
+        activeCount: activePool().length,
+        totalCount: fullPool().length
+      };
+    }
+
     function getDayIds(day) {
       const idx = Math.max(0, Math.min(daysPlan.length - 1, (Number(day) || 1) - 1));
       return daysPlan[idx] || [];
@@ -768,7 +795,7 @@
       const rand = typeof rng === 'function' ? rng : Math.random;
       const ovMap = indexOverrides(feedback);
 
-      const pool = fullPool().filter(function (e) {
+      const pool = activePool().filter(function (e) {
         const ov = ovMap.get(e.word);
         return !(ov && ov.muted);
       });
@@ -821,6 +848,7 @@
       const st = normalizeState(rawState, prizes);
       const ovMap = indexOverrides(feedback);
       const pool = fullPool();
+      const activeWordSet = new Set(activePool().map(function (e) { return e.word; }));
       const extraSet = new Set((Array.isArray(feedback.extraWords) ? feedback.extraWords : []).map(function (e) { return e.word; }));
       const lessonMap = new Map();
       const rows = pool.map(function (e, idx) {
@@ -841,6 +869,7 @@
           isBlue: !!e.isBlue,
           isExtra: extraSet.has(e.word) || !e.id,
           isCurated: !!(e.curatedItemIds && e.curatedItemIds.length),
+          inActiveScope: activeWordSet.has(e.word),
           targetChar: e.targetChar,
           targetIndex: e.targetIndex,
           pinyin: e.targetPinyin,
@@ -882,6 +911,7 @@
         mutedCount: rows.filter(function (r) { return r.muted; }).length,
         avgWeight: totalWords ? Number((sumW / totalWords).toFixed(2)) : 0,
         reviewPct: totalWords ? Math.round((reviewedCount / totalWords) * 100) : 0,
+        scope: getScopeInfo(),
         lessons: Array.from(lessonMap.values()),
         rows: rows
       };
@@ -910,6 +940,8 @@
       recordWordFeedback: recordWordFeedback,
       pickAdventureRound: pickAdventureRound,
       fullPoolSize: function () { return fullPool().length; },
+      activePoolSize: function () { return activePool().length; },
+      getScopeInfo: getScopeInfo,
       getLexiconSummary: getLexiconSummary,
       defaultState: function () { return defaultState(prizes); },
       normalizeState: function (raw) { return normalizeState(raw, prizes); },

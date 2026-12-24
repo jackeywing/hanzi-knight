@@ -104,6 +104,19 @@ for (const [k, v] of Object.entries(feedbackData.weights || {})) {
 for (const ov of (feedbackData.wordOverrides || [])) {
   assert.ok(lexWords.has(ov.word) || extraSet.has(ov.word), `feedback.wordOverrides 未命中词库: ${ov.word}`);
 }
+if (Array.isArray(feedbackData.activeLessons) && feedbackData.activeLessons.length > 0) {
+  const activeSet = new Set(feedbackData.activeLessons.map(String));
+  for (const l of activeSet) {
+    assert.ok(lexLessons.has(l), `feedback.activeLessons 包含未知课次: ${l}`);
+  }
+  const day1Ids = new Set(daysPlanData.days[0]);
+  for (const id of day1Ids) {
+    const matched = lexicon.filter((e) => (e.curatedItemIds || []).includes(id));
+    assert.ok(matched.length > 0, `Day 1 题号未绑定词库: ${id}`);
+    const inScope = matched.some((e) => (e.lessons || [e.lesson]).some((l) => activeSet.has(String(l))));
+    assert.ok(inScope, `Day 1 题号 ${id} (${itemMap.get(id).word}) 不在 activeLessons 范围内: ${JSON.stringify(Array.from(activeSet))}`);
+  }
+}
 
 // 5. 防剧透审计（items.json + 全量 352 条 buildClozeItem 提示词）
 const DIR_SPOILER_RE = /左形右声|右形左声|上形下声|下形上声|左边|右边|上面|下面/;

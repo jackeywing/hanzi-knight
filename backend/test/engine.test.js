@@ -111,12 +111,19 @@ for (let i = 0; i < 30; i++) {
 }
 assert.strictEqual(fbState.recentWords.length, 24, 'recentWords 窗口上限必须为 24');
 
-// 7. 60 轮全库抽样统计验收（复刻 OWK selection-algorithms.md）
+// 7. 60 轮抽样统计验收（7A: 当前 activeLessons 范围 75 词; 7B: 全库 352 词）
 {
+  const scopeInfo = engine.getScopeInfo();
+  const activeSet = scopeInfo.activeLessons ? new Set(scopeInfo.activeLessons.map(String)) : null;
+  if (activeSet) {
+    assert.strictEqual(scopeInfo.activeCount, 75, '1-6课（一二单元）范围词数应为 75');
+  }
+
   const rng = mulberry32(20261224);
   let simState = engine.defaultState();
   const rounds = [];
   const uniqueWords = new Set();
+  let outOfScope = 0;
 
   for (let r = 0; r < 60; r++) {
     const cards = engine.pickAdventureRound(simState, 8, rng);
@@ -126,6 +133,10 @@ assert.strictEqual(fbState.recentWords.length, 24, 'recentWords 窗口上限必�
     for (const c of cards) {
       assert.ok(!rWords.has(c.word), `第 ${r + 1} 轮出现重词: ${c.word}`);
       assert.ok(!rChars.has(c.char), `第 ${r + 1} 轮出现重字: ${c.char}`);
+      if (activeSet) {
+        const ls = c.lessons || [c.lesson];
+        if (!ls.some((l) => activeSet.has(String(l)))) outOfScope++;
+      }
       rWords.add(c.word);
       rChars.add(c.char);
       uniqueWords.add(c.word);
@@ -134,13 +145,14 @@ assert.strictEqual(fbState.recentWords.length, 24, 'recentWords 窗口上限必�
     rounds.push(cards.map((c) => c.word));
   }
 
+  assert.strictEqual(outOfScope, 0, 'activeLessons 范围内抽题不可越界');
   const overlaps = rounds.slice(1).map((r, i) => {
     const prev = new Set(rounds[i]);
     return r.filter((w) => prev.has(w)).length;
   });
   const avgOverlap = overlaps.reduce((a, b) => a + b, 0) / overlaps.length;
   assert.ok(avgOverlap < 1.0, `相邻两轮平均重合过高: ${avgOverlap.toFixed(3)}/8`);
-  assert.ok(uniqueWords.size >= 150, `60 轮覆盖不同词数过低（疑似被 top-K 截断）: ${uniqueWords.size}`);
+  assert.ok(uniqueWords.size >= (activeSet ? 60 : 150), `60 轮覆盖不同词数过低: ${uniqueWords.size}`);
 
   // 对照组 A：missWords 加权显著高于基线
   const testWord = '学校';
@@ -179,11 +191,45 @@ assert.strictEqual(fbState.recentWords.length, 24, 'recentWords 窗口上限必�
   }
   assert.strictEqual(mutedHits, 0, 'muted 词在 60 轮内必须 0 命中');
 
+  // 7B：全库无限制（activeLessons: null）60 轮验收
+  const fullEngine = HK.createEngine({
+    items,
+    daysPlan: daysPlanData.days,
+    drawMilestones: daysPlanData.drawMilestones,
+    prizes: daysPlanData.prizes,
+    lexicon,
+    feedback: Object.assign({}, feedback, { activeLessons: null })
+  });
+  const frng = mulberry32(20261224);
+  let fState = fullEngine.defaultState();
+  const fRounds = [];
+  const fUnique = new Set();
+  for (let r = 0; r < 60; r++) {
+    const cards = fullEngine.pickAdventureRound(fState, 8, frng);
+    cards.forEach((c) => {
+      fUnique.add(c.word);
+      fState = fullEngine.recordWordFeedback(fState, c.word, true, 2000, 1000 + r * 100);
+    });
+    fRounds.push(cards.map((c) => c.word));
+  }
+  const fOverlaps = fRounds.slice(1).map((r, i) => {
+    const prev = new Set(fRounds[i]);
+    return r.filter((w) => prev.has(w)).length;
+  });
+  const fAvgOverlap = fOverlaps.reduce((a, b) => a + b, 0) / fOverlaps.length;
+  assert.ok(fAvgOverlap < 1.0, `全库相邻两轮平均重合过高: ${fAvgOverlap.toFixed(3)}/8`);
+  assert.ok(fUnique.size >= 150, `全库 60 轮覆盖不同词数过低: ${fUnique.size}`);
+
   console.log(
-    '60-round simulation: uniqueWords=' + uniqueWords.size + '/' + lexicon.length
+    '60-round scoped simulation: uniqueWords=' + uniqueWords.size + '/' + scopeInfo.activeCount
+    + ', outOfScope=' + outOfScope
     + ', avgAdjOverlap=' + avgOverlap.toFixed(3) + '/8'
     + ', missBoost(' + testWord + '): ' + baseHits + ' -> ' + missHits
     + ', mutedHits=' + mutedHits
+  );
+  console.log(
+    '60-round full simulation: uniqueWords=' + fUnique.size + '/' + lexicon.length
+    + ', avgAdjOverlap=' + fAvgOverlap.toFixed(3) + '/8'
   );
 }
 
