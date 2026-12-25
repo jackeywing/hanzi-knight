@@ -222,8 +222,8 @@ for (const page of ['index.html', 'lexicon.html']) {
   const builtPath = path.join(ROOT, 'docs', page);
   if (fs.existsSync(builtPath)) {
     const built = fs.readFileSync(builtPath, 'utf8');
-    const REMOVED_RE = /听写练字|renderWrite|write-canvas|tz-box|attachAsrButton|SpeechRecognition|跟读/;
-    assert.ok(!REMOVED_RE.test(built), `docs/${page} 仍包含已移除的听写练字或跟读相关内容`);
+    const REMOVED_RE = /attachAsrButton|SpeechRecognition|跟读/;
+    assert.ok(!REMOVED_RE.test(built), `docs/${page} 仍包含已移除的跟读相关内容`);
     assert.ok(!built.includes('fonts.googleapis.com'), `docs/${page} 不可包含 Google Fonts 外链`);
     assert.ok(!built.includes(FORBIDDEN_PLAIN_PWD), `docs/${page} 不可包含明文密码`);
     assert.ok(built.includes('window.HK_SYNC_OFF='), `docs/${page} 缺少 window.HK_SYNC_OFF 注入`);
@@ -269,6 +269,23 @@ if (fs.existsSync(audioIdxPath)) {
   }
   assert.strictEqual(missing.length, 0, '音频索引缺失条目: ' + missing.slice(0, 10).join(', '));
   console.log('  audio coverage: 100% PASS (' + Object.keys(aMap).length + ' neural clips)');
+}
+
+// 9. Make Me a Hanzi（docs/hanzi-data/bundle.js）覆盖率校验
+const hanziBundlePath = path.join(ROOT, 'docs', 'hanzi-data', 'bundle.js');
+if (fs.existsSync(hanziBundlePath)) {
+  const code = fs.readFileSync(hanziBundlePath, 'utf8');
+  const win = {};
+  new Function('window', code)(win);
+  const hd = win.HK_HANZI_DATA || {};
+  const missingTargets = [];
+  for (const e of lexicon) {
+    if (!hd[e.targetChar] || !hd[e.targetChar].m || !hd[e.targetChar].m.length) {
+      missingTargets.push(e.targetChar);
+    }
+  }
+  assert.strictEqual(missingTargets.length, 0, 'hanzi-data 缺少目标字笔顺: ' + missingTargets.slice(0, 10).join(''));
+  console.log('  hanzi-data coverage: 100% PASS (' + Object.keys(hd).length + ' chars)');
 }
 
 console.log('validate-content: OK');

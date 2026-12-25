@@ -22,6 +22,8 @@ const feedbackData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'feedbac
 
 const engineSrc = fs.readFileSync(path.join(ROOT, 'shared', 'engine.js'), 'utf8')
   .replace(/^#![^\n]*\n/, '');
+const hwSrc = fs.readFileSync(path.join(ROOT, 'shared', 'handwriting.js'), 'utf8')
+  .replace(/^#![^\n]*\n/, '');
 
 function safeJson(obj) {
   return JSON.stringify(obj).replace(/<\/script/gi, '<\\/script');
@@ -41,6 +43,10 @@ const engineScript = [
   '<script>',
   '/* source: shared/engine.js */',
   engineSrc,
+  '</script>',
+  '<script>',
+  '/* source: shared/handwriting.js */',
+  hwSrc,
   '</script>'
 ].join('\n');
 
@@ -102,7 +108,7 @@ function buildOne(srcName, outName, requiredMarkers) {
   for (const marker of requiredMarkers) {
     if (!html.includes(marker)) throw new Error(outName + ' 缺少必需标记: ' + marker);
   }
-  for (const forbidden of ['听写练字', 'renderWrite', 'write-canvas', 'tz-box', 'attachAsrButton', 'SpeechRecognition', '跟读', 'fonts.googleapis.com', FORBIDDEN_PLAIN_PWD]) {
+  for (const forbidden of ['attachAsrButton', 'SpeechRecognition', '跟读', 'fonts.googleapis.com', FORBIDDEN_PLAIN_PWD]) {
     if (html.includes(forbidden)) {
       throw new Error(outName + ' 包含禁止内容: ' + (forbidden === FORBIDDEN_PLAIN_PWD ? '[PLAINTEXT_PASSWORD]' : forbidden));
     }

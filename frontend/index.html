@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>汉字骑士 · 快乐闯关</title>
+<script defer src="./hanzi-data/bundle.js"></script>
 <style>
   :root {
     --sky-top: #dbeafe;
@@ -974,6 +975,95 @@
   .sb-btn:hover { background: #fde68a; }
   .sb-btn.danger { border-color: #e11d48; color: #be123c; }
   .sb-btn.danger:hover { background: #ffe4e6; }
+
+  /* Restored & Upgraded 4th Module: 田格本听写 (Make Me a Hanzi + Fuzzy Stroke Grader) */
+  .dictation-stage {
+    display: flex; align-items: flex-start; justify-content: center; gap: 22px;
+    flex-wrap: wrap; width: 100%; margin: 4px 0 8px;
+  }
+  .tz-col {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .tz-label {
+    font-size: 13px; font-weight: 900; color: #475569;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tz-box, .tz-ref-box {
+    width: 280px; height: 280px; border-radius: 20px; position: relative;
+    background: #fffbeb; border: 3.5px solid #f59e0b;
+    box-shadow: 0 6px 0 #fde68a; overflow: hidden;
+  }
+  .tz-box { touch-action: none; cursor: crosshair; }
+  .tz-box.has-err { border-color: #fb7185; box-shadow: 0 6px 0 #fecdd3; }
+  .tz-box.all-ok { border-color: #10b981; box-shadow: 0 6px 0 #a7f3d0; }
+  .tz-grid-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;
+  }
+  #write-canvas {
+    position: relative; z-index: 2; width: 280px; height: 280px; display: block;
+  }
+  .tz-ghost-char {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-family: var(--hanzi-font); font-size: 208px; color: rgba(217, 119, 6, 0.16);
+    pointer-events: none; z-index: 1; user-select: none; line-height: 1;
+  }
+  .tz-ref-locked {
+    width: 100%; height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px;
+    background: linear-gradient(145deg, #f8fafc, #f0f9ff); color: #64748b;
+    font-size: 14px; font-weight: 800; text-align: center; padding: 18px;
+  }
+  .tz-ref-svg { width: 280px; height: 280px; display: block; position: relative; z-index: 2; }
+  .tz-toolbar {
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  }
+  .hw-legend {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    flex-wrap: wrap; font-size: 12px; font-weight: 800; color: #475569; margin-top: 2px;
+  }
+  .hw-dot {
+    display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px;
+    vertical-align: middle;
+  }
+  .hw-report-panel {
+    width: 100%; max-width: 720px; border-radius: 20px; padding: 14px 18px;
+    border: 2.5px solid #cbd5e1; background: #f8fafc; text-align: left;
+  }
+  .hw-report-panel.ok { background: #ecfdf5; border-color: #34d399; }
+  .hw-report-panel.warn { background: #fff7ed; border-color: #fb923c; }
+  .hw-report-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap; margin-bottom: 8px;
+  }
+  .hw-score-pill {
+    font-size: 18px; font-weight: 900; padding: 3px 14px; border-radius: 999px;
+    background: #ffffff; border: 2px solid #cbd5e1; color: #0f172a;
+  }
+  .hw-tips { margin: 0; padding-left: 18px; font-size: 14px; font-weight: 700; color: #334155; line-height: 1.65; }
+  .hw-offline-drawer {
+    width: 100%; max-width: 720px; border-radius: 16px; border: 2px dashed #93c5fd;
+    background: #f0f9ff; padding: 10px 14px; margin-top: 8px; font-size: 13px; color: #0c4a6e;
+  }
+  .hw-offline-drawer summary {
+    cursor: pointer; font-weight: 900; user-select: none; list-style: none;
+  }
+  .hw-offline-body {
+    margin-top: 10px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .hw-offline-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .hw-photo-wrap {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: #ffffff; border: 2px solid #bae6fd; border-radius: 12px; padding: 10px;
+  }
+  .hw-photo-preview {
+    max-width: 180px; max-height: 180px; border-radius: 10px; border: 2px solid #cbd5e1;
+    object-fit: contain; background: #fff;
+  }
+  @keyframes hwPulseStroke { 0%,100% { opacity: 1; } 50% { opacity: 0.42; } }
+  .hw-pulse { animation: hwPulseStroke 1.15s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .hw-pulse { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -999,6 +1089,7 @@
   <nav class="mode-bar" aria-label="闯关模式切换">
     <button type="button" class="mode-tab quest active" id="tab-quest10">📅 每日必做（3大板块）</button>
     <button type="button" class="mode-tab" id="tab-adventure">⚔️ 全库拓展（<span id="pool-size-label">352</span>词）</button>
+    <button type="button" class="mode-tab" id="tab-dictation">✍️ 田格本听写</button>
   </nav>
 
   <!-- Adventure Round Progress (shown in adventure mode) -->
@@ -2004,9 +2095,22 @@ function updateHud() {
     }
     tabQ10.classList.toggle('active', appMode === 'quest10');
   }
+  const tabDict = document.getElementById('tab-dictation');
+  if (tabDict) tabDict.classList.toggle('active', appMode === 'dictation');
 
   const advStrip = document.getElementById('adv-strip');
   const strip = document.getElementById('day-strip');
+
+  if (appMode === 'dictation') {
+    if (strip) strip.style.display = 'none';
+    if (advStrip) {
+      advStrip.style.display = '';
+      const poolLen = dictPool.length || ENGINE.activePoolSize();
+      advStrip.innerHTML = `<span class="adv-pill" style="background:#fffbeb;border-color:#fbbf24;color:#92400e">✍️ 田格本听写 · 第 ${dictIndex + 1}/${poolLen} 词</span>
+        <span class="adv-pill" style="background:#ecfdf5;border-color:#6ee7b7;color:#047857">Make Me a Hanzi 笔顺库 · 支持连笔/拆笔/笔顺/错别字识别</span>`;
+    }
+    return;
+  }
 
   if (appMode === 'adventure') {
     if (strip) strip.style.display = 'none';
@@ -2260,12 +2364,439 @@ function renderDailyEmptyState(stage) {
   if (gbt) gbt.onclick = () => { dailyTab = pickBestTabForDay(state.currentDay); buildDailyQueue(state.currentDay, dailyTab, false); answered = false; render(true); };
 }
 
+// ===================== 第4部分：田格本听写（Hanzi Writer / Make Me a Hanzi + 模糊笔顺诊断） =====================
+const HW_PROFILE_KEY = IS_SANDBOX ? 'hk_hw_profile_v1_sandbox' : 'hk_hw_profile_v1';
+let dictPool = [];
+let dictIndex = 0;
+let dictShowGhost = false;
+let _dictDemoStrokes = null;
+let _dictAnimTimer = null;
+
+function readHwProfile() {
+  try {
+    const raw = localStorage.getItem(HW_PROFILE_KEY);
+    const p = raw ? JSON.parse(raw) : {};
+    return { records: Array.isArray(p.records) ? p.records : [] };
+  } catch {
+    return { records: [] };
+  }
+}
+function saveHwProfile(p) {
+  try { localStorage.setItem(HW_PROFILE_KEY, JSON.stringify(p)); } catch {}
+}
+
+function getDictationPool() {
+  const scope = ENGINE.getScopeInfo();
+  const activeSet = scope.activeLessons ? new Set(scope.activeLessons.map(String)) : null;
+  const list = LEXICON.filter(e => {
+    if (!activeSet) return true;
+    return (e.lessons || [e.lesson]).some(l => activeSet.has(String(l)));
+  });
+  return list.length ? list : LEXICON;
+}
+
+function getHanziData(ch) {
+  const hd = window.HK_HANZI_DATA;
+  return (hd && ch && hd[ch]) ? hd[ch] : null;
+}
+
+function getRivalsForEntry(entry) {
+  const out = [];
+  const seen = new Set([entry.targetChar]);
+  const add = (c) => {
+    if (!c || seen.has(c)) return;
+    const d = getHanziData(c);
+    if (d) { seen.add(c); out.push({ char: c, data: d }); }
+  };
+  (entry.distractors || []).forEach(add);
+  // 融合精做题对照易混字（如 线 vs 划、未 vs 末）
+  ITEMS.forEach(it => {
+    if (it.char === entry.targetChar && it.compare && it.compare.rightChar) add(it.compare.rightChar);
+    if (it.compare && it.compare.rightChar === entry.targetChar && it.char) add(it.char);
+  });
+  // 融合家长离线上传的儿童易错字记录
+  const prof = readHwProfile();
+  prof.records.forEach(rec => {
+    if (rec && rec.targetChar === entry.targetChar && rec.wrongChar) add(rec.wrongChar);
+  });
+  return out;
+}
+
+function tianzigeSvg() {
+  return `<svg class="tz-grid-svg" viewBox="0 0 280 280" aria-hidden="true">
+    <line x1="140" y1="0" x2="140" y2="280" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="6 5" opacity="0.55"/>
+    <line x1="0" y1="140" x2="280" y2="140" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="6 5" opacity="0.55"/>
+    <line x1="0" y1="0" x2="280" y2="280" stroke="#fcd34d" stroke-width="1" stroke-dasharray="4 6" opacity="0.4"/>
+    <line x1="280" y1="0" x2="0" y2="280" stroke="#fcd34d" stroke-width="1" stroke-dasharray="4 6" opacity="0.4"/>
+  </svg>`;
+}
+
+const HW_COLORS = {
+  ok: '#10b981',
+  order_wrong: '#f59e0b',
+  merged: '#8b5cf6',
+  split: '#8b5cf6',
+  reversed: '#ef4444',
+  missing: '#ef4444',
+  extra: '#e11d48'
+};
+
+function renderStandardHighlightSvg(stdData, report, highlightAnimIdx) {
+  if (!stdData || !stdData.s || !stdData.s.length) {
+    return '<div class="tz-ref-locked">暂无该字笔顺数据</div>';
+  }
+  const byIdx = new Map();
+  ((report && report.stdStrokeReport) || []).forEach(sr => byIdx.set(sr.stdIndex, sr));
+
+  const paths = stdData.s.map((d, si) => {
+    const sr = byIdx.get(si);
+    let fill = '#cbd5e1';
+    let cls = '';
+    if (typeof highlightAnimIdx === 'number') {
+      fill = si < highlightAnimIdx ? '#0f172a' : (si === highlightAnimIdx ? '#ef4444' : '#e2e8f0');
+    } else if (sr) {
+      fill = HW_COLORS[sr.status] || '#0f172a';
+      if (sr.status === 'missing' || sr.status === 'order_wrong' || sr.status === 'merged' || sr.status === 'split' || sr.status === 'reversed') {
+        cls = 'hw-pulse';
+      }
+    }
+    return `<path d="${d}" fill="${fill}" class="${cls}"/>`;
+  }).join('');
+
+  // 在问题笔画起点标记标准笔顺序号气泡
+  const badges = (stdData.m || []).map((med, si) => {
+    if (!med || !med.length) return '';
+    const sr = byIdx.get(si);
+    const showBadge = typeof highlightAnimIdx === 'number'
+      ? si === highlightAnimIdx
+      : (sr && sr.status !== 'ok');
+    if (!showBadge) return '';
+    const sx = med[0][0];
+    const sy = med[0][1];
+    const bg = typeof highlightAnimIdx === 'number' ? '#ef4444' : (HW_COLORS[sr.status] || '#475569');
+    return `<g transform="translate(${sx},${sy}) scale(1,-1)">
+      <circle cx="0" cy="0" r="38" fill="${bg}" stroke="#ffffff" stroke-width="8"/>
+      <text x="0" y="16" text-anchor="middle" font-size="44" font-weight="900" fill="#ffffff">${si + 1}</text>
+    </g>`;
+  }).join('');
+
+  return `<svg class="tz-ref-svg" viewBox="0 0 1024 1024" aria-label="标准笔顺与高亮批改">
+    <g transform="scale(1,-1) translate(0,-900)">${paths}${badges}</g>
+  </svg>`;
+}
+
+function renderDictation(stage, autoSpeak) {
+  if (_dictAnimTimer) { clearInterval(_dictAnimTimer); _dictAnimTimer = null; }
+  if (!dictPool.length) dictPool = getDictationPool();
+  const entry = dictPool[Math.max(0, Math.min(dictPool.length - 1, dictIndex))];
+  if (!entry) return;
+  const idx = Number.isInteger(entry.targetIndex) ? entry.targetIndex : 0;
+  const before = entry.word.slice(0, idx);
+  const after = entry.word.slice(idx + 1);
+  const voicePrompt = '请听题：' + entry.word + '！选出空位里正确的字！';
+  const stdData = getHanziData(entry.targetChar);
+  let strokes = [];
+  let lastReport = null;
+  let drawing = false;
+
+  stage.innerHTML = `
+    <div class="voice-bar">
+      <span class="q-meta-pill">第 ${dictIndex + 1}/${dictPool.length} 词</span>
+      <span class="q-meta-pill cloze">✍️ 田格本听写</span>
+      <button class="btn-listen" id="btn-listen" type="button">
+        <span>🔊 听写播报</span>
+        <span class="wave"><i></i><i></i><i></i></span>
+      </button>
+      <div class="masked-word">
+        ${before ? `<span>${before}</span>` : ''}
+        <span class="blank-box" id="dict-blank">?</span>
+        ${after ? `<span>${after}</span>` : ''}
+      </div>
+      <span class="pinyin-tag">${entry.targetPinyin}</span>
+    </div>
+    <div class="play-area">
+      <div class="dictation-stage">
+        <div class="tz-col">
+          <div class="tz-label">✏️ 手写区（<span id="hw-stroke-cnt">0</span> 笔）
+            <button type="button" class="soft-btn" id="btn-ghost-toggle" style="padding:3px 9px;font-size:11.5px">${dictShowGhost ? '🙈 隐藏描红' : '👁️ 淡字描红'}</button>
+          </div>
+          <div class="tz-box" id="tz-box">
+            ${tianzigeSvg()}
+            ${dictShowGhost ? `<div class="tz-ghost-char">${entry.targetChar}</div>` : ''}
+            <canvas id="write-canvas" width="280" height="280"></canvas>
+          </div>
+          <div class="tz-toolbar">
+            <button type="button" class="soft-btn" id="btn-hw-undo">↩️ 撤销一笔</button>
+            <button type="button" class="soft-btn" id="btn-hw-clear">🧹 重写</button>
+            <button type="button" class="soft-btn green" id="btn-hw-check">✅ 提交批改</button>
+          </div>
+        </div>
+        <div class="tz-col">
+          <div class="tz-label">📖 范例与高亮批改
+            <button type="button" class="soft-btn" id="btn-hw-anim" style="padding:3px 9px;font-size:11.5px;display:none">▶️ 演示正确笔顺</button>
+          </div>
+          <div class="tz-ref-box" id="tz-ref-box">
+            ${tianzigeSvg()}
+            <div class="tz-ref-locked" id="tz-ref-inner">
+              <div style="font-size:44px">❓</div>
+              <div>写完点击「提交批改」<br/>自动高亮错误笔画与笔顺</div>
+            </div>
+          </div>
+          <div class="hw-legend">
+            <span><i class="hw-dot" style="background:#10b981"></i>正确</span>
+            <span><i class="hw-dot" style="background:#f59e0b"></i>笔顺颠倒</span>
+            <span><i class="hw-dot" style="background:#8b5cf6"></i>连笔/拆笔</span>
+            <span><i class="hw-dot" style="background:#ef4444"></i>漏/错/倒插</span>
+          </div>
+        </div>
+      </div>
+      <div id="hw-report-slot" style="width:100%;display:flex;justify-content:center"></div>
+      <details class="hw-offline-drawer">
+        <summary>📎 离线儿童书写物料（上传手写照片 / 录入错别字与笔顺问题）</summary>
+        <div class="hw-offline-body">
+          <div class="hw-offline-row">
+            <label style="font-weight:800">上传手写照片：</label>
+            <input type="file" id="hw-photo-input" accept="image/*" />
+            <button type="button" class="soft-btn" id="btn-hw-export-prof" style="padding:4px 10px;font-size:12px">📤 导出档案</button>
+            <button type="button" class="soft-btn" id="btn-hw-import-prof" style="padding:4px 10px;font-size:12px">📥 导入档案</button>
+          </div>
+          <div id="hw-photo-area"></div>
+          <div class="hw-offline-row">
+            <input id="hw-off-wrong" placeholder="误写成（如 末）" style="width:110px;padding:5px 8px;border-radius:8px;border:1.5px solid #cbd5e1" />
+            <select id="hw-off-issue" style="padding:5px 8px;border-radius:8px;border:1.5px solid #cbd5e1">
+              <option value="wrong_char">错别字</option>
+              <option value="order_wrong">笔顺颠倒</option>
+              <option value="merged">连笔</option>
+              <option value="split">拆笔</option>
+              <option value="missing">漏笔</option>
+            </select>
+            <input id="hw-off-note" placeholder="备注（如 离线作业本）" style="flex:1;min-width:120px;padding:5px 8px;border-radius:8px;border:1.5px solid #cbd5e1" />
+            <button type="button" class="soft-btn green" id="btn-hw-save-off" style="padding:5px 12px;font-size:12px">💾 记入错题档案</button>
+          </div>
+          <div id="hw-off-msg" style="font-size:12px;font-weight:800;color:#047857"></div>
+        </div>
+      </details>
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" id="btn-prev" type="button">← 上一词</button>
+      <button class="nav-btn next" id="btn-next" type="button">下一词 →</button>
+    </div>`;
+
+  const canvas = document.getElementById('write-canvas');
+  const ctx = canvas.getContext('2d');
+  const tzBox = document.getElementById('tz-box');
+  const cntEl = document.getElementById('hw-stroke-cnt');
+
+  function redrawCanvas(report) {
+    ctx.clearRect(0, 0, 280, 280);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    strokes.forEach((st, i) => {
+      if (!st.length) return;
+      const ur = report && report.userStrokeReport && report.userStrokeReport[i];
+      ctx.strokeStyle = ur ? (HW_COLORS[ur.status] || '#0f172a') : '#0f172a';
+      ctx.lineWidth = ur && ur.status !== 'ok' ? 11 : 10;
+      ctx.beginPath();
+      ctx.moveTo(st[0][0], st[0][1]);
+      for (let j = 1; j < st.length; j++) ctx.lineTo(st[j][0], st[j][1]);
+      if (st.length === 1) ctx.lineTo(st[0][0] + 0.5, st[0][1] + 0.5);
+      ctx.stroke();
+
+      if (report && ur) {
+        const bx = st[0][0], by = st[0][1];
+        ctx.fillStyle = HW_COLORS[ur.status] || '#334155';
+        ctx.beginPath(); ctx.arc(bx, by, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(i + 1), bx, by + 0.5);
+      }
+    });
+    cntEl.textContent = String(strokes.length);
+  }
+
+  function ptFromEvent(e) {
+    const r = canvas.getBoundingClientRect();
+    return [(e.clientX - r.left) * (280 / r.width), (e.clientY - r.top) * (280 / r.height)];
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    drawing = true;
+    lastReport = null;
+    canvas.setPointerCapture(e.pointerId);
+    strokes.push([ptFromEvent(e)]);
+    redrawCanvas(null);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    const st = strokes[strokes.length - 1];
+    const p = ptFromEvent(e);
+    const last = st[st.length - 1];
+    if (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) >= 2.5) {
+      st.push(p);
+      redrawCanvas(null);
+    }
+  });
+  const endDraw = () => { drawing = false; };
+  canvas.addEventListener('pointerup', endDraw);
+  canvas.addEventListener('pointercancel', endDraw);
+
+  function evaluateNow(silent) {
+    if (!strokes.length) {
+      if (!silent) speak('请先在田字格里写一写哦！');
+      return;
+    }
+    const hd = getHanziData(entry.targetChar);
+    if (!hd || !window.HK_HW) {
+      document.getElementById('hw-report-slot').innerHTML = '<div class="hw-report-panel warn">⚠️ 笔顺数据集尚未加载完成，请稍等 1 秒再试。</div>';
+      return;
+    }
+    const res = window.HK_HW.evaluate(strokes, hd, {
+      canvasSize: 280,
+      targetChar: entry.targetChar,
+      rivals: getRivalsForEntry(entry)
+    });
+    lastReport = res;
+    redrawCanvas(res);
+    tzBox.classList.toggle('all-ok', res.passed);
+    tzBox.classList.toggle('has-err', !res.passed);
+    const blank = document.getElementById('dict-blank');
+    if (blank) { blank.textContent = entry.targetChar; blank.classList.add('revealed'); }
+    const refBox = document.getElementById('tz-ref-box');
+    refBox.innerHTML = tianzigeSvg() + renderStandardHighlightSvg(hd, res);
+    const animBtn = document.getElementById('btn-hw-anim');
+    if (animBtn) animBtn.style.display = '';
+
+    const tipsHtml = res.summaryTips.map(t => `<li>${t}</li>`).join('');
+    document.getElementById('hw-report-slot').innerHTML = `
+      <div class="hw-report-panel ${res.passed ? 'ok' : 'warn'}">
+        <div class="hw-report-head">
+          <div style="font-size:16px;font-weight:900;color:${res.passed ? '#065f46' : '#9a3412'}">
+            ${res.passed ? '🎉 书写过关！「' + entry.targetChar + '」' : '🧐 发现需要改进的地方：「' + entry.targetChar + '」'}
+          </div>
+          <span class="hw-score-pill">${res.score} 分</span>
+        </div>
+        <ul class="hw-tips">${tipsHtml}</ul>
+      </div>`;
+
+    if (!silent) {
+      if (!previewMode && entry.word) {
+        state = ENGINE.recordWordFeedback(state, entry.word, res.passed, 3000, Date.now());
+        saveState();
+      }
+      chime(res.passed ? 'ok' : 'err');
+      if (res.passed) boomConfetti();
+      speak(res.passed ? ('答对啦！' + entry.word + '！') : '再仔细看看哦！');
+    }
+  }
+
+  document.getElementById('btn-hw-undo').onclick = () => {
+    strokes.pop(); lastReport = null; tzBox.classList.remove('all-ok', 'has-err'); redrawCanvas(null);
+  };
+  document.getElementById('btn-hw-clear').onclick = () => {
+    strokes = []; lastReport = null; tzBox.classList.remove('all-ok', 'has-err'); redrawCanvas(null);
+    document.getElementById('hw-report-slot').innerHTML = '';
+    const refBox = document.getElementById('tz-ref-box');
+    refBox.innerHTML = tianzigeSvg() + '<div class="tz-ref-locked"><div style="font-size:44px">❓</div><div>写完点击「提交批改」<br/>自动高亮错误笔画与笔顺</div></div>';
+    document.getElementById('btn-hw-anim').style.display = 'none';
+  };
+  document.getElementById('btn-hw-check').onclick = () => evaluateNow(false);
+  document.getElementById('btn-ghost-toggle').onclick = () => {
+    dictShowGhost = !dictShowGhost;
+    renderDictation(stage, false);
+  };
+  document.getElementById('btn-hw-anim').onclick = () => {
+    if (_dictAnimTimer) { clearInterval(_dictAnimTimer); _dictAnimTimer = null; }
+    const hd = getHanziData(entry.targetChar);
+    if (!hd) return;
+    let step = 0;
+    const refBox = document.getElementById('tz-ref-box');
+    const drawStep = () => {
+      refBox.innerHTML = tianzigeSvg() + renderStandardHighlightSvg(hd, lastReport, step);
+      step++;
+      if (step > hd.s.length) {
+        clearInterval(_dictAnimTimer); _dictAnimTimer = null;
+        setTimeout(() => { refBox.innerHTML = tianzigeSvg() + renderStandardHighlightSvg(hd, lastReport); }, 550);
+      }
+    };
+    drawStep();
+    _dictAnimTimer = setInterval(drawStep, 680);
+  };
+
+  // 离线儿童书写物料：上传照片 + 录入错题 + 导出/导入档案
+  document.getElementById('hw-photo-input').onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const hd = getHanziData(entry.targetChar);
+      const refHtml = hd ? `<div class="tz-ref-box" style="width:160px;height:160px">${tianzigeSvg()}${renderStandardHighlightSvg(hd, null)}</div>` : '';
+      document.getElementById('hw-photo-area').innerHTML = `<div class="hw-photo-wrap">
+        <div><div style="font-size:12px;font-weight:800;margin-bottom:4px">儿童手写照片</div><img class="hw-photo-preview" src="${reader.result}" alt="儿童手写物料" /></div>
+        <div><div style="font-size:12px;font-weight:800;margin-bottom:4px">标准范例对照</div>${refHtml}</div>
+      </div>`;
+    };
+    reader.readAsDataURL(file);
+  };
+  document.getElementById('btn-hw-save-off').onclick = () => {
+    const wrongChar = document.getElementById('hw-off-wrong').value.trim().slice(0, 1);
+    const issue = document.getElementById('hw-off-issue').value;
+    const note = document.getElementById('hw-off-note').value.trim() || '离线作业本记录';
+    const prof = readHwProfile();
+    prof.records.push({ word: entry.word, targetChar: entry.targetChar, wrongChar, issue, note, at: Date.now() });
+    saveHwProfile(prof);
+    // 联动提升词库权重
+    const ov = readUserOverrides();
+    ov.wordOverrides = Array.isArray(ov.wordOverrides) ? ov.wordOverrides : [];
+    const hit = ov.wordOverrides.find(o => o.word === entry.word);
+    if (hit) { hit.weight = Math.max(Number(hit.weight) || 2, 3.5); hit.pinned = true; hit.note = note; }
+    else { ov.wordOverrides.push({ word: entry.word, weight: 3.5, pinned: true, muted: false, note }); }
+    try { localStorage.setItem(OVERRIDES_KEY, JSON.stringify(ov)); } catch {}
+    document.getElementById('hw-off-msg').textContent = `✅ 已记录「${entry.word}」离线书写问题并加权置顶！（共 ${prof.records.length} 条记录）`;
+  };
+  document.getElementById('btn-hw-export-prof').onclick = () => {
+    const payload = JSON.stringify(readHwProfile(), null, 2);
+    try { navigator.clipboard.writeText(payload); document.getElementById('hw-off-msg').textContent = '📤 已复制离线书写档案 JSON'; }
+    catch { prompt('复制离线书写档案 JSON：', payload); }
+  };
+  document.getElementById('btn-hw-import-prof').onclick = () => {
+    const raw = prompt('粘贴离线书写档案 JSON：');
+    if (!raw || !raw.trim()) return;
+    try {
+      const parsed = JSON.parse(raw.trim());
+      if (parsed && Array.isArray(parsed.records)) {
+        saveHwProfile(parsed);
+        document.getElementById('hw-off-msg').textContent = `✅ 已导入 ${parsed.records.length} 条离线书写档案`;
+      }
+    } catch { document.getElementById('hw-off-msg').textContent = '⚠️ JSON 格式错误'; }
+  };
+
+  const lb = document.getElementById('btn-listen');
+  if (lb) lb.onclick = () => speak(voicePrompt);
+  document.getElementById('btn-prev').onclick = () => { dictIndex = dictIndex > 0 ? dictIndex - 1 : dictPool.length - 1; render(true); };
+  document.getElementById('btn-next').onclick = () => { dictIndex = (dictIndex + 1) % dictPool.length; render(true); };
+
+  if (_dictDemoStrokes && _dictDemoStrokes.length) {
+    strokes = _dictDemoStrokes;
+    _dictDemoStrokes = null;
+    redrawCanvas(null);
+    evaluateNow(true);
+  } else if (autoSpeak) {
+    speak(voicePrompt);
+  }
+}
+
 // ===================== 渲染 4 种纯闭卷题型 + 全库轮次总结 =====================
 function render(autoSpeak = false) {
   updateHud();
   qStartAt = Date.now();
   _lastDailyRes = null;
   const stage = document.getElementById('stage');
+  if (appMode === 'dictation') {
+    renderDictation(stage, autoSpeak);
+    return;
+  }
   if (appMode === 'adventure' && advShowSummary) {
     renderAdventureSummary(stage);
     return;
@@ -3051,6 +3582,13 @@ document.getElementById('evo-backdrop').onclick = (e) => { if (e.target.id === '
 
 document.getElementById('tab-adventure').onclick = () => switchMode('adventure', true);
 document.getElementById('tab-quest10').onclick = () => switchMode('quest10', true);
+document.getElementById('tab-dictation').onclick = () => {
+  if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+  _overrideItem = null;
+  appMode = 'dictation';
+  dictPool = getDictationPool();
+  render(true);
+};
 
 document.getElementById('draw-hud').onclick = openDrawModal;
 document.getElementById('draw-hud').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawModal(); } };
@@ -3083,7 +3621,7 @@ document.getElementById('login-modal').onsubmit = (e) => {
 };
 
 const h = location.hash.replace('#', '');
-const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang';
+const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo';
 if (h === 'reset') {
   previewMode = false;
   appMode = 'quest10';
@@ -3135,6 +3673,25 @@ if (h === 'reset') {
   appMode = 'quest10';
   state = ENGINE.defaultState();
   _overrideItem = ITEMS.find(x => x.id === 'p9') || null;
+} else if (h === 'dictation' || h === 'dictation-demo') {
+  previewMode = true;
+  appMode = 'dictation';
+  dictPool = getDictationPool();
+  dictIndex = 0;
+  if (h === 'dictation-demo') {
+    // 等待 bundle.js（defer）加载完毕后注入模拟「笔顺颠倒 + 漏笔」演示笔迹
+    window.addEventListener('DOMContentLoaded', () => {
+      const target = dictPool[0] && dictPool[0].targetChar;
+      const hd = target && window.HK_HANZI_DATA && window.HK_HANZI_DATA[target];
+      if (hd && hd.m && hd.m.length >= 3) {
+        const toC = (med) => med.map(([mx, my]) => [(mx / 1024) * 280, ((900 - my) / 1024) * 280]);
+        const s = hd.m.slice(0, -1).map(toC); // 故意漏最后一笔
+        if (s.length >= 2) { const tmp = s[0]; s[0] = s[1]; s[1] = tmp; } // 故意交换前两笔（笔顺颠倒）
+        _dictDemoStrokes = s;
+        render(false);
+      }
+    });
+  }
 }
 
 function renderSandboxBar() {
