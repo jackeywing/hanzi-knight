@@ -1916,17 +1916,21 @@ function resolveAudioClips(text) {
   const map = _audioIndex && _audioIndex.map;
   if (!map || !text) return null;
   if (map[text]) return [map[text]];
-  // 拆分 cloze 通用出题与提示句（352 词复用词音 + 通用句首/句尾，零机械音混入）
+  // 拆分 cloze/dictation 通用出题与提示句（352 词复用词音 + 通用句首/句尾，零机械音混入）
   let m = text.match(/^请听题：([^！]+)！选出空位里正确的字！$/);
   if (m && map['请听题'] && map[m[1]] && map['选出空位里正确的字！']) {
     return [map['请听题'], map[m[1]], map['选出空位里正确的字！']];
+  }
+  m = text.match(/^请听题：([^！]+)！写出空位里正确的字！$/);
+  if (m && map['请听题'] && map[m[1]] && map['写出空位里正确的字！']) {
+    return [map['请听题'], map[m[1]], map['写出空位里正确的字！']];
   }
   m = text.match(/^再仔细读一读词语，看看哪一个才是([^！]+)！$/);
   if (m && map['再仔细读一读词语，选出正确的字哦！'] && map[m[1]]) {
     return [map['再仔细读一读词语，选出正确的字哦！'], map[m[1]]];
   }
   // 拆分常见拼接反馈句，保证全链路命中自然神经网络女声 MP3（剥离末尾标点避免回落机械音）
-  const prefixes = ['答对啦！', '合体成功！', '拼对啦！'];
+  const prefixes = ['答对啦！', '合体成功！', '拼对啦！', '写得真棒！'];
   for (const p of prefixes) {
     if (text.startsWith(p)) {
       const rest = text.slice(p.length).trim();
@@ -2493,7 +2497,7 @@ function renderDictation(stage, autoSpeak) {
   const idx = Number.isInteger(entry.targetIndex) ? entry.targetIndex : 0;
   const before = entry.word.slice(0, idx);
   const after = entry.word.slice(idx + 1);
-  const voicePrompt = '请听题：' + entry.word + '！选出空位里正确的字！';
+  const voicePrompt = '请听题：' + entry.word + '！写出空位里正确的字！';
   const stdData = getHanziData(entry.targetChar);
   let strokes = [];
   let lastReport = null;
@@ -2687,7 +2691,15 @@ function renderDictation(stage, autoSpeak) {
       }
       chime(res.passed ? 'ok' : 'err');
       if (res.passed) boomConfetti();
-      speak(res.passed ? ('答对啦！' + entry.word + '！') : '再仔细看看哦！');
+      if (res.passed) {
+        speak('写得真棒！' + entry.word + '！');
+      } else if (res.wrongChar) {
+        speak('哎呀，写错字啦，对照右边的范例仔细看看哦！');
+      } else if (res.stats.missing > 0 || res.stats.extra > 0 || res.stats.reversed > 0) {
+        speak('有几笔需要改一改，对照右边的高亮范例再写一遍吧！');
+      } else {
+        speak('笔顺或连笔有点小问题，点一下演示笔顺再练一遍吧！');
+      }
     }
   }
 
