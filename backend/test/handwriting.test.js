@@ -258,4 +258,59 @@ function getStd(ch) {
   assert.strictEqual(r.tiers.globalOrder.status, 'close_early');
 }
 
+// 16. 竖钩敏感度（划 s6、招 s2）：去钩必须拦截，标准书写通过
+{
+  const bundleCode = fs.readFileSync(path.join(ROOT, 'docs', 'hanzi-data', 'bundle.js'), 'utf8');
+  const BUNDLE = JSON.parse(bundleCode.match(/window\.HK_HANZI_DATA\s*=\s*(\{[\s\S]*\});?\s*$/)[1]);
+  const stripHook = (st) => {
+    let low = 0;
+    for (let i = 1; i < st.length; i++) if (st[i][1] >= st[low][1]) low = i;
+    return st.slice(0, Math.max(2, low + 1));
+  };
+
+  for (const [ch, idx] of [['划', 5], ['招', 1], ['球', 5], ['水', 0]]) {
+    const std = BUNDLE[ch];
+    const uOk = std.m.map(toCanvas);
+    assert.strictEqual(HW.evaluate(uOk, std, { canvasSize: SIZE, targetChar: ch }).stats.detailError, 0, ch + ' 标准竖钩不应误报');
+    const uNoHook = std.m.map(toCanvas);
+    uNoHook[idx] = stripHook(uNoHook[idx]);
+    const r = HW.evaluate(uNoHook, std, { canvasSize: SIZE, targetChar: ch });
+    assert.strictEqual(r.passed, false, ch + ' 竖钩无钩必须拦截');
+    assert.ok(r.stats.detailError >= 1 && r.summaryTips.some((t) => t.includes('竖钩')), ch + ' 应提示竖钩: ' + JSON.stringify(r.summaryTips));
+  }
+
+  // 17. 弯钩敏感度（狂 s2、狗 s2、子 s2、家 s6）：去钩必须拦截，标准书写通过
+  for (const [ch, idx] of [['狂', 1], ['狗', 1], ['子', 1], ['家', 5]]) {
+    const std = BUNDLE[ch];
+    const uOk = std.m.map(toCanvas);
+    assert.strictEqual(HW.evaluate(uOk, std, { canvasSize: SIZE, targetChar: ch }).stats.detailError, 0, ch + ' 标准弯钩不应误报');
+    const uNoHook = std.m.map(toCanvas);
+    uNoHook[idx] = stripHook(uNoHook[idx]);
+    const r = HW.evaluate(uNoHook, std, { canvasSize: SIZE, targetChar: ch });
+    assert.strictEqual(r.passed, false, ch + ' 弯钩无钩必须拦截');
+    assert.ok(r.stats.detailError >= 1 && r.summaryTips.some((t) => t.includes('弯钩')), ch + ' 应提示弯钩: ' + JSON.stringify(r.summaryTips));
+  }
+
+  // 18. 纯竖禁止多余出钩（木 s2、玩 s3）：加钩必须拦截，微小抖动(3px/2px)仍通过
+  const addHook = (st) => {
+    const last = st[st.length - 1];
+    return st.concat([[last[0] - 12, last[1] - 10]]);
+  };
+  for (const [ch, idx] of [['木', 1], ['玩', 2]]) {
+    const std = BUNDLE[ch];
+    const uWithHook = std.m.map(toCanvas);
+    uWithHook[idx] = addHook(uWithHook[idx]);
+    const r = HW.evaluate(uWithHook, std, { canvasSize: SIZE, targetChar: ch });
+    assert.strictEqual(r.passed, false, ch + ' 纯竖加钩必须拦截');
+    assert.ok(r.stats.detailError >= 1 && r.summaryTips.some((t) => t.includes('无钩')), ch + ' 应提示无钩: ' + JSON.stringify(r.summaryTips));
+
+    const uJitter = std.m.map(toCanvas);
+    const last = uJitter[idx][uJitter[idx].length - 1];
+    uJitter[idx] = uJitter[idx].concat([[last[0] - 3, last[1] - 2]]);
+    const rj = HW.evaluate(uJitter, std, { canvasSize: SIZE, targetChar: ch });
+    assert.strictEqual(rj.passed, true, ch + ' 纯竖微小抖动不应误报');
+    assert.strictEqual(rj.stats.detailError, 0);
+  }
+}
+
 console.log('handwriting.test: ALL PASS');

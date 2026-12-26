@@ -2268,19 +2268,187 @@ const FEEDBACK_DATA = {"version":1,"updatedAt":"2026-12-24","description":"汉�
     ]
   };
 
-  function hasLeftUpHook(pts) {
-    if (!pts || pts.length < 3) return false;
-    const startIdx = Math.floor(pts.length * 0.4);
+  /**
+   * 测量笔画底部向左上方出钩的位移（支持 竖钩 / 弯钩 / 横折钩）
+   * @param {Array<[number,number]>} pts 归一化屏幕坐标 [0..1]（Y 向下）
+   * @param {number} searchFromRatio 从笔画哪一段比例开始找最低点（默认 0.45，避开起笔顿笔）
+   */
+  function measureLeftUpHook(pts, searchFromRatio) {
+    if (!pts || pts.length < 3) return { left: 0, up: 0, len: 0, drop: 0, lowestIdx: -1 };
+    const ratio = typeof searchFromRatio === 'number' ? searchFromRatio : 0.45;
+    const startIdx = Math.min(pts.length - 2, Math.max(0, Math.floor(pts.length * ratio)));
     let lowestIdx = startIdx;
     for (let i = startIdx + 1; i < pts.length; i++) {
-      if (pts[i][1] > pts[lowestIdx][1]) lowestIdx = i;
+      if (pts[i][1] >= pts[lowestIdx][1]) lowestIdx = i;
     }
-    if (lowestIdx >= pts.length - 1) return false;
+    const drop = pts[lowestIdx][1] - pts[0][1];
+    if (lowestIdx >= pts.length - 1) return { left: 0, up: 0, len: 0, drop: drop, lowestIdx: lowestIdx };
     const lx = pts[lowestIdx][0], ly = pts[lowestIdx][1];
+    let bestL = 0, bestU = 0, bestScore = -1;
     for (let i = lowestIdx + 1; i < pts.length; i++) {
-      if (pts[i][0] < lx - 0.018 && pts[i][1] < ly - 0.006) return true;
+      const l = lx - pts[i][0];
+      const u = ly - pts[i][1];
+      if (l > 0 && u > 0 && (l + u) > bestScore) {
+        bestScore = l + u;
+        bestL = l;
+        bestU = u;
+      }
     }
-    return false;
+    return { left: bestL, up: bestU, len: Math.hypot(bestL, bestU), drop: drop, lowestIdx: lowestIdx };
+  }
+
+  function hasLeftUpHook(pts) {
+    const h = measureLeftUpHook(pts, 0.4);
+    return h.left > 0.018 && h.up > 0.006;
+  }
+
+  /**
+   * 从 Make Me a Hanzi 标准中线自动识别需要校验钩有无的竖向笔画：
+   *   - 'shu_gou': 竖钩（如 招/排/球/凉/待/刚/划/水/才/可/东）
+   *   - 'wan_gou': 弯钩（如 狂/狗/狐/子/家/手/厚/游）
+   *   - 'plain_shu': 纯竖，禁止出钩（如 中/木/国/日/升/玩s3）
+   */
+  function classifyStdVertStroke(stdMedianPts) {
+    const pts = normalizeMedian(stdMedianPts || []);
+    const n = pts.length;
+    if (n < 2) return null;
+    const s = pts[0], e = pts[n - 1];
+    let lowest = 0, maxR = -Infinity, minL = Infinity;
+    for (let i = 0; i < n; i++) {
+      if (pts[i][1] >= pts[lowest][1]) lowest = i;
+      if (pts[i][0] > maxR) maxR = pts[i][0];
+      if (pts[i][0] < minL) minL = pts[i][0];
+    }
+    const l = pts[lowest];
+    const drop = l[1] - s[1];
+    if (drop < 0.24) return null;
+
+    // 1) 先判定纯竖（无钩）
+    const endDx = Math.abs(e[0] - s[0]);
+    if (maxR - minL <= 0.085 && endDx <= 0.08 && (e[1] - s[1]) >= 0.24) {
+      const hookL = l[0] - e[0];
+      const hookU = l[1] - e[1];
+      if (lowest === n - 1 || (hookL <= 0.015 && hookU <= 0.015)) {
+        return 'plain_shu';
+      }
+    }
+
+    // 2) 再判定左上方出钩的竖钩 / 弯钩（排除 竖提/竖弯钩 向右出钩及 国/因 等横折末梢饰笔）
+    if (n < 4 || lowest === 0 || lowest >= n - 1) return null;
+    const hookL = l[0] - e[0];
+    const hookU = l[1] - e[1];
+    if (hookL < 0.072 || hookU < 0.025) return null;
+
+    let preMaxR = -Infinity, preMaxRIdx = 0;
+    for (let i = 0; i <= lowest; i++) {
+      if (pts[i][0] > preMaxR) { preMaxR = pts[i][0]; preMaxRIdx = i; }
+    }
+    const preR = preMaxR - s[0];
+    const preDropAtR = pts[preMaxRIdx][1] - s[1];
+    const dx = l[0] - s[0];
+    // 排除明显顶横折下的 横折钩（如 闹/闪/羽/功/耍）与宽幅横折（国/因）
+    if (preR > 0.16 && preDropAtR < drop * 0.42) return null;
+    if (dx > 0.18) return null;
+
+    // 计算相对首尾连线的最大右凸弓度，区分 竖钩 vs 弯钩
+    const clen = Math.hypot(dx, drop) || 1;
+    let maxBow = 0;
+    for (let i = 1; i < lowest; i++) {
+      const t = Math.max(0, Math.min(1, ((pts[i][0] - s[0]) * dx + (pts[i][1] - s[1]) * drop) / (clen * clen)));
+      const bow = pts[i][0] - (s[0] + t * dx);
+      if (bow > maxBow) maxBow = bow;
+    }
+    if (preR <= 0.072 && maxBow < 0.058 && Math.abs(dx) < 0.08) return 'shu_gou';
+    // 顶部起笔前段平直右走且有折角的是窄幅横折钩（如 放/旁/旅/散/明/船），排除 家 等起笔微小横顿的弯钩
+    const topIdx = Math.min(lowest, Math.max(2, Math.floor(lowest * 0.25)));
+    const topDx = pts[topIdx][0] - s[0];
+    const topDy = pts[topIdx][1] - s[1];
+    const startFlat = topDx > 0.06 && Math.abs(topDy) < topDx * 0.45 && preR > 0.09;
+    return startFlat ? 'heng_zhe_gou_auto' : 'wan_gou';
+  }
+
+  /**
+   * 针对儿童输入的 竖钩 / 弯钩 敏感度增强校验：
+   * - 标准为 竖钩/弯钩（左上方出钩）但儿童没写出钩 → detail_error
+   * - 标准为 纯竖（无钩）但儿童画出了左上方钩 → detail_error
+   * 自动跳过已在 STROKE_DETAIL_RULES 显式配置的笔画，避免重复报错。
+   */
+  function applyAutoVertHookRules(targetChar, rawUserStrokes, targetData, canvasSize, res) {
+    if (!targetData || !Array.isArray(targetData.m) || !res || !res.stdStrokeReport) return;
+    const cs = canvasSize || 280;
+    const rawNorm = (rawUserStrokes || []).map(function (st) {
+      return st.map(function (p) { return [p[0] / cs, p[1] / cs]; });
+    });
+
+    const explicitStd = new Set();
+    const explicitRules = (targetChar && STROKE_DETAIL_RULES[targetChar]) || [];
+    explicitRules.forEach(function (r) {
+      if (typeof r.stdIndex === 'number') explicitStd.add(r.stdIndex);
+      if (Array.isArray(r.pair)) r.pair.forEach(function (i) { explicitStd.add(i); });
+    });
+
+    const stdToUser = new Map();
+    (res.userStrokeReport || []).forEach(function (ur) {
+      // 跳过连笔/拆笔/倒插笔，避免在复合误差下误报钩错误
+      if (!ur.stdIndices || ur.stdIndices.length !== 1 || ur.status === 'extra' || ur.status === 'reversed') return;
+      const si = ur.stdIndices[0];
+      if (!stdToUser.has(si)) stdToUser.set(si, ur.userIndex);
+    });
+
+    let added = 0;
+    const flagAuto = function (si, tip) {
+      const sr = res.stdStrokeReport.find(function (x) { return x.stdIndex === si; });
+      if (sr && sr.status !== 'missing' && sr.status !== 'detail_error') {
+        sr.status = 'detail_error';
+        sr.detailTip = tip;
+      }
+      const ui = stdToUser.get(si);
+      if (typeof ui === 'number' && res.userStrokeReport[ui] && res.userStrokeReport[ui].status !== 'detail_error') {
+        res.userStrokeReport[ui].status = 'detail_error';
+        res.userStrokeReport[ui].detailTip = tip;
+      }
+      res.stats.detailError = (res.stats.detailError || 0) + 1;
+      res.summaryTips.unshift(tip);
+      added++;
+    };
+
+    targetData.m.forEach(function (stdPts, si) {
+      if (explicitStd.has(si)) return;
+      const ui = stdToUser.get(si);
+      if (typeof ui !== 'number' || !rawNorm[ui] || rawNorm[ui].length < 2) return;
+      const kind = classifyStdVertStroke(stdPts);
+      if (!kind) return;
+      const uPts = rawNorm[ui];
+      const h = measureLeftUpHook(uPts, kind === 'plain_shu' ? 0.55 : 0.45);
+      const drop = Math.max(0.12, h.drop);
+
+      if (kind === 'shu_gou' || kind === 'wan_gou' || kind === 'heng_zhe_gou_auto') {
+        const reqL = Math.max(0.022, Math.min(0.036, drop * 0.055));
+        const reqU = Math.max(0.008, Math.min(0.015, drop * 0.022));
+        const reqFlatL = Math.max(0.036, Math.min(0.050, drop * 0.085));
+        const hasClearHook = (h.left >= reqL && h.up >= reqU) || (h.left >= reqFlatL && h.up >= 0.004);
+        if (!hasClearHook) {
+          const label = kind === 'shu_gou' ? '竖钩' : (kind === 'wan_gou' ? '弯钩' : '横折钩');
+          const hint = kind === 'wan_gou' ? '要先微弯再向左上方出钩哦！' : '结尾要向左上方出钩哦！';
+          flagAuto(si, '🔎 笔画细节：第' + (si + 1) + '笔是「' + label + '」，' + hint);
+        }
+      } else if (kind === 'plain_shu') {
+        const fL = Math.max(0.028, Math.min(0.036, drop * 0.05));
+        const fU = Math.max(0.012, Math.min(0.018, drop * 0.024));
+        const hasUnwantedHook = h.left >= fL && h.up >= fU;
+        if (hasUnwantedHook) {
+          flagAuto(si, '🔎 笔画细节：第' + (si + 1) + '笔是普通「竖」（无钩），结尾不要向左上方出钩哦！');
+        }
+      }
+    });
+
+    if (added > 0) {
+      res.score = Math.max(0, res.score - added * 12);
+      res.passed = false;
+      res.summaryTips = res.summaryTips.filter(function (v, i, arr) {
+        return v !== '写得真棒！笔画、笔顺都超级标准！' && arr.indexOf(v) === i;
+      });
+    }
   }
 
   function verticalDropAfterCorner(pts) {
@@ -2733,6 +2901,8 @@ const FEEDBACK_DATA = {"version":1,"updatedAt":"2026-12-24","description":"汉�
 
     // 笔画细节专项校验（如 耍 第4笔横折钩、翠 第1/4笔无钩横折）
     applyDetailRules(o.targetChar, userStrokes, o.canvasSize || 280, res);
+    // 竖钩 / 弯钩 / 纯竖 有钩无钩敏感度自动增强校验（覆盖全词库）
+    applyAutoVertHookRules(o.targetChar, userStrokes, targetData, o.canvasSize || 280, res);
     res.wrongChar = wrongChar;
 
     // 3 关层级诊断（结构 → 整体顺序 → 局部细节）
