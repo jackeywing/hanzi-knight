@@ -114,4 +114,43 @@ function getStd(ch) {
   assert.ok(r2.wrongChar && r2.wrongChar.char === '勺', '应检出错别字「勺」: ' + JSON.stringify(r2.wrongChar));
 }
 
+// 8. 笔画细节专项：「耍」上面「而」第 4 笔必须是横折钩，不能写成无钩横折
+{
+  const std = getStd('耍');
+  const uOk = std.m.map(toCanvas);
+  const rOk = HW.evaluate(uOk, std, { canvasSize: SIZE, targetChar: '耍' });
+  assert.strictEqual(rOk.stats.detailError, 0, '标准「耍」不应误报细节错误: ' + JSON.stringify(rOk.summaryTips));
+  assert.strictEqual(rOk.passed, true, '标准「耍」应通过: ' + JSON.stringify(rOk.stats));
+
+  const uNoHook = std.m.map(toCanvas);
+  // 去掉第 4 笔（索引 3）末尾向上左拐的钩，模拟无钩「横折」
+  uNoHook[3] = uNoHook[3].slice(0, -2);
+  const rBad = HW.evaluate(uNoHook, std, { canvasSize: SIZE, targetChar: '耍' });
+  assert.ok(rBad.stats.detailError >= 1, '「耍」第4笔无钩应触发 detail_error: ' + JSON.stringify(rBad.stats));
+  assert.strictEqual(rBad.passed, false);
+  assert.ok(rBad.summaryTips.some((t) => t.includes('横折钩')));
+}
+
+// 9. 笔画细节专项：「翠」上面「羽」简化后不能有横折钩，第 1、4 笔都是横折
+{
+  const std = getStd('翠');
+  const uOk = std.m.map(toCanvas);
+  const rOk = HW.evaluate(uOk, std, { canvasSize: SIZE, targetChar: '翠' });
+  assert.strictEqual(rOk.stats.detailError, 0, '标准「翠」不应误报细节错误: ' + JSON.stringify(rOk.summaryTips));
+  assert.strictEqual(rOk.passed, true, '标准「翠」应通过: ' + JSON.stringify(rOk.stats));
+
+  const uWithHook = std.m.map(toCanvas);
+  // 在第 1 笔（索引 0）和第 4 笔（索引 3）末尾加上向左上方挑出的钩
+  const addHook = (st) => {
+    const last = st[st.length - 1];
+    return st.concat([[last[0] - 12, last[1] - 10]]);
+  };
+  uWithHook[0] = addHook(uWithHook[0]);
+  uWithHook[3] = addHook(uWithHook[3]);
+  const rBad = HW.evaluate(uWithHook, std, { canvasSize: SIZE, targetChar: '翠' });
+  assert.ok(rBad.stats.detailError >= 2, '「翠」第1、4笔带钩应触发 detail_error: ' + JSON.stringify(rBad.stats));
+  assert.strictEqual(rBad.passed, false);
+  assert.ok(rBad.summaryTips.some((t) => t.includes('不能带钩')));
+}
+
 console.log('handwriting.test: ALL PASS');

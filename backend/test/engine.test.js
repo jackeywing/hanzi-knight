@@ -503,4 +503,44 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
   assert.ok(aMap['答对啦！'] && aMap[rest], `答对音频未命中 MP3: ${clozeVoice}`);
 }
 
+// 13. 期末听写复习闯关（6 个单元，三、四单元暂缓，每单元错字 ≤ 5 个奖励玛瑙石）
+{
+  const units = HK.FINAL_DICTATION_UNITS;
+  assert.deepStrictEqual(units.map((u) => u.id), ['u1', 'u2', 'u5', 'u6', 'u7', 'u8']);
+  const counts = {};
+  let total = 0;
+  units.forEach((u) => {
+    const ws = engine.getFinalUnitWords(u.id);
+    counts[u.id] = ws.length;
+    total += ws.length;
+  });
+  assert.deepStrictEqual(counts, { u1: 27, u2: 48, u5: 28, u6: 65, u7: 58, u8: 53 });
+  assert.strictEqual(total, 279);
+
+  // 场景 A：第 1 单元错 5 字（≤ 5）→ 奖励玛瑙石
+  let fs = engine.defaultState();
+  const u1Words = engine.getFinalUnitWords('u1');
+  let lastRes;
+  u1Words.forEach((e, i) => {
+    const wrongs = i < 5 ? [e.targetChar] : [];
+    lastRes = engine.recordFinalWordResult(fs, 'u1', e.word, wrongs, 1000 + i);
+    fs = lastRes.state;
+  });
+  assert.strictEqual(lastRes.summary.completed, true);
+  assert.strictEqual(lastRes.summary.wrongCharCount, 5);
+  assert.strictEqual(lastRes.summary.agateWon, true, '错字 5 个（≤5）应赢得玛瑙石');
+  assert.strictEqual(lastRes.justWonAgate, true);
+
+  // 场景 B：第 3 关（第五单元）错 6 字（> 5）→ 不奖励玛瑙石
+  const u5Words = engine.getFinalUnitWords('u5');
+  u5Words.forEach((e, i) => {
+    const wrongs = i < 6 ? [e.targetChar] : [];
+    lastRes = engine.recordFinalWordResult(fs, 'u5', e.word, wrongs, 2000 + i);
+    fs = lastRes.state;
+  });
+  assert.strictEqual(lastRes.summary.completed, true);
+  assert.strictEqual(lastRes.summary.wrongCharCount, 6);
+  assert.strictEqual(lastRes.summary.agateWon, false, '错字 6 个（>5）不应赢得玛瑙石');
+}
+
 console.log('engine.test: ALL PASS');

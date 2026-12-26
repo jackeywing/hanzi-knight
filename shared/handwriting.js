@@ -417,7 +417,7 @@
     }
 
     // 统计与评分
-    const stats = { ok: 0, orderWrong: 0, merged: 0, split: 0, reversed: 0, missing: 0, extra: 0 };
+    const stats = { ok: 0, orderWrong: 0, merged: 0, split: 0, reversed: 0, missing: 0, extra: 0, detailError: 0 };
     stdReport.forEach(function (sr) {
       if (sr.status === 'ok') stats.ok++;
       else if (sr.status === 'order_wrong') stats.orderWrong++;
@@ -480,7 +480,143 @@
   }
 
   /**
-   * 综合评价入口（含干扰字/错别字比对）
+   * 笔画细节规则库（针对小学低年级必考书写细节，如钩的有无、长短比例）
+   * - require_hook_left: 结尾必须向左上方出钩（如「耍」上面「而」第4笔横折钩）
+   * - forbid_hook_left:  结尾禁止向左上方出钩（如「翠」上面「羽」简化后第1、4笔横折）
+   * - forbid_long_drop:  折转后下垂不可过长（如「霜」雨字头第3笔横钩）
+   * - shorter_than_next: 第一笔横必须短于第二笔横（如「未」上短下长）
+   */
+  const STROKE_DETAIL_RULES = {
+    '耍': [
+      {
+        stdIndex: 3,
+        rule: 'require_hook_left',
+        tip: '🔎 笔画细节：「耍」上面「而」的第4笔必须是「横折钩」，结尾要向左上方出钩，不能写成无钩的「横折」！'
+      }
+    ],
+    '翠': [
+      {
+        stdIndex: 0,
+        rule: 'forbid_hook_left',
+        tip: '🔎 笔画细节：「翠」上面的「羽」简化后不能带钩，第1笔必须是「横折」，不能写成「横折钩」！'
+      },
+      {
+        stdIndex: 3,
+        rule: 'forbid_hook_left',
+        tip: '🔎 笔画细节：「翠」上面的「羽」简化后不能带钩，第4笔必须是「横折」，不能写成「横折钩」！'
+      }
+    ],
+    '霜': [
+      {
+        stdIndex: 2,
+        rule: 'forbid_long_drop',
+        tip: '🔎 笔画细节：「霜」雨字头第3笔是短促的「横钩」，不能拉长写成「横折钩」！'
+      }
+    ],
+    '未': [
+      {
+        pair: [0, 1],
+        rule: 'shorter_than_next',
+        tip: '🔎 笔画细节：「未」字上横短、下横长，写反就变成「末」啦！'
+      }
+    ]
+  };
+
+  function hasLeftUpHook(pts) {
+    if (!pts || pts.length < 3) return false;
+    const startIdx = Math.floor(pts.length * 0.4);
+    let lowestIdx = startIdx;
+    for (let i = startIdx + 1; i < pts.length; i++) {
+      if (pts[i][1] > pts[lowestIdx][1]) lowestIdx = i;
+    }
+    if (lowestIdx >= pts.length - 1) return false;
+    const lx = pts[lowestIdx][0], ly = pts[lowestIdx][1];
+    for (let i = lowestIdx + 1; i < pts.length; i++) {
+      if (pts[i][0] < lx - 0.018 && pts[i][1] < ly - 0.006) return true;
+    }
+    return false;
+  }
+
+  function verticalDropAfterCorner(pts) {
+    if (!pts || pts.length < 3) return 0;
+    let topRightIdx = 0;
+    let bestScore = -Infinity;
+    for (let i = 0; i < Math.floor(pts.length * 0.8); i++) {
+      const s = pts[i][0] - pts[i][1] * 0.5;
+      if (s > bestScore) { bestScore = s; topRightIdx = i; }
+    }
+    let maxY = pts[topRightIdx][1];
+    for (let i = topRightIdx + 1; i < pts.length; i++) {
+      if (pts[i][1] > maxY) maxY = pts[i][1];
+    }
+    return maxY - pts[topRightIdx][1];
+  }
+
+  function applyDetailRules(targetChar, rawUserStrokes, canvasSize, res) {
+    const rules = targetChar && STROKE_DETAIL_RULES[targetChar];
+    if (!rules || !rules.length || !res || !res.stdStrokeReport) return;
+    const cs = canvasSize || 280;
+    const rawNorm = (rawUserStrokes || []).map(function (st) {
+      return st.map(function (p) { return [p[0] / cs, p[1] / cs]; });
+    });
+
+    const stdToUser = new Map();
+    (res.userStrokeReport || []).forEach(function (ur) {
+      (ur.stdIndices || []).forEach(function (si) {
+        if (!stdToUser.has(si)) stdToUser.set(si, ur.userIndex);
+      });
+    });
+
+    const flagStd = function (si, tip) {
+      const sr = res.stdStrokeReport.find(function (x) { return x.stdIndex === si; });
+      if (sr && sr.status !== 'missing') {
+        sr.status = 'detail_error';
+        sr.detailTip = tip;
+      }
+      const ui = stdToUser.get(si);
+      if (typeof ui === 'number' && res.userStrokeReport[ui]) {
+        res.userStrokeReport[ui].status = 'detail_error';
+        res.userStrokeReport[ui].detailTip = tip;
+      }
+      res.stats.detailError = (res.stats.detailError || 0) + 1;
+      res.summaryTips.unshift(tip);
+    };
+
+    rules.forEach(function (rule) {
+      if (rule.rule === 'require_hook_left' || rule.rule === 'forbid_hook_left' || rule.rule === 'forbid_long_drop') {
+        const ui = stdToUser.get(rule.stdIndex);
+        if (typeof ui !== 'number' || !rawNorm[ui]) return;
+        const pts = rawNorm[ui];
+        if (rule.rule === 'require_hook_left' && !hasLeftUpHook(pts)) {
+          flagStd(rule.stdIndex, rule.tip);
+        } else if (rule.rule === 'forbid_hook_left' && hasLeftUpHook(pts)) {
+          flagStd(rule.stdIndex, rule.tip);
+        } else if (rule.rule === 'forbid_long_drop' && verticalDropAfterCorner(pts) > 0.14) {
+          flagStd(rule.stdIndex, rule.tip);
+        }
+      } else if (rule.rule === 'shorter_than_next' && Array.isArray(rule.pair)) {
+        const u0 = stdToUser.get(rule.pair[0]);
+        const u1 = stdToUser.get(rule.pair[1]);
+        if (typeof u0 !== 'number' || typeof u1 !== 'number') return;
+        const l0 = polyLen(rawNorm[u0] || []);
+        const l1 = polyLen(rawNorm[u1] || []);
+        if (l1 > 0.05 && l0 >= l1 * 0.96) {
+          flagStd(rule.pair[0], rule.tip);
+        }
+      }
+    });
+
+    if (res.stats.detailError > 0) {
+      res.score = Math.max(0, res.score - res.stats.detailError * 12);
+      res.passed = false;
+      res.summaryTips = res.summaryTips.filter(function (v, i, arr) {
+        return v !== '写得真棒！笔画、笔顺都超级标准！' && arr.indexOf(v) === i;
+      });
+    }
+  }
+
+  /**
+   * 综合评价入口（含干扰字/错别字比对 + 笔画细节校验）
    * @param {Array<Array<[number,number]>>} userStrokes
    * @param {Object} targetData  { s: strokes[], m: medians[] }
    * @param {Object} opts { canvasSize, targetChar, rivals: [{ char, data }] }
@@ -512,12 +648,16 @@
       }
     }
 
+    // 笔画细节专项校验（如 耍 第4笔横折钩、翠 第1/4笔无钩横折）
+    applyDetailRules(o.targetChar, userStrokes, o.canvasSize || 280, res);
+
     res.wrongChar = wrongChar;
     return res;
   }
 
   return {
     RESAMPLE_N: RESAMPLE_N,
+    STROKE_DETAIL_RULES: STROKE_DETAIL_RULES,
     resample: resample,
     normalizeMedian: normalizeMedian,
     strokeCost: strokeCost,

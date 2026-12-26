@@ -122,6 +122,81 @@
     { id: 'agate', name: '玛瑙石' }
   ];
 
+  // 期末听写复习闯关：按单元每日一关（三、四单元暂缓），每单元错字 ≤ 5 个奖励玛瑙石
+  const FINAL_DICTATION_UNITS = [
+    { id: 'u1', day: 1, title: '第一单元', lessons: ['1', '2'], label: '第1、2课' },
+    { id: 'u2', day: 2, title: '第二单元', lessons: ['4', '5', '6'], label: '第4、5、6课' },
+    { id: 'u5', day: 3, title: '第五单元', lessons: ['14', '15'], label: '第14、15课' },
+    { id: 'u6', day: 4, title: '第六单元', lessons: ['16', '17', '18'], label: '第16、17、18课' },
+    { id: 'u7', day: 5, title: '第七单元', lessons: ['20', '21', '22', '语文园地七'], label: '第20-22课+园地七' },
+    { id: 'u8', day: 6, title: '第八单元', lessons: ['23', '24', '25', '语文园地八'], label: '第23-25课+园地八' }
+  ];
+  const FINAL_MAX_WRONG = 5;
+
+  function normalizeFinalDictation(raw) {
+    const out = { units: {} };
+    if (!raw || typeof raw !== 'object' || !raw.units || typeof raw.units !== 'object') return out;
+    const keys = Object.keys(raw.units);
+    for (let i = 0; i < keys.length; i++) {
+      const uid = String(keys[i]);
+      const u = raw.units[uid];
+      if (!u || typeof u !== 'object') continue;
+      const wordResults = {};
+      if (u.wordResults && typeof u.wordResults === 'object') {
+        const ws = Object.keys(u.wordResults);
+        for (let j = 0; j < ws.length; j++) {
+          const w = ws[j];
+          const r = u.wordResults[w];
+          if (!w || !r || typeof r !== 'object') continue;
+          const wrongChars = Array.isArray(r.wrongChars) ? r.wrongChars.map(String).filter(Boolean) : [];
+          wordResults[w] = {
+            passed: !!r.passed,
+            wrongChars: wrongChars,
+            updatedAt: Math.max(0, Number(r.updatedAt) || 0)
+          };
+        }
+      }
+      out.units[uid] = {
+        wordResults: wordResults,
+        completed: !!u.completed,
+        agateWon: !!u.agateWon,
+        completedAt: Math.max(0, Number(u.completedAt) || 0)
+      };
+    }
+    return out;
+  }
+
+  function mergeFinalDictation(aRaw, bRaw) {
+    const a = normalizeFinalDictation(aRaw);
+    const b = normalizeFinalDictation(bRaw);
+    const out = { units: {} };
+    const uids = uniqueInOrder(Object.keys(a.units).concat(Object.keys(b.units)));
+    for (let i = 0; i < uids.length; i++) {
+      const uid = uids[i];
+      const ua = a.units[uid];
+      const ub = b.units[uid];
+      if (ua && !ub) { out.units[uid] = ua; continue; }
+      if (!ua && ub) { out.units[uid] = ub; continue; }
+      const mergedResults = {};
+      const ws = uniqueInOrder(Object.keys(ua.wordResults).concat(Object.keys(ub.wordResults)));
+      for (let j = 0; j < ws.length; j++) {
+        const w = ws[j];
+        const ra = ua.wordResults[w];
+        const rb = ub.wordResults[w];
+        if (ra && !rb) { mergedResults[w] = ra; continue; }
+        if (!ra && rb) { mergedResults[w] = rb; continue; }
+        mergedResults[w] = rb.updatedAt >= ra.updatedAt ? rb : ra;
+      }
+      out.units[uid] = {
+        wordResults: mergedResults,
+        completed: !!(ua.completed || ub.completed),
+        agateWon: !!(ua.agateWon || ub.agateWon),
+        completedAt: Math.max(ua.completedAt || 0, ub.completedAt || 0)
+      };
+    }
+    return out;
+  }
+
   const DEFAULT_WEIGHTS = {
     blueDefault: 2.0,
     blackDefault: 1.0,
@@ -289,7 +364,8 @@
       missWords: [],
       recentWords: [],
       adventureRounds: 0,
-      dailyProgress: {}
+      dailyProgress: {},
+      finalDictation: { units: {} }
     };
   }
 
@@ -382,6 +458,7 @@
     const recentWords = recentRaw.slice(-RECENT_WINDOW);
     const adventureRounds = Math.max(0, Number(raw.adventureRounds) || 0);
     const dailyProgress = normalizeDailyProgress(raw.dailyProgress);
+    const finalDictation = normalizeFinalDictation(raw.finalDictation);
 
     return {
       currentDay: currentDay,
@@ -396,7 +473,8 @@
       missWords: missWords,
       recentWords: recentWords,
       adventureRounds: adventureRounds,
-      dailyProgress: dailyProgress
+      dailyProgress: dailyProgress,
+      finalDictation: finalDictation
     };
   }
 
@@ -420,6 +498,7 @@
     const recentWords = (newer.recentWords && newer.recentWords.length ? newer.recentWords : older.recentWords).slice(-RECENT_WINDOW);
     const adventureRounds = Math.max(a.adventureRounds, b.adventureRounds);
     const dailyProgress = mergeDailyProgress(a.dailyProgress, b.dailyProgress);
+    const finalDictation = mergeFinalDictation(a.finalDictation, b.finalDictation);
 
     return {
       currentDay: newer.currentDay,
@@ -434,7 +513,8 @@
       missWords: missWords,
       recentWords: recentWords,
       adventureRounds: adventureRounds,
-      dailyProgress: dailyProgress
+      dailyProgress: dailyProgress,
+      finalDictation: finalDictation
     };
   }
 
@@ -997,6 +1077,110 @@
       return materializeCard(entry, rng);
     }
 
+    function getFinalUnitWords(unitId) {
+      const unit = FINAL_DICTATION_UNITS.find(function (u) { return u.id === unitId; }) || FINAL_DICTATION_UNITS[0];
+      const set = new Set(unit.lessons.map(String));
+      return lexicon.filter(function (e) {
+        const ls = Array.isArray(e.lessons) && e.lessons.length ? e.lessons : [e.lesson];
+        return ls.some(function (l) { return set.has(String(l)); });
+      });
+    }
+
+    function getFinalUnitSummary(rawState, unitId) {
+      const st = normalizeState(rawState, prizes);
+      const unit = FINAL_DICTATION_UNITS.find(function (u) { return u.id === unitId; }) || FINAL_DICTATION_UNITS[0];
+      const words = getFinalUnitWords(unit.id);
+      const uData = (st.finalDictation && st.finalDictation.units && st.finalDictation.units[unit.id]) || { wordResults: {}, completed: false, agateWon: false };
+      let doneWords = 0;
+      let wrongCharCount = 0;
+      const wrongWords = [];
+      words.forEach(function (e) {
+        const r = uData.wordResults && uData.wordResults[e.word];
+        if (!r) return;
+        doneWords++;
+        const wc = Array.isArray(r.wrongChars) ? r.wrongChars.length : 0;
+        if (!r.passed || wc > 0) {
+          wrongCharCount += Math.max(wc, r.passed ? 0 : 1);
+          wrongWords.push(e.word);
+        }
+      });
+      const totalAgatesWon = FINAL_DICTATION_UNITS.filter(function (u) {
+        const ud = st.finalDictation && st.finalDictation.units && st.finalDictation.units[u.id];
+        return !!(ud && ud.agateWon);
+      }).length;
+      return {
+        unit: unit,
+        totalWords: words.length,
+        doneWords: doneWords,
+        wrongCharCount: wrongCharCount,
+        wrongWords: wrongWords,
+        maxWrongAllowed: FINAL_MAX_WRONG,
+        completed: doneWords === words.length && words.length > 0,
+        agateWon: !!uData.agateWon,
+        totalAgatesWon: totalAgatesWon
+      };
+    }
+
+    function recordFinalWordResult(rawState, unitId, word, wrongCharsArr, nowMs) {
+      const st = normalizeState(rawState, prizes);
+      const ts = typeof nowMs === 'number' ? nowMs : Date.now();
+      const unit = FINAL_DICTATION_UNITS.find(function (u) { return u.id === unitId; }) || FINAL_DICTATION_UNITS[0];
+      const wrongChars = uniqueInOrder((Array.isArray(wrongCharsArr) ? wrongCharsArr : []).map(String).filter(Boolean));
+      const passed = wrongChars.length === 0;
+
+      // 同步更新全局词库统计与错词池
+      const next = recordWordFeedback(st, word, passed, 4000, ts);
+      const units = next.finalDictation.units;
+      const uData = units[unit.id] || (units[unit.id] = { wordResults: {}, completed: false, agateWon: false, completedAt: 0 });
+      uData.wordResults[word] = { passed: passed, wrongChars: wrongChars, updatedAt: ts };
+      if (passed) next.stars = (next.stars || 0) + 2;
+
+      const preDone = !!uData.completed;
+      const preAgate = !!uData.agateWon;
+      const sum = getFinalUnitSummary(next, unit.id);
+      let justCompletedUnit = false;
+      let justWonAgate = false;
+
+      if (sum.completed) {
+        uData.completed = true;
+        if (!preDone) {
+          uData.completedAt = ts;
+          justCompletedUnit = true;
+        }
+        if (sum.wrongCharCount <= FINAL_MAX_WRONG && !preAgate) {
+          uData.agateWon = true;
+          next.stars = (next.stars || 0) + 10;
+          justWonAgate = true;
+        }
+      }
+      next.updatedAt = Math.max(next.updatedAt || 0, ts);
+      return {
+        state: next,
+        summary: getFinalUnitSummary(next, unit.id),
+        justCompletedUnit: justCompletedUnit,
+        justWonAgate: justWonAgate
+      };
+    }
+
+    function resetFinalUnit(rawState, unitId, wrongOnly) {
+      const st = normalizeState(rawState, prizes);
+      const uData = st.finalDictation && st.finalDictation.units && st.finalDictation.units[unitId];
+      if (!uData) return st;
+      if (wrongOnly) {
+        Object.keys(uData.wordResults).forEach(function (w) {
+          const r = uData.wordResults[w];
+          if (!r || !r.passed || (r.wrongChars && r.wrongChars.length > 0)) {
+            delete uData.wordResults[w];
+          }
+        });
+        uData.completed = false;
+      } else {
+        delete st.finalDictation.units[unitId];
+      }
+      st.updatedAt = Math.max(st.updatedAt || 0, Date.now());
+      return st;
+    }
+
     /**
      * 抽取一轮全库闯关（默认 8 题）：
      *   - 过滤 muted
@@ -1166,6 +1350,10 @@
       getDayProgress: getDayProgress,
       recordDailyWordResult: recordDailyWordResult,
       materializeWordCard: materializeWordCard,
+      getFinalUnitWords: getFinalUnitWords,
+      getFinalUnitSummary: getFinalUnitSummary,
+      recordFinalWordResult: recordFinalWordResult,
+      resetFinalUnit: resetFinalUnit,
       getItem: getItem,
       modeLabel: modeLabel,
       getUnlockedDraws: getUnlockedDraws,
@@ -1195,6 +1383,8 @@
     isSessionValid: isSessionValid,
     mergeFeedbackData: mergeFeedbackData,
     STORAGE_KEY: STORAGE_KEY,
+    FINAL_DICTATION_UNITS: FINAL_DICTATION_UNITS,
+    FINAL_MAX_WRONG: FINAL_MAX_WRONG,
     FAM_CODE_KEY: FAM_CODE_KEY,
     CODE_ALPHABET: CODE_ALPHABET,
     weightedPick: weightedPick,

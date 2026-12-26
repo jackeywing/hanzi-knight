@@ -37,7 +37,7 @@ for (const it of items) {
   }
 }
 
-const SAMPLE_CHARS = ['山', '坡', '未', '末', '木', '口', '霜', '线', '划', '勾', '勺', '令', '今', '风', '明', '学'];
+const SAMPLE_CHARS = ['山', '坡', '未', '末', '木', '口', '霜', '线', '划', '勾', '勺', '令', '今', '风', '明', '学', '玩', '耍', '翠', '鸟'];
 for (const ch of SAMPLE_CHARS) chars.add(ch);
 
 const sorted = Array.from(chars).sort();

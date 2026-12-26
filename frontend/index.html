@@ -1064,6 +1064,52 @@
   @keyframes hwPulseStroke { 0%,100% { opacity: 1; } 50% { opacity: 0.42; } }
   .hw-pulse { animation: hwPulseStroke 1.15s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) { .hw-pulse { animation: none !important; } }
+
+  /* Final Dictation Review Quest (6 Units + Multi-Char Whole-Word Tianzige + Agate Reward) */
+  .final-unit-strip {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    flex-wrap: wrap; width: 100%; margin: 2px 0 8px;
+  }
+  .fu-btn {
+    padding: 5px 12px; border-radius: 14px; border: 2px solid #cbd5e1;
+    background: #ffffff; color: #334155; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; transition: all .14s; white-space: nowrap;
+  }
+  .fu-btn:hover { border-color: #38bdf8; }
+  .fu-btn.active {
+    background: #e0f2fe; border-color: #0284c7; color: #0369a1; box-shadow: 0 3px 0 #7dd3fc;
+  }
+  .fu-btn.agate {
+    background: linear-gradient(135deg, #fff7ed, #ecfdf5); border-color: #10b981; color: #065f46;
+  }
+  .fu-defer {
+    font-size: 11.5px; font-weight: 800; color: #64748b; background: #f1f5f9;
+    border: 1.5px dashed #cbd5e1; border-radius: 999px; padding: 3px 10px;
+  }
+  .final-hud-row {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    flex-wrap: wrap; margin: 0 0 8px;
+  }
+  .multi-tz-wrap {
+    display: flex; align-items: flex-start; justify-content: center; gap: 16px;
+    flex-wrap: wrap; width: 100%; margin: 4px 0 8px;
+  }
+  .char-card {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    background: #ffffff; border: 2.5px solid #e2e8f0; border-radius: 20px; padding: 10px;
+  }
+  .char-card.ok { border-color: #34d399; background: #f0fdf4; }
+  .char-card.bad { border-color: #fb7185; background: #fff1f2; }
+  .char-ref-mini {
+    border-radius: 14px; border: 2.5px solid #fbbf24; background: #fffbeb;
+    position: relative; overflow: hidden; margin-top: 2px;
+  }
+  .agate-banner {
+    width: 100%; max-width: 680px; border-radius: 24px; padding: 18px 22px;
+    background: linear-gradient(145deg, #fff7ed, #fef3c7, #ecfdf5);
+    border: 3px solid #f59e0b; box-shadow: 0 8px 0 #fde68a;
+    text-align: center; margin: 8px auto;
+  }
 </style>
 </head>
 <body>
@@ -1089,7 +1135,7 @@
   <nav class="mode-bar" aria-label="闯关模式切换">
     <button type="button" class="mode-tab quest active" id="tab-quest10">📅 每日必做（3大板块）</button>
     <button type="button" class="mode-tab" id="tab-adventure">⚔️ 全库拓展（<span id="pool-size-label">352</span>词）</button>
-    <button type="button" class="mode-tab" id="tab-dictation">✍️ 田格本听写</button>
+    <button type="button" class="mode-tab" id="tab-dictation">✍️ 期末听写闯关</button>
   </nav>
 
   <!-- Adventure Round Progress (shown in adventure mode) -->
@@ -2109,9 +2155,10 @@ function updateHud() {
     if (strip) strip.style.display = 'none';
     if (advStrip) {
       advStrip.style.display = '';
-      const poolLen = dictPool.length || ENGINE.activePoolSize();
-      advStrip.innerHTML = `<span class="adv-pill" style="background:#fffbeb;border-color:#fbbf24;color:#92400e">✍️ 田格本听写 · 第 ${dictIndex + 1}/${poolLen} 词</span>
-        <span class="adv-pill" style="background:#ecfdf5;border-color:#6ee7b7;color:#047857">Make Me a Hanzi 笔顺库 · 支持连笔/拆笔/笔顺/错别字识别</span>`;
+      const sum = ENGINE.getFinalUnitSummary(state, finalUnitId);
+      advStrip.innerHTML = `<span class="adv-pill" style="background:#fffbeb;border-color:#fbbf24;color:#92400e">✍️ ${sum.unit.title}（${sum.unit.label}）· ${sum.doneWords}/${sum.totalWords} 词</span>
+        <span class="adv-pill" style="${sum.wrongCharCount > 5 ? 'background:#ffe4e6;border-color:#fb7185;color:#be123c' : 'background:#ecfdf5;border-color:#6ee7b7;color:#047857'}">错字 ${sum.wrongCharCount}/5（≤5 奖玛瑙石）</span>
+        <span class="adv-pill" style="background:#fff7ed;border-color:#fdba74;color:#9a3412">💎 已赢玛瑙石 ${sum.totalAgatesWon}/6</span>`;
     }
     return;
   }
@@ -2440,10 +2487,54 @@ const HW_COLORS = {
   order_wrong: '#f59e0b',
   merged: '#8b5cf6',
   split: '#8b5cf6',
+  detail_error: '#dc2626',
   reversed: '#ef4444',
   missing: '#ef4444',
   extra: '#e11d48'
 };
+
+let finalUnitId = 'u1';
+let _finalDemoPayload = null; // { unitId, word, strokesByChar: [...] }
+let _finalWrongOnly = false;
+let _finalAnimTimers = [];
+
+function clearFinalAnimTimers() {
+  _finalAnimTimers.forEach(t => clearInterval(t));
+  _finalAnimTimers = [];
+}
+
+function getDictationPool() {
+  const words = ENGINE.getFinalUnitWords(finalUnitId);
+  if (_finalWrongOnly) {
+    const sum = ENGINE.getFinalUnitSummary(state, finalUnitId);
+    const wrongSet = new Set(sum.wrongWords);
+    const filtered = words.filter(e => wrongSet.has(e.word));
+    if (filtered.length) return filtered;
+  }
+  return words;
+}
+
+function buildFinalRivals(ch, entry) {
+  const out = [];
+  const seen = new Set([ch]);
+  const add = (c) => {
+    if (!c || seen.has(c)) return;
+    const d = getHanziData(c);
+    if (d) { seen.add(c); out.push({ char: c, data: d }); }
+  };
+  if (entry && entry.targetChar === ch) {
+    (entry.distractors || []).forEach(add);
+  }
+  ITEMS.forEach(it => {
+    if (it.char === ch && it.compare && it.compare.rightChar) add(it.compare.rightChar);
+    if (it.compare && it.compare.rightChar === ch && it.char) add(it.char);
+  });
+  const prof = readHwProfile();
+  prof.records.forEach(rec => {
+    if (rec && rec.targetChar === ch && rec.wrongChar) add(rec.wrongChar);
+  });
+  return out;
+}
 
 function renderStandardHighlightSvg(stdData, report, highlightAnimIdx) {
   if (!stdData || !stdData.s || !stdData.s.length) {
@@ -2460,14 +2551,11 @@ function renderStandardHighlightSvg(stdData, report, highlightAnimIdx) {
       fill = si < highlightAnimIdx ? '#0f172a' : (si === highlightAnimIdx ? '#ef4444' : '#e2e8f0');
     } else if (sr) {
       fill = HW_COLORS[sr.status] || '#0f172a';
-      if (sr.status === 'missing' || sr.status === 'order_wrong' || sr.status === 'merged' || sr.status === 'split' || sr.status === 'reversed') {
-        cls = 'hw-pulse';
-      }
+      if (sr.status !== 'ok') cls = 'hw-pulse';
     }
     return `<path d="${d}" fill="${fill}" class="${cls}"/>`;
   }).join('');
 
-  // 在问题笔画起点标记标准笔顺序号气泡
   const badges = (stdData.m || []).map((med, si) => {
     if (!med || !med.length) return '';
     const sr = byIdx.get(si);
@@ -2478,85 +2566,106 @@ function renderStandardHighlightSvg(stdData, report, highlightAnimIdx) {
     const sx = med[0][0];
     const sy = med[0][1];
     const bg = typeof highlightAnimIdx === 'number' ? '#ef4444' : (HW_COLORS[sr.status] || '#475569');
+    const lbl = (sr && sr.status === 'detail_error' && typeof highlightAnimIdx !== 'number') ? '!' : String(si + 1);
     return `<g transform="translate(${sx},${sy}) scale(1,-1)">
-      <circle cx="0" cy="0" r="38" fill="${bg}" stroke="#ffffff" stroke-width="8"/>
-      <text x="0" y="16" text-anchor="middle" font-size="44" font-weight="900" fill="#ffffff">${si + 1}</text>
+      <circle cx="0" cy="0" r="40" fill="${bg}" stroke="#ffffff" stroke-width="8"/>
+      <text x="0" y="16" text-anchor="middle" font-size="44" font-weight="900" fill="#ffffff">${lbl}</text>
     </g>`;
   }).join('');
 
-  return `<svg class="tz-ref-svg" viewBox="0 0 1024 1024" aria-label="标准笔顺与高亮批改">
+  return `<svg class="tz-ref-svg" style="width:100%;height:100%" viewBox="0 0 1024 1024" aria-label="标准笔顺与高亮批改">
     <g transform="scale(1,-1) translate(0,-900)">${paths}${badges}</g>
   </svg>`;
 }
 
 function renderDictation(stage, autoSpeak) {
-  if (_dictAnimTimer) { clearInterval(_dictAnimTimer); _dictAnimTimer = null; }
+  clearFinalAnimTimers();
   if (!dictPool.length) dictPool = getDictationPool();
   const entry = dictPool[Math.max(0, Math.min(dictPool.length - 1, dictIndex))];
   if (!entry) return;
-  const idx = Number.isInteger(entry.targetIndex) ? entry.targetIndex : 0;
-  const before = entry.word.slice(0, idx);
-  const after = entry.word.slice(idx + 1);
+  const wordChars = Array.from(entry.word);
+  const cSize = wordChars.length <= 2 ? 228 : (wordChars.length === 3 ? 196 : 168);
+  const sum = ENGINE.getFinalUnitSummary(state, finalUnitId);
   const voicePrompt = '请听题：' + entry.word + '！写出空位里正确的字！';
-  const stdData = getHanziData(entry.targetChar);
-  let strokes = [];
-  let lastReport = null;
-  let drawing = false;
 
-  stage.innerHTML = `
+  const unitStripHtml = `<div class="final-unit-strip" id="final-unit-strip">
+    ${HK.FINAL_DICTATION_UNITS.map(u => {
+      const us = ENGINE.getFinalUnitSummary(state, u.id);
+      const act = u.id === finalUnitId ? 'active' : '';
+      const ag = us.agateWon ? 'agate' : '';
+      return `<button type="button" class="fu-btn ${act} ${ag}" data-unit="${u.id}">
+        ${us.agateWon ? '💎 ' : ''}${u.title}（${us.doneWords}/${us.totalWords}）
+      </button>`;
+    }).join('')}
+    <span class="fu-defer">三、四单元暂缓</span>
+  </div>`;
+
+  const cardsHtml = wordChars.map((ch, ci) => {
+    const hasDetail = !!(window.HK_HW && window.HK_HW.STROKE_DETAIL_RULES && window.HK_HW.STROKE_DETAIL_RULES[ch]);
+    return `<div class="char-card" id="cc-${ci}">
+      <div class="tz-label" style="font-size:12.5px">
+        第 ${ci + 1} 字 ${hasDetail ? '<span style="background:#fee2e2;color:#b91c1c;border-radius:999px;padding:1px 6px;font-size:11px">🔎 含细节考察</span>' : ''}
+        <span id="hw-cnt-${ci}" style="color:#64748b">0笔</span>
+      </div>
+      <div class="tz-box" id="tz-box-${ci}" style="width:${cSize}px;height:${cSize}px">
+        ${tianzigeSvg()}
+        ${dictShowGhost ? `<div class="tz-ghost-char" style="font-size:${Math.round(cSize * 0.74)}px">${ch}</div>` : ''}
+        <canvas id="write-canvas-${ci}" width="${cSize}" height="${cSize}" style="position:relative;z-index:2;width:${cSize}px;height:${cSize}px;display:block"></canvas>
+      </div>
+      <div class="tz-toolbar">
+        <button type="button" class="soft-btn" data-undo="${ci}" style="padding:3px 9px;font-size:11.5px">↩️ 撤销</button>
+        <button type="button" class="soft-btn" data-clear="${ci}" style="padding:3px 9px;font-size:11.5px">🧹 重写</button>
+        <button type="button" class="soft-btn" data-anim="${ci}" id="btn-anim-${ci}" style="padding:3px 9px;font-size:11.5px;display:none">▶️ 演示笔顺</button>
+      </div>
+      <div class="char-ref-mini" id="ref-mini-${ci}" style="width:${cSize}px;height:${cSize}px;display:none"></div>
+    </div>`;
+  }).join('');
+
+  const unitDoneBanner = sum.completed ? `<div class="agate-banner" id="unit-complete-banner">
+    ${sum.agateWon
+      ? `<div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">
+          ${prizeSvg('agate', 84)}
+          <div style="text-align:left">
+            <div style="font-size:20px;font-weight:900;color:#065f46">🎉 恭喜赢得玛瑙石！</div>
+            <div style="font-size:14px;font-weight:800;color:#78350f;margin-top:4px">${sum.unit.title}听写完成，共错 <b>${sum.wrongCharCount}</b> 字（≤ 5 字达标）！</div>
+          </div>
+        </div>`
+      : `<div style="font-size:18px;font-weight:900;color:#9a3412">💪 ${sum.unit.title}已完成，共错 ${sum.wrongCharCount} 字（需 ≤ 5 字赢玛瑙石）</div>`}
+    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px">
+      ${sum.wrongWords.length ? `<button type="button" class="soft-btn" id="btn-retry-wrong">🔁 只重练本单元错词（${sum.wrongWords.length}词）</button>` : ''}
+      <button type="button" class="soft-btn green" id="btn-reset-unit">🔄 重新挑战本单元</button>
+    </div>
+  </div>` : '';
+
+  stage.innerHTML = `${unitStripHtml}
     <div class="voice-bar">
       <span class="q-meta-pill">第 ${dictIndex + 1}/${dictPool.length} 词</span>
-      <span class="q-meta-pill cloze">✍️ 田格本听写</span>
+      <span class="q-meta-pill cloze">✍️ 整词田格听写</span>
       <button class="btn-listen" id="btn-listen" type="button">
         <span>🔊 听写播报</span>
         <span class="wave"><i></i><i></i><i></i></span>
       </button>
       <div class="masked-word">
-        ${before ? `<span>${before}</span>` : ''}
-        <span class="blank-box" id="dict-blank">?</span>
-        ${after ? `<span>${after}</span>` : ''}
+        ${wordChars.map((_, ci) => `<span class="blank-box" id="dict-blank-${ci}" style="min-width:44px;height:44px;font-size:26px">?</span>`).join('')}
       </div>
       <span class="pinyin-tag">${entry.targetPinyin}</span>
+      <button type="button" class="soft-btn" id="btn-ghost-toggle" style="padding:4px 10px;font-size:12px">${dictShowGhost ? '🙈 隐藏描红' : '👁️ 淡字描红'}</button>
     </div>
     <div class="play-area">
-      <div class="dictation-stage">
-        <div class="tz-col">
-          <div class="tz-label">✏️ 手写区（<span id="hw-stroke-cnt">0</span> 笔）
-            <button type="button" class="soft-btn" id="btn-ghost-toggle" style="padding:3px 9px;font-size:11.5px">${dictShowGhost ? '🙈 隐藏描红' : '👁️ 淡字描红'}</button>
-          </div>
-          <div class="tz-box" id="tz-box">
-            ${tianzigeSvg()}
-            ${dictShowGhost ? `<div class="tz-ghost-char">${entry.targetChar}</div>` : ''}
-            <canvas id="write-canvas" width="280" height="280"></canvas>
-          </div>
-          <div class="tz-toolbar">
-            <button type="button" class="soft-btn" id="btn-hw-undo">↩️ 撤销一笔</button>
-            <button type="button" class="soft-btn" id="btn-hw-clear">🧹 重写</button>
-            <button type="button" class="soft-btn green" id="btn-hw-check">✅ 提交批改</button>
-          </div>
-        </div>
-        <div class="tz-col">
-          <div class="tz-label">📖 范例与高亮批改
-            <button type="button" class="soft-btn" id="btn-hw-anim" style="padding:3px 9px;font-size:11.5px;display:none">▶️ 演示正确笔顺</button>
-          </div>
-          <div class="tz-ref-box" id="tz-ref-box">
-            ${tianzigeSvg()}
-            <div class="tz-ref-locked" id="tz-ref-inner">
-              <div style="font-size:44px">❓</div>
-              <div>写完点击「提交批改」<br/>自动高亮错误笔画与笔顺</div>
-            </div>
-          </div>
-          <div class="hw-legend">
-            <span><i class="hw-dot" style="background:#10b981"></i>正确</span>
-            <span><i class="hw-dot" style="background:#f59e0b"></i>笔顺颠倒</span>
-            <span><i class="hw-dot" style="background:#8b5cf6"></i>连笔/拆笔</span>
-            <span><i class="hw-dot" style="background:#ef4444"></i>漏/错/倒插</span>
-          </div>
-        </div>
+      ${unitDoneBanner}
+      <div class="multi-tz-wrap">${cardsHtml}</div>
+      <div class="tz-toolbar" style="margin:2px 0">
+        <button type="button" class="soft-btn green" id="btn-hw-check" style="padding:9px 22px;font-size:15px">✅ 提交本词批改</button>
       </div>
-      <div id="hw-report-slot" style="width:100%;display:flex;justify-content:center"></div>
+      <div class="hw-legend">
+        <span><i class="hw-dot" style="background:#10b981"></i>正确</span>
+        <span><i class="hw-dot" style="background:#f59e0b"></i>笔顺颠倒</span>
+        <span><i class="hw-dot" style="background:#8b5cf6"></i>连笔/拆笔</span>
+        <span><i class="hw-dot" style="background:#dc2626"></i>笔画细节错(!) / 漏 / 错 / 倒插</span>
+      </div>
+      <div id="hw-report-slot" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:8px"></div>
       <details class="hw-offline-drawer">
-        <summary>📎 离线儿童书写物料（上传手写照片 / 录入错别字与笔顺问题）</summary>
+        <summary>📎 离线儿童书写物料（上传手写照片 / 录入错别字与笔顺细节问题）</summary>
         <div class="hw-offline-body">
           <div class="hw-offline-row">
             <label style="font-weight:800">上传手写照片：</label>
@@ -2568,6 +2677,7 @@ function renderDictation(stage, autoSpeak) {
           <div class="hw-offline-row">
             <input id="hw-off-wrong" placeholder="误写成（如 末）" style="width:110px;padding:5px 8px;border-radius:8px;border:1.5px solid #cbd5e1" />
             <select id="hw-off-issue" style="padding:5px 8px;border-radius:8px;border:1.5px solid #cbd5e1">
+              <option value="detail_error">笔画细节（钩/长短）</option>
               <option value="wrong_char">错别字</option>
               <option value="order_wrong">笔顺颠倒</option>
               <option value="merged">连笔</option>
@@ -2586,116 +2696,211 @@ function renderDictation(stage, autoSpeak) {
       <button class="nav-btn next" id="btn-next" type="button">下一词 →</button>
     </div>`;
 
-  const canvas = document.getElementById('write-canvas');
-  const ctx = canvas.getContext('2d');
-  const tzBox = document.getElementById('tz-box');
-  const cntEl = document.getElementById('hw-stroke-cnt');
+  // Unit switch buttons
+  stage.querySelectorAll('.fu-btn').forEach(btn => {
+    btn.onclick = () => {
+      finalUnitId = btn.dataset.unit;
+      _finalWrongOnly = false;
+      dictPool = getDictationPool();
+      dictIndex = 0;
+      render(true);
+    };
+  });
+  const retryWBtn = document.getElementById('btn-retry-wrong');
+  if (retryWBtn) retryWBtn.onclick = () => {
+    state = ENGINE.resetFinalUnit(state, finalUnitId, true);
+    saveState();
+    _finalWrongOnly = false;
+    dictPool = getDictationPool();
+    dictIndex = 0;
+    render(true);
+  };
+  const resetUBtn = document.getElementById('btn-reset-unit');
+  if (resetUBtn) resetUBtn.onclick = () => {
+    state = ENGINE.resetFinalUnit(state, finalUnitId, false);
+    saveState();
+    _finalWrongOnly = false;
+    dictPool = getDictationPool();
+    dictIndex = 0;
+    render(true);
+  };
 
-  function redrawCanvas(report) {
-    ctx.clearRect(0, 0, 280, 280);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    strokes.forEach((st, i) => {
-      if (!st.length) return;
-      const ur = report && report.userStrokeReport && report.userStrokeReport[i];
-      ctx.strokeStyle = ur ? (HW_COLORS[ur.status] || '#0f172a') : '#0f172a';
-      ctx.lineWidth = ur && ur.status !== 'ok' ? 11 : 10;
-      ctx.beginPath();
-      ctx.moveTo(st[0][0], st[0][1]);
-      for (let j = 1; j < st.length; j++) ctx.lineTo(st[j][0], st[j][1]);
-      if (st.length === 1) ctx.lineTo(st[0][0] + 0.5, st[0][1] + 0.5);
-      ctx.stroke();
+  // Per-character canvas state
+  const charStates = wordChars.map((ch, ci) => {
+    const canvas = document.getElementById(`write-canvas-${ci}`);
+    const ctx = canvas.getContext('2d');
+    const cs = { ch, ci, canvas, ctx, strokes: [], report: null, drawing: false };
 
-      if (report && ur) {
-        const bx = st[0][0], by = st[0][1];
-        ctx.fillStyle = HW_COLORS[ur.status] || '#334155';
-        ctx.beginPath(); ctx.arc(bx, by, 10, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 11px sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(String(i + 1), bx, by + 0.5);
+    cs.redraw = (report) => {
+      ctx.clearRect(0, 0, cSize, cSize);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      cs.strokes.forEach((st, i) => {
+        if (!st.length) return;
+        const ur = report && report.userStrokeReport && report.userStrokeReport[i];
+        ctx.strokeStyle = ur ? (HW_COLORS[ur.status] || '#0f172a') : '#0f172a';
+        ctx.lineWidth = ur && ur.status !== 'ok' ? 10 : 9;
+        ctx.beginPath();
+        ctx.moveTo(st[0][0], st[0][1]);
+        for (let j = 1; j < st.length; j++) ctx.lineTo(st[j][0], st[j][1]);
+        if (st.length === 1) ctx.lineTo(st[0][0] + 0.5, st[0][1] + 0.5);
+        ctx.stroke();
+
+        if (report && ur) {
+          const bx = st[0][0], by = st[0][1];
+          ctx.fillStyle = HW_COLORS[ur.status] || '#334155';
+          ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(ur.status === 'detail_error' ? '!' : String(i + 1), bx, by + 0.5);
+        }
+      });
+      const cntEl = document.getElementById(`hw-cnt-${ci}`);
+      if (cntEl) cntEl.textContent = `${cs.strokes.length}笔`;
+    };
+
+    const ptFrom = (e) => {
+      const r = canvas.getBoundingClientRect();
+      return [(e.clientX - r.left) * (cSize / r.width), (e.clientY - r.top) * (cSize / r.height)];
+    };
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      cs.drawing = true;
+      cs.report = null;
+      canvas.setPointerCapture(e.pointerId);
+      cs.strokes.push([ptFrom(e)]);
+      cs.redraw(null);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!cs.drawing) return;
+      const st = cs.strokes[cs.strokes.length - 1];
+      const p = ptFrom(e);
+      const last = st[st.length - 1];
+      if (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) >= 2.4) {
+        st.push(p);
+        cs.redraw(null);
       }
     });
-    cntEl.textContent = String(strokes.length);
-  }
-
-  function ptFromEvent(e) {
-    const r = canvas.getBoundingClientRect();
-    return [(e.clientX - r.left) * (280 / r.width), (e.clientY - r.top) * (280 / r.height)];
-  }
-
-  canvas.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    drawing = true;
-    lastReport = null;
-    canvas.setPointerCapture(e.pointerId);
-    strokes.push([ptFromEvent(e)]);
-    redrawCanvas(null);
+    const end = () => { cs.drawing = false; };
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+    return cs;
   });
-  canvas.addEventListener('pointermove', (e) => {
-    if (!drawing) return;
-    const st = strokes[strokes.length - 1];
-    const p = ptFromEvent(e);
-    const last = st[st.length - 1];
-    if (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) >= 2.5) {
-      st.push(p);
-      redrawCanvas(null);
-    }
-  });
-  const endDraw = () => { drawing = false; };
-  canvas.addEventListener('pointerup', endDraw);
-  canvas.addEventListener('pointercancel', endDraw);
 
-  function evaluateNow(silent) {
-    if (!strokes.length) {
+  stage.querySelectorAll('[data-undo]').forEach(btn => {
+    btn.onclick = () => {
+      const cs = charStates[Number(btn.dataset.undo)];
+      if (!cs) return;
+      cs.strokes.pop(); cs.report = null; cs.redraw(null);
+      document.getElementById(`cc-${cs.ci}`).classList.remove('ok', 'bad');
+    };
+  });
+  stage.querySelectorAll('[data-clear]').forEach(btn => {
+    btn.onclick = () => {
+      const cs = charStates[Number(btn.dataset.clear)];
+      if (!cs) return;
+      cs.strokes = []; cs.report = null; cs.redraw(null);
+      document.getElementById(`cc-${cs.ci}`).classList.remove('ok', 'bad');
+      const ref = document.getElementById(`ref-mini-${cs.ci}`);
+      if (ref) { ref.style.display = 'none'; ref.innerHTML = ''; }
+      const ab = document.getElementById(`btn-anim-${cs.ci}`);
+      if (ab) ab.style.display = 'none';
+    };
+  });
+  stage.querySelectorAll('[data-anim]').forEach(btn => {
+    btn.onclick = () => {
+      const ci = Number(btn.dataset.anim);
+      const cs = charStates[ci];
+      const hd = getHanziData(cs.ch);
+      if (!hd) return;
+      let step = 0;
+      const ref = document.getElementById(`ref-mini-${ci}`);
+      const drawStep = () => {
+        ref.innerHTML = tianzigeSvg() + renderStandardHighlightSvg(hd, cs.report, step);
+        step++;
+        if (step > hd.s.length) {
+          clearInterval(t);
+          setTimeout(() => { ref.innerHTML = tianzigeSvg() + renderStandardHighlightSvg(hd, cs.report); }, 550);
+        }
+      };
+      drawStep();
+      const t = setInterval(drawStep, 650);
+      _finalAnimTimers.push(t);
+    };
+  });
+
+  function evaluateAll(silent) {
+    if (charStates.every(cs => !cs.strokes.length)) {
       if (!silent) speak('请先在田字格里写一写哦！');
       return;
     }
-    const hd = getHanziData(entry.targetChar);
-    if (!hd || !window.HK_HW) {
-      document.getElementById('hw-report-slot').innerHTML = '<div class="hw-report-panel warn">⚠️ 笔顺数据集尚未加载完成，请稍等 1 秒再试。</div>';
-      return;
-    }
-    const res = window.HK_HW.evaluate(strokes, hd, {
-      canvasSize: 280,
-      targetChar: entry.targetChar,
-      rivals: getRivalsForEntry(entry)
-    });
-    lastReport = res;
-    redrawCanvas(res);
-    tzBox.classList.toggle('all-ok', res.passed);
-    tzBox.classList.toggle('has-err', !res.passed);
-    const blank = document.getElementById('dict-blank');
-    if (blank) { blank.textContent = entry.targetChar; blank.classList.add('revealed'); }
-    const refBox = document.getElementById('tz-ref-box');
-    refBox.innerHTML = tianzigeSvg() + renderStandardHighlightSvg(hd, res);
-    const animBtn = document.getElementById('btn-hw-anim');
-    if (animBtn) animBtn.style.display = '';
+    const wrongChars = [];
+    let anyDetailErr = false;
+    let anyWrongChar = false;
+    let anyStrokeErr = false;
+    const panels = [];
 
-    const tipsHtml = res.summaryTips.map(t => `<li>${t}</li>`).join('');
-    document.getElementById('hw-report-slot').innerHTML = `
-      <div class="hw-report-panel ${res.passed ? 'ok' : 'warn'}">
+    charStates.forEach(cs => {
+      const hd = getHanziData(cs.ch);
+      const blank = document.getElementById(`dict-blank-${cs.ci}`);
+      if (blank) { blank.textContent = cs.ch; blank.classList.add('revealed'); }
+      if (!hd || !window.HK_HW) return;
+      const res = window.HK_HW.evaluate(cs.strokes, hd, {
+        canvasSize: cSize,
+        targetChar: cs.ch,
+        rivals: buildFinalRivals(cs.ch, entry)
+      });
+      cs.report = res;
+      cs.redraw(res);
+      const card = document.getElementById(`cc-${cs.ci}`);
+      card.classList.toggle('ok', res.passed);
+      card.classList.toggle('bad', !res.passed);
+      const ref = document.getElementById(`ref-mini-${cs.ci}`);
+      ref.style.display = '';
+      ref.innerHTML = tianzigeSvg() + renderStandardHighlightSvg(hd, res);
+      const ab = document.getElementById(`btn-anim-${cs.ci}`);
+      if (ab) ab.style.display = '';
+
+      if (!res.passed) wrongChars.push(cs.ch);
+      if (res.stats.detailError > 0) anyDetailErr = true;
+      if (res.wrongChar) anyWrongChar = true;
+      if (res.stats.missing > 0 || res.stats.extra > 0 || res.stats.reversed > 0) anyStrokeErr = true;
+
+      panels.push(`<div class="hw-report-panel ${res.passed ? 'ok' : 'warn'}">
         <div class="hw-report-head">
-          <div style="font-size:16px;font-weight:900;color:${res.passed ? '#065f46' : '#9a3412'}">
-            ${res.passed ? '🎉 书写过关！「' + entry.targetChar + '」' : '🧐 发现需要改进的地方：「' + entry.targetChar + '」'}
+          <div style="font-size:15.5px;font-weight:900;color:${res.passed ? '#065f46' : '#9a3412'}">
+            ${res.passed ? '✅ 「' + cs.ch + '」过关！' : '🧐 「' + cs.ch + '」需要改进'}
           </div>
-          <span class="hw-score-pill">${res.score} 分</span>
+          <span class="hw-score-pill" style="font-size:15px">${res.score} 分</span>
         </div>
-        <ul class="hw-tips">${tipsHtml}</ul>
-      </div>`;
+        <ul class="hw-tips">${res.summaryTips.map(t => `<li>${t}</li>`).join('')}</ul>
+      </div>`);
+    });
+
+    document.getElementById('hw-report-slot').innerHTML = panels.join('');
 
     if (!silent) {
-      if (!previewMode && entry.word) {
-        state = ENGINE.recordWordFeedback(state, entry.word, res.passed, 3000, Date.now());
-        saveState();
+      const fRes = ENGINE.recordFinalWordResult(state, finalUnitId, entry.word, wrongChars, Date.now());
+      state = fRes.state;
+      saveState();
+      updateHud();
+
+      if (fRes.justWonAgate) {
+        chime('ok'); boomConfetti();
+        speak('太棒啦！本单元听写错字在五个以内，恭喜赢得一颗玛瑙石！');
+        render(false);
+        return;
       }
-      chime(res.passed ? 'ok' : 'err');
-      if (res.passed) boomConfetti();
-      if (res.passed) {
+      chime(wrongChars.length === 0 ? 'ok' : 'err');
+      if (wrongChars.length === 0) boomConfetti();
+      if (wrongChars.length === 0) {
         speak('写得真棒！' + entry.word + '！');
-      } else if (res.wrongChar) {
+      } else if (anyDetailErr) {
+        speak('笔画细节要注意哦，对照右边高亮范例看看哪里不一样！');
+      } else if (anyWrongChar) {
         speak('哎呀，写错字啦，对照右边的范例仔细看看哦！');
-      } else if (res.stats.missing > 0 || res.stats.extra > 0 || res.stats.reversed > 0) {
+      } else if (anyStrokeErr) {
         speak('有几笔需要改一改，对照右边的高亮范例再写一遍吧！');
       } else {
         speak('笔顺或连笔有点小问题，点一下演示笔顺再练一遍吧！');
@@ -2703,50 +2908,25 @@ function renderDictation(stage, autoSpeak) {
     }
   }
 
-  document.getElementById('btn-hw-undo').onclick = () => {
-    strokes.pop(); lastReport = null; tzBox.classList.remove('all-ok', 'has-err'); redrawCanvas(null);
-  };
-  document.getElementById('btn-hw-clear').onclick = () => {
-    strokes = []; lastReport = null; tzBox.classList.remove('all-ok', 'has-err'); redrawCanvas(null);
-    document.getElementById('hw-report-slot').innerHTML = '';
-    const refBox = document.getElementById('tz-ref-box');
-    refBox.innerHTML = tianzigeSvg() + '<div class="tz-ref-locked"><div style="font-size:44px">❓</div><div>写完点击「提交批改」<br/>自动高亮错误笔画与笔顺</div></div>';
-    document.getElementById('btn-hw-anim').style.display = 'none';
-  };
-  document.getElementById('btn-hw-check').onclick = () => evaluateNow(false);
+  document.getElementById('btn-hw-check').onclick = () => evaluateAll(false);
   document.getElementById('btn-ghost-toggle').onclick = () => {
     dictShowGhost = !dictShowGhost;
     renderDictation(stage, false);
   };
-  document.getElementById('btn-hw-anim').onclick = () => {
-    if (_dictAnimTimer) { clearInterval(_dictAnimTimer); _dictAnimTimer = null; }
-    const hd = getHanziData(entry.targetChar);
-    if (!hd) return;
-    let step = 0;
-    const refBox = document.getElementById('tz-ref-box');
-    const drawStep = () => {
-      refBox.innerHTML = tianzigeSvg() + renderStandardHighlightSvg(hd, lastReport, step);
-      step++;
-      if (step > hd.s.length) {
-        clearInterval(_dictAnimTimer); _dictAnimTimer = null;
-        setTimeout(() => { refBox.innerHTML = tianzigeSvg() + renderStandardHighlightSvg(hd, lastReport); }, 550);
-      }
-    };
-    drawStep();
-    _dictAnimTimer = setInterval(drawStep, 680);
-  };
 
-  // 离线儿童书写物料：上传照片 + 录入错题 + 导出/导入档案
+  // Offline material drawer handlers
   document.getElementById('hw-photo-input').onchange = (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      const hd = getHanziData(entry.targetChar);
-      const refHtml = hd ? `<div class="tz-ref-box" style="width:160px;height:160px">${tianzigeSvg()}${renderStandardHighlightSvg(hd, null)}</div>` : '';
+      const refsHtml = wordChars.map(ch => {
+        const hd = getHanziData(ch);
+        return hd ? `<div class="tz-ref-box" style="width:128px;height:128px">${tianzigeSvg()}${renderStandardHighlightSvg(hd, null)}</div>` : '';
+      }).join('');
       document.getElementById('hw-photo-area').innerHTML = `<div class="hw-photo-wrap">
         <div><div style="font-size:12px;font-weight:800;margin-bottom:4px">儿童手写照片</div><img class="hw-photo-preview" src="${reader.result}" alt="儿童手写物料" /></div>
-        <div><div style="font-size:12px;font-weight:800;margin-bottom:4px">标准范例对照</div>${refHtml}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${refsHtml}</div>
       </div>`;
     };
     reader.readAsDataURL(file);
@@ -2758,7 +2938,6 @@ function renderDictation(stage, autoSpeak) {
     const prof = readHwProfile();
     prof.records.push({ word: entry.word, targetChar: entry.targetChar, wrongChar, issue, note, at: Date.now() });
     saveHwProfile(prof);
-    // 联动提升词库权重
     const ov = readUserOverrides();
     ov.wordOverrides = Array.isArray(ov.wordOverrides) ? ov.wordOverrides : [];
     const hit = ov.wordOverrides.find(o => o.word === entry.word);
@@ -2789,11 +2968,16 @@ function renderDictation(stage, autoSpeak) {
   document.getElementById('btn-prev').onclick = () => { dictIndex = dictIndex > 0 ? dictIndex - 1 : dictPool.length - 1; render(true); };
   document.getElementById('btn-next').onclick = () => { dictIndex = (dictIndex + 1) % dictPool.length; render(true); };
 
-  if (_dictDemoStrokes && _dictDemoStrokes.length) {
-    strokes = _dictDemoStrokes;
-    _dictDemoStrokes = null;
-    redrawCanvas(null);
-    evaluateNow(true);
+  if (_finalDemoPayload && _finalDemoPayload.word === entry.word) {
+    const demo = _finalDemoPayload;
+    _finalDemoPayload = null;
+    demo.strokesByChar.forEach((stList, ci) => {
+      if (charStates[ci]) {
+        charStates[ci].strokes = stList;
+        charStates[ci].redraw(null);
+      }
+    });
+    evaluateAll(true);
   } else if (autoSpeak) {
     speak(voicePrompt);
   }
@@ -3633,7 +3817,7 @@ document.getElementById('login-modal').onsubmit = (e) => {
 };
 
 const h = location.hash.replace('#', '');
-const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo';
+const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui';
 if (h === 'reset') {
   previewMode = false;
   appMode = 'quest10';
@@ -3685,24 +3869,45 @@ if (h === 'reset') {
   appMode = 'quest10';
   state = ENGINE.defaultState();
   _overrideItem = ITEMS.find(x => x.id === 'p9') || null;
-} else if (h === 'dictation' || h === 'dictation-demo') {
+} else if (h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui') {
   previewMode = true;
   appMode = 'dictation';
+  if (h === 'final-shua' || h === 'final-cui') finalUnitId = 'u5';
   dictPool = getDictationPool();
-  dictIndex = 0;
-  if (h === 'dictation-demo') {
-    // 等待 bundle.js（defer）加载完毕后注入模拟「笔顺颠倒 + 漏笔」演示笔迹
+  if (h === 'final-shua') {
+    const idx = dictPool.findIndex(e => e.word === '玩耍');
+    dictIndex = idx >= 0 ? idx : 0;
     window.addEventListener('DOMContentLoaded', () => {
-      const target = dictPool[0] && dictPool[0].targetChar;
-      const hd = target && window.HK_HANZI_DATA && window.HK_HANZI_DATA[target];
-      if (hd && hd.m && hd.m.length >= 3) {
-        const toC = (med) => med.map(([mx, my]) => [(mx / 1024) * 280, ((900 - my) / 1024) * 280]);
-        const s = hd.m.slice(0, -1).map(toC); // 故意漏最后一笔
-        if (s.length >= 2) { const tmp = s[0]; s[0] = s[1]; s[1] = tmp; } // 故意交换前两笔（笔顺颠倒）
-        _dictDemoStrokes = s;
+      const toC = (med) => med.map(([mx, my]) => [(mx / 1024) * 228, ((900 - my) / 1024) * 228]);
+      const dWan = window.HK_HANZI_DATA && window.HK_HANZI_DATA['玩'];
+      const dShua = window.HK_HANZI_DATA && window.HK_HANZI_DATA['耍'];
+      if (dWan && dShua) {
+        const sWan = dWan.m.map(toC);
+        const sShua = dShua.m.map(toC);
+        sShua[3] = sShua[3].slice(0, -2); // 故意去掉「而」第4笔的钩
+        _finalDemoPayload = { word: '玩耍', strokesByChar: [sWan, sShua] };
         render(false);
       }
     });
+  } else if (h === 'final-cui') {
+    const idx = dictPool.findIndex(e => e.word === '翠鸟');
+    dictIndex = idx >= 0 ? idx : 0;
+    window.addEventListener('DOMContentLoaded', () => {
+      const toC = (med) => med.map(([mx, my]) => [(mx / 1024) * 228, ((900 - my) / 1024) * 228]);
+      const addHook = (st) => { const last = st[st.length - 1]; return st.concat([[last[0] - 11, last[1] - 9]]); };
+      const dCui = window.HK_HANZI_DATA && window.HK_HANZI_DATA['翠'];
+      const dNiao = window.HK_HANZI_DATA && window.HK_HANZI_DATA['鸟'];
+      if (dCui && dNiao) {
+        const sCui = dCui.m.map(toC);
+        sCui[0] = addHook(sCui[0]); // 故意在「羽」第1笔加钩
+        sCui[3] = addHook(sCui[3]); // 故意在「羽」第4笔加钩
+        const sNiao = dNiao.m.map(toC);
+        _finalDemoPayload = { word: '翠鸟', strokesByChar: [sCui, sNiao] };
+        render(false);
+      }
+    });
+  } else {
+    dictIndex = 0;
   }
 }
 
