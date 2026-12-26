@@ -1100,6 +1100,24 @@
   }
   .char-card.ok { border-color: #34d399; background: #f0fdf4; }
   .char-card.bad { border-color: #fb7185; background: #fff1f2; }
+  .char-card.rewriting { border-color: #f59e0b; background: #fffbeb; }
+  .ref-keep-tip {
+    font-size: 11.5px; font-weight: 800; color: #92400e;
+    background: #fef3c7; border: 1.5px solid #fbbf24;
+    border-radius: 999px; padding: 2px 10px;
+  }
+  .nav-btn.next.ready-next {
+    background: linear-gradient(180deg, #34d399, #10b981);
+    border-color: #059669; box-shadow: 0 4px 0 #047857;
+    animation: nextPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes nextPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-btn.next.ready-next { animation: none; }
+  }
   .char-ref-mini {
     border-radius: 14px; border: 2.5px solid #fbbf24; background: #fffbeb;
     position: relative; overflow: hidden; margin-top: 2px;
@@ -2660,6 +2678,7 @@ function renderDictation(stage, autoSpeak) {
         <button type="button" class="soft-btn" data-clear="${ci}" style="padding:3px 9px;font-size:11.5px">🧹 重写</button>
         <button type="button" class="soft-btn" data-anim="${ci}" id="btn-anim-${ci}" style="padding:3px 9px;font-size:11.5px;display:none">▶️ 演示笔顺</button>
       </div>
+      <div class="ref-keep-tip" id="ref-tip-${ci}" style="display:none">👀 对照下方范例重写</div>
       <div class="char-ref-mini" id="ref-mini-${ci}" style="width:${cSize}px;height:${cSize}px;display:none"></div>
     </div>`;
   }).join('');
@@ -2770,10 +2789,12 @@ function renderDictation(stage, autoSpeak) {
   };
 
   // Per-character canvas state
+  let recordedThisWord = false;
+  let rewriteAutoTimer = null;
   const charStates = wordChars.map((ch, ci) => {
     const canvas = document.getElementById(`write-canvas-${ci}`);
     const ctx = canvas.getContext('2d');
-    const cs = { ch, ci, canvas, ctx, strokes: [], report: null, drawing: false };
+    const cs = { ch, ci, canvas, ctx, strokes: [], report: null, refReport: null, rewriting: false, drawing: false };
 
     cs.redraw = (report) => {
       ctx.clearRect(0, 0, cSize, cSize);
@@ -2810,6 +2831,7 @@ function renderDictation(stage, autoSpeak) {
     };
     canvas.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      if (rewriteAutoTimer) { clearTimeout(rewriteAutoTimer); rewriteAutoTimer = null; }
       cs.drawing = true;
       cs.report = null;
       canvas.setPointerCapture(e.pointerId);
@@ -2826,16 +2848,45 @@ function renderDictation(stage, autoSpeak) {
         cs.redraw(null);
       }
     });
-    const end = () => { cs.drawing = false; };
+    const end = () => {
+      cs.drawing = false;
+      // 单个字对照范例重写时：若已写满并符合范例要求，自动完成批改并提示进入下一词
+      if (cs.rewriting && cs.refReport) {
+        const hd = getHanziData(cs.ch);
+        if (hd && window.HK_HW && cs.strokes.length >= hd.s.length) {
+          if (rewriteAutoTimer) clearTimeout(rewriteAutoTimer);
+          rewriteAutoTimer = setTimeout(() => {
+            rewriteAutoTimer = null;
+            if (!cs.rewriting || cs.drawing) return;
+            const quick = window.HK_HW.evaluate(cs.strokes, hd, {
+              canvasSize: cSize,
+              targetChar: cs.ch,
+              rivals: buildFinalRivals(cs.ch, entry)
+            });
+            if (quick && quick.passed && charStates.every(c => c.ci === cs.ci || c.strokes.length > 0)) {
+              evaluateAll(false, true);
+            }
+          }, 420);
+        }
+      }
+    };
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', end);
     return cs;
   });
 
+  const syncCheckBtnLabel = () => {
+    const cb = document.getElementById('btn-hw-check');
+    if (!cb) return;
+    const anyRewriting = charStates.some(c => c.rewriting);
+    cb.textContent = anyRewriting ? '✅ 完成重写并检查' : '✅ 提交本词批改';
+  };
+
   stage.querySelectorAll('[data-undo]').forEach(btn => {
     btn.onclick = () => {
       const cs = charStates[Number(btn.dataset.undo)];
       if (!cs) return;
+      if (rewriteAutoTimer) { clearTimeout(rewriteAutoTimer); rewriteAutoTimer = null; }
       cs.strokes.pop(); cs.report = null; cs.redraw(null);
       document.getElementById(`cc-${cs.ci}`).classList.remove('ok', 'bad');
     };
@@ -2844,12 +2895,30 @@ function renderDictation(stage, autoSpeak) {
     btn.onclick = () => {
       const cs = charStates[Number(btn.dataset.clear)];
       if (!cs) return;
+      if (rewriteAutoTimer) { clearTimeout(rewriteAutoTimer); rewriteAutoTimer = null; }
       cs.strokes = []; cs.report = null; cs.redraw(null);
-      document.getElementById(`cc-${cs.ci}`).classList.remove('ok', 'bad');
+      const card = document.getElementById(`cc-${cs.ci}`);
+      if (card) card.classList.remove('ok', 'bad');
       const ref = document.getElementById(`ref-mini-${cs.ci}`);
-      if (ref) { ref.style.display = 'none'; ref.innerHTML = ''; }
       const ab = document.getElementById(`btn-anim-${cs.ci}`);
-      if (ab) ab.style.display = 'none';
+      const tip = document.getElementById(`ref-tip-${cs.ci}`);
+      const nextBtn = document.getElementById('btn-next');
+      if (nextBtn) nextBtn.classList.remove('ready-next');
+      // 答题批改后选择单个字重写：保留下方范例与笔顺演示供儿童对照
+      if (cs.refReport) {
+        cs.rewriting = true;
+        if (card) card.classList.add('rewriting');
+        if (ref) ref.style.display = '';
+        if (ab) ab.style.display = '';
+        if (tip) tip.style.display = '';
+      } else {
+        cs.rewriting = false;
+        if (card) card.classList.remove('rewriting');
+        if (ref) { ref.style.display = 'none'; ref.innerHTML = ''; }
+        if (ab) ab.style.display = 'none';
+        if (tip) tip.style.display = 'none';
+      }
+      syncCheckBtnLabel();
     };
   });
   stage.querySelectorAll('[data-anim]').forEach(btn => {
@@ -2858,14 +2927,15 @@ function renderDictation(stage, autoSpeak) {
       const cs = charStates[ci];
       const hd = getHanziData(cs.ch);
       if (!hd) return;
+      const activeRep = cs.report || cs.refReport;
       let step = 0;
       const ref = document.getElementById(`ref-mini-${ci}`);
       const drawStep = () => {
-        ref.innerHTML = tianzigeSvg() + renderStandardHighlightSvg(hd, cs.report, step);
+        ref.innerHTML = tianzigeSvg() + renderStandardHighlightSvg(hd, activeRep, step);
         step++;
         if (step > hd.s.length) {
           clearInterval(t);
-          setTimeout(() => { ref.innerHTML = tianzigeSvg() + renderStandardHighlightSvg(hd, cs.report); }, 550);
+          setTimeout(() => { ref.innerHTML = tianzigeSvg() + renderStandardHighlightSvg(hd, activeRep); }, 550);
         }
       };
       drawStep();
@@ -2874,11 +2944,13 @@ function renderDictation(stage, autoSpeak) {
     };
   });
 
-  function evaluateAll(silent) {
+  function evaluateAll(silent, isRewriteCheck) {
+    if (rewriteAutoTimer) { clearTimeout(rewriteAutoTimer); rewriteAutoTimer = null; }
     if (charStates.every(cs => !cs.strokes.length)) {
       if (!silent) speak('请先在田字格里写一写哦！');
       return;
     }
+    const wasRewriting = !!(isRewriteCheck || charStates.some(cs => cs.rewriting));
     const wrongChars = [];
     let anyStructErr = false;
     let anyGlobalOrderErr = false;
@@ -2898,10 +2970,15 @@ function renderDictation(stage, autoSpeak) {
         rivals: buildFinalRivals(cs.ch, entry)
       });
       cs.report = res;
+      cs.refReport = res;
+      cs.rewriting = false;
       cs.redraw(res);
       const card = document.getElementById(`cc-${cs.ci}`);
+      card.classList.remove('rewriting');
       card.classList.toggle('ok', res.passed);
       card.classList.toggle('bad', !res.passed);
+      const tip = document.getElementById(`ref-tip-${cs.ci}`);
+      if (tip) tip.style.display = 'none';
       const ref = document.getElementById(`ref-mini-${cs.ci}`);
       ref.style.display = '';
       ref.innerHTML = tianzigeSvg() + renderStandardHighlightSvg(hd, res);
@@ -2939,19 +3016,29 @@ function renderDictation(stage, autoSpeak) {
       </div>`);
     });
 
-    document.getElementById('hw-report-slot').innerHTML = panels.join('');
+    syncCheckBtnLabel();
+    const rewriteBanner = (wasRewriting && wrongChars.length === 0)
+      ? `<div class="hw-report-panel ok" style="text-align:center;font-weight:900;color:#065f46;font-size:15px">🎉 对照范例重写完成！点击下方「下一词 →」继续吧！</div>`
+      : '';
+    document.getElementById('hw-report-slot').innerHTML = rewriteBanner + panels.join('');
+    const nextBtn = document.getElementById('btn-next');
+    if (nextBtn) nextBtn.classList.toggle('ready-next', wrongChars.length === 0);
 
     if (!silent) {
-      const fRes = ENGINE.recordFinalWordResult(state, finalUnitId, entry.word, wrongChars, Date.now());
-      state = fRes.state;
-      saveState();
-      updateHud();
+      // 首次提交计入单元错字统计；答题后对照范例重写订正不覆盖首次成绩、不重复加星
+      if (!recordedThisWord && !wasRewriting) {
+        recordedThisWord = true;
+        const fRes = ENGINE.recordFinalWordResult(state, finalUnitId, entry.word, wrongChars, Date.now());
+        state = fRes.state;
+        saveState();
+        updateHud();
 
-      if (fRes.justWonAgate) {
-        chime('ok'); boomConfetti();
-        speak('太棒啦！本单元听写错字在五个以内，恭喜赢得一颗玛瑙石！');
-        render(false);
-        return;
+        if (fRes.justWonAgate) {
+          chime('ok'); boomConfetti();
+          speak('太棒啦！本单元听写错字在五个以内，恭喜赢得一颗玛瑙石！');
+          render(false);
+          return;
+        }
       }
       chime(wrongChars.length === 0 ? 'ok' : 'err');
       if (wrongChars.length === 0) boomConfetti();
