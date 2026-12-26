@@ -616,9 +616,346 @@
   }
 
   /**
-   * 综合评价入口（含干扰字/错别字比对 + 笔画细节校验）
+   * 3-Tier 结构与整体顺序校验（先看整体结构 → 再看整体顺序 → 最后看局部笔顺和笔画）
+   */
+  const ORDER_LABELS = {
+    a_first: '先左后右',
+    b_first: '先右后左',
+    tb_a_first: '先上后下',
+    tb_b_first: '先下后上',
+    outer_first: '先外后内',
+    inner_first: '先内后外',
+    wrap_close_last: '先外后内再封口',
+    free: '按笔顺书写',
+    single: '按笔顺书写'
+  };
+
+  function getOrderLabel(st) {
+    if (!st || st.t === 'single') return '按笔顺书写';
+    if (st.t === 'tb') {
+      if (st.o === 'a_first') return '先上后下';
+      if (st.o === 'b_first') return '先下后上';
+    }
+    return ORDER_LABELS[st.o] || '按笔顺书写';
+  }
+
+  function shiftMediansGroup(medians, idxs, dx, dy) {
+    const out = medians.map(function (st) { return st.slice(); });
+    idxs.forEach(function (i) {
+      if (!out[i]) return;
+      out[i] = out[i].map(function (p) { return [p[0] + dx, p[1] + dy]; });
+    });
+    return out;
+  }
+
+  function centerOfMedians(medians, idxs) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    idxs.forEach(function (i) {
+      (medians[i] || []).forEach(function (p) {
+        if (p[0] < minX) minX = p[0];
+        if (p[0] > maxX) maxX = p[0];
+        if (p[1] < minY) minY = p[1];
+        if (p[1] > maxY) maxY = p[1];
+      });
+    });
+    if (!Number.isFinite(minX)) return { cx: 512, cy: 450, minX: 0, maxX: 1024, minY: 0, maxY: 900 };
+    return { cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, minX: minX, maxX: maxX, minY: minY, maxY: maxY };
+  }
+
+  function buildSwappedMedians(medians, st) {
+    if (!st || !Array.isArray(st.a) || !Array.isArray(st.b)) return null;
+    if (st.t !== 'lr' && st.t !== 'tb') return null;
+    const ca = centerOfMedians(medians, st.a);
+    const cb = centerOfMedians(medians, st.b);
+    let m1 = medians.map(function (s) { return s.slice(); });
+    if (st.t === 'lr') {
+      const dx = cb.cx - ca.cx;
+      m1 = shiftMediansGroup(m1, st.a, dx, 0);
+      m1 = shiftMediansGroup(m1, st.b, -dx, 0);
+    } else {
+      const dy = cb.cy - ca.cy;
+      m1 = shiftMediansGroup(m1, st.a, 0, dy);
+      m1 = shiftMediansGroup(m1, st.b, 0, -dy);
+    }
+    return m1;
+  }
+
+  function buildTransposedMedians(medians, st) {
+    if (!st || !Array.isArray(st.a) || !Array.isArray(st.b)) return null;
+    if (st.t !== 'lr' && st.t !== 'tb') return null;
+    const ca = centerOfMedians(medians, st.a);
+    const cb = centerOfMedians(medians, st.b);
+    let m1 = medians.map(function (s) { return s.slice(); });
+    if (st.t === 'lr') {
+      // 假设儿童把左右结构写成了上下结构（左部在上、右部在下）
+      m1 = shiftMediansGroup(m1, st.a, 512 - ca.cx, 660 - ca.cy);
+      m1 = shiftMediansGroup(m1, st.b, 512 - cb.cx, 240 - cb.cy);
+    } else {
+      // 假设儿童把上下结构写成了左右结构（上部在左、下部在右）
+      m1 = shiftMediansGroup(m1, st.a, 290 - ca.cx, 420 - ca.cy);
+      m1 = shiftMediansGroup(m1, st.b, 730 - cb.cx, 420 - cb.cy);
+    }
+    return m1;
+  }
+
+  function userGroupBbox(rawNormStrokes, userIndices) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    userIndices.forEach(function (ui) {
+      (rawNormStrokes[ui] || []).forEach(function (p) {
+        if (p[0] < minX) minX = p[0];
+        if (p[0] > maxX) maxX = p[0];
+        if (p[1] < minY) minY = p[1];
+        if (p[1] > maxY) maxY = p[1];
+      });
+    });
+    if (!Number.isFinite(minX)) return null;
+    return {
+      minX: minX, maxX: maxX, minY: minY, maxY: maxY,
+      cx: (minX + maxX) / 2, cy: (minY + maxY) / 2,
+      w: Math.max(0.01, maxX - minX), h: Math.max(0.01, maxY - minY)
+    };
+  }
+
+  function checkTiers(targetChar, rawUserStrokes, targetData, canvasSize, res) {
+    const st = targetData && targetData.st;
+    const cs = canvasSize || 280;
+    const rawNorm = (rawUserStrokes || []).map(function (s) {
+      return s.map(function (p) { return [p[0] / cs, p[1] / cs]; });
+    });
+
+    if (!st || st.t === 'single' || !Array.isArray(st.a) || !Array.isArray(st.b)) {
+      return {
+        structure: {
+          type: 'single',
+          label: '独体字',
+          passed: true,
+          status: 'ok',
+          tip: ''
+        },
+        globalOrder: {
+          rule: 'single',
+          label: '按笔顺书写',
+          passed: true,
+          status: 'ok',
+          tip: ''
+        },
+        localDetail: {
+          passed: res.passed,
+          tips: res.summaryTips.slice()
+        }
+      };
+    }
+
+    const structLabel = st.l || (st.t === 'lr' ? '左右结构' : (st.t === 'tb' ? '上下结构' : (st.t === 'enclose' ? '全包围结构' : '半包围结构')));
+    const orderLabel = getOrderLabel(st);
+    const stdA = new Set(st.a);
+    const stdB = new Set(st.b);
+    const n = (targetData.m || []).length;
+
+    const structureTier = {
+      type: st.t,
+      label: structLabel,
+      passed: true,
+      status: 'ok',
+      tip: ''
+    };
+    const globalOrderTier = {
+      rule: st.o || 'free',
+      label: orderLabel,
+      passed: true,
+      status: 'ok',
+      tip: ''
+    };
+
+    // --- 第一关：整体结构校验（先检测“左右/上下互换”和“结构方向错位”） ---
+    const swappedM = buildSwappedMedians(targetData.m || [], st);
+    const transposedM = buildTransposedMedians(targetData.m || [], st);
+    const normalMatchedCount = (res.stdStrokeReport || []).filter(function (s) { return s.status !== 'missing'; }).length;
+
+    if (swappedM && rawUserStrokes && rawUserStrokes.length >= Math.max(2, Math.floor(n * 0.6))) {
+      const sr = evaluateSingle(rawUserStrokes, { s: targetData.s, m: swappedM }, cs);
+      const swMatched = (sr.stdStrokeReport || []).filter(function (s) { return s.status !== 'missing'; }).length;
+      if (swMatched >= Math.ceil(n * 0.7) && sr.avgCost < res.avgCost * 0.75 && (res.avgCost - sr.avgCost) >= 0.04) {
+        structureTier.passed = false;
+        structureTier.status = 'swapped';
+        structureTier.tip = st.t === 'lr'
+          ? '① 整体结构错：「' + (targetChar || '') + '」是左右结构，但你把左右部件的位置写反啦！'
+          : '① 整体结构错：「' + (targetChar || '') + '」是上下结构，但你把上下部件的位置写反啦！';
+        // 标记所有手写笔画为结构错位高亮（便于儿童一眼看清）
+        (res.userStrokeReport || []).forEach(function (ur) {
+          if (ur.status === 'ok' || ur.status === 'extra' || ur.status === 'order_wrong') ur.status = 'struct_error';
+        });
+        (res.stdStrokeReport || []).forEach(function (s) {
+          s.status = 'struct_error';
+        });
+        // 结构写反时把该次匹配成本与实际得分清晰压低
+        res.score = Math.max(0, Math.min(res.score, Math.round(sr.score * 0.55) - 10));
+        res.passed = false;
+      }
+    }
+
+    if (structureTier.passed && transposedM && rawUserStrokes && rawUserStrokes.length >= Math.max(2, Math.floor(n * 0.6))) {
+      const tr = evaluateSingle(rawUserStrokes, { s: targetData.s, m: transposedM }, cs);
+      const trMatched = (tr.stdStrokeReport || []).filter(function (s) { return s.status !== 'missing'; }).length;
+      if (trMatched >= Math.ceil(n * 0.7) && tr.avgCost < res.avgCost * 0.72 && (res.avgCost - tr.avgCost) >= 0.05) {
+        structureTier.passed = false;
+        structureTier.status = 'wrong_orientation';
+        structureTier.tip = st.t === 'lr'
+          ? '① 整体结构错：「' + (targetChar || '') + '」是左右结构，不能上下叠在一起写哦！'
+          : '① 整体结构错：「' + (targetChar || '') + '」是上下结构，不能左右并排写哦！';
+        (res.userStrokeReport || []).forEach(function (ur) {
+          if (ur.status === 'ok' || ur.status === 'extra' || ur.status === 'order_wrong') ur.status = 'struct_error';
+        });
+        (res.stdStrokeReport || []).forEach(function (s) {
+          s.status = 'struct_error';
+        });
+        res.score = Math.max(0, Math.min(res.score, 40));
+        res.passed = false;
+      }
+    }
+
+    // 采集每个部件已匹配的儿童笔画索引（时间先后 = userIndex）
+    const uIdxA = [];
+    const uIdxB = [];
+    (res.userStrokeReport || []).forEach(function (ur) {
+      if (!ur.stdIndices || !ur.stdIndices.length || ur.status === 'extra') return;
+      const inA = ur.stdIndices.some(function (si) { return stdA.has(si); });
+      const inB = ur.stdIndices.some(function (si) { return stdB.has(si); });
+      if (inA) uIdxA.push(ur.userIndex);
+      if (inB) uIdxB.push(ur.userIndex);
+    });
+
+    // 若未触发互换/转置假说，再检查真实质心与包围框
+    if (structureTier.passed && uIdxA.length >= 1 && uIdxB.length >= 1 && normalMatchedCount >= Math.ceil(n * 0.5)) {
+      const boxA = userGroupBbox(rawNorm, uIdxA);
+      const boxB = userGroupBbox(rawNorm, uIdxB);
+      if (boxA && boxB) {
+        const dx = boxB.cx - boxA.cx;
+        const dy = boxB.cy - boxA.cy;
+        if (st.t === 'lr') {
+          if (boxA.cx > boxB.cx + 0.02) {
+            structureTier.passed = false;
+            structureTier.status = 'swapped';
+            structureTier.tip = '① 整体结构错：「' + (targetChar || '') + '」是左右结构，但左右部件写反啦！';
+          } else if (Math.abs(dy) > Math.abs(dx) * 1.15 && Math.abs(dy) > 0.14) {
+            structureTier.passed = false;
+            structureTier.status = 'wrong_orientation';
+            structureTier.tip = '① 整体结构错：「' + (targetChar || '') + '」是左右结构，注意左右并排，不要写成上下哦！';
+          }
+        } else if (st.t === 'tb') {
+          if (boxA.cy > boxB.cy + 0.02) {
+            structureTier.passed = false;
+            structureTier.status = 'swapped';
+            structureTier.tip = '① 整体结构错：「' + (targetChar || '') + '」是上下结构，但上下部件写反啦！';
+          } else if (Math.abs(dx) > Math.abs(dy) * 1.15 && Math.abs(dx) > 0.14) {
+            structureTier.passed = false;
+            structureTier.status = 'wrong_orientation';
+            structureTier.tip = '① 整体结构错：「' + (targetChar || '') + '」是上下结构，注意上下对齐，不要写成左右哦！';
+          }
+        } else if (st.t === 'enclose' || st.t === 'half_enclose') {
+          const pad = st.t === 'enclose' ? 0.05 : 0.10;
+          const outOfBox = boxB.cx < boxA.minX - pad || boxB.cx > boxA.maxX + pad || boxB.cy < boxA.minY - pad || boxB.cy > boxA.maxY + pad;
+          if (outOfBox) {
+            structureTier.passed = false;
+            structureTier.status = 'misplaced';
+            structureTier.tip = '① 整体结构错：「' + (targetChar || '') + '」是' + structLabel + '，里面的部件跑到外面框外去啦！';
+          }
+        }
+        if (!structureTier.passed) {
+          res.score = Math.max(0, res.score - 25);
+          res.passed = false;
+        }
+      }
+    }
+
+    // --- 第二关：整体书写顺序校验（先左后右 / 先上后下 / 先外后内 / 先内后外 / 先外后内再封口） ---
+    if (structureTier.passed && uIdxA.length >= 1 && uIdxB.length >= 1) {
+      const minA = Math.min.apply(null, uIdxA);
+      const maxA = Math.max.apply(null, uIdxA);
+      const minB = Math.min.apply(null, uIdxB);
+      const maxB = Math.max.apply(null, uIdxB);
+
+      const rule = st.o || 'free';
+      if (rule === 'a_first' || rule === 'outer_first') {
+        if (maxA > minB) {
+          globalOrderTier.passed = false;
+          if (minA > maxB) {
+            globalOrderTier.status = 'reversed';
+            globalOrderTier.tip = '② 整体顺序错：「' + (targetChar || '') + '」是' + structLabel + '，要「' + orderLabel + '」，你先写了' + (st.t === 'lr' ? '右边' : (st.t === 'tb' ? '下面' : '里面')) + '哦！';
+          } else {
+            globalOrderTier.status = 'interleaved';
+            globalOrderTier.tip = '② 整体顺序错：「' + (targetChar || '') + '」是' + structLabel + '，要完整写完' + (st.t === 'lr' ? '左边再写右边' : (st.t === 'tb' ? '上面再写下面' : '外框再写里面')) + '，不要来回穿插写哦！';
+          }
+        }
+      } else if (rule === 'b_first' || rule === 'inner_first') {
+        if (maxB > minA) {
+          globalOrderTier.passed = false;
+          if (minB > maxA) {
+            globalOrderTier.status = 'reversed';
+            globalOrderTier.tip = '② 整体顺序错：「' + (targetChar || '') + '」是' + structLabel + '，要「' + orderLabel + '」，记住先写里面再写外面（如走之底）！';
+          } else {
+            globalOrderTier.status = 'interleaved';
+            globalOrderTier.tip = '② 整体顺序错：「' + (targetChar || '') + '」要「' + orderLabel + '」，不要内外穿插着写哦！';
+          }
+        }
+      } else if (rule === 'wrap_close_last' && st.a.length >= 2) {
+        // 全包围（如 国/回/团/图）：末笔封口必须在内部部件写完之后！
+        const closeStd = st.a[st.a.length - 1];
+        const openStdSet = new Set(st.a.slice(0, -1));
+        let closeUser = -1;
+        const openUsers = [];
+        (res.userStrokeReport || []).forEach(function (ur) {
+          if (!ur.stdIndices || ur.status === 'extra') return;
+          if (ur.stdIndices.indexOf(closeStd) >= 0) closeUser = ur.userIndex;
+          if (ur.stdIndices.some(function (si) { return openStdSet.has(si); })) openUsers.push(ur.userIndex);
+        });
+        if (openUsers.length && Math.max.apply(null, openUsers) > minB) {
+          globalOrderTier.passed = false;
+          globalOrderTier.status = 'reversed';
+          globalOrderTier.tip = '② 整体顺序错：「' + (targetChar || '') + '」是' + structLabel + '，要先写外框（不封口），再写里面！';
+        } else if (closeUser !== -1 && closeUser < maxB) {
+          globalOrderTier.passed = false;
+          globalOrderTier.status = 'close_early';
+          globalOrderTier.tip = '② 整体顺序错：「' + (targetChar || '') + '」是' + structLabel + '，要「先外后内再封口」，你太早封口啦！';
+        }
+      }
+
+      if (!globalOrderTier.passed) {
+        res.score = Math.max(0, res.score - 15);
+        res.passed = false;
+        // 标记整体顺序错误涉及的逆序笔画
+        const flagSet = (rule === 'a_first' || rule === 'outer_first') ? uIdxB.filter(function (i) { return i < maxA; }) :
+          ((rule === 'b_first' || rule === 'inner_first') ? uIdxA.filter(function (i) { return i < maxB; }) : []);
+        flagSet.forEach(function (ui) {
+          if (res.userStrokeReport[ui] && res.userStrokeReport[ui].status === 'ok') {
+            res.userStrokeReport[ui].status = 'order_wrong';
+          }
+        });
+      }
+    }
+
+    // 整理第三关（局部笔顺与笔画）
+    const rawLocalTips = (res.summaryTips || []).filter(function (v) {
+      return v !== '写得真棒！笔画、笔顺都超级标准！';
+    });
+    const localPassed = structureTier.status !== 'swapped' && structureTier.status !== 'wrong_orientation'
+      ? (res.stats.missing === 0 && res.stats.extra === 0 && res.stats.reversed === 0 && res.stats.orderWrong === 0 && res.stats.merged === 0 && res.stats.split === 0 && (res.stats.detailError || 0) === 0 && !res.wrongChar)
+      : false;
+
+    return {
+      structure: structureTier,
+      globalOrder: globalOrderTier,
+      localDetail: {
+        passed: localPassed,
+        tips: rawLocalTips
+      }
+    };
+  }
+
+  /**
+   * 综合评价入口（3 关层级诊断：整体结构 → 整体书写顺序 → 局部笔顺/笔画/错别字/细节）
    * @param {Array<Array<[number,number]>>} userStrokes
-   * @param {Object} targetData  { s: strokes[], m: medians[] }
+   * @param {Object} targetData  { s: strokes[], m: medians[], st?: structure }
    * @param {Object} opts { canvasSize, targetChar, rivals: [{ char, data }] }
    */
   function evaluate(userStrokes, targetData, opts) {
@@ -650,8 +987,25 @@
 
     // 笔画细节专项校验（如 耍 第4笔横折钩、翠 第1/4笔无钩横折）
     applyDetailRules(o.targetChar, userStrokes, o.canvasSize || 280, res);
-
     res.wrongChar = wrongChar;
+
+    // 3 关层级诊断（结构 → 整体顺序 → 局部细节）
+    const tiers = checkTiers(o.targetChar, userStrokes, targetData, o.canvasSize || 280, res);
+    res.tiers = tiers;
+    res.structureLabel = tiers.structure.label;
+
+    // 严格按照「① 整体结构 → ② 整体顺序 → ③ 局部笔顺与笔画」重排诊断文案
+    const orderedTips = [];
+    if (!tiers.structure.passed && tiers.structure.tip) orderedTips.push(tiers.structure.tip);
+    if (!tiers.globalOrder.passed && tiers.globalOrder.tip) orderedTips.push(tiers.globalOrder.tip);
+    if (tiers.structure.passed || tiers.structure.status === 'misplaced') {
+      tiers.localDetail.tips.forEach(function (t) { orderedTips.push(t); });
+    }
+    if (!orderedTips.length) {
+      orderedTips.push('三关全过！整体结构、书写顺序和局部笔画都很标准！');
+    }
+    res.summaryTips = orderedTips;
+
     return res;
   }
 

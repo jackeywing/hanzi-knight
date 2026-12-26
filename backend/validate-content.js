@@ -271,7 +271,9 @@ if (fs.existsSync(audioIdxPath)) {
     '有几笔需要改一改，对照右边的高亮范例再写一遍吧！',
     '笔顺或连笔有点小问题，点一下演示笔顺再练一遍吧！',
     '笔画细节要注意哦，对照右边高亮范例看看哪里不一样！',
-    '太棒啦！本单元听写错字在五个以内，恭喜赢得一颗玛瑙石！'
+    '太棒啦！本单元听写错字在五个以内，恭喜赢得一颗玛瑙石！',
+    '字的整体结构不对哦，先看清上下左右再写一遍吧！',
+    '部件写的先后顺序不对哦，记得先左后右、先上后下！'
   ]) {
     if (!aMap[phrase]) missing.push('phrase:' + phrase);
   }
@@ -287,13 +289,17 @@ if (fs.existsSync(hanziBundlePath)) {
   new Function('window', code)(win);
   const hd = win.HK_HANZI_DATA || {};
   const missingTargets = [];
+  const missingStruct = [];
   for (const e of lexicon) {
     if (!hd[e.targetChar] || !hd[e.targetChar].m || !hd[e.targetChar].m.length) {
       missingTargets.push(e.targetChar);
+    } else if (!hd[e.targetChar].st || !hd[e.targetChar].st.t) {
+      missingStruct.push(e.targetChar);
     }
   }
   assert.strictEqual(missingTargets.length, 0, 'hanzi-data 缺少目标字笔顺: ' + missingTargets.slice(0, 10).join(''));
-  console.log('  hanzi-data coverage: 100% PASS (' + Object.keys(hd).length + ' chars)');
+  assert.strictEqual(missingStruct.length, 0, 'hanzi-data 缺少整体结构元数据: ' + missingStruct.slice(0, 10).join(''));
+  console.log('  hanzi-data coverage: 100% PASS (' + Object.keys(hd).length + ' chars, with structure metadata)');
 }
 
 console.log('validate-content: OK');

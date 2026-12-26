@@ -1110,6 +1110,21 @@
     border: 3px solid #f59e0b; box-shadow: 0 8px 0 #fde68a;
     text-align: center; margin: 8px auto;
   }
+  /* 3-Tier Hierarchical Checklist Strip (整体结构 → 整体顺序 → 局部笔顺与笔画) */
+  .tier-strip {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin: 0 0 8px;
+  }
+  .tier-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+    border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155;
+  }
+  .tier-pill.pass { background: #d1fae5; border-color: #34d399; color: #065f46; }
+  .tier-pill.fail-struct { background: #dbeafe; border-color: #3b82f6; color: #1e40af; }
+  .tier-pill.fail-order { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  .tier-pill.fail-local { background: #fee2e2; border-color: #f87171; color: #b91c1c; }
+  .tier-pill.pending { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; }
 </style>
 </head>
 <body>
@@ -2484,6 +2499,7 @@ function tianzigeSvg() {
 
 const HW_COLORS = {
   ok: '#10b981',
+  struct_error: '#2563eb',
   order_wrong: '#f59e0b',
   merged: '#8b5cf6',
   split: '#8b5cf6',
@@ -2536,6 +2552,30 @@ function buildFinalRivals(ch, entry) {
   return out;
 }
 
+function renderStructGuideOverlay(stdData, report) {
+  const st = stdData && stdData.st;
+  const show = st && st.t !== 'single' && Array.isArray(st.a) && Array.isArray(st.b)
+    && report && report.tiers && !report.tiers.structure.passed;
+  if (!show) return '';
+  const m = stdData.m || [];
+  const boxOf = (idxs) => {
+    let x0 = 9999, y0 = 9999, x1 = -9999, y1 = -9999;
+    idxs.forEach(i => (m[i] || []).forEach(([x, y]) => {
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }));
+    const pad = 28;
+    return { x: Math.max(12, x0 - pad), y: Math.max(-100, y0 - pad), w: Math.min(1000, x1 - x0 + pad * 2), h: Math.min(1000, y1 - y0 + pad * 2) };
+  };
+  const ba = boxOf(st.a), bb = boxOf(st.b);
+  const lblA = st.t === 'lr' ? '左' : (st.t === 'tb' ? '上' : '外');
+  const lblB = st.t === 'lr' ? '右' : (st.t === 'tb' ? '下' : '内');
+  return `<rect x="${ba.x}" y="${ba.y}" width="${ba.w}" height="${ba.h}" rx="28" fill="rgba(37,99,235,0.08)" stroke="#2563eb" stroke-width="14" stroke-dasharray="28 18"/>
+    <rect x="${bb.x}" y="${bb.y}" width="${bb.w}" height="${bb.h}" rx="28" fill="rgba(16,185,129,0.08)" stroke="#059669" stroke-width="14" stroke-dasharray="28 18"/>
+    <g transform="translate(${ba.x + 48},${ba.y + ba.h - 48}) scale(1,-1)"><rect x="-40" y="-36" width="80" height="72" rx="18" fill="#2563eb"/><text x="0" y="18" text-anchor="middle" font-size="48" font-weight="900" fill="#fff">${lblA}</text></g>
+    <g transform="translate(${bb.x + bb.w - 48},${bb.y + bb.h - 48}) scale(1,-1)"><rect x="-40" y="-36" width="80" height="72" rx="18" fill="#059669"/><text x="0" y="18" text-anchor="middle" font-size="48" font-weight="900" fill="#fff">${lblB}</text></g>`;
+}
+
 function renderStandardHighlightSvg(stdData, report, highlightAnimIdx) {
   if (!stdData || !stdData.s || !stdData.s.length) {
     return '<div class="tz-ref-locked">暂无该字笔顺数据</div>';
@@ -2556,25 +2596,28 @@ function renderStandardHighlightSvg(stdData, report, highlightAnimIdx) {
     return `<path d="${d}" fill="${fill}" class="${cls}"/>`;
   }).join('');
 
-  const badges = (stdData.m || []).map((med, si) => {
-    if (!med || !med.length) return '';
-    const sr = byIdx.get(si);
-    const showBadge = typeof highlightAnimIdx === 'number'
-      ? si === highlightAnimIdx
-      : (sr && sr.status !== 'ok');
-    if (!showBadge) return '';
-    const sx = med[0][0];
-    const sy = med[0][1];
-    const bg = typeof highlightAnimIdx === 'number' ? '#ef4444' : (HW_COLORS[sr.status] || '#475569');
-    const lbl = (sr && sr.status === 'detail_error' && typeof highlightAnimIdx !== 'number') ? '!' : String(si + 1);
-    return `<g transform="translate(${sx},${sy}) scale(1,-1)">
-      <circle cx="0" cy="0" r="40" fill="${bg}" stroke="#ffffff" stroke-width="8"/>
-      <text x="0" y="16" text-anchor="middle" font-size="44" font-weight="900" fill="#ffffff">${lbl}</text>
-    </g>`;
-  }).join('');
+  const guideOverlay = (typeof highlightAnimIdx === 'number') ? '' : renderStructGuideOverlay(stdData, report);
+  const badges = (report && report.tiers && !report.tiers.structure.passed && typeof highlightAnimIdx !== 'number')
+    ? ''
+    : (stdData.m || []).map((med, si) => {
+      if (!med || !med.length) return '';
+      const sr = byIdx.get(si);
+      const showBadge = typeof highlightAnimIdx === 'number'
+        ? si === highlightAnimIdx
+        : (sr && sr.status !== 'ok' && sr.status !== 'struct_error');
+      if (!showBadge) return '';
+      const sx = med[0][0];
+      const sy = med[0][1];
+      const bg = typeof highlightAnimIdx === 'number' ? '#ef4444' : (HW_COLORS[sr.status] || '#475569');
+      const lbl = (sr && sr.status === 'detail_error' && typeof highlightAnimIdx !== 'number') ? '!' : String(si + 1);
+      return `<g transform="translate(${sx},${sy}) scale(1,-1)">
+        <circle cx="0" cy="0" r="40" fill="${bg}" stroke="#ffffff" stroke-width="8"/>
+        <text x="0" y="16" text-anchor="middle" font-size="44" font-weight="900" fill="#ffffff">${lbl}</text>
+      </g>`;
+    }).join('');
 
   return `<svg class="tz-ref-svg" style="width:100%;height:100%" viewBox="0 0 1024 1024" aria-label="标准笔顺与高亮批改">
-    <g transform="scale(1,-1) translate(0,-900)">${paths}${badges}</g>
+    <g transform="scale(1,-1) translate(0,-900)">${guideOverlay}${paths}${badges}</g>
   </svg>`;
 }
 
@@ -2659,9 +2702,10 @@ function renderDictation(stage, autoSpeak) {
       </div>
       <div class="hw-legend">
         <span><i class="hw-dot" style="background:#10b981"></i>正确</span>
-        <span><i class="hw-dot" style="background:#f59e0b"></i>笔顺颠倒</span>
+        <span><i class="hw-dot" style="background:#2563eb"></i>整体结构错位</span>
+        <span><i class="hw-dot" style="background:#f59e0b"></i>顺序/笔顺颠倒</span>
         <span><i class="hw-dot" style="background:#8b5cf6"></i>连笔/拆笔</span>
-        <span><i class="hw-dot" style="background:#dc2626"></i>笔画细节错(!) / 漏 / 错 / 倒插</span>
+        <span><i class="hw-dot" style="background:#dc2626"></i>细节错(!) / 漏 / 错 / 倒插</span>
       </div>
       <div id="hw-report-slot" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:8px"></div>
       <details class="hw-offline-drawer">
@@ -2836,6 +2880,8 @@ function renderDictation(stage, autoSpeak) {
       return;
     }
     const wrongChars = [];
+    let anyStructErr = false;
+    let anyGlobalOrderErr = false;
     let anyDetailErr = false;
     let anyWrongChar = false;
     let anyStrokeErr = false;
@@ -2863,17 +2909,32 @@ function renderDictation(stage, autoSpeak) {
       if (ab) ab.style.display = '';
 
       if (!res.passed) wrongChars.push(cs.ch);
+      if (res.tiers && !res.tiers.structure.passed) anyStructErr = true;
+      if (res.tiers && !res.tiers.globalOrder.passed) anyGlobalOrderErr = true;
       if (res.stats.detailError > 0) anyDetailErr = true;
       if (res.wrongChar) anyWrongChar = true;
       if (res.stats.missing > 0 || res.stats.extra > 0 || res.stats.reversed > 0) anyStrokeErr = true;
 
+      const tr = res.tiers || {
+        structure: { label: '独体字', passed: true },
+        globalOrder: { label: '按笔顺', passed: true },
+        localDetail: { passed: res.passed }
+      };
+      const structBlocked = !tr.structure.passed && (tr.structure.status === 'swapped' || tr.structure.status === 'wrong_orientation');
+      const tierStrip = `<div class="tier-strip">
+        <span class="tier-pill ${tr.structure.passed ? 'pass' : 'fail-struct'}">① 整体结构（${tr.structure.label}）${tr.structure.passed ? ' ✓' : ' ✗'}</span>
+        <span class="tier-pill ${structBlocked ? 'pending' : (tr.globalOrder.passed ? 'pass' : 'fail-order')}">② 整体顺序（${tr.globalOrder.label}）${structBlocked ? ' · 待复查' : (tr.globalOrder.passed ? ' ✓' : ' ✗')}</span>
+        <span class="tier-pill ${structBlocked ? 'pending' : (tr.localDetail.passed ? 'pass' : 'fail-local')}">③ 局部笔顺与笔画${structBlocked ? ' · 待复查' : (tr.localDetail.passed ? ' ✓' : ' ✗')}</span>
+      </div>`;
+
       panels.push(`<div class="hw-report-panel ${res.passed ? 'ok' : 'warn'}">
         <div class="hw-report-head">
           <div style="font-size:15.5px;font-weight:900;color:${res.passed ? '#065f46' : '#9a3412'}">
-            ${res.passed ? '✅ 「' + cs.ch + '」过关！' : '🧐 「' + cs.ch + '」需要改进'}
+            ${res.passed ? '✅ 「' + cs.ch + '」三关全过！' : '🧐 「' + cs.ch + '」需要改进'}
           </div>
           <span class="hw-score-pill" style="font-size:15px">${res.score} 分</span>
         </div>
+        ${tierStrip}
         <ul class="hw-tips">${res.summaryTips.map(t => `<li>${t}</li>`).join('')}</ul>
       </div>`);
     });
@@ -2896,6 +2957,10 @@ function renderDictation(stage, autoSpeak) {
       if (wrongChars.length === 0) boomConfetti();
       if (wrongChars.length === 0) {
         speak('写得真棒！' + entry.word + '！');
+      } else if (anyStructErr) {
+        speak('字的整体结构不对哦，先看清上下左右再写一遍吧！');
+      } else if (anyGlobalOrderErr) {
+        speak('部件写的先后顺序不对哦，记得先左后右、先上后下！');
       } else if (anyDetailErr) {
         speak('笔画细节要注意哦，对照右边高亮范例看看哪里不一样！');
       } else if (anyWrongChar) {
@@ -3817,7 +3882,7 @@ document.getElementById('login-modal').onsubmit = (e) => {
 };
 
 const h = location.hash.replace('#', '');
-const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui';
+const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct';
 if (h === 'reset') {
   previewMode = false;
   appMode = 'quest10';
@@ -3869,12 +3934,37 @@ if (h === 'reset') {
   appMode = 'quest10';
   state = ENGINE.defaultState();
   _overrideItem = ITEMS.find(x => x.id === 'p9') || null;
-} else if (h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui') {
+} else if (h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct') {
   previewMode = true;
   appMode = 'dictation';
-  if (h === 'final-shua' || h === 'final-cui') finalUnitId = 'u5';
+  if (h === 'final-shua' || h === 'final-cui' || h === 'final-struct') finalUnitId = 'u5';
   dictPool = getDictationPool();
-  if (h === 'final-shua') {
+  if (h === 'final-struct') {
+    const idx = dictPool.findIndex(e => e.word === '玩耍');
+    dictIndex = idx >= 0 ? idx : 0;
+    window.addEventListener('DOMContentLoaded', () => {
+      const toC = (med) => med.map(([mx, my]) => [(mx / 1024) * 228, ((900 - my) / 1024) * 228]);
+      const dWan = window.HK_HANZI_DATA && window.HK_HANZI_DATA['玩'];
+      const dShua = window.HK_HANZI_DATA && window.HK_HANZI_DATA['耍'];
+      if (dWan && dShua) {
+        // 玩：左右部件互换（元在左、王在右 -> 拦截① 整体结构错）
+        const cxOf = (m, idxs) => {
+          let mn = 9999, mx = -9999;
+          idxs.forEach(i => (m[i] || []).forEach(([x]) => { if (x < mn) mn = x; if (x > mx) mx = x; }));
+          return (mn + mx) / 2;
+        };
+        const dx = cxOf(dWan.m, dWan.st.b) - cxOf(dWan.m, dWan.st.a);
+        const sWanSwapped = dWan.m.map((st, i) => {
+          const shift = dWan.st.a.includes(i) ? dx : (dWan.st.b.includes(i) ? -dx : 0);
+          return toC(st.map(([x, y]) => [x + shift, y]));
+        });
+        // 耍：位置正确但先写「女」再写「而」（-> 拦截② 整体顺序错）
+        const sShuaRev = dShua.st.b.concat(dShua.st.a).map(i => toC(dShua.m[i]));
+        _finalDemoPayload = { word: '玩耍', strokesByChar: [sWanSwapped, sShuaRev] };
+        render(false);
+      }
+    });
+  } else if (h === 'final-shua') {
     const idx = dictPool.findIndex(e => e.word === '玩耍');
     dictIndex = idx >= 0 ? idx : 0;
     window.addEventListener('DOMContentLoaded', () => {

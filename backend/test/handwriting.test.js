@@ -153,4 +153,109 @@ function getStd(ch) {
   assert.ok(rBad.summaryTips.some((t) => t.includes('不能带钩')));
 }
 
+// 10. 第一关：整体结构校验 — 左右结构写反（玩：元在左、王在右）
+{
+  const std = getStd('玩');
+  assert.strictEqual(std.st.t, 'lr');
+  const m = std.m;
+  const cxOf = (idxs) => {
+    let mn = 9999, mx = -9999;
+    idxs.forEach((i) => m[i].forEach(([x]) => { if (x < mn) mn = x; if (x > mx) mx = x; }));
+    return (mn + mx) / 2;
+  };
+  const dx = cxOf(std.st.b) - cxOf(std.st.a);
+  const swapped = m.map((st, i) => {
+    const shift = std.st.a.includes(i) ? dx : (std.st.b.includes(i) ? -dx : 0);
+    return toCanvas(st.map(([x, y]) => [x + shift, y]));
+  });
+  const r = HW.evaluate(swapped, std, { canvasSize: SIZE, targetChar: '玩' });
+  assert.strictEqual(r.tiers.structure.passed, false, '左右互换必须拦截整体结构错: ' + JSON.stringify(r.tiers));
+  assert.strictEqual(r.tiers.structure.status, 'swapped');
+  assert.strictEqual(r.passed, false);
+  assert.ok(r.summaryTips[0].includes('① 整体结构错'), '第一条提示必须先讲整体结构: ' + JSON.stringify(r.summaryTips));
+}
+
+// 11. 第一关：整体结构校验 — 上下结构写反（耍：女在上、而在下）
+{
+  const std = getStd('耍');
+  assert.strictEqual(std.st.t, 'tb');
+  const m = std.m;
+  const cyOf = (idxs) => {
+    let mn = 9999, mx = -9999;
+    idxs.forEach((i) => m[i].forEach(([, y]) => { if (y < mn) mn = y; if (y > mx) mx = y; }));
+    return (mn + mx) / 2;
+  };
+  const dy = cyOf(std.st.b) - cyOf(std.st.a);
+  const swapped = m.map((st, i) => {
+    const shift = std.st.a.includes(i) ? dy : (std.st.b.includes(i) ? -dy : 0);
+    return toCanvas(st.map(([x, y]) => [x, y + shift]));
+  });
+  const r = HW.evaluate(swapped, std, { canvasSize: SIZE, targetChar: '耍' });
+  assert.strictEqual(r.tiers.structure.passed, false, '上下互换必须拦截整体结构错: ' + JSON.stringify(r.tiers));
+  assert.strictEqual(r.tiers.structure.status, 'swapped');
+  assert.strictEqual(r.passed, false);
+}
+
+// 12. 第一关：整体结构校验 — 左右结构误写成上下叠放（玩）
+{
+  const std = getStd('玩');
+  const m = std.m;
+  const cOf = (idxs) => {
+    let x0 = 9999, x1 = -9999, y0 = 9999, y1 = -9999;
+    idxs.forEach((i) => m[i].forEach(([x, y]) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }));
+    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+  };
+  const ca = cOf(std.st.a), cb = cOf(std.st.b);
+  const stacked = m.map((st, i) => {
+    if (std.st.a.includes(i)) return toCanvas(st.map(([x, y]) => [x + (512 - ca.cx), y + (660 - ca.cy)]));
+    if (std.st.b.includes(i)) return toCanvas(st.map(([x, y]) => [x + (512 - cb.cx), y + (240 - cb.cy)]));
+    return toCanvas(st);
+  });
+  const r = HW.evaluate(stacked, std, { canvasSize: SIZE, targetChar: '玩' });
+  assert.strictEqual(r.tiers.structure.passed, false, '左右写成上下必须拦截方向错位: ' + JSON.stringify(r.tiers));
+  assert.strictEqual(r.tiers.structure.status, 'wrong_orientation');
+  assert.strictEqual(r.passed, false);
+}
+
+// 13. 第二关：整体书写顺序 — 上下结构先写下面再写上面（耍：先女后而）
+{
+  const std = getStd('耍');
+  const u = std.st.b.concat(std.st.a).map((i) => toCanvas(std.m[i]));
+  const r = HW.evaluate(u, std, { canvasSize: SIZE, targetChar: '耍' });
+  assert.strictEqual(r.tiers.structure.passed, true, '位置正确则整体结构应通过: ' + JSON.stringify(r.tiers));
+  assert.strictEqual(r.tiers.globalOrder.passed, false, '先下后上必须拦截整体顺序错: ' + JSON.stringify(r.tiers));
+  assert.strictEqual(r.tiers.globalOrder.status, 'reversed');
+  assert.strictEqual(r.passed, false);
+  assert.ok(r.summaryTips[0].includes('② 整体顺序错'));
+}
+
+// 14. 第二关：半包围先内后外（远：应先写元再写辶，测试先写辶再写元）
+{
+  const std = getStd('远');
+  assert.strictEqual(std.st.t, 'half_enclose');
+  assert.strictEqual(std.st.o, 'inner_first');
+  const uOk = std.m.map(toCanvas);
+  assert.strictEqual(HW.evaluate(uOk, std, { canvasSize: SIZE, targetChar: '远' }).passed, true);
+  const uWrong = std.st.a.concat(std.st.b).map((i) => toCanvas(std.m[i])); // 先外(辶)后内(元)
+  const r = HW.evaluate(uWrong, std, { canvasSize: SIZE, targetChar: '远' });
+  assert.strictEqual(r.tiers.structure.passed, true);
+  assert.strictEqual(r.tiers.globalOrder.passed, false, '「远」先写走之底必须拦截: ' + JSON.stringify(r.tiers));
+}
+
+// 15. 第二关：全包围先外后内再封口（国：太早封口）
+{
+  const std = getStd('国');
+  assert.strictEqual(std.st.t, 'enclose');
+  assert.strictEqual(std.st.o, 'wrap_close_last');
+  const uOk = std.m.map(toCanvas);
+  assert.strictEqual(HW.evaluate(uOk, std, { canvasSize: SIZE, targetChar: '国' }).passed, true);
+  // 提前写封口笔（索引 7 放到索引 2）
+  const closeEarlyOrder = [0, 1, 7, 2, 3, 4, 5, 6];
+  const uEarly = closeEarlyOrder.map((i) => toCanvas(std.m[i]));
+  const r = HW.evaluate(uEarly, std, { canvasSize: SIZE, targetChar: '国' });
+  assert.strictEqual(r.tiers.structure.passed, true);
+  assert.strictEqual(r.tiers.globalOrder.passed, false, '「国」太早封口必须拦截: ' + JSON.stringify(r.tiers));
+  assert.strictEqual(r.tiers.globalOrder.status, 'close_early');
+}
+
 console.log('handwriting.test: ALL PASS');
