@@ -3622,6 +3622,13 @@ let essayActiveZoneId = null;
 let essayShowHighlights = true;
 let essayUpActiveDim = null;
 let essayUpShowHl = true;
+let _essayReadAudio = null;
+let _essayReadSrc = '';
+function stopEssayReadAudio() {
+  if (_essayReadAudio) { try { _essayReadAudio.pause(); _essayReadAudio.currentTime = 0; } catch {} }
+  _essayReadAudio = null;
+  _essayReadSrc = '';
+}
 
 function readEssayQuests() {
   try {
@@ -3861,6 +3868,7 @@ function renderEssayMode(stage) {
       <div class="essay-sec-head">
         <div class="essay-sec-title">✨ 升级后全文与提升要点对照</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${up.audio ? `<button type="button" class="soft-btn" id="btn-up-audio" style="padding:4px 12px;font-size:12px;background:#fffbeb;border-color:#fbbf24;color:#92400e">🔊 朗读全文</button>` : ''}
           ${essayUpActiveDim ? `<button type="button" class="soft-btn" id="btn-up-all" style="padding:4px 10px;font-size:12px">🌈 显示全部高亮</button>` : ''}
           <button type="button" class="soft-btn" id="btn-up-hl" style="padding:4px 10px;font-size:12px">${essayUpShowHl ? '🖍️ 高亮标注：开' : '📄 纯净阅读'}</button>
           <a class="essay-up-link" style="padding:5px 11px;font-size:12px" href="essay-upgrade.html?id=${encodeURIComponent(essay.id)}">🔗 全屏无干扰阅读 →</a>
@@ -3904,11 +3912,11 @@ function renderEssayMode(stage) {
 
   // Bind back to bookshelf
   const backBtn = document.getElementById('btn-essay-back');
-  if (backBtn) backBtn.onclick = () => { essaySelectedId = null; render(false); };
+  if (backBtn) backBtn.onclick = () => { stopEssayReadAudio(); essaySelectedId = null; render(false); };
 
   // Bind 2nd-level directory tabs
   stage.querySelectorAll('[data-subtab]').forEach(btn => {
-    btn.onclick = () => { essaySubTab = btn.dataset.subtab; render(false); };
+    btn.onclick = () => { if (btn.dataset.subtab !== 'upgrade') stopEssayReadAudio(); essaySubTab = btn.dataset.subtab; render(false); };
   });
 
   // Bind scan page tabs & highlight controls
@@ -3945,6 +3953,32 @@ function renderEssayMode(stage) {
   });
 
   // Bind embedded upgrade-view controls
+  const upAudioBtn = document.getElementById('btn-up-audio');
+  if (upAudioBtn && essay.upgradedEssay && essay.upgradedEssay.audio) {
+    const src = essay.upgradedEssay.audio;
+    if (!_essayReadAudio || _essayReadSrc !== src) {
+      stopEssayReadAudio();
+      _essayReadAudio = new Audio(src);
+      _essayReadSrc = src;
+    }
+    const syncUpAudioBtn = () => {
+      const b = document.getElementById('btn-up-audio');
+      if (!b || !_essayReadAudio) return;
+      const playing = !_essayReadAudio.paused && !_essayReadAudio.ended;
+      b.textContent = playing ? '⏸ 暂停朗读' : '🔊 朗读全文';
+      b.style.background = playing ? '#ecfdf5' : '#fffbeb';
+      b.style.borderColor = playing ? '#34d399' : '#fbbf24';
+      b.style.color = playing ? '#065f46' : '#92400e';
+    };
+    _essayReadAudio.onplay = syncUpAudioBtn;
+    _essayReadAudio.onpause = syncUpAudioBtn;
+    _essayReadAudio.onended = syncUpAudioBtn;
+    syncUpAudioBtn();
+    upAudioBtn.onclick = () => {
+      if (_essayReadAudio.paused || _essayReadAudio.ended) _essayReadAudio.play().catch(() => {});
+      else _essayReadAudio.pause();
+    };
+  }
   const upAll = document.getElementById('btn-up-all');
   if (upAll) upAll.onclick = () => { essayUpActiveDim = null; render(false); };
   const upHl = document.getElementById('btn-up-hl');
@@ -4353,6 +4387,7 @@ function renderGrammarMode(stage) {
 
 // ===================== 渲染 4 种纯闭卷题型 + 全库轮次总结 =====================
 function render(autoSpeak = false) {
+  if (appMode !== 'essay') stopEssayReadAudio();
   updateHud();
   qStartAt = Date.now();
   _lastDailyRes = null;

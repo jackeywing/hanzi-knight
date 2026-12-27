@@ -192,9 +192,38 @@
   .diff-after { color: #0f172a; font-weight: 800; margin-top: 2px; }
   .diff-why { color: #475569; margin-top: 3px; font-weight: 600; }
 
+  .audio-bar {
+    margin-top: 14px; display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    justify-content: center; padding: 7px 14px; border-radius: 999px;
+    background: #fffbeb; border: 1.5px solid #fcd34d;
+  }
+  .audio-play-btn {
+    padding: 6px 15px; border-radius: 999px; border: 1.5px solid #d97706;
+    background: linear-gradient(180deg, #fbbf24, #f59e0b); color: #ffffff;
+    font-size: 13px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 2px 0 #b45309; transition: transform .12s;
+  }
+  .audio-play-btn:active { transform: translateY(1px); }
+  .audio-play-btn.playing {
+    background: linear-gradient(180deg, #10b981, #059669);
+    border-color: #047857; box-shadow: 0 2px 0 #065f46;
+  }
+  .audio-seek {
+    width: 150px; accent-color: #f59e0b; cursor: pointer;
+  }
+  .audio-time {
+    font-size: 12px; font-weight: 800; color: #92400e; font-variant-numeric: tabular-nums;
+    min-width: 74px; text-align: center;
+  }
+  .audio-replay-btn {
+    padding: 4px 9px; border-radius: 999px; border: 1.5px solid #fde68a;
+    background: #ffffff; color: #92400e; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .audio-replay-btn:hover { border-color: #f59e0b; }
+
   @media print {
     body { background: #ffffff; }
-    .slim-bar { display: none; }
+    .slim-bar, .audio-bar { display: none; }
     .page-wrap { padding: 0; max-width: 100%; }
     .paper-card { box-shadow: none; border-color: #cbd5e1; }
     .points-panel { position: static; }
@@ -216,6 +245,51 @@
   let selectedSpanKey = null; // 'pIdx-sIdx'
   let showHighlights = true;
 
+  // 持久音频对象：点击高亮句子或切换标注时朗读不断开
+  let readingAudio = null;
+  let readingAudioSrc = '';
+
+  function fmtTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const s = Math.floor(sec);
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  function stopReadingAudio() {
+    if (readingAudio) {
+      try { readingAudio.pause(); readingAudio.currentTime = 0; } catch {}
+    }
+    readingAudio = null;
+    readingAudioSrc = '';
+  }
+  function syncAudioDom() {
+    const btn = document.getElementById('btn-audio-play');
+    const seek = document.getElementById('audio-seek');
+    const tm = document.getElementById('audio-time');
+    if (!btn || !readingAudio) return;
+    const playing = !readingAudio.paused && !readingAudio.ended;
+    btn.classList.toggle('playing', playing);
+    btn.textContent = playing ? '⏸ 暂停朗读' : '🔊 朗读全文';
+    const dur = Number.isFinite(readingAudio.duration) ? readingAudio.duration : 0;
+    const cur = readingAudio.currentTime || 0;
+    if (seek && dur > 0) seek.value = String(Math.round((cur / dur) * 1000));
+    if (tm) tm.textContent = fmtTime(cur) + ' / ' + (dur > 0 ? fmtTime(dur) : '--:--');
+  }
+  function ensureReadingAudio(src) {
+    if (!src) { stopReadingAudio(); return null; }
+    if (readingAudio && readingAudioSrc === src) return readingAudio;
+    stopReadingAudio();
+    const a = new Audio(src);
+    a.preload = 'metadata';
+    a.addEventListener('timeupdate', syncAudioDom);
+    a.addEventListener('loadedmetadata', syncAudioDom);
+    a.addEventListener('play', syncAudioDom);
+    a.addEventListener('pause', syncAudioDom);
+    a.addEventListener('ended', syncAudioDom);
+    readingAudio = a;
+    readingAudioSrc = src;
+    return a;
+  }
+
   function esc(s) {
     return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   }
@@ -230,6 +304,13 @@
     const up = essay.upgradedEssay;
     const dims = up.dimensions || [];
     const dimMap = new Map(dims.map(d => [d.id, d]));
+    ensureReadingAudio(up.audio || '');
+    const audioBarHtml = up.audio ? `<div class="audio-bar" id="essay-audio-bar">
+      <button type="button" class="audio-play-btn" id="btn-audio-play">🔊 朗读全文</button>
+      <input type="range" class="audio-seek" id="audio-seek" min="0" max="1000" value="0" aria-label="朗读进度" />
+      <span class="audio-time" id="audio-time">0:00 / --:--</span>
+      <button type="button" class="audio-replay-btn" id="btn-audio-replay" title="从头朗读">↺ 重播</button>
+    </div>` : '';
 
     // 收集每个提升要点对应的全部原句→升格对照
     const spansByDim = new Map(dims.map(d => [d.id, []]));
@@ -306,6 +387,7 @@
             <span class="paper-kicker">✨ 最终升格全文 · 高亮要点对照</span>
             <h1 class="paper-title">${esc(essay.title)}</h1>
             <div class="paper-meta">${esc(essay.author)} · ${esc(essay.grade)} · 点击彩色句子可定位右侧修改原因</div>
+            ${audioBarHtml}
           </div>
           <div class="essay-body">${paragraphsHtml}</div>
           <div class="paper-reason"><b>升格总旨：</b>${esc(up.summaryReason)}</div>
@@ -321,7 +403,31 @@
     `;
 
     const sel = document.getElementById('essay-select');
-    if (sel) sel.onchange = () => { curId = sel.value; activeDim = null; selectedSpanKey = null; render(); };
+    if (sel) sel.onchange = () => { stopReadingAudio(); curId = sel.value; activeDim = null; selectedSpanKey = null; render(); };
+
+    const playBtn = document.getElementById('btn-audio-play');
+    if (playBtn && readingAudio) {
+      playBtn.onclick = () => {
+        if (readingAudio.paused || readingAudio.ended) readingAudio.play().catch(() => {});
+        else readingAudio.pause();
+      };
+    }
+    const replayBtn = document.getElementById('btn-audio-replay');
+    if (replayBtn && readingAudio) {
+      replayBtn.onclick = () => {
+        readingAudio.currentTime = 0;
+        readingAudio.play().catch(() => {});
+      };
+    }
+    const seekEl = document.getElementById('audio-seek');
+    if (seekEl && readingAudio) {
+      seekEl.oninput = () => {
+        if (Number.isFinite(readingAudio.duration) && readingAudio.duration > 0) {
+          readingAudio.currentTime = (Number(seekEl.value) / 1000) * readingAudio.duration;
+        }
+      };
+    }
+    syncAudioDom();
 
     const btnAll = document.getElementById('btn-show-all');
     if (btnAll) btnAll.onclick = () => { activeDim = null; selectedSpanKey = null; render(); };
