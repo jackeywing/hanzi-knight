@@ -225,13 +225,167 @@
   }
   .audio-replay-btn:hover { border-color: #f59e0b; }
 
+  /* 模式切换条（顶栏） */
+  .mode-switch {
+    display: inline-flex; padding: 3px; border-radius: 999px;
+    background: #ede9e0; border: 1.5px solid var(--line); gap: 2px;
+  }
+  .mode-btn {
+    border: none; background: transparent; color: #475569;
+    font-family: var(--font-ui); font-size: 12.5px; font-weight: 800;
+    padding: 5px 12px; border-radius: 999px; cursor: pointer; transition: all .15s;
+  }
+  .mode-btn.active { background: #1e293b; color: #ffffff; }
+
+  /* 寻宝听专属：克制、护眼、零闪烁的交互控制台 */
+  .treasure-dock {
+    margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .treasure-actions {
+    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  }
+  .catch-btn {
+    padding: 9px 20px; border-radius: 999px;
+    border: 2px solid #047857;
+    background: linear-gradient(180deg, #10b981, #059669);
+    color: #ffffff; font-family: var(--font-ui); font-size: 14px; font-weight: 900;
+    cursor: pointer; box-shadow: 0 3px 0 #065f46;
+    transition: transform .12s, background-color .15s;
+  }
+  .catch-btn:active { transform: translateY(1px); box-shadow: 0 2px 0 #065f46; }
+  .catch-btn.done {
+    background: linear-gradient(180deg, #3b82f6, #2563eb);
+    border-color: #1d4ed8; box-shadow: 0 3px 0 #1e40af;
+  }
+  .auto-pause-toggle {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 800; color: #475569;
+    padding: 6px 11px; border-radius: 999px;
+    background: #f8fafc; border: 1.5px solid #e2e8f0; cursor: pointer;
+    user-select: none;
+  }
+  .auto-pause-toggle input { accent-color: #059669; cursor: pointer; }
+  .treasure-whisper {
+    min-height: 18px; font-size: 12.5px; font-weight: 700; color: #0f766e;
+  }
+
+  /* 内联「暂停思考卡」（位于标题与正文之间，无遮罩弹窗） */
+  .think-card {
+    margin: 0 0 20px; padding: 18px 20px; border-radius: 18px;
+    background: #f8fafc; border: 2px solid #94a3b8;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, .06);
+  }
+  .think-card.resolved { background: #f0fdf4; border-color: #10b981; }
+  .think-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .think-badge {
+    display: inline-block; font-size: 12px; font-weight: 900;
+    padding: 3px 10px; border-radius: 999px;
+    background: #1e293b; color: #ffffff;
+  }
+  .think-card.resolved .think-badge { background: #059669; }
+  .think-skip {
+    border: none; background: transparent; color: #64748b;
+    font-family: var(--font-ui); font-size: 12px; font-weight: 800;
+    cursor: pointer; text-decoration: underline; padding: 2px 4px;
+  }
+  .think-skip:hover { color: #0f172a; }
+  .think-before {
+    font-size: 13.5px; line-height: 1.65; color: #475569; font-weight: 700;
+    background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px;
+    padding: 9px 12px; margin-bottom: 12px;
+  }
+  .think-before b { color: #0f172a; }
+  .think-step { margin-bottom: 12px; }
+  .think-q {
+    font-size: 13.5px; font-weight: 900; color: #0f172a; margin-bottom: 7px;
+  }
+  .think-blank {
+    font-family: var(--font-essay); font-size: 16.5px; color: #1e293b;
+    background: #fffdf9; border: 1.5px dashed #cbd5e1; border-radius: 10px;
+    padding: 7px 11px; margin-bottom: 8px;
+  }
+  .think-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .think-opt {
+    font-family: var(--font-ui); font-size: 13px; font-weight: 800;
+    padding: 7px 13px; border-radius: 12px;
+    border: 1.5px solid #cbd5e1; background: #ffffff; color: #1e293b;
+    cursor: pointer; transition: all .14s;
+  }
+  .think-opt:hover { border-color: #64748b; }
+  .think-opt.correct { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+  .think-opt.wrong { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+  .think-after {
+    font-family: var(--font-essay); font-size: 17px; line-height: 1.75; color: #0f172a;
+    background: #ffffff; border: 1.5px solid #a7f3d0; border-radius: 12px;
+    padding: 9px 12px; margin-bottom: 8px; font-weight: 700;
+  }
+  .think-why {
+    font-size: 13.5px; line-height: 1.65; color: #065f46; font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .think-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  /* 右侧未解锁占位条 */
+  .lock-placeholder {
+    font-size: 12px; font-weight: 700; color: #64748b;
+    background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 10px;
+    padding: 8px 10px; text-align: center;
+  }
+
+  /* 战利品词卡 · 换场景造一句 */
+  .loot-section {
+    margin-top: 22px; padding-top: 18px;
+    border-top: 1.5px dashed var(--line);
+  }
+  .loot-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .loot-title { font-size: 15px; font-weight: 900; color: #0f172a; }
+  .loot-sub { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .loot-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  }
+  @media (max-width: 680px) {
+    .loot-grid { grid-template-columns: 1fr; }
+  }
+  .loot-card {
+    background: #fffdf9; border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 12px 13px; display: flex; flex-direction: column; gap: 6px;
+    transition: border-color .15s, background-color .15s;
+  }
+  .loot-card.done { background: #f0fdf4; border-color: #10b981; }
+  .loot-kind {
+    display: inline-block; align-self: flex-start;
+    font-size: 11px; font-weight: 900; color: #92400e;
+    background: #fef3c7; padding: 2px 8px; border-radius: 999px;
+  }
+  .loot-card.done .loot-kind { background: #d1fae5; color: #065f46; }
+  .loot-word {
+    font-family: var(--font-essay); font-size: 20px; font-weight: 800; color: #0f172a;
+  }
+  .loot-tip { font-size: 12px; line-height: 1.5; color: #475569; font-weight: 700; }
+  .loot-prompt {
+    font-size: 12px; line-height: 1.55; color: #334155; font-weight: 600;
+    background: #f8fafc; border-radius: 9px; padding: 7px 9px; flex: 1;
+  }
+  .loot-check {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 800; color: #0f172a; cursor: pointer;
+    margin-top: 2px; user-select: none;
+  }
+  .loot-check input { width: 16px; height: 16px; accent-color: #059669; cursor: pointer; }
+
   @media print {
     body { background: #ffffff; }
-    .slim-bar, .audio-bar { display: none; }
+    .slim-bar, .audio-bar, .treasure-dock, .think-card, .loot-check { display: none; }
     .page-wrap { padding: 0; max-width: 100%; }
     .paper-card { box-shadow: none; border-color: #cbd5e1; }
     .points-panel { position: static; }
-    .dim-card { break-inside: avoid; }
+    .dim-card, .loot-card { break-inside: avoid; }
   }
 </style>
 </head>
@@ -242,14 +396,51 @@
 <script>
 (function () {
   'use strict';
+  const STORAGE_KEY = 'hk_essay_treasure_v1';
   const list = (typeof ESSAYS_DATA !== 'undefined' && Array.isArray(ESSAYS_DATA)) ? ESSAYS_DATA : [];
   const params = new URLSearchParams(location.search);
   let curId = params.get('id') || (list[0] && list[0].id) || '';
+  let viewMode = 'treasure';  // 'treasure' | 'read'
   let activeDim = null;       // null = 全部高亮；'d1'..'d4' = 只聚焦该要点
   let selectedSpanKey = null; // 'pIdx-sIdx'
   let showHighlights = true;
 
-  // 持久音频对象：点击高亮句子或切换标注时朗读不断开
+  // 寻宝听运行态（零卡拉 OK 光标、无高频 DOM 重绘）
+  let autoPauseMissed = true;
+  let activePause = null;     // null | { key, mode:'caught'|'missed', quizPicked:null|string, dimPicked:null|string, resolved:bool }
+  let clipEndSec = null;      // 用于「再听这句」回放时不二次触发自动暂停
+  let whisperMsg = '';
+  let whisperTimer = null;
+
+  // 持久进度：{ [essayId]: { discovered: string[], lootDone: string[] } }
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch { return {}; }
+  }
+  function saveStore(store) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {}
+  }
+  function getEssayProgress(id) {
+    const store = loadStore();
+    const rec = store[id] || {};
+    return {
+      discovered: new Set(Array.isArray(rec.discovered) ? rec.discovered : []),
+      lootDone: new Set(Array.isArray(rec.lootDone) ? rec.lootDone : [])
+    };
+  }
+  function setEssayProgress(id, discovered, lootDone) {
+    const store = loadStore();
+    store[id] = {
+      discovered: Array.from(discovered),
+      lootDone: Array.from(lootDone)
+    };
+    saveStore(store);
+  }
+
+  // 持久音频对象
   let readingAudio = null;
   let readingAudioSrc = '';
 
@@ -264,6 +455,33 @@
     }
     readingAudio = null;
     readingAudioSrc = '';
+    clipEndSec = null;
+  }
+  function getCurEssay() {
+    return list.find(e => e.id === curId) || list[0] || null;
+  }
+  function collectSpans(essay) {
+    const out = [];
+    if (!essay || !essay.upgradedEssay) return out;
+    (essay.upgradedEssay.paragraphs || []).forEach((segs, pIdx) => {
+      segs.forEach((seg, sIdx) => {
+        if (seg.dim) out.push({ key: pIdx + '-' + sIdx, seg });
+      });
+    });
+    return out;
+  }
+  function showWhisper(msg) {
+    whisperMsg = msg || '';
+    const el = document.getElementById('treasure-whisper');
+    if (el) el.textContent = whisperMsg;
+    if (whisperTimer) clearTimeout(whisperTimer);
+    if (whisperMsg) {
+      whisperTimer = setTimeout(() => {
+        whisperMsg = '';
+        const node = document.getElementById('treasure-whisper');
+        if (node) node.textContent = '';
+      }, 2200);
+    }
   }
   function syncAudioDom() {
     const btn = document.getElementById('btn-audio-play');
@@ -278,13 +496,60 @@
     if (seek && dur > 0) seek.value = String(Math.round((cur / dur) * 1000));
     if (tm) tm.textContent = fmtTime(cur) + ' / ' + (dur > 0 ? fmtTime(dur) : '--:--');
   }
+  function openThinkCard(key, mode) {
+    const essay = getCurEssay();
+    const span = collectSpans(essay).find(s => s.key === key);
+    if (!span) return;
+    if (readingAudio) {
+      try { readingAudio.pause(); } catch {}
+    }
+    clipEndSec = null;
+    activePause = {
+      key,
+      mode: mode || 'caught',
+      quizPicked: null,
+      dimPicked: null,
+      resolved: false
+    };
+    render();
+    const card = document.getElementById('think-card');
+    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function onAudioTimeUpdate() {
+    syncAudioDom();
+    if (!readingAudio || readingAudio.paused) return;
+    const cur = readingAudio.currentTime || 0;
+    // 「再听这句」回放到结尾时自动停住，且不触发自动思考卡
+    if (clipEndSec !== null) {
+      if (cur >= clipEndSec) {
+        try { readingAudio.pause(); } catch {}
+        clipEndSec = null;
+        syncAudioDom();
+      }
+      return;
+    }
+    // 寻宝听模式下：刚读完一处未发现宝藏时轻声暂停，弹出内联思考卡
+    if (viewMode === 'treasure' && autoPauseMissed && !activePause) {
+      const essay = getCurEssay();
+      if (!essay) return;
+      const { discovered } = getEssayProgress(essay.id);
+      const hit = collectSpans(essay).find(s => {
+        if (discovered.has(s.key)) return false;
+        const end = Number(s.seg.end);
+        return Number.isFinite(end) && cur >= end + 0.35 && cur <= end + 1.8;
+      });
+      if (hit) {
+        openThinkCard(hit.key, 'missed');
+      }
+    }
+  }
   function ensureReadingAudio(src) {
     if (!src) { stopReadingAudio(); return null; }
     if (readingAudio && readingAudioSrc === src) return readingAudio;
     stopReadingAudio();
     const a = new Audio(src);
     a.preload = 'metadata';
-    a.addEventListener('timeupdate', syncAudioDom);
+    a.addEventListener('timeupdate', onAudioTimeUpdate);
     a.addEventListener('loadedmetadata', syncAudioDom);
     a.addEventListener('play', syncAudioDom);
     a.addEventListener('pause', syncAudioDom);
@@ -298,9 +563,96 @@
     return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   }
 
+  function resolveActivePause(essay) {
+    if (!activePause || activePause.resolved) return;
+    activePause.resolved = true;
+    const { discovered, lootDone } = getEssayProgress(essay.id);
+    discovered.add(activePause.key);
+    setEssayProgress(essay.id, discovered, lootDone);
+    const span = collectSpans(essay).find(s => s.key === activePause.key);
+    selectedSpanKey = activePause.key;
+    activeDim = span ? span.seg.dim : null;
+  }
+
+  function maybeAutoResolve(essay, seg) {
+    if (!activePause || activePause.resolved) return;
+    const needQuiz = Boolean(seg.quiz && seg.quiz.answer);
+    const quizOk = !needQuiz || activePause.quizPicked === seg.quiz.answer;
+    const dimOk = activePause.dimPicked === seg.dim;
+    if (quizOk && dimOk) {
+      resolveActivePause(essay);
+    }
+  }
+
+  function renderThinkCard(essay, dims) {
+    if (viewMode !== 'treasure' || !activePause) return '';
+    const span = collectSpans(essay).find(s => s.key === activePause.key);
+    if (!span) return '';
+    const seg = span.seg;
+    const d = dims.find(x => x.id === seg.dim);
+    const isCaught = activePause.mode === 'caught';
+    const badge = activePause.resolved
+      ? (d ? '🎉 已解锁宝藏 · ' + d.num + ' ' + d.label : '🎉 已解锁宝藏')
+      : (isCaught ? '⚡ 抓到一处升级宝藏！暂停想一想' : '⏸ 刚才藏着一处升级！回想一下');
+
+    if (activePause.resolved) {
+      return `<section class="think-card resolved" id="think-card">
+        <div class="think-head">
+          <span class="think-badge">${esc(badge)}</span>
+        </div>
+        <div class="think-before"><b>你的初稿：</b>${esc(seg.before)}</div>
+        <div class="think-after">${esc(seg.t)}</div>
+        <div class="think-why">💡 ${esc(seg.why)}</div>
+        <div class="think-foot">
+          <button type="button" class="pill-btn" id="btn-think-replay">🔊 再听这句</button>
+          <button type="button" class="catch-btn" id="btn-think-continue">▶️ 继续寻宝听</button>
+        </div>
+      </section>`;
+    }
+
+    const needQuiz = Boolean(seg.quiz && Array.isArray(seg.quiz.options) && seg.quiz.options.length);
+    const quizHtml = needQuiz ? `<div class="think-step">
+      <div class="think-q">① 回想一下，升级后这里用了哪个更棒的词？</div>
+      <div class="think-blank">${esc(seg.quiz.blankText)}</div>
+      <div class="think-opts">
+        ${seg.quiz.options.map(opt => {
+          let cls = 'think-opt';
+          if (activePause.quizPicked === opt) {
+            cls += (opt === seg.quiz.answer ? ' correct' : ' wrong');
+          }
+          return `<button type="button" class="${cls}" data-quiz-opt="${esc(opt)}">${esc(opt)}</button>`;
+        }).join('')}
+      </div>
+    </div>` : '';
+
+    const dimStepTitle = needQuiz ? '② 你觉得这里用到了哪招升级魔法？' : '你觉得这里用到了哪招升级魔法？';
+    const dimHtml = `<div class="think-step" style="margin-bottom:0">
+      <div class="think-q">${dimStepTitle}</div>
+      <div class="think-opts">
+        ${dims.map(dim => {
+          let cls = 'think-opt';
+          if (activePause.dimPicked === dim.id) {
+            cls += (dim.id === seg.dim ? ' correct' : ' wrong');
+          }
+          return `<button type="button" class="${cls}" data-dim-opt="${esc(dim.id)}">${esc(dim.num)} ${esc(dim.label)}</button>`;
+        }).join('')}
+      </div>
+    </div>`;
+
+    return `<section class="think-card" id="think-card">
+      <div class="think-head">
+        <span class="think-badge">${esc(badge)}</span>
+        <button type="button" class="think-skip" id="btn-think-skip">⏭ 直接看答案</button>
+      </div>
+      <div class="think-before"><b>你的初稿：</b>${esc(seg.before)}</div>
+      ${quizHtml}
+      ${dimHtml}
+    </section>`;
+  }
+
   function render() {
     const root = document.getElementById('app-root');
-    const essay = list.find(e => e.id === curId) || list[0];
+    const essay = getCurEssay();
     if (!essay || !essay.upgradedEssay) {
       root.innerHTML = '<div class="paper-card" style="text-align:center;color:#64748b;font-weight:800">暂无升格作文数据。</div>';
       return;
@@ -308,22 +660,38 @@
     const up = essay.upgradedEssay;
     const dims = up.dimensions || [];
     const dimMap = new Map(dims.map(d => [d.id, d]));
+    const hasAudio = Boolean(up.audio);
+    if (!hasAudio && viewMode === 'treasure') viewMode = 'read';
     ensureReadingAudio(up.audio || '');
-    const audioBarHtml = up.audio ? `<div class="audio-bar" id="essay-audio-bar">
+
+    const allSpans = collectSpans(essay);
+    const { discovered, lootDone } = getEssayProgress(essay.id);
+    const isTreasure = viewMode === 'treasure' && hasAudio;
+    const discoveredCount = allSpans.filter(s => discovered.has(s.key)).length;
+    const allFound = allSpans.length > 0 && discoveredCount >= allSpans.length;
+
+    const audioBarHtml = hasAudio ? `<div class="audio-bar" id="essay-audio-bar">
       <button type="button" class="audio-play-btn" id="btn-audio-play">🔊 朗读全文</button>
       <input type="range" class="audio-seek" id="audio-seek" min="0" max="1000" value="0" aria-label="朗读进度" />
       <span class="audio-time" id="audio-time">0:00 / --:--</span>
       <button type="button" class="audio-replay-btn" id="btn-audio-replay" title="从头朗读">↺ 重播</button>
     </div>` : '';
 
+    const treasureDockHtml = isTreasure ? `<div class="treasure-dock">
+      <div class="treasure-actions">
+        <button type="button" class="catch-btn ${allFound ? 'done' : ''}" id="btn-catch-treasure">${allFound ? '🎉 宝藏全部集齐啦！' : '⚡ 我听出升级宝藏啦！'}</button>
+        <label class="auto-pause-toggle">
+          <input type="checkbox" id="chk-auto-pause" ${autoPauseMissed ? 'checked' : ''} />
+          漏听自动暂停提醒
+        </label>
+      </div>
+      <div class="treasure-whisper" id="treasure-whisper">${esc(whisperMsg)}</div>
+    </div>` : '';
+
     // 收集每个提升要点对应的全部原句→升格对照
     const spansByDim = new Map(dims.map(d => [d.id, []]));
-    (up.paragraphs || []).forEach((segs, pIdx) => {
-      segs.forEach((seg, sIdx) => {
-        if (seg.dim && spansByDim.has(seg.dim)) {
-          spansByDim.get(seg.dim).push({ key: pIdx + '-' + sIdx, seg });
-        }
-      });
+    allSpans.forEach(s => {
+      if (spansByDim.has(s.seg.dim)) spansByDim.get(s.seg.dim).push(s);
     });
 
     const switcherHtml = list.length > 1
@@ -332,45 +700,95 @@
         </select>`
       : `<span style="font-size:13px;font-weight:900;color:#475569">✨ 升格专注阅读页</span>`;
 
+    const modeSwitchHtml = hasAudio ? `<div class="mode-switch" role="tablist" aria-label="阅读模式">
+      <button type="button" class="mode-btn ${isTreasure ? 'active' : ''}" id="btn-mode-treasure">🎧 寻宝听</button>
+      <button type="button" class="mode-btn ${!isTreasure ? 'active' : ''}" id="btn-mode-read">📖 完整对照读</button>
+    </div>` : '';
+
+    const rightActionsHtml = isTreasure
+      ? `<button type="button" class="pill-btn" id="btn-reset-treasure">🔄 重置寻宝</button>
+         <button type="button" class="pill-btn" id="btn-print">🖨️ 打印</button>`
+      : `${activeDim ? `<button type="button" class="pill-btn" id="btn-show-all">🌈 显示全部 ${dims.length} 类高亮</button>` : ''}
+         <button type="button" class="pill-btn ${showHighlights ? 'active' : ''}" id="btn-toggle-hl">${showHighlights ? '🖍️ 高亮标注：开' : '📄 纯净阅读：无高亮'}</button>
+         <button type="button" class="pill-btn" id="btn-print">🖨️ 打印</button>`;
+
     const paragraphsHtml = (up.paragraphs || []).map((segs, pIdx) => {
       const inner = segs.map((seg, sIdx) => {
         if (!seg.dim || !dimMap.has(seg.dim)) return esc(seg.t);
         const d = dimMap.get(seg.dim);
         const key = pIdx + '-' + sIdx;
-        const dimmed = showHighlights && activeDim && activeDim !== seg.dim;
-        const selected = showHighlights && selectedSpanKey === key;
+        const visible = isTreasure ? discovered.has(key) : showHighlights;
+        const dimmed = visible && activeDim && activeDim !== seg.dim;
+        const selected = visible && selectedSpanKey === key;
         const cls = [
           'hl',
           'tone-' + d.tone,
-          !showHighlights ? 'plain-mode' : '',
+          !visible ? 'plain-mode' : '',
           dimmed ? 'dimmed' : '',
           selected ? 'selected' : ''
         ].filter(Boolean).join(' ');
-        return `<span class="${cls}" data-span="${key}" data-dim="${d.id}" title="${esc(d.label)}"><span class="hl-tag">${esc(d.num)}</span>${esc(seg.t)}</span>`;
+        return `<span class="${cls}" data-span="${key}" data-dim="${d.id}" title="${visible ? esc(d.label) : ''}"><span class="hl-tag">${esc(d.num)}</span>${esc(seg.t)}</span>`;
       }).join('');
       return `<p>${inner}</p>`;
     }).join('');
 
     const dimCardsHtml = dims.map(d => {
       const items = spansByDim.get(d.id) || [];
+      const shownItems = isTreasure ? items.filter(it => discovered.has(it.key)) : items;
+      const lockedCount = items.length - shownItems.length;
       const isActive = activeDim === d.id;
       const isDimmed = activeDim && activeDim !== d.id;
       const cls = ['dim-card', 'tone-' + d.tone, isActive ? 'active' : '', isDimmed ? 'dimmed' : ''].filter(Boolean).join(' ');
+      const badgeText = isTreasure
+        ? `${d.num} · ${shownItems.length}/${items.length}`
+        : `${d.num} · ${items.length}处`;
       return `<div class="${cls}" data-dim-card="${d.id}" role="button" tabindex="0">
         <div class="dim-top">
-          <span class="dim-badge">${esc(d.num)} · ${items.length}处</span>
+          <span class="dim-badge">${esc(badgeText)}</span>
           <span class="dim-label">${esc(d.label)}</span>
         </div>
         <div class="dim-takeaway">${esc(d.takeaway)}</div>
         <div class="diff-list">
-          ${items.map(it => `<div class="diff-item ${selectedSpanKey === it.key ? 'selected' : ''}" data-diff-key="${it.key}" data-diff-dim="${d.id}">
+          ${shownItems.map(it => `<div class="diff-item ${selectedSpanKey === it.key ? 'selected' : ''}" data-diff-key="${it.key}" data-diff-dim="${d.id}">
             <div class="diff-before">原：${esc(it.seg.before)}</div>
             <div class="diff-after">升：${esc(it.seg.t)}</div>
             <div class="diff-why">💡 ${esc(it.seg.why)}</div>
           </div>`).join('')}
+          ${isTreasure && lockedCount > 0 ? `<div class="lock-placeholder">🔒 还有 ${lockedCount} 处宝藏藏在音频里，听出来解锁！</div>` : ''}
         </div>
       </div>`;
     }).join('');
+
+    const lootCards = Array.isArray(up.lootCards) ? up.lootCards : [];
+    const lootHtml = lootCards.length ? `<section class="loot-section" aria-label="战利品词卡">
+      <div class="loot-head">
+        <span class="loot-title">🎒 战利品词卡 · 换场景造一句</span>
+        <span class="loot-sub">已完成 ${lootCards.filter(c => lootDone.has(c.id)).length}/${lootCards.length} 张 · 口头说出来再打勾</span>
+      </div>
+      <div class="loot-grid">
+        ${lootCards.map(c => {
+          const done = lootDone.has(c.id);
+          return `<div class="loot-card ${done ? 'done' : ''}">
+            <span class="loot-kind">${esc(c.kind)}</span>
+            <div class="loot-word">${esc(c.word)}</div>
+            <div class="loot-tip">${esc(c.tip)}</div>
+            <div class="loot-prompt">${esc(c.prompt)}</div>
+            <label class="loot-check">
+              <input type="checkbox" data-loot-id="${esc(c.id)}" ${done ? 'checked' : ''} />
+              ${done ? '我说出来了' : '我说出来了'}
+            </label>
+          </div>`;
+        }).join('')}
+      </div>
+    </section>` : '';
+
+    const metaHint = isTreasure
+      ? '专心听朗读，听到比初稿更棒的句子就点下方按钮暂停思考'
+      : '点击彩色句子可定位右侧修改原因';
+    const pointsTitle = isTreasure
+      ? `💎 宝藏图鉴（已发现 ${discoveredCount}/${allSpans.length} 处）`
+      : `🎯 提升要点（${dims.length} 大方向）`;
+    const pointsSub = activeDim ? '点击卡片恢复全部' : (isTreasure ? '点开已解锁卡片可聚焦' : '点击卡片聚焦对应句子');
 
     root.innerHTML = `
       <header class="slim-bar">
@@ -378,40 +796,84 @@
           <a class="back-link" href="index.html#essay/${encodeURIComponent(essay.id)}">← 返回《${esc(essay.title)}》目录</a>
           <a class="back-link" href="index.html#essay">📚 全部作文入口</a>
           ${switcherHtml}
+          ${modeSwitchHtml}
         </div>
         <div class="slim-actions">
-          ${activeDim ? `<button type="button" class="pill-btn" id="btn-show-all">🌈 显示全部 ${dims.length} 类高亮</button>` : ''}
-          <button type="button" class="pill-btn ${showHighlights ? 'active' : ''}" id="btn-toggle-hl">${showHighlights ? '🖍️ 高亮标注：开' : '📄 纯净阅读：无高亮'}</button>
-          <button type="button" class="pill-btn" id="btn-print">🖨️ 打印</button>
+          ${rightActionsHtml}
         </div>
       </header>
       <main class="focus-grid">
         <article class="paper-card">
           <div class="paper-head">
-            <span class="paper-kicker">✨ 最终升格全文 · 高亮要点对照</span>
+            <span class="paper-kicker">${isTreasure ? '🎧 寻宝听模式 · 专注听 · 暂停想' : '✨ 最终升格全文 · 高亮要点对照'}</span>
             <h1 class="paper-title">${esc(essay.title)}</h1>
-            <div class="paper-meta">${esc(essay.author)} · ${esc(essay.grade)} · 点击彩色句子可定位右侧修改原因</div>
+            <div class="paper-meta">${esc(essay.author)} · ${esc(essay.grade)} · ${metaHint}</div>
             ${audioBarHtml}
+            ${treasureDockHtml}
           </div>
+          ${renderThinkCard(essay, dims)}
           <div class="essay-body">${paragraphsHtml}</div>
           <div class="paper-reason"><b>升格总旨：</b>${esc(up.summaryReason)}</div>
+          ${lootHtml}
         </article>
         <aside class="points-panel" aria-label="核心提升要点">
           <div class="points-head">
-            <span class="points-title">🎯 提升要点（${dims.length} 大方向）</span>
-            <span class="points-sub">${activeDim ? '点击卡片恢复全部' : '点击卡片聚焦对应句子'}</span>
+            <span class="points-title">${pointsTitle}</span>
+            <span class="points-sub">${pointsSub}</span>
           </div>
           ${dimCardsHtml}
         </aside>
       </main>
     `;
 
+    // 顶栏控件绑定
     const sel = document.getElementById('essay-select');
-    if (sel) sel.onchange = () => { stopReadingAudio(); curId = sel.value; activeDim = null; selectedSpanKey = null; render(); };
+    if (sel) sel.onchange = () => {
+      stopReadingAudio();
+      curId = sel.value;
+      activeDim = null;
+      selectedSpanKey = null;
+      activePause = null;
+      whisperMsg = '';
+      render();
+    };
 
+    const btnModeT = document.getElementById('btn-mode-treasure');
+    if (btnModeT) btnModeT.onclick = () => {
+      if (viewMode === 'treasure') return;
+      viewMode = 'treasure';
+      activeDim = null;
+      selectedSpanKey = null;
+      render();
+    };
+    const btnModeR = document.getElementById('btn-mode-read');
+    if (btnModeR) btnModeR.onclick = () => {
+      if (viewMode === 'read') return;
+      viewMode = 'read';
+      activePause = null;
+      clipEndSec = null;
+      activeDim = null;
+      selectedSpanKey = null;
+      render();
+    };
+    const btnReset = document.getElementById('btn-reset-treasure');
+    if (btnReset) btnReset.onclick = () => {
+      setEssayProgress(essay.id, new Set(), lootDone);
+      activePause = null;
+      activeDim = null;
+      selectedSpanKey = null;
+      clipEndSec = null;
+      if (readingAudio) {
+        try { readingAudio.pause(); readingAudio.currentTime = 0; } catch {}
+      }
+      render();
+    };
+
+    // 音频控制
     const playBtn = document.getElementById('btn-audio-play');
     if (playBtn && readingAudio) {
       playBtn.onclick = () => {
+        clipEndSec = null;
         if (readingAudio.paused || readingAudio.ended) readingAudio.play().catch(() => {});
         else readingAudio.pause();
       };
@@ -419,19 +881,121 @@
     const replayBtn = document.getElementById('btn-audio-replay');
     if (replayBtn && readingAudio) {
       replayBtn.onclick = () => {
+        clipEndSec = null;
+        activePause = null;
         readingAudio.currentTime = 0;
         readingAudio.play().catch(() => {});
+        render();
       };
     }
     const seekEl = document.getElementById('audio-seek');
     if (seekEl && readingAudio) {
       seekEl.oninput = () => {
+        clipEndSec = null;
         if (Number.isFinite(readingAudio.duration) && readingAudio.duration > 0) {
           readingAudio.currentTime = (Number(seekEl.value) / 1000) * readingAudio.duration;
         }
       };
     }
     syncAudioDom();
+
+    // 寻宝控制台
+    const chkAuto = document.getElementById('chk-auto-pause');
+    if (chkAuto) chkAuto.onchange = () => { autoPauseMissed = chkAuto.checked; };
+
+    const catchBtn = document.getElementById('btn-catch-treasure');
+    if (catchBtn && readingAudio) {
+      catchBtn.onclick = () => {
+        if (allFound) {
+          viewMode = 'read';
+          activePause = null;
+          render();
+          return;
+        }
+        const cur = readingAudio.currentTime || 0;
+        if (readingAudio.paused && cur < 0.05) {
+          clipEndSec = null;
+          readingAudio.play().catch(() => {});
+          return;
+        }
+        const candidates = allSpans.filter(s => {
+          if (discovered.has(s.key)) return false;
+          const st = Number(s.seg.start);
+          const ed = Number(s.seg.end);
+          return Number.isFinite(st) && Number.isFinite(ed) && cur >= st - 1.2 && cur <= ed + 2.4;
+        });
+        if (!candidates.length) {
+          showWhisper('这句和初稿差不多哦，继续听下一句吧～');
+          return;
+        }
+        candidates.sort((a, b) => {
+          const da = Math.abs(cur - (a.seg.start + a.seg.end) / 2);
+          const db = Math.abs(cur - (b.seg.start + b.seg.end) / 2);
+          return da - db;
+        });
+        openThinkCard(candidates[0].key, 'caught');
+      };
+    }
+
+    // 思考卡交互
+    if (activePause) {
+      const span = allSpans.find(s => s.key === activePause.key);
+      if (span) {
+        const seg = span.seg;
+        root.querySelectorAll('[data-quiz-opt]').forEach(btn => {
+          btn.onclick = () => {
+            activePause.quizPicked = btn.dataset.quizOpt;
+            maybeAutoResolve(essay, seg);
+            render();
+          };
+        });
+        root.querySelectorAll('[data-dim-opt]').forEach(btn => {
+          btn.onclick = () => {
+            activePause.dimPicked = btn.dataset.dimOpt;
+            maybeAutoResolve(essay, seg);
+            render();
+          };
+        });
+        const btnSkip = document.getElementById('btn-think-skip');
+        if (btnSkip) btnSkip.onclick = () => {
+          resolveActivePause(essay);
+          render();
+        };
+        const btnThinkReplay = document.getElementById('btn-think-replay');
+        if (btnThinkReplay && readingAudio) btnThinkReplay.onclick = () => {
+          const st = Math.max(0, Number(seg.start || 0) - 0.15);
+          const ed = Number(seg.end || st + 2) + 0.25;
+          clipEndSec = ed;
+          readingAudio.currentTime = st;
+          readingAudio.play().catch(() => {});
+        };
+        const btnThinkCont = document.getElementById('btn-think-continue');
+        if (btnThinkCont) btnThinkCont.onclick = () => {
+          const resumeAt = Number.isFinite(Number(seg.end)) ? Number(seg.end) + 0.15 : null;
+          activePause = null;
+          clipEndSec = null;
+          render();
+          if (readingAudio) {
+            if (resumeAt !== null && readingAudio.currentTime < resumeAt) {
+              readingAudio.currentTime = resumeAt;
+            }
+            readingAudio.play().catch(() => {});
+          }
+        };
+      }
+    }
+
+    // 战利品词卡勾选
+    root.querySelectorAll('[data-loot-id]').forEach(chk => {
+      chk.onchange = () => {
+        const lid = chk.dataset.lootId;
+        const curProg = getEssayProgress(essay.id);
+        if (chk.checked) curProg.lootDone.add(lid);
+        else curProg.lootDone.delete(lid);
+        setEssayProgress(essay.id, curProg.discovered, curProg.lootDone);
+        render();
+      };
+    });
 
     const btnAll = document.getElementById('btn-show-all');
     if (btnAll) btnAll.onclick = () => { activeDim = null; selectedSpanKey = null; render(); };
@@ -446,12 +1010,13 @@
     const btnPrint = document.getElementById('btn-print');
     if (btnPrint) btnPrint.onclick = () => window.print();
 
-    // 点击正文中的高亮短语：聚焦该要点并选中对应对照卡
+    // 点击正文中的高亮短语
     root.querySelectorAll('[data-span]').forEach(el => {
       el.onclick = () => {
-        if (!showHighlights) return;
         const k = el.dataset.span;
         const d = el.dataset.dim;
+        const visible = isTreasure ? discovered.has(k) : showHighlights;
+        if (!visible) return;
         if (selectedSpanKey === k) {
           selectedSpanKey = null; activeDim = null;
         } else {
@@ -461,11 +1026,11 @@
       };
     });
 
-    // 点击右侧提升要点卡片：切换只高亮该维度
+    // 点击右侧提升要点卡片
     root.querySelectorAll('[data-dim-card]').forEach(el => {
       const toggle = () => {
         const d = el.dataset.dimCard;
-        showHighlights = true;
+        if (!isTreasure) showHighlights = true;
         selectedSpanKey = null;
         activeDim = activeDim === d ? null : d;
         render();
@@ -474,7 +1039,7 @@
         const diffEl = e.target.closest('[data-diff-key]');
         if (diffEl) {
           e.stopPropagation();
-          showHighlights = true;
+          if (!isTreasure) showHighlights = true;
           const k = diffEl.dataset.diffKey;
           const d = diffEl.dataset.diffDim;
           if (selectedSpanKey === k) { selectedSpanKey = null; activeDim = null; }
