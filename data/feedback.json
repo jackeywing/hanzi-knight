@@ -1,8 +1,12 @@
 {
-  "version": 1,
-  "updatedAt": "2026-12-24",
-  "description": "汉字骑士反馈与动态权重配置（支持后续在对话中持续追加错词、听写记录与作文痛点）",
-  "activeLessons": ["1", "2", "5"],
+  "version": 2,
+  "updatedAt": "2026-12-27",
+  "description": "汉字骑士反馈与动态权重配置（已纳入 12.24 五、六单元听写扫描件全部红圈/蓝改错词与笔画细节）",
+  "activeLessons": [
+    "1",
+    "2",
+    "5"
+  ],
   "scopeLabel": "第1、2、5课",
   "weights": {
     "blueDefault": 2,
@@ -15,6 +19,236 @@
   },
   "wordOverrides": [
     {
+      "word": "翠绿",
+      "weight": 4.5,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 3,
+      "errorTag": "yu_no_hook",
+      "source": "mvp-baseline & scan-1224-u5u6",
+      "note": "红圈高频错：上部「羽」字头简化后严禁带钩（扫描件反复带钩，订正×3）"
+    },
+    {
+      "word": "翠鸟",
+      "weight": 4.5,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "yu_no_hook",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件「鸟」涂改、「翠」上部「羽」无钩细节重点强化"
+    },
+    {
+      "word": "苍翠",
+      "weight": 4.2,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "yu_no_hook",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件「翠」拉长且上部「羽」带钩，重点强化无钩横折"
+    },
+    {
+      "word": "玩耍",
+      "weight": 4,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "shua_vs_yao",
+      "source": "mvp-baseline & scan-1224-u5u6",
+      "note": "红圈错（订正×3）：上部为「而」且第4笔必须是横折钩"
+    },
+    {
+      "word": "钓鱼",
+      "weight": 4,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "diao_vs_gou",
+      "source": "mvp-baseline & scan-1224-u5u6",
+      "note": "红圈+红字批注（订正×3）：误写成「拘」，右为勺（一点），勿混勾/拘"
+    },
+    {
+      "word": "观察",
+      "weight": 4,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1224_guancha",
+      "source": "scan-1224-u5u6",
+      "note": "红圈错（订正×3）：「观」误写成「视」，「察」部首易漏错"
+    },
+    {
+      "word": "停留",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1224_ting",
+      "source": "scan-1224-u5u6",
+      "note": "红圈错（订正×3）：「停」易误混为「凉」等"
+    },
+    {
+      "word": "使劲",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1224_shijin",
+      "source": "scan-1224-u5u6",
+      "note": "红圈错（订正×3）：误写成「史经」，注意「使」与「劲」结构及力字钩"
+    },
+    {
+      "word": "各种各样",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1224_gezhonggeyang",
+      "source": "scan-1224-u5u6",
+      "note": "红圈错（订正×6）：「各」误写成「外」，注意折文旁与上下结构"
+    },
+    {
+      "word": "捕捉",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1224_buzhuo",
+      "source": "scan-1224-u5u6",
+      "note": "红圈错（订正×3）：「捉」误写成「提」"
+    },
+    {
+      "word": "除夕",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1224_chuxi",
+      "source": "scan-1224-u5u6",
+      "note": "红圈错（订正×3）：「除」误写成「涂」，注意双耳旁 阝"
+    },
+    {
+      "word": "贝壳",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1224_beike",
+      "source": "scan-1224-u5u6",
+      "note": "红圈错（订正×3）：「壳」误写成「贡」"
+    },
+    {
+      "word": "海滨",
+      "weight": 3.6,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1224_haibin",
+      "source": "scan-1224-u5u6",
+      "note": "红圈错（订正×3）：「滨」误写成「海」"
+    },
+    {
+      "word": "深厚",
+      "weight": 3.6,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1224_shenhou",
+      "source": "scan-1224-u5u6",
+      "note": "红圈漏字（订正×3）：「厚」字留空，注意半包围与底部「子」弯钩"
+    },
+    {
+      "word": "发展",
+      "weight": 3.6,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1224_fazhan",
+      "source": "scan-1224-u5u6",
+      "note": "红圈错（订正×3）：「展」下半部易错漏笔画"
+    },
+    {
+      "word": "肥料",
+      "weight": 3.6,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1224_feiliao",
+      "source": "scan-1224-u5u6",
+      "note": "红圈+红字批注（订正×3）：「料」涂改严重，注意米字旁与斗"
+    },
+    {
+      "word": "棕树",
+      "weight": 3.5,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_zongshu",
+      "source": "scan-1224-u5u6",
+      "note": "红圈错（订正×3）：「棕」木字旁+宗，注意底部竖钩"
+    },
+    {
+      "word": "药材",
+      "weight": 3.5,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_yaocai",
+      "source": "scan-1224-u5u6",
+      "note": "红圈错（订正×3）：「药」草字头+约"
+    },
+    {
+      "word": "景色",
+      "weight": 3.5,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_jingse",
+      "source": "scan-1224-u5u6",
+      "note": "红圈错：「景」下部「京」小字竖钩与结构"
+    },
+    {
+      "word": "封闭",
+      "weight": 3.5,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_fengbi",
+      "source": "scan-1224-u5u6",
+      "note": "红圈错（订正×3）：「封」左双土右寸（竖钩）"
+    },
+    {
+      "word": "阻挡",
+      "weight": 3.5,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_zudang",
+      "source": "scan-1224-u5u6",
+      "note": "红圈漏写两字：整词未写出"
+    },
+    {
+      "word": "深浅",
+      "weight": 3.5,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 3,
+      "errorTag": "jian_vs_ge",
+      "source": "mvp-baseline & scan-1224-u5u6",
+      "note": "头号微笔画陷阱+扫描件涂改：浅（戋两横）vs 战（戈一横）"
+    },
+    {
+      "word": "平均",
+      "weight": 3.4,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_jun",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件第16行「均均均」仍被红圈标出，重点强化「均」"
+    },
+    {
       "word": "水平线",
       "weight": 3,
       "pinned": true,
@@ -25,14 +259,154 @@
       "note": "头号微笔画陷阱：戋（两横）vs 戈（一横）"
     },
     {
-      "word": "深浅",
-      "weight": 3,
-      "pinned": true,
+      "word": "羽毛",
+      "weight": 2.8,
+      "pinned": false,
       "muted": false,
-      "errorCount": 2,
-      "errorTag": "jian_vs_ge",
-      "source": "mvp-baseline",
-      "note": "头号微笔画陷阱：浅（两横）vs 战（一横）"
+      "errorCount": 1,
+      "errorTag": "yu_with_hook",
+      "source": "scan-1224-u5u6",
+      "note": "与「翠」对照：单写「羽」第1、4笔横折钩必须带钩"
+    },
+    {
+      "word": "优美",
+      "weight": 2.8,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_youmei",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件「优」反复涂改"
+    },
+    {
+      "word": "鹿角",
+      "weight": 2.8,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_lujiao",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件「鹿」涂改"
+    },
+    {
+      "word": "朝阳",
+      "weight": 2.6,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_zhaoyang",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件「阳」重写"
+    },
+    {
+      "word": "渔民",
+      "weight": 2.8,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_yumin",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件「民」画圈"
+    },
+    {
+      "word": "理睬",
+      "weight": 2.8,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_licai",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件「理」涂改"
+    },
+    {
+      "word": "散发",
+      "weight": 2.8,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_sanfa",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件「散」漏写画圈"
+    },
+    {
+      "word": "透明",
+      "weight": 2.8,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_touming",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件「透」重写且多写「明」"
+    },
+    {
+      "word": "照射",
+      "weight": 2.8,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_zhaoshe",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件「照」涂改、「射」漏写"
+    },
+    {
+      "word": "刮风",
+      "weight": 2.7,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_guafeng",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件「刮」涂改"
+    },
+    {
+      "word": "外祖父",
+      "weight": 2.8,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_waizufu",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件「父」漏写画圈"
+    },
+    {
+      "word": "吞吞吐吐",
+      "weight": 2.8,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_tuntuntutu",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件「吞」漏写画圈"
+    },
+    {
+      "word": "一本正经",
+      "weight": 2.6,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_yibenzhengjing",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件「经」涂改"
+    },
+    {
+      "word": "成群结队",
+      "weight": 2.6,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_chengqunjiedui",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件「群」涂改"
+    },
+    {
+      "word": "密密层层",
+      "weight": 2.6,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1224_mimicengceng",
+      "source": "scan-1224-u5u6",
+      "note": "扫描件「层」涂改"
     },
     {
       "word": "划船",
@@ -95,16 +469,6 @@
       "note": "下部 㔾 左敞口，勿写成封口 巳"
     },
     {
-      "word": "钓鱼",
-      "weight": 2.5,
-      "pinned": false,
-      "muted": false,
-      "errorCount": 1,
-      "errorTag": "diao_vs_gou",
-      "source": "mvp-baseline",
-      "note": "勺内一点 vs 勾内 厶"
-    },
-    {
       "word": "茂密",
       "weight": 2.5,
       "pinned": false,
@@ -123,26 +487,6 @@
       "errorTag": "gua_vs_zhua",
       "source": "mvp-baseline",
       "note": "右为瓜带点，勿少点成爪"
-    },
-    {
-      "word": "翠绿",
-      "weight": 2.2,
-      "pinned": false,
-      "muted": false,
-      "errorCount": 1,
-      "errorTag": "yu_no_hook",
-      "source": "mvp-baseline",
-      "note": "上部羽字头无钩"
-    },
-    {
-      "word": "玩耍",
-      "weight": 2.2,
-      "pinned": false,
-      "muted": false,
-      "errorCount": 1,
-      "errorTag": "shua_vs_yao",
-      "source": "mvp-baseline",
-      "note": "上部为而，勿混要"
     },
     {
       "word": "适宜",

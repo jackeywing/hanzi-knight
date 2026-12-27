@@ -2563,6 +2563,20 @@ function buildFinalRivals(ch, entry) {
     if (it.char === ch && it.compare && it.compare.rightChar) add(it.compare.rightChar);
     if (it.compare && it.compare.rightChar === ch && it.char) add(it.char);
   });
+  // 12.24 五、六单元听写扫描件中的真实易混错字表
+  const SCAN_CONFUSIONS = {
+    '捉': ['提'],
+    '除': ['涂'],
+    '壳': ['贡'],
+    '观': ['视'],
+    '停': ['凉'],
+    '钓': ['拘', '勾'],
+    '各': ['外'],
+    '使': ['史'],
+    '劲': ['经'],
+    '翠': ['羽']
+  };
+  (SCAN_CONFUSIONS[ch] || []).forEach(add);
   const prof = readHwProfile();
   prof.records.forEach(rec => {
     if (rec && rec.targetChar === ch && rec.wrongChar) add(rec.wrongChar);
@@ -2699,10 +2713,15 @@ function renderDictation(stage, autoSpeak) {
     </div>
   </div>` : '';
 
+  const focusMeta = ENGINE.getWordFocusMeta ? ENGINE.getWordFocusMeta(entry.word) : null;
+  const focusBadgeHtml = (focusMeta && (focusMeta.pinned || focusMeta.errorCount >= 1))
+    ? `<span class="q-meta-pill" style="background:${focusMeta.errorTag === 'yu_no_hook' ? '#fee2e2;color:#b91c1c;border:1.5px solid #f87171' : '#fef3c7;color:#92400e;border:1.5px solid #fbbf24'}" title="${focusMeta.note || ''}">${focusMeta.errorTag === 'yu_no_hook' ? '🔎 羽头无钩必查' : (focusMeta.pinned ? '🔴 错词强化 ×' + focusMeta.weight : '📝 重点巩固 ×' + focusMeta.weight)}</span>`
+    : '';
   stage.innerHTML = `${unitStripHtml}
     <div class="voice-bar">
       <span class="q-meta-pill">第 ${dictIndex + 1}/${dictPool.length} 词</span>
       <span class="q-meta-pill cloze">✍️ 整词田格听写</span>
+      ${focusBadgeHtml}
       <button class="btn-listen" id="btn-listen" type="button">
         <span>🔊 听写播报</span>
         <span class="wave"><i></i><i></i><i></i></span>

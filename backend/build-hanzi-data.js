@@ -37,8 +37,11 @@ for (const it of items) {
   }
 }
 
-const SAMPLE_CHARS = ['山', '坡', '未', '末', '木', '口', '霜', '线', '划', '勾', '勺', '令', '今', '风', '明', '学', '玩', '耍', '翠', '鸟', '国', '庭', '远'];
+const SAMPLE_CHARS = ['山', '坡', '未', '末', '木', '口', '霜', '线', '划', '勾', '勺', '令', '今', '风', '明', '学', '玩', '耍', '翠', '羽', '鸟', '钓', '国', '庭', '远'];
 for (const ch of SAMPLE_CHARS) chars.add(ch);
+// 12.24 五、六单元听写扫描件中的真实易混错字（用于 wrongChar 精确比对）
+const SCAN_CONFUSION_CHARS = ['提', '贡', '史', '涂', '凉', '拘', '经', '视', '外', '羽'];
+for (const ch of SCAN_CONFUSION_CHARS) chars.add(ch);
 
 const sorted = Array.from(chars).sort();
 const bundle = {};

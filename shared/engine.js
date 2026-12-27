@@ -1077,13 +1077,40 @@
       return materializeCard(entry, rng);
     }
 
+    function getWordFocusMeta(word) {
+      if (!word) return null;
+      const ovMap = indexOverrides(feedback);
+      const ov = ovMap.get(word);
+      if (!ov) return null;
+      return {
+        word: word,
+        weight: typeof ov.weight === 'number' ? ov.weight : 1,
+        pinned: !!ov.pinned,
+        errorCount: Number(ov.errorCount) || 0,
+        errorTag: ov.errorTag || '',
+        source: ov.source || '',
+        note: ov.note || ''
+      };
+    }
+
     function getFinalUnitWords(unitId) {
       const unit = FINAL_DICTATION_UNITS.find(function (u) { return u.id === unitId; }) || FINAL_DICTATION_UNITS[0];
       const set = new Set(unit.lessons.map(String));
-      return lexicon.filter(function (e) {
+      const ovMap = indexOverrides(feedback);
+      const filtered = lexicon.filter(function (e) {
         const ls = Array.isArray(e.lessons) && e.lessons.length ? e.lessons : [e.lesson];
         return ls.some(function (l) { return set.has(String(l)); });
       });
+      // 根据 feedback.json 动态权重排序：置顶红圈高频错词优先出现在田字格听写队列最前
+      return filtered.map(function (e, idx) {
+        const ov = ovMap.get(e.word);
+        const w = computeWordWeight(e, null, feedback, ovMap);
+        return { e: e, idx: idx, pinned: !!(ov && ov.pinned), w: w };
+      }).sort(function (a, b) {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        if (Math.abs(b.w - a.w) > 1e-6) return b.w - a.w;
+        return a.idx - b.idx;
+      }).map(function (x) { return x.e; });
     }
 
     function getFinalUnitSummary(rawState, unitId) {
@@ -1351,6 +1378,7 @@
       recordDailyWordResult: recordDailyWordResult,
       materializeWordCard: materializeWordCard,
       getFinalUnitWords: getFinalUnitWords,
+      getWordFocusMeta: getWordFocusMeta,
       getFinalUnitSummary: getFinalUnitSummary,
       recordFinalWordResult: recordFinalWordResult,
       resetFinalUnit: resetFinalUnit,

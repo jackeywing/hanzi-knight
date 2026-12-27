@@ -311,6 +311,50 @@ function getStd(ch) {
     assert.strictEqual(rj.passed, true, ch + ' 纯竖微小抖动不应误报');
     assert.strictEqual(rj.stats.detailError, 0);
   }
+
+  // 19. 「翠」上部「羽」头严禁带钩（强化：即使微小左挑 [-6, -2] 或平左折勾 [-7, 0] 也必须拦截，单笔扣 16 分）
+  {
+    const std = BUNDLE['翠'];
+    const uSmallHook = std.m.map(toCanvas);
+    const l0 = uSmallHook[0][uSmallHook[0].length - 1];
+    uSmallHook[0] = uSmallHook[0].concat([[l0[0] - 6, l0[1] - 2]]);
+    const r1 = HW.evaluate(uSmallHook, std, { canvasSize: SIZE, targetChar: '翠' });
+    assert.strictEqual(r1.passed, false, '「翠」第1笔微小左挑钩必须拦截');
+    assert.ok(r1.stats.detailError >= 1 && r1.summaryTips.some((t) => t.includes('绝对不能带钩')));
+    assert.ok(r1.score <= 84, '「翠」羽头带钩强化扣分应 >= 16: score=' + r1.score);
+
+    const uFlatHook = std.m.map(toCanvas);
+    const l3 = uFlatHook[3][uFlatHook[3].length - 1];
+    uFlatHook[3] = uFlatHook[3].concat([[l3[0] - 7, l3[1]]]);
+    const r2 = HW.evaluate(uFlatHook, std, { canvasSize: SIZE, targetChar: '翠' });
+    assert.strictEqual(r2.passed, false, '「翠」第4笔平左勾尾必须拦截');
+    assert.ok(r2.stats.detailError >= 1);
+  }
+
+  // 20. 对照字「羽」（羽毛）：标准带钩通过，去掉第 1 或第 4 笔钩必须拦截
+  {
+    const std = BUNDLE['羽'];
+    const uOk = std.m.map(toCanvas);
+    assert.strictEqual(HW.evaluate(uOk, std, { canvasSize: SIZE, targetChar: '羽' }).passed, true, '标准「羽」应通过');
+    const uNoHook = std.m.map(toCanvas);
+    uNoHook[0] = stripHook(uNoHook[0]);
+    const r = HW.evaluate(uNoHook, std, { canvasSize: SIZE, targetChar: '羽' });
+    assert.strictEqual(r.passed, false, '「羽」第1笔无钩必须拦截');
+    assert.ok(r.stats.detailError >= 1 && r.summaryTips.some((t) => t.includes('横折钩')));
+  }
+
+  // 21. 12.24 扫描件真实易混错字（捕捉: 捉->提，除夕: 除->涂，贝壳: 壳->贡）
+  {
+    for (const [target, wrong] of [['捉', '提'], ['除', '涂'], ['壳', '贡']]) {
+      assert.ok(BUNDLE[target] && BUNDLE[wrong], 'bundle 必须包含 ' + target + ' 与 ' + wrong);
+      const r = HW.evaluate(BUNDLE[wrong].m.map(toCanvas), BUNDLE[target], {
+        canvasSize: SIZE,
+        targetChar: target,
+        rivals: [{ char: wrong, data: BUNDLE[wrong] }]
+      });
+      assert.ok(r.wrongChar && r.wrongChar.char === wrong, target + ' 写成 ' + wrong + ' 必须检出 wrongChar: ' + JSON.stringify(r.wrongChar));
+    }
+  }
 }
 
 console.log('handwriting.test: ALL PASS');
