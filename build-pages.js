@@ -19,6 +19,8 @@ const daysPlanData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'days-pl
 const oracleLib = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'oracle-lib.json'), 'utf8'));
 const lexicon = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'lexicon.json'), 'utf8'));
 const feedbackData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'feedback.json'), 'utf8'));
+const essaysPath = path.join(ROOT, 'data', 'essays.json');
+const essaysData = fs.existsSync(essaysPath) ? JSON.parse(fs.readFileSync(essaysPath, 'utf8')) : [];
 
 const engineSrc = fs.readFileSync(path.join(ROOT, 'shared', 'engine.js'), 'utf8')
   .replace(/^#![^\n]*\n/, '');
@@ -36,6 +38,7 @@ const dataScript = [
   'const ORACLE_LIB = ' + safeJson(oracleLib) + ';',
   'const LEXICON = ' + safeJson(lexicon) + ';',
   'const FEEDBACK_DATA = ' + safeJson(feedbackData) + ';',
+  'const ESSAYS_DATA = ' + safeJson(essaysData) + ';',
   '</script>'
 ].join('\n');
 
@@ -123,7 +126,7 @@ buildOne('index.html', 'index.html', [
   'HK.createEngine', 'shared/engine.js', 'HK.mergeStates', 'HK.gradePhonetic',
   'HK.gradeMorph', 'HK.gradeCloze', 'HK.verifyLogin', 'mergeFeedbackData',
   'weightedPick', 'pickAdventureRound', 'ORACLE_LIB', 'DAYS_PLAN',
-  'LEXICON', 'FEEDBACK_DATA', '距下次抽奖还剩', 'window.HK_SYNC_OFF='
+  'LEXICON', 'FEEDBACK_DATA', 'ESSAYS_DATA', '作文升级打怪', '距下次抽奖还剩', 'window.HK_SYNC_OFF='
 ]);
 
 buildOne('lexicon.html', 'lexicon.html', [
@@ -149,4 +152,5 @@ console.log(
   + ', overrides=' + (feedbackData.wordOverrides || []).length
   + ', days=' + daysPlanData.days.length
   + ', oracle=' + Object.keys(oracleLib).length
+  + ', essays=' + essaysData.length
 );

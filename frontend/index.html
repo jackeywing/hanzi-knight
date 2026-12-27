@@ -1143,6 +1143,189 @@
   .tier-pill.fail-order { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
   .tier-pill.fail-local { background: #fee2e2; border-color: #f87171; color: #b91c1c; }
   .tier-pill.pending { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; }
+
+  /* 作文升级打怪 Section */
+  .essay-shell {
+    width: 100%; display: flex; flex-direction: column; gap: 16px;
+  }
+  .essay-picker {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 2px dashed #e2e8f0;
+  }
+  .essay-chip-list { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .essay-chip {
+    padding: 7px 14px; border-radius: 999px; border: 2px solid #cbd5e1;
+    background: #ffffff; color: #334155; font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .essay-chip.active {
+    background: linear-gradient(180deg, #a855f7, #7c3aed); color: #ffffff;
+    border-color: #6d28d9; box-shadow: 0 3px 0 #5b21b6;
+  }
+  .essay-sec-card {
+    background: #ffffff; border: 2px solid #e2e8f0; border-radius: 18px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .essay-sec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .essay-sec-title {
+    font-size: 16px; font-weight: 900; color: #1e293b;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .essay-overview-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+  }
+  .essay-stat-box {
+    background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 3px;
+  }
+  .essay-stat-lbl { font-size: 11.5px; font-weight: 800; color: #64748b; }
+  .essay-stat-val { font-size: 18px; font-weight: 900; color: #0f172a; }
+  .essay-stars-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .essay-star-pill {
+    font-size: 12.5px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
+    background: #f0f9ff; border: 1.5px solid #bae6fd; color: #0369a1;
+  }
+  .essay-scan-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .essay-page-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .essay-page-btn {
+    padding: 6px 12px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+    background: #f8fafc; color: #334155; font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+  .essay-page-btn.active {
+    background: #0ea5e9; color: #ffffff; border-color: #0284c7;
+  }
+  .essay-legend {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    font-size: 12px; font-weight: 800; color: #475569;
+  }
+  .essay-scan-layout {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
+    gap: 14px; align-items: start;
+  }
+  @media (max-width: 820px) {
+    .essay-scan-layout { grid-template-columns: 1fr; }
+  }
+  .essay-scan-frame {
+    position: relative; width: 100%; border-radius: 14px; overflow: hidden;
+    border: 2px solid #cbd5e1; background: #f8fafc; box-shadow: 0 4px 14px rgba(15,23,42,.06);
+  }
+  .essay-scan-frame img {
+    width: 100%; height: auto; display: block; user-select: none;
+  }
+  .essay-zone {
+    position: absolute; border-radius: 8px; cursor: pointer;
+    transition: box-shadow .16s ease, background-color .16s ease, transform .16s ease;
+    box-sizing: border-box;
+  }
+  .essay-zone.tone-blue   { background: rgba(59,130,246,.13); border: 2px dashed #2563eb; }
+  .essay-zone.tone-green  { background: rgba(16,185,129,.13); border: 2px dashed #059669; }
+  .essay-zone.tone-amber  { background: rgba(245,158,11,.15); border: 2px dashed #d97706; }
+  .essay-zone.tone-purple { background: rgba(139,92,246,.13); border: 2px dashed #7c3aed; }
+  .essay-zone.tone-red    { background: rgba(239,68,68,.16);  border: 2px solid #dc2626; }
+  .essay-zone.active {
+    border-style: solid; border-width: 3px; z-index: 4;
+    box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 6px 18px rgba(15,23,42,.22);
+  }
+  .essay-zone.tone-blue.active   { background: rgba(59,130,246,.22); }
+  .essay-zone.tone-green.active  { background: rgba(16,185,129,.22); }
+  .essay-zone.tone-amber.active  { background: rgba(245,158,11,.24); }
+  .essay-zone.tone-purple.active { background: rgba(139,92,246,.22); }
+  .essay-zone.tone-red.active    { background: rgba(239,68,68,.26); }
+  .essay-zone-badge {
+    position: absolute; top: -10px; left: -2px;
+    min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px;
+    color: #ffffff; font-size: 11px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(15,23,42,.25); white-space: nowrap;
+  }
+  .essay-zone.tone-blue .essay-zone-badge   { background: #2563eb; }
+  .essay-zone.tone-green .essay-zone-badge  { background: #059669; }
+  .essay-zone.tone-amber .essay-zone-badge  { background: #d97706; }
+  .essay-zone.tone-purple .essay-zone-badge { background: #7c3aed; }
+  .essay-zone.tone-red .essay-zone-badge    { background: #dc2626; }
+  .essay-zone-list {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .essay-zone-card {
+    text-align: left; width: 100%; border-radius: 14px; padding: 10px 12px;
+    border: 2px solid #e2e8f0; background: #ffffff; cursor: pointer;
+    transition: border-color .15s, background-color .15s, transform .12s;
+  }
+  .essay-zone-card:hover { border-color: #94a3b8; }
+  .essay-zone-card.active {
+    border-color: #7c3aed; background: #faf5ff;
+    box-shadow: 0 4px 12px rgba(124,58,237,.12);
+  }
+  .essay-zone-card-head {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap;
+  }
+  .essay-tag-pill {
+    font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 999px; color: #fff;
+  }
+  .essay-tag-pill.tone-blue   { background: #2563eb; }
+  .essay-tag-pill.tone-green  { background: #059669; }
+  .essay-tag-pill.tone-amber  { background: #d97706; }
+  .essay-tag-pill.tone-purple { background: #7c3aed; }
+  .essay-tag-pill.tone-red    { background: #dc2626; }
+  .essay-zone-card-title { font-size: 13.5px; font-weight: 900; color: #0f172a; }
+  .essay-zone-card-body { font-size: 12.5px; line-height: 1.55; color: #334155; font-weight: 600; }
+  .essay-table {
+    width: 100%; border-collapse: collapse; font-size: 13px;
+  }
+  .essay-table th, .essay-table td {
+    padding: 9px 10px; border-bottom: 1.5px solid #f1f5f9; text-align: left; vertical-align: top;
+  }
+  .essay-table th {
+    background: #f8fafc; color: #475569; font-weight: 900; font-size: 12px;
+  }
+  .essay-jump-btn {
+    padding: 3px 9px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+    background: #ffffff; color: #2563eb; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; white-space: nowrap;
+  }
+  .essay-jump-btn:hover { background: #eff6ff; border-color: #60a5fa; }
+  .essay-issue-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  }
+  .essay-issue-item {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    padding: 10px 12px; border-radius: 12px;
+    background: #fff1f2; border: 1.5px solid #fecdd3;
+  }
+  .essay-boss-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+  }
+  @media (max-width: 640px) {
+    .essay-issue-grid, .essay-boss-grid { grid-template-columns: 1fr; }
+  }
+  .essay-boss-card {
+    border-radius: 16px; padding: 12px 14px; border: 2px solid #fcd34d;
+    background: linear-gradient(180deg, #fffbeb, #ffffff);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .essay-boss-card.done {
+    border-color: #34d399; background: linear-gradient(180deg, #ecfdf5, #ffffff);
+  }
+  .essay-boss-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .essay-boss-badge {
+    font-size: 11.5px; font-weight: 900; padding: 2px 9px; border-radius: 999px;
+    background: #fef3c7; color: #92400e;
+  }
+  .essay-boss-card.done .essay-boss-badge { background: #d1fae5; color: #065f46; }
+  .essay-boss-check {
+    display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    font-size: 12px; font-weight: 800; color: #0f172a;
+  }
+  .essay-boss-check input { width: 16px; height: 16px; accent-color: #10b981; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -1169,6 +1352,7 @@
     <button type="button" class="mode-tab quest active" id="tab-quest10">📅 每日必做（3大板块）</button>
     <button type="button" class="mode-tab" id="tab-adventure">⚔️ 全库拓展（<span id="pool-size-label">352</span>词）</button>
     <button type="button" class="mode-tab" id="tab-dictation">✍️ 期末听写闯关</button>
+    <button type="button" class="mode-tab" id="tab-essay">📝 作文升级打怪</button>
   </nav>
 
   <!-- Adventure Round Progress (shown in adventure mode) -->
@@ -2180,9 +2364,30 @@ function updateHud() {
   }
   const tabDict = document.getElementById('tab-dictation');
   if (tabDict) tabDict.classList.toggle('active', appMode === 'dictation');
+  const tabEssay = document.getElementById('tab-essay');
+  if (tabEssay) tabEssay.classList.toggle('active', appMode === 'essay');
 
   const advStrip = document.getElementById('adv-strip');
   const strip = document.getElementById('day-strip');
+
+  if (appMode === 'essay') {
+    if (strip) strip.style.display = 'none';
+    if (advStrip) {
+      advStrip.style.display = '';
+      const esList = (typeof ESSAYS_DATA !== 'undefined' && Array.isArray(ESSAYS_DATA)) ? ESSAYS_DATA : [];
+      const cur = esList[essayIndex] || esList[0];
+      if (cur) {
+        const qDone = readEssayQuests()[cur.id] || [];
+        const totalQ = (cur.upgradeDirections || []).length;
+        advStrip.innerHTML = `<span class="adv-pill" style="background:#faf5ff;border-color:#c4b5fd;color:#6d28d9">📝 《${cur.title}》 · ${cur.score} · ${cur.wordCount}字</span>
+          <span class="adv-pill" style="${qDone.length >= totalQ ? 'background:#ecfdf5;border-color:#6ee7b7;color:#047857' : 'background:#fffbeb;border-color:#fbbf24;color:#92400e'}">⚔️ 升级打怪进度 ${qDone.length}/${totalQ} 关</span>
+          <span class="adv-pill" style="background:#f0f9ff;border-color:#bae6fd;color:#0369a1">📚 已收录 ${esList.length} 篇批改稿</span>`;
+      } else {
+        advStrip.innerHTML = `<span class="adv-pill">📝 作文升级打怪</span>`;
+      }
+    }
+    return;
+  }
 
   if (appMode === 'dictation') {
     if (strip) strip.style.display = 'none';
@@ -3154,12 +3359,255 @@ function renderDictation(stage, autoSpeak) {
   }
 }
 
+// ===================== 作文升级打怪（原始扫描件分区高亮 + 4 模块结构化复盘） =====================
+const ESSAY_QUESTS_KEY = IS_SANDBOX ? 'hk_sandbox_essay_quests_v1' : 'hk_essay_quests_v1';
+let essayIndex = 0;
+let essayPageIdx = 0;
+let essayActiveZoneId = null;
+let essayShowHighlights = true;
+
+function readEssayQuests() {
+  try {
+    const raw = localStorage.getItem(ESSAY_QUESTS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch { return {}; }
+}
+function saveEssayQuests(map) {
+  try { localStorage.setItem(ESSAY_QUESTS_KEY, JSON.stringify(map)); } catch {}
+}
+function starString(n, max) {
+  return '★'.repeat(Math.max(0, n)) + '☆'.repeat(Math.max(0, (max || 3) - n));
+}
+
+function renderEssayMode(stage) {
+  clearFinalAnimTimers();
+  const list = (typeof ESSAYS_DATA !== 'undefined' && Array.isArray(ESSAYS_DATA)) ? ESSAYS_DATA : [];
+  if (!list.length) {
+    stage.innerHTML = `<div style="padding:24px;text-align:center;color:#64748b;font-weight:800">暂无已录入的作文批改稿。</div>`;
+    return;
+  }
+  if (essayIndex < 0 || essayIndex >= list.length) essayIndex = 0;
+  const essay = list[essayIndex];
+  const pages = essay.pages || [];
+  if (essayPageIdx < 0 || essayPageIdx >= pages.length) essayPageIdx = 0;
+  const curPage = pages[essayPageIdx];
+  const zones = (curPage && curPage.zones) || [];
+  if (!zones.some(z => z.id === essayActiveZoneId)) {
+    essayActiveZoneId = zones[0] ? zones[0].id : null;
+  }
+
+  const questsMap = readEssayQuests();
+  const doneIds = new Set(Array.isArray(questsMap[essay.id]) ? questsMap[essay.id] : []);
+  const dirs = essay.upgradeDirections || [];
+
+  const pickerHtml = `<div class="essay-picker">
+    <div class="essay-chip-list">
+      ${list.map((es, idx) => `<button type="button" class="essay-chip ${idx === essayIndex ? 'active' : ''}" data-essay-idx="${idx}">
+        📝 《${es.title}》 · ${es.score}
+      </button>`).join('')}
+    </div>
+    <span style="font-size:12px;font-weight:800;color:#64748b">批改时间：${essay.gradedAt} · ${essay.author}（${essay.grade}）</span>
+  </div>`;
+
+  const overviewHtml = `<section class="essay-sec-card">
+    <div class="essay-sec-head">
+      <div class="essay-sec-title">📊 一、基本信息与总览</div>
+      <span style="font-size:12px;font-weight:800;color:#6d28d9;background:#faf5ff;border:1.5px solid #ddd6fe;padding:3px 10px;border-radius:999px">固定复盘模板 · 4 大模块</span>
+    </div>
+    <div class="essay-overview-grid">
+      <div class="essay-stat-box"><span class="essay-stat-lbl">作文题目</span><span class="essay-stat-val">《${essay.title}》</span></div>
+      <div class="essay-stat-box"><span class="essay-stat-lbl">批改总分</span><span class="essay-stat-val" style="color:#dc2626">${essay.score}</span></div>
+      <div class="essay-stat-box"><span class="essay-stat-lbl">篇幅 / 书写</span><span class="essay-stat-val">${essay.wordCount}字 · ${starString(essay.handwritingStars, essay.maxStars)}</span></div>
+      <div class="essay-stat-box"><span class="essay-stat-lbl">升级打怪进度</span><span class="essay-stat-val" style="color:#059669">${doneIds.size}/${dirs.length} 关</span></div>
+    </div>
+    <div class="essay-stars-row">
+      <span style="font-size:12.5px;font-weight:900;color:#475569">专项评价：</span>
+      ${(essay.criteria || []).map(c => `<span class="essay-star-pill">${c.name} <b>${starString(c.stars, c.max)}</b></span>`).join('')}
+    </div>
+  </section>`;
+
+  const scanHtml = curPage ? `<section class="essay-sec-card" id="essay-scan-anchor">
+    <div class="essay-sec-head">
+      <div class="essay-sec-title">🖼️ 原始扫描件分区高亮对照</div>
+      <button type="button" class="soft-btn" id="btn-toggle-hl" style="padding:4px 12px;font-size:12px">${essayShowHighlights ? '🖍️ 分区高亮：开' : '👁️ 分区高亮：关'}</button>
+    </div>
+    <div class="essay-scan-toolbar">
+      <div class="essay-page-tabs">
+        ${pages.map((pg, idx) => `<button type="button" class="essay-page-btn ${idx === essayPageIdx ? 'active' : ''}" data-epage="${idx}">${pg.tabLabel}</button>`).join('')}
+      </div>
+      <div class="essay-legend">
+        <span><i class="hw-dot" style="background:#2563eb"></i>总评/专项</span>
+        <span><i class="hw-dot" style="background:#059669"></i>亮点/多感官</span>
+        <span><i class="hw-dot" style="background:#d97706"></i>可提升/润色</span>
+        <span><i class="hw-dot" style="background:#7c3aed"></i>段评/升格</span>
+        <span><i class="hw-dot" style="background:#dc2626"></i>漏字/误词</span>
+      </div>
+    </div>
+    <div class="essay-scan-layout">
+      <div class="essay-scan-frame">
+        <img src="${curPage.img}" alt="${essay.title} 第${curPage.pageNum}页批改扫描件" />
+        ${essayShowHighlights ? zones.map(z => `<div class="essay-zone tone-${z.tone} ${z.id === essayActiveZoneId ? 'active' : ''}"
+          data-ezone="${z.id}"
+          title="${z.title}"
+          style="left:${z.box.x}%;top:${z.box.y}%;width:${z.box.w}%;height:${z.box.h}%">
+          <span class="essay-zone-badge">${z.num} · ${z.tag}</span>
+        </div>`).join('') : ''}
+      </div>
+      <div class="essay-zone-list">
+        <div style="font-size:12px;font-weight:800;color:#64748b">点击扫描图上高亮框或下方卡片联动定位（当前第 ${curPage.pageNum} 页）：</div>
+        ${zones.map(z => `<button type="button" class="essay-zone-card ${z.id === essayActiveZoneId ? 'active' : ''}" data-ezone-card="${z.id}">
+          <div class="essay-zone-card-head">
+            <span class="essay-tag-pill tone-${z.tone}">${z.num} · ${z.tag}</span>
+            <span class="essay-zone-card-title">${z.title}</span>
+          </div>
+          <div class="essay-zone-card-body">${z.summary}</div>
+        </button>`).join('')}
+      </div>
+    </div>
+  </section>` : '';
+
+  const sectionsHtml = `<section class="essay-sec-card">
+    <div class="essay-sec-title">📋 二、批改稿各部分内容构成与要点</div>
+    <div style="overflow-x:auto">
+      <table class="essay-table">
+        <thead>
+          <tr><th style="width:155px">报告板块</th><th style="width:185px">内容构成</th><th>核心要点</th><th style="width:92px">原稿定位</th></tr>
+        </thead>
+        <tbody>
+          ${(essay.sections || []).map(s => `<tr>
+            <td style="font-weight:900;color:#0f172a">${s.module}</td>
+            <td style="color:#475569;font-weight:700">${s.composition}</td>
+            <td style="color:#334155;line-height:1.55">${s.keyPoints}</td>
+            <td><button type="button" class="essay-jump-btn" data-jump-page="${s.pageNum}" data-jump-zone="${s.zoneId}">📍 p.${s.pageNum}</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </section>`;
+
+  const issuesHtml = `<section class="essay-sec-card">
+    <div class="essay-sec-title">🔎 三、字词与卷面问题快查</div>
+    <div class="essay-issue-grid">
+      ${(essay.issues || []).map(it => `<div class="essay-issue-item">
+        <div>
+          <span class="essay-tag-pill tone-red" style="display:inline-block;margin-bottom:4px">${it.type}</span>
+          <div style="font-size:13px;font-weight:800;color:#881337;line-height:1.5">${it.text}</div>
+        </div>
+        <button type="button" class="essay-jump-btn" data-jump-page="${it.pageNum}" data-jump-zone="${it.zoneId}">📍 p.${it.pageNum}</button>
+      </div>`).join('')}
+    </div>
+  </section>`;
+
+  const bossesHtml = `<section class="essay-sec-card">
+    <div class="essay-sec-head">
+      <div class="essay-sec-title">⚔️ 四、简化版：核心提升方向（升级打怪任务卡）</div>
+      <span style="font-size:12.5px;font-weight:900;color:${doneIds.size >= dirs.length ? '#059669' : '#b45309'}">
+        ${doneIds.size >= dirs.length ? '🏆 全部通关！下次作文冲满星！' : '勾选已练会的关卡（' + doneIds.size + '/' + dirs.length + '）'}
+      </span>
+    </div>
+    <div class="essay-boss-grid">
+      ${dirs.map(d => {
+        const checked = doneIds.has(d.id);
+        return `<div class="essay-boss-card ${checked ? 'done' : ''}">
+          <div class="essay-boss-top">
+            <span class="essay-boss-badge">${checked ? '✅ ' : '👾 '}${d.boss}</span>
+            <label class="essay-boss-check">
+              <input type="checkbox" data-boss-id="${d.id}" ${checked ? 'checked' : ''} />
+              ${checked ? '已攻克' : '打卡攻克'}
+            </label>
+          </div>
+          <div style="font-size:14.5px;font-weight:900;color:#0f172a">${d.title}</div>
+          <div style="font-size:12px;font-weight:700;color:#64748b">${d.gap}</div>
+          <div style="font-size:12.5px;font-weight:700;color:#334155;line-height:1.55">👉 ${d.action}</div>
+          <div style="margin-top:2px">
+            <button type="button" class="essay-jump-btn" data-jump-page="${d.pageNum}" data-jump-zone="${d.zoneId}">📍 查看原稿 p.${d.pageNum}</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </section>`;
+
+  stage.innerHTML = `<div class="essay-shell">${pickerHtml}${overviewHtml}${scanHtml}${sectionsHtml}${issuesHtml}${bossesHtml}</div>`;
+
+  // Bind essay picker
+  stage.querySelectorAll('[data-essay-idx]').forEach(btn => {
+    btn.onclick = () => {
+      essayIndex = Number(btn.dataset.essayIdx) || 0;
+      essayPageIdx = 0;
+      essayActiveZoneId = null;
+      render(false);
+    };
+  });
+  // Bind page tabs
+  stage.querySelectorAll('[data-epage]').forEach(btn => {
+    btn.onclick = () => {
+      essayPageIdx = Number(btn.dataset.epage) || 0;
+      essayActiveZoneId = null;
+      render(false);
+    };
+  });
+  // Bind highlight toggle
+  const hlBtn = document.getElementById('btn-toggle-hl');
+  if (hlBtn) hlBtn.onclick = () => { essayShowHighlights = !essayShowHighlights; render(false); };
+  // Bind zone clicks (image overlay + sidebar card)
+  const selectZone = (zid) => {
+    essayActiveZoneId = zid;
+    stage.querySelectorAll('.essay-zone').forEach(el => el.classList.toggle('active', el.dataset.ezone === zid));
+    stage.querySelectorAll('.essay-zone-card').forEach(el => el.classList.toggle('active', el.dataset.ezoneCard === zid));
+  };
+  stage.querySelectorAll('[data-ezone]').forEach(el => {
+    el.onclick = () => selectZone(el.dataset.ezone);
+  });
+  stage.querySelectorAll('[data-ezone-card]').forEach(el => {
+    el.onclick = () => {
+      if (!essayShowHighlights) { essayShowHighlights = true; essayActiveZoneId = el.dataset.ezoneCard; render(false); return; }
+      selectZone(el.dataset.ezoneCard);
+    };
+  });
+  // Bind cross-module jump-to-scan buttons
+  stage.querySelectorAll('[data-jump-page]').forEach(btn => {
+    btn.onclick = () => {
+      const targetPage = Number(btn.dataset.jumpPage);
+      const targetZone = btn.dataset.jumpZone;
+      const pIdx = pages.findIndex(p => p.pageNum === targetPage);
+      if (pIdx >= 0) essayPageIdx = pIdx;
+      essayShowHighlights = true;
+      essayActiveZoneId = targetZone || null;
+      render(false);
+      const anchor = document.getElementById('essay-scan-anchor');
+      if (anchor && anchor.scrollIntoView) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  });
+  // Bind upgrade boss checkboxes
+  stage.querySelectorAll('[data-boss-id]').forEach(cb => {
+    cb.onchange = () => {
+      const bid = cb.dataset.bossId;
+      const qm = readEssayQuests();
+      const set = new Set(Array.isArray(qm[essay.id]) ? qm[essay.id] : []);
+      if (cb.checked) set.add(bid);
+      else set.delete(bid);
+      qm[essay.id] = Array.from(set);
+      saveEssayQuests(qm);
+      if (cb.checked && set.size >= dirs.length) {
+        chime('ok'); boomConfetti();
+      } else if (cb.checked) {
+        chime('ok');
+      }
+      render(false);
+    };
+  });
+}
+
 // ===================== 渲染 4 种纯闭卷题型 + 全库轮次总结 =====================
 function render(autoSpeak = false) {
   updateHud();
   qStartAt = Date.now();
   _lastDailyRes = null;
   const stage = document.getElementById('stage');
+  if (appMode === 'essay') {
+    renderEssayMode(stage);
+    return;
+  }
   if (appMode === 'dictation') {
     renderDictation(stage, autoSpeak);
     return;
@@ -3956,6 +4404,12 @@ document.getElementById('tab-dictation').onclick = () => {
   dictPool = getDictationPool();
   render(true);
 };
+document.getElementById('tab-essay').onclick = () => {
+  if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+  _overrideItem = null;
+  appMode = 'essay';
+  render(false);
+};
 
 document.getElementById('draw-hud').onclick = openDrawModal;
 document.getElementById('draw-hud').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawModal(); } };
@@ -3988,7 +4442,7 @@ document.getElementById('login-modal').onsubmit = (e) => {
 };
 
 const h = location.hash.replace('#', '');
-const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct';
+const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct' || h === 'essay';
 if (h === 'reset') {
   previewMode = false;
   appMode = 'quest10';
@@ -4040,6 +4494,9 @@ if (h === 'reset') {
   appMode = 'quest10';
   state = ENGINE.defaultState();
   _overrideItem = ITEMS.find(x => x.id === 'p9') || null;
+} else if (h === 'essay') {
+  previewMode = true;
+  appMode = 'essay';
 } else if (h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct') {
   previewMode = true;
   appMode = 'dictation';
