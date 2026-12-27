@@ -503,10 +503,10 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
   assert.ok(aMap['答对啦！'] && aMap[rest], `答对音频未命中 MP3: ${clozeVoice}`);
 }
 
-// 13. 期末听写复习闯关（6 个单元，三、四单元暂缓，每单元错字 ≤ 5 个奖励玛瑙石）
+// 13. 期末听写复习闯关（全部 8 个单元，首推第三单元，每单元错字 ≤ 5 个奖励玛瑙石）
 {
   const units = HK.FINAL_DICTATION_UNITS;
-  assert.deepStrictEqual(units.map((u) => u.id), ['u1', 'u2', 'u5', 'u6', 'u7', 'u8']);
+  assert.deepStrictEqual(units.map((u) => u.id), ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8']);
   const counts = {};
   let total = 0;
   units.forEach((u) => {
@@ -514,16 +514,16 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
     counts[u.id] = ws.length;
     total += ws.length;
   });
-  assert.deepStrictEqual(counts, { u1: 27, u2: 48, u5: 28, u6: 65, u7: 58, u8: 53 });
-  assert.strictEqual(total, 279);
+  assert.deepStrictEqual(counts, { u1: 27, u2: 48, u3: 27, u4: 47, u5: 28, u6: 65, u7: 58, u8: 53 });
+  assert.strictEqual(total, 353);
 
-  // 场景 A：第 1 单元错 5 字（≤ 5）→ 奖励玛瑙石
+  // 场景 A：第 3 单元错 5 字（≤ 5）→ 奖励玛瑙石
   let fs = engine.defaultState();
-  const u1Words = engine.getFinalUnitWords('u1');
+  const u3Words = engine.getFinalUnitWords('u3');
   let lastRes;
-  u1Words.forEach((e, i) => {
+  u3Words.forEach((e, i) => {
     const wrongs = i < 5 ? [e.targetChar] : [];
-    lastRes = engine.recordFinalWordResult(fs, 'u1', e.word, wrongs, 1000 + i);
+    lastRes = engine.recordFinalWordResult(fs, 'u3', e.word, wrongs, 1000 + i);
     fs = lastRes.state;
   });
   assert.strictEqual(lastRes.summary.completed, true);

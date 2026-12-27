@@ -2650,7 +2650,7 @@ function updateHud() {
       const sum = ENGINE.getFinalUnitSummary(state, finalUnitId);
       advStrip.innerHTML = `<span class="adv-pill" style="background:#fffbeb;border-color:#fbbf24;color:#92400e">✍️ ${sum.unit.title}（${sum.unit.label}）· ${sum.doneWords}/${sum.totalWords} 词</span>
         <span class="adv-pill" style="${sum.wrongCharCount > 5 ? 'background:#ffe4e6;border-color:#fb7185;color:#be123c' : 'background:#ecfdf5;border-color:#6ee7b7;color:#047857'}">错字 ${sum.wrongCharCount}/5（≤5 奖玛瑙石）</span>
-        <span class="adv-pill" style="background:#fff7ed;border-color:#fdba74;color:#9a3412">💎 已赢玛瑙石 ${sum.totalAgatesWon}/6</span>`;
+        <span class="adv-pill" style="background:#fff7ed;border-color:#fdba74;color:#9a3412">💎 已赢玛瑙石 ${sum.totalAgatesWon}/${HK.FINAL_DICTATION_UNITS.length}</span>`;
     }
     return;
   }
@@ -2986,7 +2986,7 @@ const HW_COLORS = {
   extra: '#e11d48'
 };
 
-let finalUnitId = 'u1';
+let finalUnitId = 'u3'; // 今晚首推第三单元（第8课 + 语文园地三）
 let _finalDemoPayload = null; // { unitId, word, strokesByChar: [...] }
 let _finalWrongOnly = false;
 let _finalAnimTimers = [];
@@ -3127,11 +3127,11 @@ function renderDictation(stage, autoSpeak) {
       const us = ENGINE.getFinalUnitSummary(state, u.id);
       const act = u.id === finalUnitId ? 'active' : '';
       const ag = us.agateWon ? 'agate' : '';
+      const featTag = u.featured ? '<span style="background:#fef3c7;color:#b45309;border-radius:999px;padding:1px 6px;font-size:10.5px;margin-left:3px">今晚首推</span>' : '';
       return `<button type="button" class="fu-btn ${act} ${ag}" data-unit="${u.id}">
-        ${us.agateWon ? '💎 ' : ''}${u.title}（${us.doneWords}/${us.totalWords}）
+        ${us.agateWon ? '💎 ' : ''}${u.title}（${us.doneWords}/${us.totalWords}）${featTag}
       </button>`;
     }).join('')}
-    <span class="fu-defer">三、四单元暂缓</span>
   </div>`;
 
   const cardsHtml = wordChars.map((ch, ci) => {
