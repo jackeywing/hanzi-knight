@@ -295,7 +295,7 @@
           ${switcherHtml}
         </div>
         <div class="slim-actions">
-          ${activeDim ? `<button type="button" class="pill-btn" id="btn-show-all">🌈 显示全部 4 类高亮</button>` : ''}
+          ${activeDim ? `<button type="button" class="pill-btn" id="btn-show-all">🌈 显示全部 ${dims.length} 类高亮</button>` : ''}
           <button type="button" class="pill-btn ${showHighlights ? 'active' : ''}" id="btn-toggle-hl">${showHighlights ? '🖍️ 高亮标注：开' : '📄 纯净阅读：无高亮'}</button>
           <button type="button" class="pill-btn" id="btn-print">🖨️ 打印</button>
         </div>
