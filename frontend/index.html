@@ -1447,6 +1447,118 @@
   .e-dim-card.active.tone-amber  { border-color: #f59e0b; background: #fffbeb; }
   .e-dim-card.active.tone-purple { border-color: #8b5cf6; background: #faf5ff; }
   .e-dim-card.active.tone-red    { border-color: #ef4444; background: #fff1f2; }
+
+  /* 标点与改病句章节 */
+  .gram-shell { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+  .gram-top-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .gram-subtabs {
+    display: flex; gap: 8px; flex-wrap: wrap; background: #f8fafc;
+    padding: 5px; border-radius: 16px; border: 1.5px solid #e2e8f0;
+  }
+  .gram-subtab {
+    padding: 8px 15px; border-radius: 12px; border: 1.5px solid transparent;
+    background: transparent; color: #475569; font-size: 13.5px; font-weight: 900; cursor: pointer;
+  }
+  .gram-subtab.active {
+    background: #ffffff; color: #0284c7; border-color: #7dd3fc;
+    box-shadow: 0 3px 10px rgba(2,132,199,.12);
+  }
+  .gram-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .gram-filter-btn {
+    padding: 6px 12px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+    background: #ffffff; color: #475569; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .gram-filter-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+  .gram-cheat {
+    background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 14px;
+    padding: 9px 13px; font-size: 12.5px; font-weight: 700; color: #0369a1; line-height: 1.65;
+  }
+  .gram-card {
+    background: #ffffff; border: 2px solid #e2e8f0; border-radius: 20px;
+    padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .gram-card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .gram-sentence-box {
+    background: #fffdf8; border: 2px dashed #fcd34d; border-radius: 16px;
+    padding: 20px 18px; font-size: 21px; font-weight: 800; color: #0f172a;
+    line-height: 2.3; letter-spacing: .02em;
+  }
+  .p-blank {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 46px; height: 40px; padding: 0 6px; margin: 0 3px;
+    border-radius: 10px; border: 2.5px solid #94a3b8; background: #ffffff;
+    font-size: 20px; font-weight: 900; color: #0f172a; cursor: pointer;
+    vertical-align: middle; transition: all .15s;
+  }
+  .p-blank.active {
+    border-color: #0284c7; background: #e0f2fe;
+    box-shadow: 0 0 0 3px rgba(14,165,233,.22);
+  }
+  .p-blank.filled { border-color: #0ea5e9; color: #0369a1; }
+  .p-blank.ok  { border-color: #10b981; background: #d1fae5; color: #065f46; }
+  .p-blank.bad { border-color: #ef4444; background: #fee2e2; color: #b91c1c; }
+  .p-palette {
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    padding: 10px; background: #f8fafc; border-radius: 14px; border: 1.5px solid #e2e8f0;
+  }
+  .p-key {
+    min-width: 50px; height: 42px; padding: 0 10px; border-radius: 12px;
+    border: 2px solid #cbd5e1; background: #ffffff; color: #0f172a;
+    font-size: 19px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #cbd5e1;
+  }
+  .p-key:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbd5e1; }
+  .p-key:hover { border-color: #0284c7; background: #f0f9ff; }
+  .p-key.clear { font-size: 13px; color: #64748b; }
+
+  /* 改病句：三大修改符号与可点词块 */
+  .sym-toolbar {
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  }
+  .sym-btn {
+    padding: 8px 14px; border-radius: 12px; border: 2px solid #cbd5e1;
+    background: #ffffff; color: #334155; font-size: 13.5px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 3px 0 #cbd5e1;
+  }
+  .sym-btn.active.op-replace { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; box-shadow: 0 3px 0 #93c5fd; }
+  .sym-btn.active.op-insert  { background: #ecfdf5; border-color: #059669; color: #047857; box-shadow: 0 3px 0 #6ee7b7; }
+  .sym-btn.active.op-delete  { background: #fff1f2; border-color: #dc2626; color: #b91c1c; box-shadow: 0 3px 0 #fca5a5; }
+  .tok-wrap {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+    background: #fffdf8; border: 2px dashed #fcd34d; border-radius: 16px; padding: 20px 16px;
+  }
+  .s-tok {
+    position: relative; display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 10px; border-radius: 10px; border: 2px solid #e2e8f0;
+    background: #ffffff; font-size: 20px; font-weight: 800; color: #0f172a;
+    cursor: pointer; transition: all .15s;
+  }
+  .s-tok:hover { border-color: #38bdf8; background: #f0f9ff; }
+  .s-tok.picking { border-color: #2563eb; background: #dbeafe; box-shadow: 0 0 0 3px rgba(37,99,235,.2); }
+  .s-tok.ed-delete { border-color: #f87171; background: #fee2e2; color: #991b1b; }
+  .s-tok.ed-delete .tok-txt { text-decoration: line-through; text-decoration-thickness: 2.5px; }
+  .s-tok.ed-replace { border-color: #60a5fa; background: #eff6ff; }
+  .s-tok.ed-replace .tok-txt { text-decoration: line-through; color: #94a3b8; font-size: 16px; }
+  .s-tok.ed-insert { border-color: #34d399; background: #ecfdf5; }
+  .tok-mark {
+    font-size: 13px; font-weight: 900; padding: 1px 7px; border-radius: 999px; color: #fff;
+  }
+  .tok-mark.m-rep { background: #2563eb; }
+  .tok-mark.m-ins { background: #059669; }
+  .tok-mark.m-del { background: #dc2626; }
+  .s-choice-tray {
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    padding: 10px 12px; border-radius: 14px; background: #eff6ff; border: 2px solid #93c5fd;
+  }
+  .gram-fb {
+    border-radius: 14px; padding: 12px 14px; font-size: 13.5px; font-weight: 700; line-height: 1.65;
+  }
+  .gram-fb.ok   { background: #ecfdf5; border: 2px solid #34d399; color: #065f46; }
+  .gram-fb.warn { background: #fff7ed; border: 2px solid #fb923c; color: #9a3412; }
+  .gram-fb.info { background: #f0f9ff; border: 1.5px solid #7dd3fc; color: #0369a1; }
 </style>
 </head>
 <body>
@@ -1474,6 +1586,7 @@
     <button type="button" class="mode-tab" id="tab-adventure">⚔️ 全库拓展（<span id="pool-size-label">352</span>词）</button>
     <button type="button" class="mode-tab" id="tab-dictation">✍️ 期末听写闯关</button>
     <button type="button" class="mode-tab" id="tab-essay">📝 作文升级打怪</button>
+    <button type="button" class="mode-tab" id="tab-grammar">📐 标点与改病句</button>
   </nav>
 
   <!-- Adventure Round Progress (shown in adventure mode) -->
@@ -2487,9 +2600,29 @@ function updateHud() {
   if (tabDict) tabDict.classList.toggle('active', appMode === 'dictation');
   const tabEssay = document.getElementById('tab-essay');
   if (tabEssay) tabEssay.classList.toggle('active', appMode === 'essay');
+  const tabGrammar = document.getElementById('tab-grammar');
+  if (tabGrammar) tabGrammar.classList.toggle('active', appMode === 'grammar');
 
   const advStrip = document.getElementById('adv-strip');
   const strip = document.getElementById('day-strip');
+
+  if (appMode === 'grammar') {
+    if (strip) strip.style.display = 'none';
+    if (advStrip) {
+      advStrip.style.display = '';
+      const gd = (typeof GRAMMAR_DATA !== 'undefined' && GRAMMAR_DATA) ? GRAMMAR_DATA : { punctuation: [], sentences: [] };
+      const allItems = (gd.punctuation || []).concat(gd.sentences || []);
+      const doneSet = readGrammarDone();
+      const scanAll = allItems.filter(x => x.source === 'scan');
+      const tbAll = allItems.filter(x => x.source === 'textbook');
+      const scanDone = scanAll.filter(x => doneSet.has(x.id)).length;
+      const tbDone = tbAll.filter(x => doneSet.has(x.id)).length;
+      advStrip.innerHTML = `<span class="adv-pill" style="background:#f0f9ff;border-color:#7dd3fc;color:#0369a1">📐 标点与改病句（共 ${allItems.length} 题）</span>
+        <span class="adv-pill" style="background:#fffbeb;border-color:#fbbf24;color:#92400e">📄 原卷真题 ${scanDone}/${scanAll.length}</span>
+        <span class="adv-pill" style="background:#ecfdf5;border-color:#6ee7b7;color:#047857">📚 北京三上课本替换 ${tbDone}/${tbAll.length}</span>`;
+    }
+    return;
+  }
 
   if (appMode === 'essay') {
     if (strip) strip.style.display = 'none';
@@ -3843,12 +3976,391 @@ function renderEssayMode(stage) {
   });
 }
 
+// ===================== 标点与改病句专项章节（原卷真题 + 北京三上课本替换段落） =====================
+const GRAMMAR_DONE_KEY = IS_SANDBOX ? 'hk_sandbox_grammar_done_v1' : 'hk_grammar_done_v1';
+let gramSubTab = 'punctuation';   // 'punctuation' | 'sentences'
+let gramSource = 'all';           // 'all' | 'scan' | 'textbook'
+let gramIdx = 0;
+let gramBlankValues = [];
+let gramActiveBlank = 0;
+let gramGraded = false;
+let gramOp = 'replace';           // 'replace' | 'insert_before' | 'delete'
+let gramUserEdits = {};           // tokenIdx -> { op, val }
+let gramPickingTok = null;
+let gramHintOpen = false;
+let gramInlineMsg = '';
+
+function readGrammarDone() {
+  try {
+    const raw = localStorage.getItem(GRAMMAR_DONE_KEY);
+    return new Set(raw ? JSON.parse(raw) : []);
+  } catch { return new Set(); }
+}
+function markGrammarDone(id) {
+  const s = readGrammarDone();
+  s.add(id);
+  try { localStorage.setItem(GRAMMAR_DONE_KEY, JSON.stringify(Array.from(s))); } catch {}
+}
+function resetGramQuestionState(item) {
+  gramGraded = false;
+  gramActiveBlank = 0;
+  gramBlankValues = item && item.blanks ? item.blanks.map(() => '') : [];
+  gramUserEdits = {};
+  gramPickingTok = null;
+  gramHintOpen = false;
+  gramInlineMsg = '';
+}
+function getGrammarPool() {
+  const gd = (typeof GRAMMAR_DATA !== 'undefined' && GRAMMAR_DATA) ? GRAMMAR_DATA : { punctuation: [], sentences: [] };
+  const base = gramSubTab === 'sentences' ? (gd.sentences || []) : (gd.punctuation || []);
+  return gramSource === 'all' ? base : base.filter(x => x.source === gramSource);
+}
+
+function renderGrammarMode(stage) {
+  clearFinalAnimTimers();
+  const gd = (typeof GRAMMAR_DATA !== 'undefined' && GRAMMAR_DATA) ? GRAMMAR_DATA : { punctuation: [], sentences: [] };
+  const pool = getGrammarPool();
+  if (!pool.length) {
+    stage.innerHTML = `<div style="padding:24px;text-align:center;color:#64748b;font-weight:800">当前筛选下暂无题目。</div>`;
+    return;
+  }
+  if (gramIdx < 0 || gramIdx >= pool.length) gramIdx = 0;
+  const item = pool[gramIdx];
+  const doneSet = readGrammarDone();
+  const isDone = doneSet.has(item.id);
+  if (gramSubTab === 'punctuation' && gramBlankValues.length !== (item.blanks || []).length) {
+    resetGramQuestionState(item);
+  }
+
+  const pCount = (gd.punctuation || []).length;
+  const sCount = (gd.sentences || []).length;
+
+  const topHtml = `<div class="gram-top-bar">
+    <div class="gram-subtabs">
+      <button type="button" class="gram-subtab ${gramSubTab === 'punctuation' ? 'active' : ''}" data-gsub="punctuation">💬 提示语加标点（${pCount}题）</button>
+      <button type="button" class="gram-subtab ${gramSubTab === 'sentences' ? 'active' : ''}" data-gsub="sentences">✏️ 修改病句 · 三大符号（${sCount}题）</button>
+    </div>
+    <div class="gram-filters">
+      <button type="button" class="gram-filter-btn ${gramSource === 'all' ? 'active' : ''}" data-gsrc="all">🌟 全部</button>
+      <button type="button" class="gram-filter-btn ${gramSource === 'scan' ? 'active' : ''}" data-gsrc="scan">📄 原卷真题</button>
+      <button type="button" class="gram-filter-btn ${gramSource === 'textbook' ? 'active' : ''}" data-gsrc="textbook">📚 北京三上课本替换</button>
+    </div>
+  </div>`;
+
+  const cheatHtml = gramSubTab === 'punctuation'
+    ? `<div class="gram-cheat">📌 <b>提示语标点三口诀（语文园地四）：</b>① 提示语在前：<b>说：“……。”</b>（冒号+前引号） · ② 提示语在中间：<b>“……，”……说，“……。”</b>（提示语后用<b>逗号</b>，绝不用冒号！） · ③ 提示语在后：<b>“……。”……说。</b>（提示语后画<b>句号</b>！）</div>`
+    : `<div class="gram-cheat">📌 <b>三大修改符号口诀（语文园地三）：</b>① <b>🔄 改正符号</b>（错别字、的/地/得、用词搭配） · ② <b>➕ 增补符号 ∧</b>（缺主语、缺动词、缺中心语） · ③ <b>✂️ 删除符号</b>（归类不当、前后矛盾、意思重复）</div>`;
+
+  let cardBodyHtml = '';
+
+  if (gramSubTab === 'punctuation') {
+    const parts = item.parts || [];
+    const blanks = item.blanks || [];
+    let sentHtml = '';
+    for (let i = 0; i < parts.length; i++) {
+      sentHtml += `<span>${parts[i]}</span>`;
+      if (i < blanks.length) {
+        const val = gramBlankValues[i] || '';
+        const b = blanks[i];
+        let cls = 'p-blank';
+        if (gramGraded) {
+          const ok = b.accept.includes(val);
+          cls += ok ? ' ok' : ' bad';
+        } else {
+          if (i === gramActiveBlank) cls += ' active';
+          if (val) cls += ' filled';
+        }
+        const label = gramGraded && !b.accept.includes(val) ? `${val || '空'}→${b.answer}` : (val || '□');
+        sentHtml += `<button type="button" class="${cls}" data-pblank="${i}">${label}</button>`;
+      }
+    }
+
+    const paletteKeys = ['“', '：“', '，“', '，', '。”', '！”', '？”', '，”', '！', '。'];
+    let fbHtml = '';
+    if (gramGraded) {
+      const allOk = blanks.every((b, idx) => b.accept.includes(gramBlankValues[idx] || ''));
+      const fullAns = parts.map((pt, i) => pt + (i < blanks.length ? blanks[i].answer : '')).join('');
+      fbHtml = `<div class="gram-fb ${allOk ? 'ok' : 'warn'}">
+        <div style="font-size:15px;font-weight:900;margin-bottom:4px">${allOk ? '✅ 全部标点填对啦！太棒了！' : '🧐 有几格需要改一改哦（红框已标出标准答案）：'}</div>
+        <div><b>标准整句：</b>${fullAns}</div>
+        <div><b>规律解析：</b>${item.tip}</div>
+        ${item.scanNote ? `<div style="color:#b91c1c;margin-top:4px">⚠️ <b>${item.scanNote}</b></div>` : ''}
+      </div>`;
+    }
+
+    cardBodyHtml = `
+      <div class="gram-sentence-box">${sentHtml}</div>
+      <div class="p-palette">
+        ${paletteKeys.map(k => `<button type="button" class="p-key" data-pkey="${k}">${k}</button>`).join('')}
+        <button type="button" class="p-key clear" id="btn-p-clear">⌫ 清空此格</button>
+      </div>
+      <div class="tz-toolbar">
+        <button type="button" class="soft-btn green" id="btn-gram-check" style="padding:9px 22px;font-size:15px">✅ 提交检查</button>
+        <button type="button" class="soft-btn" id="btn-gram-reset">🔄 重做本题</button>
+      </div>
+      ${fbHtml}
+    `;
+  } else {
+    // 修改病句模式
+    const tokens = item.tokens || [];
+    const edits = item.edits || [];
+    const tokHtml = tokens.map((t, idx) => {
+      const ue = gramUserEdits[idx];
+      let cls = 's-tok';
+      let badge = '';
+      if (gramPickingTok === idx) cls += ' picking';
+      if (ue) {
+        if (ue.op === 'delete') { cls += ' ed-delete'; badge = `<span class="tok-mark m-del">✂️ 删</span>`; }
+        else if (ue.op === 'replace') { cls += ' ed-replace'; badge = `<span class="tok-mark m-rep">→ ${ue.val}</span>`; }
+        else if (ue.op === 'insert_before') { cls += ' ed-insert'; badge = `<span class="tok-mark m-ins">∧ 补「${ue.val}」</span>`; }
+      }
+      return `<button type="button" class="${cls}" data-stok="${idx}">
+        ${ue && ue.op === 'insert_before' ? badge : ''}
+        <span class="tok-txt">${t}</span>
+        ${ue && ue.op !== 'insert_before' ? badge : ''}
+      </button>`;
+    }).join('');
+
+    let trayHtml = '';
+    if (gramPickingTok !== null) {
+      const matchEdit = edits.find(e => e.tokenIdx === gramPickingTok && e.op === gramOp);
+      if (matchEdit && Array.isArray(matchEdit.options) && matchEdit.options.length) {
+        const promptTxt = gramOp === 'replace'
+          ? `🔄 把「${tokens[gramPickingTok]}」改正为：`
+          : `➕ 在「${tokens[gramPickingTok]}」前面增补 ∧：`;
+        trayHtml = `<div class="s-choice-tray">
+          <span style="font-size:13.5px;font-weight:900;color:#1d4ed8">${promptTxt}</span>
+          ${matchEdit.options.map(opt => `<button type="button" class="soft-btn" data-sopt="${opt}" style="font-size:14px;padding:6px 14px">${opt}</button>`).join('')}
+        </div>`;
+      }
+    }
+
+    let fbHtml = '';
+    if (gramHintOpen && !gramGraded) {
+      fbHtml += `<div class="gram-fb info">💡 <b>病因提示：</b>${item.hint}</div>`;
+    }
+    if (gramInlineMsg && !gramGraded) {
+      fbHtml += `<div class="gram-fb warn">${gramInlineMsg}</div>`;
+    }
+    if (gramGraded) {
+      const allOk = edits.every(ed => {
+        const ue = gramUserEdits[ed.tokenIdx];
+        if (!ue || ue.op !== ed.op) return false;
+        if (ed.op === 'delete') return true;
+        const acc = Array.isArray(ed.accept) ? ed.accept : [ed.answer];
+        return acc.includes(ue.val);
+      }) && Object.keys(gramUserEdits).length === edits.length;
+
+      const reasonsHtml = edits.map((ed, i) => {
+        const symName = ed.op === 'replace' ? '🔄 改正符号' : (ed.op === 'insert_before' ? '➕ 增补符号 ∧' : '✂️ 删除符号');
+        const act = ed.op === 'replace' ? `「${tokens[ed.tokenIdx]}」→「${ed.answer}」`
+          : (ed.op === 'insert_before' ? `在「${tokens[ed.tokenIdx]}」前增补「${ed.answer}」` : `删除「${tokens[ed.tokenIdx]}」`);
+        return `<li><b>${symName}</b>（${act}）：${ed.reason}</li>`;
+      }).join('');
+
+      fbHtml = `<div class="gram-fb ${allOk ? 'ok' : 'warn'}">
+        <div style="font-size:15px;font-weight:900;margin-bottom:4px">${allOk ? '✅ 病句修改完全正确！小医生真厉害！' : '🧐 对照标准修改方案再看看哦：'}</div>
+        <div><b>改后正确整句：</b><span style="color:#065f46;font-size:15px">${item.corrected}</span></div>
+        <ul style="margin:6px 0 0 18px;padding:0">${reasonsHtml}</ul>
+        ${item.scanNote ? `<div style="color:#b91c1c;margin-top:5px">⚠️ <b>${item.scanNote}</b></div>` : ''}
+      </div>`;
+    }
+
+    cardBodyHtml = `
+      <div class="sym-toolbar">
+        <span style="font-size:12.5px;font-weight:900;color:#475569">第 1 步选符号：</span>
+        <button type="button" class="sym-btn op-replace ${gramOp === 'replace' ? 'active' : ''}" data-gop="replace">🔄 改正符号</button>
+        <button type="button" class="sym-btn op-insert ${gramOp === 'insert_before' ? 'active' : ''}" data-gop="insert_before">➕ 增补符号 ∧</button>
+        <button type="button" class="sym-btn op-delete ${gramOp === 'delete' ? 'active' : ''}" data-gop="delete">✂️ 删除符号</button>
+      </div>
+      <div style="font-size:12px;font-weight:800;color:#64748b;text-align:center">第 2 步：点击下面句子里有毛病的词块（共需修改 <b>${edits.length}</b> 处）</div>
+      <div class="tok-wrap">${tokHtml}</div>
+      ${trayHtml}
+      <div class="tz-toolbar">
+        <button type="button" class="soft-btn green" id="btn-gram-check" style="padding:9px 22px;font-size:15px">✅ 提交批改</button>
+        <button type="button" class="soft-btn" id="btn-gram-hint">💡 看病因提示</button>
+        <button type="button" class="soft-btn" id="btn-gram-reset">🔄 重置本题</button>
+      </div>
+      ${fbHtml}
+    `;
+  }
+
+  stage.innerHTML = `<div class="gram-shell">
+    ${topHtml}
+    ${cheatHtml}
+    <section class="gram-card">
+      <div class="gram-card-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="q-meta-pill">第 ${gramIdx + 1}/${pool.length} 题</span>
+          <span class="q-meta-pill" style="background:${item.source === 'textbook' ? '#ecfdf5;color:#047857;border:1.5px solid #6ee7b7' : '#fffbeb;color:#92400e;border:1.5px solid #fbbf24'}">${item.sourceLabel}</span>
+          ${item.ruleLabel ? `<span class="q-meta-pill" style="background:#f0f9ff;color:#0369a1">${item.ruleLabel}</span>` : ''}
+        </div>
+        ${isDone ? `<span style="font-size:12px;font-weight:900;color:#059669;background:#d1fae5;padding:3px 10px;border-radius:999px">✅ 已掌握</span>` : ''}
+      </div>
+      ${cardBodyHtml}
+    </section>
+    <div class="nav-bar">
+      <button class="nav-btn" id="btn-gram-prev" type="button">← 上一题</button>
+      <button class="soft-btn" id="btn-gram-rand" type="button" style="padding:8px 16px;font-size:13.5px">🎲 随机抽一题</button>
+      <button class="nav-btn next" id="btn-gram-next" type="button">下一题 →</button>
+    </div>
+  </div>`;
+
+  // Bind subtab & source filter
+  stage.querySelectorAll('[data-gsub]').forEach(btn => {
+    btn.onclick = () => {
+      gramSubTab = btn.dataset.gsub;
+      gramIdx = 0;
+      const np = getGrammarPool();
+      resetGramQuestionState(np[0]);
+      render(false);
+    };
+  });
+  stage.querySelectorAll('[data-gsrc]').forEach(btn => {
+    btn.onclick = () => {
+      gramSource = btn.dataset.gsrc;
+      gramIdx = 0;
+      const np = getGrammarPool();
+      resetGramQuestionState(np[0]);
+      render(false);
+    };
+  });
+
+  // Bind punctuation events
+  if (gramSubTab === 'punctuation') {
+    stage.querySelectorAll('[data-pblank]').forEach(btn => {
+      btn.onclick = () => {
+        if (gramGraded) return;
+        gramActiveBlank = Number(btn.dataset.pblank);
+        render(false);
+      };
+    });
+    stage.querySelectorAll('[data-pkey]').forEach(btn => {
+      btn.onclick = () => {
+        if (gramGraded) return;
+        gramBlankValues[gramActiveBlank] = btn.dataset.pkey;
+        const nextEmpty = gramBlankValues.findIndex((v, i) => i > gramActiveBlank && !v);
+        if (nextEmpty >= 0) gramActiveBlank = nextEmpty;
+        else if (gramActiveBlank + 1 < gramBlankValues.length) gramActiveBlank++;
+        render(false);
+      };
+    });
+    const clrBtn = document.getElementById('btn-p-clear');
+    if (clrBtn) clrBtn.onclick = () => { if (gramGraded) return; gramBlankValues[gramActiveBlank] = ''; render(false); };
+  } else {
+    // Bind sentence editing events
+    stage.querySelectorAll('[data-gop]').forEach(btn => {
+      btn.onclick = () => {
+        if (gramGraded) return;
+        gramOp = btn.dataset.gop;
+        gramPickingTok = null;
+        gramInlineMsg = '';
+        render(false);
+      };
+    });
+    stage.querySelectorAll('[data-stok]').forEach(btn => {
+      btn.onclick = () => {
+        if (gramGraded) return;
+        const idx = Number(btn.dataset.stok);
+        gramInlineMsg = '';
+        if (gramOp === 'delete') {
+          if (gramUserEdits[idx] && gramUserEdits[idx].op === 'delete') delete gramUserEdits[idx];
+          else gramUserEdits[idx] = { op: 'delete', val: '' };
+          gramPickingTok = null;
+          render(false);
+          return;
+        }
+        const matchExact = (item.edits || []).find(e => e.tokenIdx === idx && e.op === gramOp);
+        if (matchExact) {
+          gramPickingTok = idx;
+          render(false);
+          return;
+        }
+        const matchOther = (item.edits || []).find(e => e.tokenIdx === idx);
+        if (matchOther) {
+          const curName = gramOp === 'replace' ? '改正符号' : '增补符号';
+          gramInlineMsg = `💡 位置找对啦！但「${item.tokens[idx]}」这里不适合用「${curName}」，换个修改符号试试！`;
+        } else {
+          gramInlineMsg = `💡「${item.tokens[idx]}」这里读起来很通顺哦，再轻声读一遍找找别扭的地方！`;
+        }
+        gramPickingTok = null;
+        render(false);
+      };
+    });
+    stage.querySelectorAll('[data-sopt]').forEach(btn => {
+      btn.onclick = () => {
+        if (gramPickingTok === null) return;
+        gramUserEdits[gramPickingTok] = { op: gramOp, val: btn.dataset.sopt };
+        gramPickingTok = null;
+        gramInlineMsg = '';
+        render(false);
+      };
+    });
+    const hBtn = document.getElementById('btn-gram-hint');
+    if (hBtn) hBtn.onclick = () => { gramHintOpen = !gramHintOpen; render(false); };
+  }
+
+  const checkBtn = document.getElementById('btn-gram-check');
+  if (checkBtn) checkBtn.onclick = () => {
+    gramGraded = true;
+    gramPickingTok = null;
+    gramInlineMsg = '';
+    let allOk = false;
+    if (gramSubTab === 'punctuation') {
+      allOk = (item.blanks || []).every((b, idx) => b.accept.includes(gramBlankValues[idx] || ''));
+    } else {
+      const edits = item.edits || [];
+      allOk = edits.every(ed => {
+        const ue = gramUserEdits[ed.tokenIdx];
+        if (!ue || ue.op !== ed.op) return false;
+        if (ed.op === 'delete') return true;
+        const acc = Array.isArray(ed.accept) ? ed.accept : [ed.answer];
+        return acc.includes(ue.val);
+      }) && Object.keys(gramUserEdits).length === edits.length;
+    }
+    if (allOk) {
+      markGrammarDone(item.id);
+      chime('ok'); boomConfetti();
+    } else {
+      chime('err');
+    }
+    render(false);
+  };
+
+  const resetBtn = document.getElementById('btn-gram-reset');
+  if (resetBtn) resetBtn.onclick = () => { resetGramQuestionState(item); render(false); };
+
+  document.getElementById('btn-gram-prev').onclick = () => {
+    gramIdx = gramIdx > 0 ? gramIdx - 1 : pool.length - 1;
+    resetGramQuestionState(pool[gramIdx]);
+    render(false);
+  };
+  document.getElementById('btn-gram-next').onclick = () => {
+    gramIdx = (gramIdx + 1) % pool.length;
+    resetGramQuestionState(pool[gramIdx]);
+    render(false);
+  };
+  document.getElementById('btn-gram-rand').onclick = () => {
+    if (pool.length > 1) {
+      let next = gramIdx;
+      while (next === gramIdx) next = Math.floor(Math.random() * pool.length);
+      gramIdx = next;
+    }
+    resetGramQuestionState(pool[gramIdx]);
+    render(false);
+  };
+}
+
 // ===================== 渲染 4 种纯闭卷题型 + 全库轮次总结 =====================
 function render(autoSpeak = false) {
   updateHud();
   qStartAt = Date.now();
   _lastDailyRes = null;
   const stage = document.getElementById('stage');
+  if (appMode === 'grammar') {
+    renderGrammarMode(stage);
+    return;
+  }
   if (appMode === 'essay') {
     renderEssayMode(stage);
     return;
@@ -4656,6 +5168,14 @@ document.getElementById('tab-essay').onclick = () => {
   essaySelectedId = null;
   render(false);
 };
+document.getElementById('tab-grammar').onclick = () => {
+  if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+  _overrideItem = null;
+  appMode = 'grammar';
+  const np = getGrammarPool();
+  resetGramQuestionState(np[gramIdx] || np[0]);
+  render(false);
+};
 
 document.getElementById('draw-hud').onclick = openDrawModal;
 document.getElementById('draw-hud').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawModal(); } };
@@ -4688,7 +5208,7 @@ document.getElementById('login-modal').onsubmit = (e) => {
 };
 
 const h = location.hash.replace('#', '');
-const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct' || h === 'essay' || h.startsWith('essay/');
+const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct' || h === 'essay' || h.startsWith('essay/') || h === 'grammar' || h === 'grammar-punct' || h === 'grammar-fix';
 if (h === 'reset') {
   previewMode = false;
   appMode = 'quest10';
@@ -4740,6 +5260,13 @@ if (h === 'reset') {
   appMode = 'quest10';
   state = ENGINE.defaultState();
   _overrideItem = ITEMS.find(x => x.id === 'p9') || null;
+} else if (h === 'grammar' || h === 'grammar-punct' || h === 'grammar-fix') {
+  previewMode = true;
+  appMode = 'grammar';
+  gramSubTab = h === 'grammar-fix' ? 'sentences' : 'punctuation';
+  gramSource = 'all';
+  gramIdx = 0;
+  resetGramQuestionState(getGrammarPool()[0]);
 } else if (h === 'essay' || h.startsWith('essay/')) {
   previewMode = true;
   appMode = 'essay';

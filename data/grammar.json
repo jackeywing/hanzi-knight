@@ -1,0 +1,876 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-27",
+  "description": "提示语标点与修改病句专项题库（含附件专项训练 1/2/5/6/7 原卷全题 + 北京小学三年级上册统编版课本替换练习）",
+  "punctuation": [
+    {
+      "id": "p-scan-1-1",
+      "source": "scan",
+      "sourceLabel": "专项训练(1) · 标点 1",
+      "ruleType": "front",
+      "ruleLabel": "提示语在前",
+      "parts": ["她满怀信心地说", "我会准时赶到那里的", ""],
+      "blanks": [
+        { "accept": ["：“"], "answer": "：“" },
+        { "accept": ["。”", "！”"], "answer": "。”" }
+      ],
+      "tip": "提示语在前面，后面紧跟冒号和前引号「：“」，说完话把句号/感叹号放进后引号里。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-scan-1-2",
+      "source": "scan",
+      "sourceLabel": "专项训练(1) · 标点 2",
+      "ruleType": "back",
+      "ruleLabel": "提示语在后",
+      "parts": ["", "救命啊", "救命啊", "小明拼命地叫起来", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["！"], "answer": "！" },
+        { "accept": ["！”"], "answer": "！”" },
+        { "accept": ["。"], "answer": "。" }
+      ],
+      "tip": "提示语在后面，说话内容用双引号引起来，提示语「小明拼命地叫起来」后面别忘了画句号「。」！",
+      "scanNote": "原卷易错：最后一格漏写了句号「。」！"
+    },
+    {
+      "id": "p-scan-1-3",
+      "source": "scan",
+      "sourceLabel": "专项训练(1) · 标点 3",
+      "ruleType": "mid",
+      "ruleLabel": "提示语在中间",
+      "parts": ["", "不要紧", "小公鸡说道", "第一次这样就很不错了", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["，”"], "answer": "，”" },
+        { "accept": ["，“"], "answer": "，“" },
+        { "accept": ["。”", "！”"], "answer": "。”" }
+      ],
+      "tip": "提示语「小公鸡说道」夹在中间，后面必须用逗号加前引号「，“」，不能用冒号！",
+      "scanNote": ""
+    },
+    {
+      "id": "p-scan-2-1",
+      "source": "scan",
+      "sourceLabel": "专项训练(2) · 标点 1",
+      "ruleType": "front",
+      "ruleLabel": "提示语在前",
+      "parts": ["它们对小狗说", "你怎么不叫", ""],
+      "blanks": [
+        { "accept": ["：“"], "answer": "：“" },
+        { "accept": ["？”"], "answer": "？”" }
+      ],
+      "tip": "提示语在前用「：“」；「你怎么不叫」是疑问句，末尾用问号加后引号「？”」。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-scan-2-2",
+      "source": "scan",
+      "sourceLabel": "专项训练(2) · 标点 2",
+      "ruleType": "mid",
+      "ruleLabel": "提示语在中间",
+      "parts": ["", "妈妈", "姐姐高兴地说", "我今天考试得了100分", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["，”", "！”"], "answer": "，”" },
+        { "accept": ["，“"], "answer": "，“" },
+        { "accept": ["！”", "。”"], "answer": "！”" }
+      ],
+      "tip": "提示语在中间，「姐姐高兴地说」后面用逗号「，“」；考了100分很开心，末尾用「！”」或「。”」。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-scan-2-3",
+      "source": "scan",
+      "sourceLabel": "专项训练(2) · 标点 3",
+      "ruleType": "back",
+      "ruleLabel": "提示语在后",
+      "parts": ["", "明天是我生日", "乐乐开心地回答道", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["！”", "。”"], "answer": "！”" },
+        { "accept": ["。"], "answer": "。" }
+      ],
+      "tip": "提示语在最后，说完「乐乐开心地回答道」必须用句号「。」收尾。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-scan-5-1",
+      "source": "scan",
+      "sourceLabel": "专项训练(5) · 标点 1",
+      "ruleType": "mid",
+      "ruleLabel": "提示语在中间",
+      "parts": ["", "上课要认真听讲", "班长提醒大家", "不要做小动作", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["，”"], "answer": "，”" },
+        { "accept": ["，“"], "answer": "，“" },
+        { "accept": ["。”", "！”"], "answer": "。”" }
+      ],
+      "tip": "提示语「班长提醒大家」在中间，后面用「，“」，千万别写成冒号！",
+      "scanNote": ""
+    },
+    {
+      "id": "p-scan-5-2",
+      "source": "scan",
+      "sourceLabel": "专项训练(5) · 标点 2",
+      "ruleType": "front",
+      "ruleLabel": "提示语在前",
+      "parts": ["导游大声说", "西沙群岛的海底有各种各样的珊瑚", ""],
+      "blanks": [
+        { "accept": ["：“"], "answer": "：“" },
+        { "accept": ["。”", "！”"], "answer": "。”" }
+      ],
+      "tip": "提示语在前，「导游大声说」后跟冒号前引号「：“」。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-scan-6-1",
+      "source": "scan",
+      "sourceLabel": "专项训练(6) · 标点 1",
+      "ruleType": "back",
+      "ruleLabel": "提示语在后",
+      "parts": ["", "爷爷", "您给我讲讲小时候的故事吧", "亮亮说", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["，"], "answer": "，" },
+        { "accept": ["！”", "。”"], "answer": "！”" },
+        { "accept": ["。"], "answer": "。" }
+      ],
+      "tip": "「爷爷」后用逗号停顿；提示语「亮亮说」在最后，后面用句号「。」。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-scan-6-2",
+      "source": "scan",
+      "sourceLabel": "专项训练(6) · 标点 2",
+      "ruleType": "mid",
+      "ruleLabel": "提示语在中间",
+      "parts": ["", "我捡到了一块橡皮", "小林举起橡皮说", "这是谁的呀", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["，”"], "answer": "，”" },
+        { "accept": ["，“"], "answer": "，“" },
+        { "accept": ["？”"], "answer": "？”" }
+      ],
+      "tip": "提示语在中间用「，“」；注意「这是谁的呀」在发问，末尾必须是问号加后引号「？”」！",
+      "scanNote": "原卷易错：最后一格把问号写成了句号「。”」，提问一定要用「？”」！"
+    },
+    {
+      "id": "p-scan-7-1",
+      "source": "scan",
+      "sourceLabel": "专项训练(7) · 标点 1",
+      "ruleType": "back",
+      "ruleLabel": "提示语在后",
+      "parts": ["", "雪地里来了一群小画家", "我们齐声朗读道", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["！”", "。”"], "answer": "！”" },
+        { "accept": ["。"], "answer": "。" }
+      ],
+      "tip": "提示语「我们齐声朗读道」在最后，后面用句号「。」。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-scan-7-2",
+      "source": "scan",
+      "sourceLabel": "专项训练(7) · 标点 2",
+      "ruleType": "back",
+      "ruleLabel": "提示语在后",
+      "parts": ["", "我明天要去参加书法比赛", "小艺开心地告诉妈妈", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["！”", "。”"], "answer": "。”" },
+        { "accept": ["。"], "answer": "。" }
+      ],
+      "tip": "提示语「小艺开心地告诉妈妈」在最后，后面画个句号「。」。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-scan-7-3",
+      "source": "scan",
+      "sourceLabel": "专项训练(7) · 标点 3",
+      "ruleType": "back",
+      "ruleLabel": "提示语在后",
+      "parts": ["", "冬天到了", "大雁要南飞了", "爸爸望着天空说", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["，"], "answer": "，" },
+        { "accept": ["。”", "！”"], "answer": "。”" },
+        { "accept": ["。"], "answer": "。" }
+      ],
+      "tip": "一句话内停顿用逗号「，」，整句话说完用「。”」，最后提示语后用句号「。」。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-tb-1",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第8课《总也倒不了的老屋》",
+      "ruleType": "front",
+      "ruleLabel": "提示语在前",
+      "parts": ["老屋低下头，把老花的眼睛使劲往前凑", "哦，是小猫啊。好吧，我就再站一个晚上", ""],
+      "blanks": [
+        { "accept": ["：“"], "answer": "：“" },
+        { "accept": ["。”"], "answer": "。”" }
+      ],
+      "tip": "提示语在前面，说完动作后紧跟冒号和前引号「：“」。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-tb-2",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第8课《总也倒不了的老屋》",
+      "ruleType": "back",
+      "ruleLabel": "提示语在后",
+      "parts": ["", "等等，老屋", "一个小小的声音在它门前响起", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["！”", "。”"], "answer": "！”" },
+        { "accept": ["。"], "answer": "。" }
+      ],
+      "tip": "小猫急切呼喊用「！”」，提示语在后，末尾用句号「。」。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-tb-3",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第8课《总也倒不了的老屋》",
+      "ruleType": "mid",
+      "ruleLabel": "提示语在中间",
+      "parts": ["", "再见", "老屋说", "好了，我到了倒下的时候了", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["！”", "，”", "。”"], "answer": "！”" },
+        { "accept": ["，“"], "answer": "，“" },
+        { "accept": ["。”"], "answer": "。”" }
+      ],
+      "tip": "提示语「老屋说」夹在中间，后面用逗号加前引号「，“」。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-tb-4",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第12课《在牛肚子里旅行》",
+      "ruleType": "back",
+      "ruleLabel": "提示语在后",
+      "parts": ["", "救命啊", "救命啊", "红头拼命地叫起来", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["！"], "answer": "！" },
+        { "accept": ["！”"], "answer": "！”" },
+        { "accept": ["。"], "answer": "。" }
+      ],
+      "tip": "课本语文园地四原句！呼救用感叹号「！」，提示语在后用句号「。」收尾。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-tb-5",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第12课《在牛肚子里旅行》",
+      "ruleType": "front",
+      "ruleLabel": "提示语在前",
+      "parts": ["青头大吃一惊，它一下子蹦到牛身上，可是那头牛用尾巴轻轻一扫，青头就给摔到地上了。青头不顾身上的疼痛，一骨碌爬起来大声喊", "躲过它的牙齿，牛在这时候不会仔细嚼的，它会把你和草一起吞到肚子里去", ""],
+      "blanks": [
+        { "accept": ["：“"], "answer": "：“" },
+        { "accept": ["……”", "！”", "。”"], "answer": "！”" }
+      ],
+      "tip": "提示语「大声喊」在前，直接跟「：“」；紧急大喊结尾可用「！”」或「。”」。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-tb-6",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第12课《在牛肚子里旅行》",
+      "ruleType": "mid",
+      "ruleLabel": "提示语在中间",
+      "parts": ["", "不要哭", "青头笑着安慰红头", "就算你在牛肚子里作了一次旅行吧", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["，”", "！”"], "answer": "，”" },
+        { "accept": ["，“"], "answer": "，“" },
+        { "accept": ["。”", "！”"], "answer": "。”" }
+      ],
+      "tip": "提示语「青头笑着安慰红头」在中间，后面一定要用逗号「，“」！",
+      "scanNote": ""
+    },
+    {
+      "id": "p-tb-7",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第15课《金色的草地》",
+      "ruleType": "front",
+      "ruleLabel": "提示语在前",
+      "parts": ["我装作一本正经的样子，喊", "谢廖沙", ""],
+      "blanks": [
+        { "accept": ["：“"], "answer": "：“" },
+        { "accept": ["！”"], "answer": "！”" }
+      ],
+      "tip": "提示语「喊」在前用「：“」，喊人名字带呼唤语气用「！”」。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-tb-8",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第15课《金色的草地》",
+      "ruleType": "mid",
+      "ruleLabel": "提示语在中间",
+      "parts": ["", "真奇怪", "我望着草地自言自语", "早晨草地还是绿色的，怎么中午就变成金色的了呢", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["，”", "！”"], "answer": "，”" },
+        { "accept": ["，“"], "answer": "，“" },
+        { "accept": ["？”"], "answer": "？”" }
+      ],
+      "tip": "提示语在中间用「，“」；后半句「怎么……呢」是疑问句，末尾必须用「？”」！",
+      "scanNote": ""
+    },
+    {
+      "id": "p-tb-9",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第14课《搭船的鸟》",
+      "ruleType": "back",
+      "ruleLabel": "提示语在后",
+      "parts": ["", "它什么时候飞来的呢", "我好奇地问母亲", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["？”"], "answer": "？”" },
+        { "accept": ["。"], "answer": "。" }
+      ],
+      "tip": "「什么时候飞来的呢」用问号加后引号「？”」，提示语在最后用句号「。」。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-tb-10",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第2课《花的学校》",
+      "ruleType": "front",
+      "ruleLabel": "提示语在前",
+      "parts": ["妈妈笑着问我", "你没有看见他们怎样地急着要到那儿去吗", ""],
+      "blanks": [
+        { "accept": ["：“"], "answer": "：“" },
+        { "accept": ["？”"], "answer": "？”" }
+      ],
+      "tip": "提示语在前用「：“」，句末有疑问词「吗」，用问号「？”」。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-tb-11",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第25课《手术台就是阵地》",
+      "ruleType": "mid",
+      "ruleLabel": "提示语在中间",
+      "parts": ["", "谢谢师长的关心", "白求恩沉思了一会儿说", "可是，手术台是医生的阵地。战士们没有离开他们的阵地，我怎么能离开自己的阵地呢", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["。”", "，”"], "answer": "。”" },
+        { "accept": ["，“"], "answer": "，“" },
+        { "accept": ["？”"], "answer": "？”" }
+      ],
+      "tip": "提示语在中间后面用「，“」；末尾「怎么能……呢」是反问句，用问号「？”」。",
+      "scanNote": ""
+    },
+    {
+      "id": "p-tb-12",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第25课《手术台就是阵地》",
+      "ruleType": "back",
+      "ruleLabel": "提示语在后",
+      "parts": ["", "请您快离开这里吧", "助手焦急地对白求恩说", ""],
+      "blanks": [
+        { "accept": ["“"], "answer": "“" },
+        { "accept": ["！”", "。”"], "answer": "！”" },
+        { "accept": ["。"], "answer": "。" }
+      ],
+      "tip": "提示语「助手焦急地对白求恩说」在后，句末千万别漏句号「。」。",
+      "scanNote": ""
+    }
+  ],
+  "sentences": [
+    {
+      "id": "s-scan-1-1",
+      "source": "scan",
+      "sourceLabel": "专项训练(1) · 病句 1",
+      "hint": "本句有 2 处毛病：①「的/地」用错（改正）；② 缺少主语（增补）。",
+      "tokens": ["在老师", "地", "教导下，", "明白了道理。"],
+      "edits": [
+        {
+          "tokenIdx": 1,
+          "op": "replace",
+          "answer": "的",
+          "options": ["的", "得", "着"],
+          "reason": "「教导」这里是名词，前面用白勺「的」（老师的教导）。"
+        },
+        {
+          "tokenIdx": 3,
+          "op": "insert_before",
+          "answer": "我",
+          "options": ["我", "同学们", "大家"],
+          "accept": ["我", "同学们", "大家", "我们"],
+          "reason": "缺少主语（谁明白了道理？），在「明白了」前用增补符号加上主语。"
+        }
+      ],
+      "corrected": "在老师的教导下，我明白了道理。",
+      "scanNote": "原卷易错：孩子增补了「我」，但漏改了「老师地 → 老师的」！"
+    },
+    {
+      "id": "s-scan-1-2",
+      "source": "scan",
+      "sourceLabel": "专项训练(1) · 病句 2",
+      "hint": "搭配不当：音乐可以「听到」，「美丽的舞蹈」能听到吗？（增补谓语动词）",
+      "tokens": ["我听到了", "动听的音乐", "和", "美丽的舞蹈。"],
+      "edits": [
+        {
+          "tokenIdx": 3,
+          "op": "insert_before",
+          "answer": "看到了",
+          "options": ["看到了", "闻到了", "摸到了"],
+          "accept": ["看到了", "欣赏到了"],
+          "reason": "「听到」不能搭配「舞蹈」，在「美丽的舞蹈」前增补「看到了」。"
+        }
+      ],
+      "corrected": "我听到了动听的音乐和看到了美丽的舞蹈。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-scan-1-3",
+      "source": "scan",
+      "sourceLabel": "专项训练(1) · 病句 3",
+      "hint": "归类不当：找找哪一样不属于「水果」？（删除符号）",
+      "tokens": ["妈妈给我带了", "苹果、", "牛奶、", "香蕉等水果。"],
+      "edits": [
+        {
+          "tokenIdx": 2,
+          "op": "delete",
+          "answer": "",
+          "options": [],
+          "reason": "「牛奶」是饮品不是水果，属于归类不当，用删除符号删去「牛奶、」。"
+        }
+      ],
+      "corrected": "妈妈给我带了苹果、香蕉等水果。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-scan-2-1",
+      "source": "scan",
+      "sourceLabel": "专项训练(2) · 病句 1",
+      "hint": "错别字：找找哪个同音字写错了？（改正符号）",
+      "tokens": ["你明天", "不要再迟", "道", "了。"],
+      "edits": [
+        {
+          "tokenIdx": 2,
+          "op": "replace",
+          "answer": "到",
+          "options": ["到", "倒", "导"],
+          "reason": "「迟到」的「到」误写成「道」，用改正符号改正。"
+        }
+      ],
+      "corrected": "你明天不要再迟到了。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-scan-2-2",
+      "source": "scan",
+      "sourceLabel": "专项训练(2) · 病句 2",
+      "hint": "本句有 2 处错字：找找「草从」和「五颜六色地」！（2 处改正符号）",
+      "tokens": ["草", "从", "中盛开着", "五颜六色", "地", "花朵。"],
+      "edits": [
+        {
+          "tokenIdx": 1,
+          "op": "replace",
+          "answer": "丛",
+          "options": ["丛", "虫", "重"],
+          "reason": "「草丛」的「丛」误写成了「从」。"
+        },
+        {
+          "tokenIdx": 4,
+          "op": "replace",
+          "answer": "的",
+          "options": ["的", "得", "着"],
+          "reason": "「花朵」是名词，修饰名词用白勺「的」（五颜六色的花朵）。"
+        }
+      ],
+      "corrected": "草丛中盛开着五颜六色的花朵。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-scan-2-3",
+      "source": "scan",
+      "sourceLabel": "专项训练(2) · 病句 3",
+      "hint": "用词搭配不当：「公共设施」通常搭配哪个动词？（改正符号）",
+      "tokens": ["我们要", "保护", "公共设施。"],
+      "edits": [
+        {
+          "tokenIdx": 1,
+          "op": "replace",
+          "answer": "爱护",
+          "options": ["爱护", "拥护", "守护"],
+          "reason": "「爱护公物 / 爱护公共设施」是规范搭配，把「保护」改为「爱护」。"
+        }
+      ],
+      "corrected": "我们要爱护公共设施。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-scan-5-1",
+      "source": "scan",
+      "sourceLabel": "专项训练(5) · 病句 1",
+      "hint": "缺少主语/多余动词：删掉句首多余的词，让「秋天的雨」当主语！（删除符号）",
+      "tokens": ["看到了", "秋天的雨，", "有一盒五彩缤纷的颜料。"],
+      "edits": [
+        {
+          "tokenIdx": 0,
+          "op": "delete",
+          "answer": "",
+          "options": [],
+          "reason": "出自第6课《秋天的雨》原句，删掉多余的「看到了」，句子主语立刻清晰。"
+        }
+      ],
+      "corrected": "秋天的雨，有一盒五彩缤纷的颜料。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-scan-5-2",
+      "source": "scan",
+      "sourceLabel": "专项训练(5) · 病句 2",
+      "hint": "成分残缺：谁穿着鲜艳的服装、跳着欢快的舞蹈？（增补主语）",
+      "tokens": ["大青树下的小学里，", "穿着鲜艳的服装，", "跳着欢快的舞蹈。"],
+      "edits": [
+        {
+          "tokenIdx": 1,
+          "op": "insert_before",
+          "answer": "同学们",
+          "options": ["同学们", "小朋友们", "老师们"],
+          "accept": ["同学们", "小朋友们", "大家"],
+          "reason": "出自第1课《大青树下的小学》，缺少主语，在「穿着」前增补「同学们」。"
+        }
+      ],
+      "corrected": "大青树下的小学里，同学们穿着鲜艳的服装，跳着欢快的舞蹈。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-scan-6-1",
+      "source": "scan",
+      "sourceLabel": "专项训练(6) · 病句 1",
+      "hint": "成分残缺：谁明白了这道题的解法？（增补主语）",
+      "tokens": ["经过老师的讲解，", "明白了这道题的解法。"],
+      "edits": [
+        {
+          "tokenIdx": 1,
+          "op": "insert_before",
+          "answer": "我们",
+          "options": ["我们", "我", "同学们"],
+          "accept": ["我们", "我", "同学们"],
+          "reason": "「经过……」是状语，句中缺少主语，在「明白了」前增补「我/我们」。"
+        }
+      ],
+      "corrected": "经过老师的讲解，我们明白了这道题的解法。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-scan-6-2",
+      "source": "scan",
+      "sourceLabel": "专项训练(6) · 病句 2",
+      "hint": "成分残缺：谁站在教室门口？（增补主语）",
+      "tokens": ["站在教室门口，", "等待着同学们的到来。"],
+      "edits": [
+        {
+          "tokenIdx": 0,
+          "op": "insert_before",
+          "answer": "老师",
+          "options": ["老师", "班长", "小明"],
+          "accept": ["老师", "班长", "小明"],
+          "reason": "缺少主语，在句首「站在」前用增补符号补上「老师」。"
+        }
+      ],
+      "corrected": "老师站在教室门口，等待着同学们的到来。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-scan-6-3",
+      "source": "scan",
+      "sourceLabel": "专项训练(6) · 病句 3",
+      "hint": "成分残缺：我们要学习司马光遇事不慌张的什么？（句末增补中心语）",
+      "tokens": ["我们要学习", "司马光", "遇事不慌张", "。"],
+      "edits": [
+        {
+          "tokenIdx": 3,
+          "op": "insert_before",
+          "answer": "的精神",
+          "options": ["的精神", "的办法", "的样子"],
+          "accept": ["的精神", "的品质"],
+          "reason": "「学习」后面缺少宾语中心语，在句号前增补「的精神」才完整通顺。"
+        }
+      ],
+      "corrected": "我们要学习司马光遇事不慌张的精神。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-scan-7-1",
+      "source": "scan",
+      "sourceLabel": "专项训练(7) · 病句 1",
+      "hint": "前后矛盾：「各种颜色」和「红」冲突啦！（删除符号）",
+      "tokens": ["各种颜色的", "红", "气球在空中飘动。"],
+      "edits": [
+        {
+          "tokenIdx": 1,
+          "op": "delete",
+          "answer": "",
+          "options": [],
+          "reason": "「各种颜色」已经包含多种色彩，与单一的「红」前后矛盾，删去「红」。"
+        }
+      ],
+      "corrected": "各种颜色的气球在空中飘动。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-scan-7-2",
+      "source": "scan",
+      "sourceLabel": "专项训练(7) · 病句 2",
+      "hint": "本句有 2 处毛病：①「自言自语」和「对自己」重复（删除）；②「倒下地时候」用字错（改正）。",
+      "tokens": ["老屋自言自语地", "对自己", "说：“好了，我到了倒下", "地", "时候了。”"],
+      "edits": [
+        {
+          "tokenIdx": 1,
+          "op": "delete",
+          "answer": "",
+          "options": [],
+          "reason": "「自言自语」本来就是自己对自己说话，与「对自己」意思重复，删去「对自己」。"
+        },
+        {
+          "tokenIdx": 3,
+          "op": "replace",
+          "answer": "的",
+          "options": ["的", "得", "着"],
+          "reason": "「时候」是名词，前面用白勺「的」（倒下的时候）。"
+        }
+      ],
+      "corrected": "老屋自言自语地说：“好了，我到了倒下的时候了。”",
+      "scanNote": ""
+    },
+    {
+      "id": "s-tb-1",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第1课《大青树下的小学》",
+      "hint": "归类不当：窗外听同学们读课文的都是动物吗？（删除符号）",
+      "tokens": ["这时候，窗外十分安静，", "树枝、", "山狸和蝴蝶", "都不再发出声音，好像都在听同学们读课文。"],
+      "edits": [
+        {
+          "tokenIdx": 1,
+          "op": "delete",
+          "answer": "",
+          "options": [],
+          "reason": "「树枝」是植物不是动物（原课文是「树枝不摇了，鸟儿不叫了，蝴蝶停在花朵上」），混在一起用「不再发出声音」归类不当，删去「树枝、」。"
+        }
+      ],
+      "corrected": "这时候，窗外十分安静，山狸和蝴蝶都不再发出声音，好像都在听同学们读课文。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-tb-2",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第5课《铺满金色巴掌的水泥道》",
+      "hint": "前后矛盾：「每一片」和「一两片」能不能同时说？（删除符号）",
+      "tokens": ["水泥道上铺满了", "落叶，", "每一片法国梧桐树的落叶，都像一个", "金色的小巴掌，", "只有一两片。"],
+      "edits": [
+        {
+          "tokenIdx": 4,
+          "op": "delete",
+          "answer": "",
+          "options": [],
+          "reason": "前面说「铺满了落叶」，后面又说「只有一两片」，前后矛盾，删去「只有一两片。」。"
+        }
+      ],
+      "corrected": "水泥道上铺满了落叶，每一片法国梧桐树的落叶，都像一个金色的小巴掌。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-tb-3",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第6课《秋天的雨》",
+      "hint": "归类不当：秋天的果园里哪一样不是水果？（删除符号）",
+      "tokens": ["秋天的雨藏着非常好闻的气味：", "梨、", "菠萝、", "菊花、", "橘子等水果香香甜甜的。"],
+      "edits": [
+        {
+          "tokenIdx": 3,
+          "op": "delete",
+          "answer": "",
+          "options": [],
+          "reason": "「菊花」是花朵不是水果，属于归类不当，用删除符号删去「菊花、」。"
+        }
+      ],
+      "corrected": "秋天的雨藏着非常好闻的气味：梨、菠萝、橘子等水果香香甜甜的。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-tb-4",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第8课《总也倒不了的老屋》",
+      "hint": "语义重复：「差不多」和「几乎」意思重复啦！（删除符号）",
+      "tokens": ["老屋已经活了一百多岁了，", "差不多", "几乎到了倒下的时候了。"],
+      "edits": [
+        {
+          "tokenIdx": 1,
+          "op": "delete",
+          "answer": "",
+          "options": [],
+          "reason": "「差不多」和「几乎」意思重复，用删除符号删去其中一个即可。"
+        }
+      ],
+      "corrected": "老屋已经活了一百多岁了，几乎到了倒下的时候了。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-tb-5",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第12课《在牛肚子里旅行》",
+      "hint": "成分残缺：谁一骨碌爬起来大声喊？（增补主语）",
+      "tokens": ["不顾身上的疼痛，", "一骨碌爬起来，", "大声向红头喊话。"],
+      "edits": [
+        {
+          "tokenIdx": 0,
+          "op": "insert_before",
+          "answer": "青头",
+          "options": ["青头", "红头", "大黄牛"],
+          "accept": ["青头"],
+          "reason": "缺少主语（谁不顾疼痛爬起来？），在句首用增补符号补上「青头」。"
+        }
+      ],
+      "corrected": "青头不顾身上的疼痛，一骨碌爬起来，大声向红头喊话。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-tb-6",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第14课《搭船的鸟》",
+      "hint": "的/地用错 + 错别字：找找「翠绿地」和「鱼毛」！（2 处改正符号）",
+      "tokens": ["这只翠鸟长着", "翠绿", "地", "鱼毛", "和一张红色的长嘴。"],
+      "edits": [
+        {
+          "tokenIdx": 2,
+          "op": "replace",
+          "answer": "的",
+          "options": ["的", "得", "着"],
+          "reason": "修饰名词「羽毛」用白勺「的」（翠绿的羽毛）。"
+        },
+        {
+          "tokenIdx": 3,
+          "op": "replace",
+          "answer": "羽毛",
+          "options": ["羽毛", "毛发", "雨毛"],
+          "reason": "「羽毛」误写成了「鱼毛」，用改正符号改正。"
+        }
+      ],
+      "corrected": "这只翠鸟长着翠绿的羽毛和一张红色的长嘴。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-tb-7",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第15课《金色的草地》",
+      "hint": "成分残缺：谁仔细观察，发现了草地变色的秘密？（增补主语）",
+      "tokens": ["通过仔细观察，", "发现了草地变色的秘密。"],
+      "edits": [
+        {
+          "tokenIdx": 1,
+          "op": "insert_before",
+          "answer": "我",
+          "options": ["我", "同学们", "小明"],
+          "accept": ["我", "我们", "同学们"],
+          "reason": "「通过……」作状语后缺少主语，在「发现了」前用增补符号补上「我」。"
+        }
+      ],
+      "corrected": "通过仔细观察，我发现了草地变色的秘密。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-tb-8",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第16课《富饶的西沙群岛》",
+      "hint": "语义重复：「各种各样」和「五花八门」都表示种类很多！（删除符号）",
+      "tokens": ["西沙群岛的海底有", "各种各样的", "五花八门的", "珊瑚。"],
+      "edits": [
+        {
+          "tokenIdx": 2,
+          "op": "delete",
+          "answer": "",
+          "options": [],
+          "reason": "「各种各样」与「五花八门」意思重复，删去多余的「五花八门的」（保留「各种各样的」即可）。"
+        }
+      ],
+      "corrected": "西沙群岛的海底有各种各样的珊瑚。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-tb-9",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第17课《海滨小城》",
+      "hint": "搭配不当：「银光闪闪的鱼」和「满载而归的汽笛声」能同时「看到」吗？（增补谓语动词）",
+      "tokens": ["海滩上，我看到了", "银光闪闪的鱼", "和", "响亮的汽笛声。"],
+      "edits": [
+        {
+          "tokenIdx": 3,
+          "op": "insert_before",
+          "answer": "听到了",
+          "options": ["听到了", "闻到了", "摸到了"],
+          "accept": ["听到了"],
+          "reason": "「汽笛声」只能听到不能看到，在「响亮的汽笛声」前增补「听到了」。"
+        }
+      ],
+      "corrected": "海滩上，我看到了银光闪闪的鱼和听到了响亮的汽笛声。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-tb-10",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第18课《美丽的小兴安岭》",
+      "hint": "搭配不当：「小兴安岭」是「季节」还是「地方」？（改正符号）",
+      "tokens": ["冬天的小兴安岭", "是一个", "美丽的", "季节", "。"],
+      "edits": [
+        {
+          "tokenIdx": 3,
+          "op": "replace",
+          "answer": "地方",
+          "options": ["地方", "时候", "天气"],
+          "reason": "主语「小兴安岭」是地点不是季节，用改正符号把「季节」改为「地方」。"
+        }
+      ],
+      "corrected": "冬天的小兴安岭是一个美丽的地方。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-tb-11",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第21课《大自然的声音》",
+      "hint": "用字错误：修饰动作「翻动」该用「的、地、得」哪一个？（改正符号）",
+      "tokens": ["当微风拂过，", "风轻轻", "的", "翻动着树叶，", "演奏出美妙的乐曲。"],
+      "edits": [
+        {
+          "tokenIdx": 2,
+          "op": "replace",
+          "answer": "地",
+          "options": ["地", "得", "着"],
+          "reason": "「翻动」是动词，修饰动词前面要用土也「地」（轻轻地翻动）。"
+        }
+      ],
+      "corrected": "当微风拂过，风轻轻地翻动着树叶，演奏出美妙的乐曲。",
+      "scanNote": ""
+    },
+    {
+      "id": "s-tb-12",
+      "source": "textbook",
+      "sourceLabel": "北京三上 · 第25课《手术台就是阵地》",
+      "hint": "用词不当：「陆续」表示有间隔，白求恩大夫一连工作 69 小时没停用哪个词？（改正符号）",
+      "tokens": ["白求恩大夫在手术台旁，", "陆续", "工作了六十九个小时。"],
+      "edits": [
+        {
+          "tokenIdx": 1,
+          "op": "replace",
+          "answer": "连续",
+          "options": ["连续", "继续", "断续"],
+          "reason": "「陆续」指有先有后、时断时续；不停歇地工作要用「连续」（三上第8单元必考近义词辨析！）。"
+        }
+      ],
+      "corrected": "白求恩大夫在手术台旁，连续工作了六十九个小时。",
+      "scanNote": ""
+    }
+  ]
+}
