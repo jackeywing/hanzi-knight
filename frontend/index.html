@@ -3405,6 +3405,7 @@ function renderEssayMode(stage) {
       ${list.map((es, idx) => `<button type="button" class="essay-chip ${idx === essayIndex ? 'active' : ''}" data-essay-idx="${idx}">
         📝 《${es.title}》 · ${es.score}
       </button>`).join('')}
+      ${essay.upgradedEssay ? `<a class="essay-chip" href="essay-upgrade.html?id=${encodeURIComponent(essay.id)}" style="text-decoration:none;background:#ecfdf5;border-color:#34d399;color:#065f46">✨ 独立升格全文页 →</a>` : ''}
     </div>
     <span style="font-size:12px;font-weight:800;color:#64748b">批改时间：${essay.gradedAt} · ${essay.author}（${essay.grade}）</span>
   </div>`;

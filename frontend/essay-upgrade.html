@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>作文升格全文与提升要点 · 汉字骑士</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --paper: #fffdf9;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e7e2d8;
+    --font-ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --font-essay: "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", "Kaiti SC", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+  .page-wrap {
+    max-width: 1120px; margin: 0 auto;
+    padding: 20px 18px 40px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+
+  /* 极简顶部条：无游戏干扰，仅保留返回、篇目切换与高亮开关 */
+  .slim-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .slim-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .back-link {
+    text-decoration: none; color: #475569; font-size: 13px; font-weight: 800;
+    padding: 6px 12px; border-radius: 999px; background: #ffffff;
+    border: 1.5px solid var(--line); transition: all .15s;
+  }
+  .back-link:hover { border-color: #94a3b8; color: #0f172a; }
+  .essay-select {
+    font-family: var(--font-ui); font-size: 13px; font-weight: 800;
+    padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--line);
+    background: #ffffff; color: #0f172a; cursor: pointer;
+  }
+  .slim-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill-btn {
+    padding: 6px 13px; border-radius: 999px; border: 1.5px solid var(--line);
+    background: #ffffff; color: #334155; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; transition: all .15s;
+  }
+  .pill-btn:hover { border-color: #94a3b8; }
+  .pill-btn.active { background: #1e293b; color: #ffffff; border-color: #1e293b; }
+
+  /* 双栏专注阅读布局：左 升格全文（核心） / 右 提升要点（联动高亮） */
+  .focus-grid {
+    display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+    gap: 18px; align-items: start;
+  }
+  @media (max-width: 860px) {
+    .focus-grid { grid-template-columns: 1fr; }
+  }
+
+  /* 左侧：纸感升格全文卡片 */
+  .paper-card {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 22px;
+    padding: 32px 34px 30px;
+    box-shadow: 0 10px 30px rgba(30, 41, 59, .05);
+  }
+  @media (max-width: 600px) {
+    .paper-card { padding: 22px 18px; }
+  }
+  .paper-head {
+    text-align: center; padding-bottom: 18px; margin-bottom: 22px;
+    border-bottom: 1.5px dashed var(--line);
+  }
+  .paper-kicker {
+    display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .06em;
+    color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0;
+    padding: 3px 11px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .paper-title {
+    margin: 0; font-family: var(--font-essay);
+    font-size: 28px; font-weight: 800; color: #0f172a; letter-spacing: .04em;
+  }
+  .paper-meta {
+    margin-top: 8px; font-size: 12.5px; color: var(--muted); font-weight: 700;
+  }
+  .essay-body {
+    font-family: var(--font-essay);
+    font-size: 19.5px; line-height: 2.2; color: #1e293b;
+  }
+  .essay-body p {
+    margin: 0 0 16px; text-indent: 2em;
+  }
+  .essay-body p:last-child { margin-bottom: 0; }
+
+  /* 正文内联高亮标记 */
+  .hl {
+    padding: 2px 5px; border-radius: 7px; cursor: pointer;
+    transition: background-color .18s, box-shadow .18s, opacity .18s;
+    border-bottom: 2.5px solid transparent;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .hl-tag {
+    display: inline-block; text-indent: 0; font-family: var(--font-ui);
+    font-size: 11px; font-weight: 900; line-height: 1;
+    padding: 2px 5px; border-radius: 999px; color: #ffffff;
+    margin-right: 4px; vertical-align: 2px;
+  }
+  .hl.tone-green  { background: rgba(16, 185, 129, .15); border-bottom-color: #10b981; }
+  .hl.tone-amber  { background: rgba(245, 158, 11, .17); border-bottom-color: #f59e0b; }
+  .hl.tone-purple { background: rgba(139, 92, 246, .14); border-bottom-color: #8b5cf6; }
+  .hl.tone-red    { background: rgba(239, 68, 68, .14);  border-bottom-color: #ef4444; }
+  .hl.tone-green .hl-tag  { background: #059669; }
+  .hl.tone-amber .hl-tag  { background: #d97706; }
+  .hl.tone-purple .hl-tag { background: #7c3aed; }
+  .hl.tone-red .hl-tag    { background: #dc2626; }
+
+  .hl.dimmed { opacity: .28; background: transparent; border-bottom-color: transparent; }
+  .hl.selected {
+    box-shadow: 0 0 0 2px #0f172a;
+  }
+  .hl.plain-mode {
+    background: transparent !important; border-bottom-color: transparent !important;
+    box-shadow: none !important; opacity: 1 !important; padding: 0; cursor: default;
+  }
+  .hl.plain-mode .hl-tag { display: none; }
+
+  .paper-reason {
+    margin-top: 24px; padding: 13px 16px; border-radius: 14px;
+    background: #f8fafc; border: 1.5px solid #e2e8f0;
+    font-size: 13.5px; line-height: 1.7; color: #475569; font-weight: 600;
+  }
+  .paper-reason b { color: #0f172a; }
+
+  /* 右侧：精简提升要点面板 */
+  .points-panel {
+    display: flex; flex-direction: column; gap: 10px;
+    position: sticky; top: 16px;
+  }
+  .points-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 0 2px;
+  }
+  .points-title {
+    font-size: 15.5px; font-weight: 900; color: #0f172a;
+  }
+  .points-sub { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .dim-card {
+    background: #ffffff; border: 2px solid var(--line); border-radius: 16px;
+    padding: 13px 14px; cursor: pointer;
+    transition: border-color .16s, box-shadow .16s, transform .14s, opacity .16s;
+  }
+  .dim-card:hover { border-color: #94a3b8; }
+  .dim-card.dimmed { opacity: .52; }
+  .dim-card.active.tone-green  { border-color: #10b981; background: #f0fdf4; box-shadow: 0 6px 16px rgba(16,185,129,.12); }
+  .dim-card.active.tone-amber  { border-color: #f59e0b; background: #fffbeb; box-shadow: 0 6px 16px rgba(245,158,11,.14); }
+  .dim-card.active.tone-purple { border-color: #8b5cf6; background: #faf5ff; box-shadow: 0 6px 16px rgba(139,92,246,.12); }
+  .dim-card.active.tone-red    { border-color: #ef4444; background: #fff1f2; box-shadow: 0 6px 16px rgba(239,68,68,.12); }
+
+  .dim-top {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 5px;
+  }
+  .dim-badge {
+    font-size: 12px; font-weight: 900; color: #ffffff;
+    padding: 2px 9px; border-radius: 999px; flex-shrink: 0;
+  }
+  .tone-green .dim-badge  { background: #059669; }
+  .tone-amber .dim-badge  { background: #d97706; }
+  .tone-purple .dim-badge { background: #7c3aed; }
+  .tone-red .dim-badge    { background: #dc2626; }
+  .dim-label { font-size: 14.5px; font-weight: 900; color: #0f172a; }
+  .dim-takeaway {
+    font-size: 12.5px; line-height: 1.6; color: #334155; font-weight: 700;
+  }
+
+  .diff-list {
+    margin-top: 9px; padding-top: 8px; border-top: 1px dashed rgba(148,163,184,.45);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .diff-item {
+    font-size: 12px; line-height: 1.55; padding: 7px 9px; border-radius: 10px;
+    background: rgba(255,255,255,.85); border: 1px solid #e2e8f0;
+  }
+  .diff-item.selected { border-color: #0f172a; background: #ffffff; }
+  .diff-before { color: #94a3b8; text-decoration: line-through; }
+  .diff-after { color: #0f172a; font-weight: 800; margin-top: 2px; }
+  .diff-why { color: #475569; margin-top: 3px; font-weight: 600; }
+
+  @media print {
+    body { background: #ffffff; }
+    .slim-bar { display: none; }
+    .page-wrap { padding: 0; max-width: 100%; }
+    .paper-card { box-shadow: none; border-color: #cbd5e1; }
+    .points-panel { position: static; }
+    .dim-card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap" id="app-root"></div>
+
+<!-- HK_ESSAYS_INJECT -->
+<script>
+(function () {
+  'use strict';
+  const list = (typeof ESSAYS_DATA !== 'undefined' && Array.isArray(ESSAYS_DATA)) ? ESSAYS_DATA : [];
+  const params = new URLSearchParams(location.search);
+  let curId = params.get('id') || (list[0] && list[0].id) || '';
+  let activeDim = null;       // null = 全部高亮；'d1'..'d4' = 只聚焦该要点
+  let selectedSpanKey = null; // 'pIdx-sIdx'
+  let showHighlights = true;
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  function render() {
+    const root = document.getElementById('app-root');
+    const essay = list.find(e => e.id === curId) || list[0];
+    if (!essay || !essay.upgradedEssay) {
+      root.innerHTML = '<div class="paper-card" style="text-align:center;color:#64748b;font-weight:800">暂无升格作文数据。</div>';
+      return;
+    }
+    const up = essay.upgradedEssay;
+    const dims = up.dimensions || [];
+    const dimMap = new Map(dims.map(d => [d.id, d]));
+
+    // 收集每个提升要点对应的全部原句→升格对照
+    const spansByDim = new Map(dims.map(d => [d.id, []]));
+    (up.paragraphs || []).forEach((segs, pIdx) => {
+      segs.forEach((seg, sIdx) => {
+        if (seg.dim && spansByDim.has(seg.dim)) {
+          spansByDim.get(seg.dim).push({ key: pIdx + '-' + sIdx, seg });
+        }
+      });
+    });
+
+    const switcherHtml = list.length > 1
+      ? `<select class="essay-select" id="essay-select" aria-label="切换作文">
+          ${list.map(e => `<option value="${esc(e.id)}" ${e.id === essay.id ? 'selected' : ''}>《${esc(e.title)}》</option>`).join('')}
+        </select>`
+      : `<span style="font-size:13px;font-weight:900;color:#475569">✨ 升格专注阅读页</span>`;
+
+    const paragraphsHtml = (up.paragraphs || []).map((segs, pIdx) => {
+      const inner = segs.map((seg, sIdx) => {
+        if (!seg.dim || !dimMap.has(seg.dim)) return esc(seg.t);
+        const d = dimMap.get(seg.dim);
+        const key = pIdx + '-' + sIdx;
+        const dimmed = showHighlights && activeDim && activeDim !== seg.dim;
+        const selected = showHighlights && selectedSpanKey === key;
+        const cls = [
+          'hl',
+          'tone-' + d.tone,
+          !showHighlights ? 'plain-mode' : '',
+          dimmed ? 'dimmed' : '',
+          selected ? 'selected' : ''
+        ].filter(Boolean).join(' ');
+        return `<span class="${cls}" data-span="${key}" data-dim="${d.id}" title="${esc(d.label)}"><span class="hl-tag">${esc(d.num)}</span>${esc(seg.t)}</span>`;
+      }).join('');
+      return `<p>${inner}</p>`;
+    }).join('');
+
+    const dimCardsHtml = dims.map(d => {
+      const items = spansByDim.get(d.id) || [];
+      const isActive = activeDim === d.id;
+      const isDimmed = activeDim && activeDim !== d.id;
+      const cls = ['dim-card', 'tone-' + d.tone, isActive ? 'active' : '', isDimmed ? 'dimmed' : ''].filter(Boolean).join(' ');
+      return `<div class="${cls}" data-dim-card="${d.id}" role="button" tabindex="0">
+        <div class="dim-top">
+          <span class="dim-badge">${esc(d.num)} · ${items.length}处</span>
+          <span class="dim-label">${esc(d.label)}</span>
+        </div>
+        <div class="dim-takeaway">${esc(d.takeaway)}</div>
+        <div class="diff-list">
+          ${items.map(it => `<div class="diff-item ${selectedSpanKey === it.key ? 'selected' : ''}" data-diff-key="${it.key}" data-diff-dim="${d.id}">
+            <div class="diff-before">原：${esc(it.seg.before)}</div>
+            <div class="diff-after">升：${esc(it.seg.t)}</div>
+            <div class="diff-why">💡 ${esc(it.seg.why)}</div>
+          </div>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+
+    root.innerHTML = `
+      <header class="slim-bar">
+        <div class="slim-left">
+          <a class="back-link" href="index.html#essay">← 返回作文升级打怪</a>
+          ${switcherHtml}
+        </div>
+        <div class="slim-actions">
+          ${activeDim ? `<button type="button" class="pill-btn" id="btn-show-all">🌈 显示全部 4 类高亮</button>` : ''}
+          <button type="button" class="pill-btn ${showHighlights ? 'active' : ''}" id="btn-toggle-hl">${showHighlights ? '🖍️ 高亮标注：开' : '📄 纯净阅读：无高亮'}</button>
+          <button type="button" class="pill-btn" id="btn-print">🖨️ 打印</button>
+        </div>
+      </header>
+      <main class="focus-grid">
+        <article class="paper-card">
+          <div class="paper-head">
+            <span class="paper-kicker">✨ 最终升格全文 · 高亮要点对照</span>
+            <h1 class="paper-title">${esc(essay.title)}</h1>
+            <div class="paper-meta">${esc(essay.author)} · ${esc(essay.grade)} · 点击彩色句子可定位右侧修改原因</div>
+          </div>
+          <div class="essay-body">${paragraphsHtml}</div>
+          <div class="paper-reason"><b>升格总旨：</b>${esc(up.summaryReason)}</div>
+        </article>
+        <aside class="points-panel" aria-label="核心提升要点">
+          <div class="points-head">
+            <span class="points-title">🎯 提升要点（${dims.length} 大方向）</span>
+            <span class="points-sub">${activeDim ? '点击卡片恢复全部' : '点击卡片聚焦对应句子'}</span>
+          </div>
+          ${dimCardsHtml}
+        </aside>
+      </main>
+    `;
+
+    const sel = document.getElementById('essay-select');
+    if (sel) sel.onchange = () => { curId = sel.value; activeDim = null; selectedSpanKey = null; render(); };
+
+    const btnAll = document.getElementById('btn-show-all');
+    if (btnAll) btnAll.onclick = () => { activeDim = null; selectedSpanKey = null; render(); };
+
+    const btnHl = document.getElementById('btn-toggle-hl');
+    if (btnHl) btnHl.onclick = () => {
+      showHighlights = !showHighlights;
+      if (!showHighlights) { activeDim = null; selectedSpanKey = null; }
+      render();
+    };
+
+    const btnPrint = document.getElementById('btn-print');
+    if (btnPrint) btnPrint.onclick = () => window.print();
+
+    // 点击正文中的高亮短语：聚焦该要点并选中对应对照卡
+    root.querySelectorAll('[data-span]').forEach(el => {
+      el.onclick = () => {
+        if (!showHighlights) return;
+        const k = el.dataset.span;
+        const d = el.dataset.dim;
+        if (selectedSpanKey === k) {
+          selectedSpanKey = null; activeDim = null;
+        } else {
+          selectedSpanKey = k; activeDim = d;
+        }
+        render();
+      };
+    });
+
+    // 点击右侧提升要点卡片：切换只高亮该维度
+    root.querySelectorAll('[data-dim-card]').forEach(el => {
+      const toggle = () => {
+        const d = el.dataset.dimCard;
+        showHighlights = true;
+        selectedSpanKey = null;
+        activeDim = activeDim === d ? null : d;
+        render();
+      };
+      el.onclick = (e) => {
+        const diffEl = e.target.closest('[data-diff-key]');
+        if (diffEl) {
+          e.stopPropagation();
+          showHighlights = true;
+          const k = diffEl.dataset.diffKey;
+          const d = diffEl.dataset.diffDim;
+          if (selectedSpanKey === k) { selectedSpanKey = null; activeDim = null; }
+          else { selectedSpanKey = k; activeDim = d; }
+          render();
+          const targetSpan = root.querySelector('[data-span="' + k + '"]');
+          if (targetSpan && targetSpan.scrollIntoView) targetSpan.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        toggle();
+      };
+      el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

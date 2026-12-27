@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>作文升格全文与提升要点 · 汉字骑士</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --paper: #fffdf9;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e7e2d8;
+    --font-ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --font-essay: "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", "Kaiti SC", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+  .page-wrap {
+    max-width: 1120px; margin: 0 auto;
+    padding: 20px 18px 40px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+
+  /* 极简顶部条：无游戏干扰，仅保留返回、篇目切换与高亮开关 */
+  .slim-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .slim-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .back-link {
+    text-decoration: none; color: #475569; font-size: 13px; font-weight: 800;
+    padding: 6px 12px; border-radius: 999px; background: #ffffff;
+    border: 1.5px solid var(--line); transition: all .15s;
+  }
+  .back-link:hover { border-color: #94a3b8; color: #0f172a; }
+  .essay-select {
+    font-family: var(--font-ui); font-size: 13px; font-weight: 800;
+    padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--line);
+    background: #ffffff; color: #0f172a; cursor: pointer;
+  }
+  .slim-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill-btn {
+    padding: 6px 13px; border-radius: 999px; border: 1.5px solid var(--line);
+    background: #ffffff; color: #334155; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; transition: all .15s;
+  }
+  .pill-btn:hover { border-color: #94a3b8; }
+  .pill-btn.active { background: #1e293b; color: #ffffff; border-color: #1e293b; }
+
+  /* 双栏专注阅读布局：左 升格全文（核心） / 右 提升要点（联动高亮） */
+  .focus-grid {
+    display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+    gap: 18px; align-items: start;
+  }
+  @media (max-width: 860px) {
+    .focus-grid { grid-template-columns: 1fr; }
+  }
+
+  /* 左侧：纸感升格全文卡片 */
+  .paper-card {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 22px;
+    padding: 32px 34px 30px;
+    box-shadow: 0 10px 30px rgba(30, 41, 59, .05);
+  }
+  @media (max-width: 600px) {
+    .paper-card { padding: 22px 18px; }
+  }
+  .paper-head {
+    text-align: center; padding-bottom: 18px; margin-bottom: 22px;
+    border-bottom: 1.5px dashed var(--line);
+  }
+  .paper-kicker {
+    display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .06em;
+    color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0;
+    padding: 3px 11px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .paper-title {
+    margin: 0; font-family: var(--font-essay);
+    font-size: 28px; font-weight: 800; color: #0f172a; letter-spacing: .04em;
+  }
+  .paper-meta {
+    margin-top: 8px; font-size: 12.5px; color: var(--muted); font-weight: 700;
+  }
+  .essay-body {
+    font-family: var(--font-essay);
+    font-size: 19.5px; line-height: 2.2; color: #1e293b;
+  }
+  .essay-body p {
+    margin: 0 0 16px; text-indent: 2em;
+  }
+  .essay-body p:last-child { margin-bottom: 0; }
+
+  /* 正文内联高亮标记 */
+  .hl {
+    padding: 2px 5px; border-radius: 7px; cursor: pointer;
+    transition: background-color .18s, box-shadow .18s, opacity .18s;
+    border-bottom: 2.5px solid transparent;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .hl-tag {
+    display: inline-block; text-indent: 0; font-family: var(--font-ui);
+    font-size: 11px; font-weight: 900; line-height: 1;
+    padding: 2px 5px; border-radius: 999px; color: #ffffff;
+    margin-right: 4px; vertical-align: 2px;
+  }
+  .hl.tone-green  { background: rgba(16, 185, 129, .15); border-bottom-color: #10b981; }
+  .hl.tone-amber  { background: rgba(245, 158, 11, .17); border-bottom-color: #f59e0b; }
+  .hl.tone-purple { background: rgba(139, 92, 246, .14); border-bottom-color: #8b5cf6; }
+  .hl.tone-red    { background: rgba(239, 68, 68, .14);  border-bottom-color: #ef4444; }
+  .hl.tone-green .hl-tag  { background: #059669; }
+  .hl.tone-amber .hl-tag  { background: #d97706; }
+  .hl.tone-purple .hl-tag { background: #7c3aed; }
+  .hl.tone-red .hl-tag    { background: #dc2626; }
+
+  .hl.dimmed { opacity: .28; background: transparent; border-bottom-color: transparent; }
+  .hl.selected {
+    box-shadow: 0 0 0 2px #0f172a;
+  }
+  .hl.plain-mode {
+    background: transparent !important; border-bottom-color: transparent !important;
+    box-shadow: none !important; opacity: 1 !important; padding: 0; cursor: default;
+  }
+  .hl.plain-mode .hl-tag { display: none; }
+
+  .paper-reason {
+    margin-top: 24px; padding: 13px 16px; border-radius: 14px;
+    background: #f8fafc; border: 1.5px solid #e2e8f0;
+    font-size: 13.5px; line-height: 1.7; color: #475569; font-weight: 600;
+  }
+  .paper-reason b { color: #0f172a; }
+
+  /* 右侧：精简提升要点面板 */
+  .points-panel {
+    display: flex; flex-direction: column; gap: 10px;
+    position: sticky; top: 16px;
+  }
+  .points-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 0 2px;
+  }
+  .points-title {
+    font-size: 15.5px; font-weight: 900; color: #0f172a;
+  }
+  .points-sub { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .dim-card {
+    background: #ffffff; border: 2px solid var(--line); border-radius: 16px;
+    padding: 13px 14px; cursor: pointer;
+    transition: border-color .16s, box-shadow .16s, transform .14s, opacity .16s;
+  }
+  .dim-card:hover { border-color: #94a3b8; }
+  .dim-card.dimmed { opacity: .52; }
+  .dim-card.active.tone-green  { border-color: #10b981; background: #f0fdf4; box-shadow: 0 6px 16px rgba(16,185,129,.12); }
+  .dim-card.active.tone-amber  { border-color: #f59e0b; background: #fffbeb; box-shadow: 0 6px 16px rgba(245,158,11,.14); }
+  .dim-card.active.tone-purple { border-color: #8b5cf6; background: #faf5ff; box-shadow: 0 6px 16px rgba(139,92,246,.12); }
+  .dim-card.active.tone-red    { border-color: #ef4444; background: #fff1f2; box-shadow: 0 6px 16px rgba(239,68,68,.12); }
+
+  .dim-top {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 5px;
+  }
+  .dim-badge {
+    font-size: 12px; font-weight: 900; color: #ffffff;
+    padding: 2px 9px; border-radius: 999px; flex-shrink: 0;
+  }
+  .tone-green .dim-badge  { background: #059669; }
+  .tone-amber .dim-badge  { background: #d97706; }
+  .tone-purple .dim-badge { background: #7c3aed; }
+  .tone-red .dim-badge    { background: #dc2626; }
+  .dim-label { font-size: 14.5px; font-weight: 900; color: #0f172a; }
+  .dim-takeaway {
+    font-size: 12.5px; line-height: 1.6; color: #334155; font-weight: 700;
+  }
+
+  .diff-list {
+    margin-top: 9px; padding-top: 8px; border-top: 1px dashed rgba(148,163,184,.45);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .diff-item {
+    font-size: 12px; line-height: 1.55; padding: 7px 9px; border-radius: 10px;
+    background: rgba(255,255,255,.85); border: 1px solid #e2e8f0;
+  }
+  .diff-item.selected { border-color: #0f172a; background: #ffffff; }
+  .diff-before { color: #94a3b8; text-decoration: line-through; }
+  .diff-after { color: #0f172a; font-weight: 800; margin-top: 2px; }
+  .diff-why { color: #475569; margin-top: 3px; font-weight: 600; }
+
+  @media print {
+    body { background: #ffffff; }
+    .slim-bar { display: none; }
+    .page-wrap { padding: 0; max-width: 100%; }
+    .paper-card { box-shadow: none; border-color: #cbd5e1; }
+    .points-panel { position: static; }
+    .dim-card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap" id="app-root"></div>
+
+<script>
+const ESSAYS_DATA = [{"id":"nz-20261208","title":"美丽的新西兰","author":"王艾伦","grade":"三年级 12 班","gradedAt":"2026/12/08 10:43","wordCount":313,"score":"35.8分","handwritingStars":2,"maxStars":3,"criteria":[{"name":"能够抓住景物特点","stars":2,"max":3},{"name":"选择合适的观察角度","stars":2,"max":3},{"name":"合理安排描写顺序","stars":2,"max":3},{"name":"适当运用动静结合的方法","stars":2,"max":3}],"pages":[{"pageNum":73,"tabLabel":"p.73 总评与原文","img":"essays/nz-20261208/p73.jpg","zones":[{"id":"z73-summary","num":1,"tag":"作文总评","tone":"blue","title":"总评：35.8分 · 亮点赏析与核心建议","summary":"亮点：游记顺序清楚（雪山→湖泊→牧场→红杉林），善用“晶莹剔透”“连绵”，写小羊安静舒适。核心建议：让景物“动”起来，补观察角度、声音动作与心里感受。","box":{"x":5,"y":4,"w":62,"h":20}},{"id":"z73-layout","num":2,"tag":"★ 布局亮点","tone":"green","title":"★ 布局安排：重点突出、详略得当","summary":"②–⑩ 按“雪山—牧场—红杉林”顺序展开，每处都抓住最特别的景物（白雪、小羊、吊桥），读者容易在脑中画出画面。","box":{"x":69,"y":8,"w":28,"h":17}},{"id":"z73-transition","num":3,"tag":"◎ 可提升","tone":"amber","title":"◎ 叙事条理：时间地点转换偏突然","summary":"①⑪⑫ 开头未交代什么时候、和谁去；结尾直接说“真喜欢”，中间缺少“怎么喜欢”的具体感受过渡。","box":{"x":69,"y":25.5,"w":28,"h":18}},{"id":"z73-paras","num":4,"tag":"■ 段评 1–4","tone":"purple","title":"逐段段评 ■1–■4（开头、雪山、牧场、红杉林）","summary":"■1 建议提前点出三处景物；■2 补摸雪/风凉小动作；■3 补草味、小羊动作、喂羊心情；■4 “晃动→变小鸟”偏跳，先低头看树梢再过渡。","box":{"x":69,"y":44,"w":28,"h":51}},{"id":"z73-typo1","num":5,"tag":"🔴 漏字","tone":"red","title":"第3段漏字：「亲喂了小羊」→ 漏「手」","summary":"应为「我们还亲手喂了小羊」，同时留意本段「想象」「散落」涂改较重。","box":{"x":29,"y":62,"w":28,"h":3.5}},{"id":"z73-typo2","num":6,"tag":"🔴 误词/易混","tone":"red","title":"第4段：「如同」易误认「如何」&「迷人的风量」","summary":"“如同”连笔潦草致系统误识为“如何”；“迷人的风量”属用词不当，应改为“清凉的风 / 微风”。","box":{"x":5,"y":67.5,"w":59,"h":11}}]},{"pageNum":74,"tabLabel":"p.74 结尾与专项","img":"essays/nz-20261208/p74.jpg","zones":[{"id":"z74-wind","num":1,"tag":"🔴 误词续评","tone":"red","title":"■4 续：指出「迷人的风量」不太看懂","summary":"老师提示此处想表达“风很舒服”，但“风量”搭配不当，应换成具体触觉词（清凉的风、凉丝丝的风）。","box":{"x":69.5,"y":4.5,"w":27,"h":5.5}},{"id":"z74-end","num":2,"tag":"■ 段评 5","tone":"purple","title":"■5 结尾段评：反问有力，换成具体画面更佳","summary":"“怎么能不让人快乐呢”收尾有力量；把概括词“雪山、牧场、红杉树”换成“白雪闪闪的雪山”“小羊吃草的牧场”更回味。","box":{"x":69.5,"y":11.5,"w":27,"h":14}},{"id":"z74-stars","num":3,"tag":"专项评价","tone":"blue","title":"专项评价分析：四项核心能力均 ★★☆","summary":"景物特点、观察角度、描写顺序、动静结合全部 2/3 星：骨架稳健，补足多感官与动态细节即可冲满星。","box":{"x":3,"y":73,"w":36,"h":12}}]},{"pageNum":75,"tabLabel":"p.75 提升与润色","img":"essays/nz-20261208/p75.jpg","zones":[{"id":"z75-senses","num":1,"tag":"提升主线","tone":"green","title":"提升建议：多感官描写，让景物“活”起来","summary":"目前只有“看”，缺“听、闻、摸”；每段至少补 1 种非视觉感官（青草香、吊桥吱吱响、摸雪凉丝丝）。","box":{"x":6.5,"y":8,"w":86,"h":13.5}},{"id":"z75-polish","num":2,"tag":"润色参考","tone":"amber","title":"4 组句例升格：声音 + 动态光影 + 比喻规范 + 心理触觉","summary":"①直升机补“轰隆隆”与窗景；②白雪比作“满地碎银子、亮得晃眼”；③红杉补树干笔直与“就像一个个”；④步道补“心轻荡”与“清凉的风”。","box":{"x":6.5,"y":22.5,"w":86,"h":40.5}},{"id":"z75-upgrade","num":3,"tag":"原文升格","tone":"purple","title":"全文润色理由与前半段范文","summary":"紧扣“围绕一个意思写”，概括词→可感细节（亮得晃眼、蓝晶晶宝石、软软嘴巴凑过来），修正错字与病句。","box":{"x":6.5,"y":63.5,"w":86,"h":33}}]},{"pageNum":76,"tabLabel":"p.76 升格结尾","img":"essays/nz-20261208/p76.jpg","zones":[{"id":"z76-end","num":1,"tag":"升格结尾","tone":"purple","title":"原文升格结尾：红杉林触觉 + 反问收束","summary":"将“迷人的风量”改为“风从我们两侧轻轻掠过，凉丝丝的”，再用三连排比反问自然收束对新西兰的喜爱。","box":{"x":7.5,"y":5.5,"w":85,"h":11}}]}],"sections":[{"module":"作文总评","pageNum":73,"zoneId":"z73-summary","composition":"亮点赏析 + 核心建议","keyPoints":"亮点：游记主线清楚（雪山→湖泊→牧场→红杉林）、好词“晶莹剔透”“连绵”、小羊画面舒适。建议：补景物动态/声音、明确观察角度、写出内心感受。"},{"module":"全局批注（★ / ◎）","pageNum":73,"zoneId":"z73-layout","composition":"★ 布局安排 + ◎ 叙事条理","keyPoints":"★ 重点突出：三处景点各有代表画面，详略得当。◎ 转换偏突然：开头缺时间/同行人，结尾“喜欢”缺具体感受铺垫。"},{"module":"逐段段评（■1–■5）","pageNum":73,"zoneId":"z73-paras","composition":"5 个自然段针对性批注","keyPoints":"■1 开头预告三景；■2 雪山补触觉小动作；■3 牧场补草香/动作/心情；■4 红杉林补低头看树梢过渡、修“风量”；■5 结尾概括词换具体画面。"},{"module":"专项评价分析","pageNum":74,"zoneId":"z74-stars","composition":"4 项核心能力星级（满分 3★）","keyPoints":"景物特点、观察角度、描写顺序、动静结合均为 ★★☆，结构稳健，突破口在“感官细节 + 动静结合”。"},{"module":"提升建议 & 润色参考","pageNum":75,"zoneId":"z75-senses","composition":"1 条主建议 + 4 组原句/润色/理由","keyPoints":"主线：多感官描写让景物“活”起来；4 组句例逐一补齐声音、光影动态、规范比喻与心理触觉。"},{"module":"原文升格","pageNum":75,"zoneId":"z75-upgrade","composition":"润色理由 + 全文升格范文（p.75–76）","keyPoints":"紧扣“围绕一个意思写”，概括词→可感细节、动静相衬、修错别字病句，反问自然收束。"}],"issues":[{"type":"漏字","text":"第3段「亲喂了小羊」→ 漏「手」字（亲手）","pageNum":73,"zoneId":"z73-typo1"},{"type":"误词","text":"第4段「迷人的风量」→ 搭配不当（应为「清凉的风」）","pageNum":74,"zoneId":"z74-wind"},{"type":"字迹易混","text":"第4段「如同」连笔偏草，易被误识为「如何」","pageNum":73,"zoneId":"z73-typo2"},{"type":"卷面涂改","text":"「散落」「想象」「脚下」「广阔」涂改较重，下笔前先想清字形","pageNum":73,"zoneId":"z73-typo1"}],"upgradeDirections":[{"id":"d1","boss":"第 1 关 · 补多感官","title":"每段至少 +1 种「非视觉」感受","gap":"现状：主要靠眼睛“看”。","action":"每处景物加 1 项听觉 / 嗅觉 / 触觉（如青草香、吊桥吱呀声、摸雪凉丝丝、风掠脸颊）。","pageNum":75,"zoneId":"z75-senses"},{"id":"d2","boss":"第 2 关 · 动静 + 心理过渡","title":"让景物「动」起来，补齐内心感受","gap":"现状：静态偏多，部分句子转换偏跳。","action":"写活光影与动作（草随风摇、雪光晃眼、吊桥轻荡）；写清“看到”后的小动作和心情，避免硬跳。","pageNum":75,"zoneId":"z75-polish"},{"id":"d3","boss":"第 3 关 · 首尾呼应","title":"开头交代背景，结尾用具体画面收束","gap":"现状：开头缺时间/同行人，结尾概括词偏泛。","action":"开头一句话写清时间、同行人并预告三处景物；结尾把“雪山/牧场/红杉树”换成前文具体画面词。","pageNum":74,"zoneId":"z74-end"},{"id":"d4","boss":"第 4 关 · 用词与卷面关","title":"写完通读自查，消灭漏字与误词","gap":"现状：出现漏字（亲手）、误词（风量）和局部涂改。","action":"交卷前轻声通读一遍，重点查漏字、生造词、比喻词（如同/就像）及高频涂改字。","pageNum":73,"zoneId":"z73-typo2"}],"upgradedEssay":{"summaryReason":"紧扣「围绕一个意思写」，把概括性词语换成可感细节，让景物从「看到」走向「感受到」，同时修正漏字与不通顺词句，动静相衬、自然收束。","dimensions":[{"id":"d1","num":"①","tone":"green","label":"补多感官与真实体验","takeaway":"不止用眼「看」，加入触觉（软软的、凉丝丝）与身体反应（痒得直笑）。"},{"id":"d2","num":"②","tone":"amber","label":"写活光影与动静结合","takeaway":"给雪山、湖泊、草地加上质感、色彩与动态（亮得晃眼、静静地躺、轻轻摇晃）。"},{"id":"d3","num":"③","tone":"purple","label":"视角准确、首尾呼应","takeaway":"开头用「那里」定回忆视角，结尾用三连「这么……」排比反问收束全篇。"},{"id":"d4","num":"④","tone":"red","label":"修正漏字与规范表达","takeaway":"补回漏字「亲手」，改顺易误认的比喻词「像」，消灭生造词「风量」。"}],"paragraphs":[[{"t":"我去过很多地方旅行，其中，新西兰给我留下了特别深刻的印象。"},{"t":"那里可真美啊！","dim":"d3","before":"这里可真美啊！","why":"由「这里」改为「那里」，更贴合旅行回来后的回忆视角，干脆总领全篇。"}],[{"t":"我们乘坐直升飞机来到雪山顶上。放眼望去，四周是连绵的雪山，"},{"t":"脚下铺着厚厚的白雪，在阳光下亮得晃眼。","dim":"d2","before":"脚下铺着严严实实的白雪，在阳光下闪闪发光。","why":"「厚厚的」「亮得晃眼」更有视觉冲击力与光影质感，比泛泛的「闪闪发光」更鲜活。"},{"t":"再往下看，"},{"t":"湖泊像一块蓝晶晶的宝石，静静地躺在山脚下。","dim":"d2","before":"美丽的湖泊就像晶莹剔透的水晶。","why":"补出色彩「蓝晶晶」和拟人静态「静静地躺」，与雪山光影形成动静相衬。"}],[{"t":"来到北岛，牧场跟我想象的完全不一样。嫩绿的草甸铺在小山上，绵羊三三两两地散落在山坡上，低着头安静地吃草。"},{"t":"风吹过草地，草叶轻轻摇晃。","dim":"d2","before":"风吹过草地，","why":"补出「草叶轻轻摇晃」，让风有了看得见的动态画面。"},{"t":"我们还亲手喂了小羊","dim":"d4","before":"我们还亲喂了小羊","why":"补回原稿漏写的「手」字，表达准确完整。"},{"t":"，"},{"t":"它们软软的嘴巴凑过来，痒得我直笑。","dim":"d1","before":"（原文无具体喂羊感受）","why":"新增触觉（软软的、痒）与开心反应（直笑），让牧场体验真实可感。"}],[{"t":"最奇妙的是那片巨大的红杉树林。一棵棵红杉粗壮高大，"},{"t":"像守卫森林的巨人。","dim":"d4","before":"如同（字迹易误认作「如何」）守卫森林的巨人。","why":"比喻词改为简洁规范的「像」，读起来更利落且不易误识。"},{"t":"我们走在空中步道上，吊桥微微晃动，仿佛自己也变成了一只小鸟，穿行在树林之间。"},{"t":"风从我们两侧轻轻掠过，凉丝丝的。","dim":"d1","before":"迷人的风量从我们两侧轻轻掠过。","why":"删去不通顺的「迷人的风量」，换成可感触觉「凉丝丝的」，画面立刻清凉真实。"}],[{"t":"你看，"},{"t":"这么美的雪山，这么广阔的牧场，这么高大的红杉树林，怎么能不让人快乐呢？","dim":"d3","before":"这么美的雪山，这么广阔的牧场和高大的红杉树林，怎么能不让人快乐呢？","why":"补齐第三个「这么」，形成整齐的三连排比反问，情感收束更有节奏与力量。"},{"t":"我真喜欢新西兰！"}]]}}];
+</script>
+<script>
+(function () {
+  'use strict';
+  const list = (typeof ESSAYS_DATA !== 'undefined' && Array.isArray(ESSAYS_DATA)) ? ESSAYS_DATA : [];
+  const params = new URLSearchParams(location.search);
+  let curId = params.get('id') || (list[0] && list[0].id) || '';
+  let activeDim = null;       // null = 全部高亮；'d1'..'d4' = 只聚焦该要点
+  let selectedSpanKey = null; // 'pIdx-sIdx'
+  let showHighlights = true;
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  function render() {
+    const root = document.getElementById('app-root');
+    const essay = list.find(e => e.id === curId) || list[0];
+    if (!essay || !essay.upgradedEssay) {
+      root.innerHTML = '<div class="paper-card" style="text-align:center;color:#64748b;font-weight:800">暂无升格作文数据。</div>';
+      return;
+    }
+    const up = essay.upgradedEssay;
+    const dims = up.dimensions || [];
+    const dimMap = new Map(dims.map(d => [d.id, d]));
+
+    // 收集每个提升要点对应的全部原句→升格对照
+    const spansByDim = new Map(dims.map(d => [d.id, []]));
+    (up.paragraphs || []).forEach((segs, pIdx) => {
+      segs.forEach((seg, sIdx) => {
+        if (seg.dim && spansByDim.has(seg.dim)) {
+          spansByDim.get(seg.dim).push({ key: pIdx + '-' + sIdx, seg });
+        }
+      });
+    });
+
+    const switcherHtml = list.length > 1
+      ? `<select class="essay-select" id="essay-select" aria-label="切换作文">
+          ${list.map(e => `<option value="${esc(e.id)}" ${e.id === essay.id ? 'selected' : ''}>《${esc(e.title)}》</option>`).join('')}
+        </select>`
+      : `<span style="font-size:13px;font-weight:900;color:#475569">✨ 升格专注阅读页</span>`;
+
+    const paragraphsHtml = (up.paragraphs || []).map((segs, pIdx) => {
+      const inner = segs.map((seg, sIdx) => {
+        if (!seg.dim || !dimMap.has(seg.dim)) return esc(seg.t);
+        const d = dimMap.get(seg.dim);
+        const key = pIdx + '-' + sIdx;
+        const dimmed = showHighlights && activeDim && activeDim !== seg.dim;
+        const selected = showHighlights && selectedSpanKey === key;
+        const cls = [
+          'hl',
+          'tone-' + d.tone,
+          !showHighlights ? 'plain-mode' : '',
+          dimmed ? 'dimmed' : '',
+          selected ? 'selected' : ''
+        ].filter(Boolean).join(' ');
+        return `<span class="${cls}" data-span="${key}" data-dim="${d.id}" title="${esc(d.label)}"><span class="hl-tag">${esc(d.num)}</span>${esc(seg.t)}</span>`;
+      }).join('');
+      return `<p>${inner}</p>`;
+    }).join('');
+
+    const dimCardsHtml = dims.map(d => {
+      const items = spansByDim.get(d.id) || [];
+      const isActive = activeDim === d.id;
+      const isDimmed = activeDim && activeDim !== d.id;
+      const cls = ['dim-card', 'tone-' + d.tone, isActive ? 'active' : '', isDimmed ? 'dimmed' : ''].filter(Boolean).join(' ');
+      return `<div class="${cls}" data-dim-card="${d.id}" role="button" tabindex="0">
+        <div class="dim-top">
+          <span class="dim-badge">${esc(d.num)} · ${items.length}处</span>
+          <span class="dim-label">${esc(d.label)}</span>
+        </div>
+        <div class="dim-takeaway">${esc(d.takeaway)}</div>
+        <div class="diff-list">
+          ${items.map(it => `<div class="diff-item ${selectedSpanKey === it.key ? 'selected' : ''}" data-diff-key="${it.key}" data-diff-dim="${d.id}">
+            <div class="diff-before">原：${esc(it.seg.before)}</div>
+            <div class="diff-after">升：${esc(it.seg.t)}</div>
+            <div class="diff-why">💡 ${esc(it.seg.why)}</div>
+          </div>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+
+    root.innerHTML = `
+      <header class="slim-bar">
+        <div class="slim-left">
+          <a class="back-link" href="index.html#essay">← 返回作文升级打怪</a>
+          ${switcherHtml}
+        </div>
+        <div class="slim-actions">
+          ${activeDim ? `<button type="button" class="pill-btn" id="btn-show-all">🌈 显示全部 4 类高亮</button>` : ''}
+          <button type="button" class="pill-btn ${showHighlights ? 'active' : ''}" id="btn-toggle-hl">${showHighlights ? '🖍️ 高亮标注：开' : '📄 纯净阅读：无高亮'}</button>
+          <button type="button" class="pill-btn" id="btn-print">🖨️ 打印</button>
+        </div>
+      </header>
+      <main class="focus-grid">
+        <article class="paper-card">
+          <div class="paper-head">
+            <span class="paper-kicker">✨ 最终升格全文 · 高亮要点对照</span>
+            <h1 class="paper-title">${esc(essay.title)}</h1>
+            <div class="paper-meta">${esc(essay.author)} · ${esc(essay.grade)} · 点击彩色句子可定位右侧修改原因</div>
+          </div>
+          <div class="essay-body">${paragraphsHtml}</div>
+          <div class="paper-reason"><b>升格总旨：</b>${esc(up.summaryReason)}</div>
+        </article>
+        <aside class="points-panel" aria-label="核心提升要点">
+          <div class="points-head">
+            <span class="points-title">🎯 提升要点（${dims.length} 大方向）</span>
+            <span class="points-sub">${activeDim ? '点击卡片恢复全部' : '点击卡片聚焦对应句子'}</span>
+          </div>
+          ${dimCardsHtml}
+        </aside>
+      </main>
+    `;
+
+    const sel = document.getElementById('essay-select');
+    if (sel) sel.onchange = () => { curId = sel.value; activeDim = null; selectedSpanKey = null; render(); };
+
+    const btnAll = document.getElementById('btn-show-all');
+    if (btnAll) btnAll.onclick = () => { activeDim = null; selectedSpanKey = null; render(); };
+
+    const btnHl = document.getElementById('btn-toggle-hl');
+    if (btnHl) btnHl.onclick = () => {
+      showHighlights = !showHighlights;
+      if (!showHighlights) { activeDim = null; selectedSpanKey = null; }
+      render();
+    };
+
+    const btnPrint = document.getElementById('btn-print');
+    if (btnPrint) btnPrint.onclick = () => window.print();
+
+    // 点击正文中的高亮短语：聚焦该要点并选中对应对照卡
+    root.querySelectorAll('[data-span]').forEach(el => {
+      el.onclick = () => {
+        if (!showHighlights) return;
+        const k = el.dataset.span;
+        const d = el.dataset.dim;
+        if (selectedSpanKey === k) {
+          selectedSpanKey = null; activeDim = null;
+        } else {
+          selectedSpanKey = k; activeDim = d;
+        }
+        render();
+      };
+    });
+
+    // 点击右侧提升要点卡片：切换只高亮该维度
+    root.querySelectorAll('[data-dim-card]').forEach(el => {
+      const toggle = () => {
+        const d = el.dataset.dimCard;
+        showHighlights = true;
+        selectedSpanKey = null;
+        activeDim = activeDim === d ? null : d;
+        render();
+      };
+      el.onclick = (e) => {
+        const diffEl = e.target.closest('[data-diff-key]');
+        if (diffEl) {
+          e.stopPropagation();
+          showHighlights = true;
+          const k = diffEl.dataset.diffKey;
+          const d = diffEl.dataset.diffDim;
+          if (selectedSpanKey === k) { selectedSpanKey = null; activeDim = null; }
+          else { selectedSpanKey = k; activeDim = d; }
+          render();
+          const targetSpan = root.querySelector('[data-span="' + k + '"]');
+          if (targetSpan && targetSpan.scrollIntoView) targetSpan.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        toggle();
+      };
+      el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

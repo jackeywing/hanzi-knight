@@ -134,6 +134,30 @@ buildOne('lexicon.html', 'lexicon.html', [
   'getLexiconSummary', 'LEXICON', 'FEEDBACK_DATA', 'window.HK_SYNC_OFF='
 ]);
 
+// 独立构建无干扰「作文升格全文与提升要点」专注页 docs/essay-upgrade.html
+(function buildEssayUpgradePage() {
+  const srcPath = path.join(ROOT, 'frontend', 'essay-upgrade.html');
+  if (!fs.existsSync(srcPath)) return;
+  let html = fs.readFileSync(srcPath, 'utf8');
+  if (!html.includes('<!-- HK_ESSAYS_INJECT -->')) throw new Error('essay-upgrade.html 缺少 <!-- HK_ESSAYS_INJECT -->');
+  const inject = '<script>\nconst ESSAYS_DATA = ' + safeJson(essaysData) + ';\n</script>';
+  html = html.replace('<!-- HK_ESSAYS_INJECT -->', function () { return inject; });
+
+  const scriptRe = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+  let match;
+  let scriptCount = 0;
+  while ((match = scriptRe.exec(html)) !== null) {
+    scriptCount++;
+    try { new Function(match[1]); }
+    catch (e) { throw new Error('essay-upgrade.html 第 ' + scriptCount + ' 个 <script> 语法错误: ' + e.message); }
+  }
+  for (const forbidden of ['attachAsrButton', 'SpeechRecognition', '跟读', 'fonts.googleapis.com', FORBIDDEN_PLAIN_PWD]) {
+    if (html.includes(forbidden)) throw new Error('essay-upgrade.html 包含禁止内容');
+  }
+  fs.writeFileSync(path.join(OUT_DIR, 'essay-upgrade.html'), html, 'utf8');
+  console.log('wrote docs/essay-upgrade.html', (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1) + ' KB | scripts=' + scriptCount + ' OK');
+})();
+
 // 若存在自托管字体，同步复制到 docs/fonts/
 const FONT_SRC = path.join(ROOT, 'frontend', 'fonts');
 if (fs.existsSync(FONT_SRC)) {
