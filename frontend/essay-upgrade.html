@@ -290,7 +290,8 @@
     root.innerHTML = `
       <header class="slim-bar">
         <div class="slim-left">
-          <a class="back-link" href="index.html#essay">← 返回作文升级打怪</a>
+          <a class="back-link" href="index.html#essay/${encodeURIComponent(essay.id)}">← 返回《${esc(essay.title)}》目录</a>
+          <a class="back-link" href="index.html#essay">📚 全部作文入口</a>
           ${switcherHtml}
         </div>
         <div class="slim-actions">

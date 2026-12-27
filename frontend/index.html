@@ -1326,6 +1326,127 @@
     font-size: 12px; font-weight: 800; color: #0f172a;
   }
   .essay-boss-check input { width: 16px; height: 16px; accent-color: #10b981; cursor: pointer; }
+
+  /* 一级：每篇作文独立入口卡片 + 二级目录导航 */
+  .essay-home-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding-bottom: 10px; border-bottom: 2px dashed #e2e8f0;
+  }
+  .essay-entry-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+  }
+  @media (max-width: 720px) {
+    .essay-entry-grid { grid-template-columns: 1fr; }
+  }
+  .essay-entry-card {
+    background: linear-gradient(180deg, #ffffff, #faf8ff);
+    border: 2.5px solid #e2e8f0; border-radius: 20px; padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 6px 0 #e2e8f0; transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  .essay-entry-card:hover {
+    border-color: #a855f7; box-shadow: 0 6px 0 #ddd6fe; transform: translateY(-2px);
+  }
+  .essay-entry-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  }
+  .essay-entry-title {
+    font-size: 19px; font-weight: 900; color: #0f172a; line-height: 1.3;
+  }
+  .essay-entry-score {
+    font-size: 14px; font-weight: 900; color: #b91c1c;
+    background: #fee2e2; border: 1.5px solid #fca5a5;
+    padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .essay-entry-meta {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 12px; font-weight: 800; color: #64748b;
+  }
+  .essay-entry-preview {
+    font-size: 12.5px; line-height: 1.6; color: #334155; font-weight: 600;
+    background: #ffffff; border: 1.5px solid #f1f5f9; border-radius: 12px; padding: 9px 11px;
+  }
+  .essay-entry-actions {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: auto;
+  }
+  .essay-enter-btn {
+    flex: 1; min-width: 150px; padding: 9px 14px; border-radius: 12px;
+    border: 2px solid #6d28d9; background: linear-gradient(180deg, #a855f7, #7c3aed);
+    color: #ffffff; font-size: 13.5px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 3px 0 #5b21b6;
+  }
+  .essay-enter-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #5b21b6; }
+  .essay-up-link {
+    text-decoration: none; padding: 9px 12px; border-radius: 12px;
+    border: 2px solid #34d399; background: #ecfdf5; color: #065f46;
+    font-size: 12.5px; font-weight: 900; white-space: nowrap;
+  }
+  .essay-sub-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 2px dashed #e2e8f0;
+  }
+  .essay-subnav {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: #f8fafc; padding: 6px; border-radius: 16px; border: 1.5px solid #e2e8f0;
+  }
+  .essay-subtab {
+    padding: 8px 14px; border-radius: 12px; border: 1.5px solid transparent;
+    background: transparent; color: #475569; font-size: 13.5px; font-weight: 900;
+    cursor: pointer; transition: all .15s;
+  }
+  .essay-subtab:hover { background: #ffffff; color: #0f172a; }
+  .essay-subtab.active {
+    background: #ffffff; color: #6d28d9; border-color: #c4b5fd;
+    box-shadow: 0 3px 10px rgba(124,58,237,.12);
+  }
+  /* 二级目录④：内嵌升格全文对照样式 */
+  .essay-up-grid {
+    display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(270px, 1fr);
+    gap: 14px; align-items: start;
+  }
+  @media (max-width: 820px) { .essay-up-grid { grid-template-columns: 1fr; } }
+  .essay-up-paper {
+    background: #fffdf9; border: 1.5px solid #e7e2d8; border-radius: 18px;
+    padding: 22px 24px;
+  }
+  .essay-up-body {
+    font-family: "Songti SC", "STSong", "PingFang SC", Georgia, serif;
+    font-size: 18.5px; line-height: 2.15; color: #1e293b;
+  }
+  .essay-up-body p { margin: 0 0 14px; text-indent: 2em; }
+  .essay-up-body p:last-child { margin-bottom: 0; }
+  .e-hl {
+    padding: 2px 5px; border-radius: 7px; cursor: pointer;
+    border-bottom: 2.5px solid transparent;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    transition: opacity .16s, background-color .16s;
+  }
+  .e-hl-tag {
+    display: inline-block; text-indent: 0; font-family: var(--font-ui);
+    font-size: 11px; font-weight: 900; line-height: 1;
+    padding: 2px 5px; border-radius: 999px; color: #ffffff;
+    margin-right: 4px; vertical-align: 2px;
+  }
+  .e-hl.tone-green  { background: rgba(16,185,129,.15); border-bottom-color: #10b981; }
+  .e-hl.tone-amber  { background: rgba(245,158,11,.17); border-bottom-color: #f59e0b; }
+  .e-hl.tone-purple { background: rgba(139,92,246,.14); border-bottom-color: #8b5cf6; }
+  .e-hl.tone-red    { background: rgba(239,68,68,.14);  border-bottom-color: #ef4444; }
+  .e-hl.tone-green .e-hl-tag  { background: #059669; }
+  .e-hl.tone-amber .e-hl-tag  { background: #d97706; }
+  .e-hl.tone-purple .e-hl-tag { background: #7c3aed; }
+  .e-hl.tone-red .e-hl-tag    { background: #dc2626; }
+  .e-hl.dimmed { opacity: .28; background: transparent; border-bottom-color: transparent; }
+  .e-hl.plain-mode { background: transparent !important; border-bottom-color: transparent !important; opacity: 1 !important; padding: 0; cursor: default; }
+  .e-hl.plain-mode .e-hl-tag { display: none; }
+  .e-dim-card {
+    background: #ffffff; border: 2px solid #e2e8f0; border-radius: 14px;
+    padding: 11px 12px; cursor: pointer; transition: all .15s;
+  }
+  .e-dim-card.dimmed { opacity: .52; }
+  .e-dim-card.active.tone-green  { border-color: #10b981; background: #f0fdf4; }
+  .e-dim-card.active.tone-amber  { border-color: #f59e0b; background: #fffbeb; }
+  .e-dim-card.active.tone-purple { border-color: #8b5cf6; background: #faf5ff; }
+  .e-dim-card.active.tone-red    { border-color: #ef4444; background: #fff1f2; }
 </style>
 </head>
 <body>
@@ -2375,15 +2496,15 @@ function updateHud() {
     if (advStrip) {
       advStrip.style.display = '';
       const esList = (typeof ESSAYS_DATA !== 'undefined' && Array.isArray(ESSAYS_DATA)) ? ESSAYS_DATA : [];
-      const cur = esList[essayIndex] || esList[0];
+      const cur = essaySelectedId ? esList.find(e => e.id === essaySelectedId) : null;
       if (cur) {
         const qDone = readEssayQuests()[cur.id] || [];
         const totalQ = (cur.upgradeDirections || []).length;
         advStrip.innerHTML = `<span class="adv-pill" style="background:#faf5ff;border-color:#c4b5fd;color:#6d28d9">📝 《${cur.title}》 · ${cur.score} · ${cur.wordCount}字</span>
-          <span class="adv-pill" style="${qDone.length >= totalQ ? 'background:#ecfdf5;border-color:#6ee7b7;color:#047857' : 'background:#fffbeb;border-color:#fbbf24;color:#92400e'}">⚔️ 升级打怪进度 ${qDone.length}/${totalQ} 关</span>
-          <span class="adv-pill" style="background:#f0f9ff;border-color:#bae6fd;color:#0369a1">📚 已收录 ${esList.length} 篇批改稿</span>`;
+          <span class="adv-pill" style="${qDone.length >= totalQ ? 'background:#ecfdf5;border-color:#6ee7b7;color:#047857' : 'background:#fffbeb;border-color:#fbbf24;color:#92400e'}">⚔️ 升级打怪进度 ${qDone.length}/${totalQ} 关</span>`;
       } else {
-        advStrip.innerHTML = `<span class="adv-pill">📝 作文升级打怪</span>`;
+        advStrip.innerHTML = `<span class="adv-pill" style="background:#faf5ff;border-color:#c4b5fd;color:#6d28d9">📚 作文升级打怪 · 共收录 ${esList.length} 篇批改稿</span>
+          <span class="adv-pill" style="background:#f0f9ff;border-color:#bae6fd;color:#0369a1">每篇独立入口 → 二级目录复盘与升格全文</span>`;
       }
     }
     return;
@@ -3359,12 +3480,15 @@ function renderDictation(stage, autoSpeak) {
   }
 }
 
-// ===================== 作文升级打怪（原始扫描件分区高亮 + 4 模块结构化复盘） =====================
+// ===================== 作文升级打怪（一级：每篇作文独立入口 → 二级目录：复盘/原稿高亮/打怪任务/升级后全文） =====================
 const ESSAY_QUESTS_KEY = IS_SANDBOX ? 'hk_sandbox_essay_quests_v1' : 'hk_essay_quests_v1';
-let essayIndex = 0;
+let essaySelectedId = null;     // null = 一级作文入口页；string = 进入该篇作文二级目录
+let essaySubTab = 'review';     // 'review' | 'scan' | 'bosses' | 'upgrade'
 let essayPageIdx = 0;
 let essayActiveZoneId = null;
 let essayShowHighlights = true;
+let essayUpActiveDim = null;
+let essayUpShowHl = true;
 
 function readEssayQuests() {
   try {
@@ -3386,8 +3510,61 @@ function renderEssayMode(stage) {
     stage.innerHTML = `<div style="padding:24px;text-align:center;color:#64748b;font-weight:800">暂无已录入的作文批改稿。</div>`;
     return;
   }
-  if (essayIndex < 0 || essayIndex >= list.length) essayIndex = 0;
-  const essay = list[essayIndex];
+
+  const questsMap = readEssayQuests();
+
+  // 一级入口：每篇作文一个独立入口卡片
+  const essay = essaySelectedId ? list.find(e => e.id === essaySelectedId) : null;
+  if (!essay) {
+    const cardsHtml = list.map(es => {
+      const doneCnt = (Array.isArray(questsMap[es.id]) ? questsMap[es.id] : []).length;
+      const totalQ = (es.upgradeDirections || []).length;
+      const topDirs = (es.upgradeDirections || []).map(d => d.boss.replace(/^第 \d+ 关 · /, '')).join(' · ');
+      return `<article class="essay-entry-card">
+        <div class="essay-entry-top">
+          <div class="essay-entry-title">📝 《${es.title}》</div>
+          <span class="essay-entry-score">${es.score}</span>
+        </div>
+        <div class="essay-entry-meta">
+          <span>✍️ ${es.wordCount}字 · 书写 ${starString(es.handwritingStars, es.maxStars)}</span>
+          <span>📅 ${es.gradedAt}</span>
+          <span style="color:${doneCnt >= totalQ ? '#059669' : '#b45309'}">⚔️ ${doneCnt}/${totalQ} 关</span>
+        </div>
+        <div class="essay-entry-preview">
+          <b style="color:#6d28d9">核心提升方向：</b>${topDirs}
+        </div>
+        <div class="essay-entry-actions">
+          <button type="button" class="essay-enter-btn" data-open-essay="${es.id}">📂 进入复盘与二级目录 →</button>
+          ${es.upgradedEssay ? `<a class="essay-up-link" href="essay-upgrade.html?id=${encodeURIComponent(es.id)}">✨ 独立升格全文</a>` : ''}
+        </div>
+      </article>`;
+    }).join('');
+
+    stage.innerHTML = `<div class="essay-shell">
+      <div class="essay-home-head">
+        <div>
+          <div style="font-size:18px;font-weight:900;color:#0f172a">📚 作文升级打怪 · 全部作文入口</div>
+          <div style="font-size:12.5px;font-weight:700;color:#64748b;margin-top:2px">点击任一篇作文进入专属二级目录（结构化复盘 / 扫描原稿高亮 / 升级打怪任务 / 升级后全文）</div>
+        </div>
+        <span style="font-size:12px;font-weight:800;color:#6d28d9;background:#faf5ff;border:1.5px solid #ddd6fe;padding:4px 11px;border-radius:999px">共 ${list.length} 篇批改稿</span>
+      </div>
+      <div class="essay-entry-grid">${cardsHtml}</div>
+    </div>`;
+
+    stage.querySelectorAll('[data-open-essay]').forEach(btn => {
+      btn.onclick = () => {
+        essaySelectedId = btn.dataset.openEssay;
+        essaySubTab = 'review';
+        essayPageIdx = 0;
+        essayActiveZoneId = null;
+        essayUpActiveDim = null;
+        render(false);
+      };
+    });
+    return;
+  }
+
+  // 二级目录：进入单篇作文后的 4 个二级子板块
   const pages = essay.pages || [];
   if (essayPageIdx < 0 || essayPageIdx >= pages.length) essayPageIdx = 0;
   const curPage = pages[essayPageIdx];
@@ -3395,190 +3572,257 @@ function renderEssayMode(stage) {
   if (!zones.some(z => z.id === essayActiveZoneId)) {
     essayActiveZoneId = zones[0] ? zones[0].id : null;
   }
-
-  const questsMap = readEssayQuests();
   const doneIds = new Set(Array.isArray(questsMap[essay.id]) ? questsMap[essay.id] : []);
   const dirs = essay.upgradeDirections || [];
 
-  const pickerHtml = `<div class="essay-picker">
-    <div class="essay-chip-list">
-      ${list.map((es, idx) => `<button type="button" class="essay-chip ${idx === essayIndex ? 'active' : ''}" data-essay-idx="${idx}">
-        📝 《${es.title}》 · ${es.score}
-      </button>`).join('')}
-      ${essay.upgradedEssay ? `<a class="essay-chip" href="essay-upgrade.html?id=${encodeURIComponent(essay.id)}" style="text-decoration:none;background:#ecfdf5;border-color:#34d399;color:#065f46">✨ 独立升格全文页 →</a>` : ''}
+  const subHeaderHtml = `<div class="essay-sub-bar">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <button type="button" class="soft-btn" id="btn-essay-back" style="padding:6px 12px;font-size:12.5px">← 返回作文入口</button>
+      <span style="font-size:17px;font-weight:900;color:#0f172a">《${essay.title}》</span>
+      <span class="essay-entry-score">${essay.score}</span>
+      <span style="font-size:12px;font-weight:800;color:#64748b">${essay.author} · ${essay.grade} · ${essay.gradedAt}</span>
     </div>
-    <span style="font-size:12px;font-weight:800;color:#64748b">批改时间：${essay.gradedAt} · ${essay.author}（${essay.grade}）</span>
-  </div>`;
+    ${essay.upgradedEssay ? `<a class="essay-up-link" href="essay-upgrade.html?id=${encodeURIComponent(essay.id)}">🔗 独立无干扰升格全文页 →</a>` : ''}
+  </div>
+  <nav class="essay-subnav" aria-label="作文二级目录">
+    <button type="button" class="essay-subtab ${essaySubTab === 'review' ? 'active' : ''}" data-subtab="review">📊 结构化复盘</button>
+    <button type="button" class="essay-subtab ${essaySubTab === 'scan' ? 'active' : ''}" data-subtab="scan">🖼️ 扫描原稿高亮（${pages.length}页）</button>
+    <button type="button" class="essay-subtab ${essaySubTab === 'bosses' ? 'active' : ''}" data-subtab="bosses">⚔️ 升级打怪任务（${doneIds.size}/${dirs.length}）</button>
+    <button type="button" class="essay-subtab ${essaySubTab === 'upgrade' ? 'active' : ''}" data-subtab="upgrade">✨ 升级后全文</button>
+  </nav>`;
 
-  const overviewHtml = `<section class="essay-sec-card">
-    <div class="essay-sec-head">
-      <div class="essay-sec-title">📊 一、基本信息与总览</div>
-      <span style="font-size:12px;font-weight:800;color:#6d28d9;background:#faf5ff;border:1.5px solid #ddd6fe;padding:3px 10px;border-radius:999px">固定复盘模板 · 4 大模块</span>
-    </div>
-    <div class="essay-overview-grid">
-      <div class="essay-stat-box"><span class="essay-stat-lbl">作文题目</span><span class="essay-stat-val">《${essay.title}》</span></div>
-      <div class="essay-stat-box"><span class="essay-stat-lbl">批改总分</span><span class="essay-stat-val" style="color:#dc2626">${essay.score}</span></div>
-      <div class="essay-stat-box"><span class="essay-stat-lbl">篇幅 / 书写</span><span class="essay-stat-val">${essay.wordCount}字 · ${starString(essay.handwritingStars, essay.maxStars)}</span></div>
-      <div class="essay-stat-box"><span class="essay-stat-lbl">升级打怪进度</span><span class="essay-stat-val" style="color:#059669">${doneIds.size}/${dirs.length} 关</span></div>
-    </div>
-    <div class="essay-stars-row">
-      <span style="font-size:12.5px;font-weight:900;color:#475569">专项评价：</span>
-      ${(essay.criteria || []).map(c => `<span class="essay-star-pill">${c.name} <b>${starString(c.stars, c.max)}</b></span>`).join('')}
-    </div>
-  </section>`;
+  let bodyHtml = '';
 
-  const scanHtml = curPage ? `<section class="essay-sec-card" id="essay-scan-anchor">
-    <div class="essay-sec-head">
-      <div class="essay-sec-title">🖼️ 原始扫描件分区高亮对照</div>
-      <button type="button" class="soft-btn" id="btn-toggle-hl" style="padding:4px 12px;font-size:12px">${essayShowHighlights ? '🖍️ 分区高亮：开' : '👁️ 分区高亮：关'}</button>
-    </div>
-    <div class="essay-scan-toolbar">
-      <div class="essay-page-tabs">
-        ${pages.map((pg, idx) => `<button type="button" class="essay-page-btn ${idx === essayPageIdx ? 'active' : ''}" data-epage="${idx}">${pg.tabLabel}</button>`).join('')}
+  if (essaySubTab === 'review') {
+    bodyHtml = `<section class="essay-sec-card">
+      <div class="essay-sec-head">
+        <div class="essay-sec-title">📊 一、基本信息与总览</div>
+        <span style="font-size:12px;font-weight:800;color:#6d28d9;background:#faf5ff;border:1.5px solid #ddd6fe;padding:3px 10px;border-radius:999px">固定复盘模板 · 4 大模块</span>
       </div>
-      <div class="essay-legend">
-        <span><i class="hw-dot" style="background:#2563eb"></i>总评/专项</span>
-        <span><i class="hw-dot" style="background:#059669"></i>亮点/多感官</span>
-        <span><i class="hw-dot" style="background:#d97706"></i>可提升/润色</span>
-        <span><i class="hw-dot" style="background:#7c3aed"></i>段评/升格</span>
-        <span><i class="hw-dot" style="background:#dc2626"></i>漏字/误词</span>
+      <div class="essay-overview-grid">
+        <div class="essay-stat-box"><span class="essay-stat-lbl">作文题目</span><span class="essay-stat-val">《${essay.title}》</span></div>
+        <div class="essay-stat-box"><span class="essay-stat-lbl">批改总分</span><span class="essay-stat-val" style="color:#dc2626">${essay.score}</span></div>
+        <div class="essay-stat-box"><span class="essay-stat-lbl">篇幅 / 书写</span><span class="essay-stat-val">${essay.wordCount}字 · ${starString(essay.handwritingStars, essay.maxStars)}</span></div>
+        <div class="essay-stat-box"><span class="essay-stat-lbl">升级打怪进度</span><span class="essay-stat-val" style="color:#059669">${doneIds.size}/${dirs.length} 关</span></div>
       </div>
-    </div>
-    <div class="essay-scan-layout">
-      <div class="essay-scan-frame">
-        <img src="${curPage.img}" alt="${essay.title} 第${curPage.pageNum}页批改扫描件" />
-        ${essayShowHighlights ? zones.map(z => `<div class="essay-zone tone-${z.tone} ${z.id === essayActiveZoneId ? 'active' : ''}"
-          data-ezone="${z.id}"
-          title="${z.title}"
-          style="left:${z.box.x}%;top:${z.box.y}%;width:${z.box.w}%;height:${z.box.h}%">
-          <span class="essay-zone-badge">${z.num} · ${z.tag}</span>
-        </div>`).join('') : ''}
+      <div class="essay-stars-row">
+        <span style="font-size:12.5px;font-weight:900;color:#475569">专项评价：</span>
+        ${(essay.criteria || []).map(c => `<span class="essay-star-pill">${c.name} <b>${starString(c.stars, c.max)}</b></span>`).join('')}
       </div>
-      <div class="essay-zone-list">
-        <div style="font-size:12px;font-weight:800;color:#64748b">点击扫描图上高亮框或下方卡片联动定位（当前第 ${curPage.pageNum} 页）：</div>
-        ${zones.map(z => `<button type="button" class="essay-zone-card ${z.id === essayActiveZoneId ? 'active' : ''}" data-ezone-card="${z.id}">
-          <div class="essay-zone-card-head">
-            <span class="essay-tag-pill tone-${z.tone}">${z.num} · ${z.tag}</span>
-            <span class="essay-zone-card-title">${z.title}</span>
+    </section>
+    <section class="essay-sec-card">
+      <div class="essay-sec-title">📋 二、批改稿各部分内容构成与要点</div>
+      <div style="overflow-x:auto">
+        <table class="essay-table">
+          <thead>
+            <tr><th style="width:155px">报告板块</th><th style="width:185px">内容构成</th><th>核心要点</th><th style="width:92px">原稿定位</th></tr>
+          </thead>
+          <tbody>
+            ${(essay.sections || []).map(s => `<tr>
+              <td style="font-weight:900;color:#0f172a">${s.module}</td>
+              <td style="color:#475569;font-weight:700">${s.composition}</td>
+              <td style="color:#334155;line-height:1.55">${s.keyPoints}</td>
+              <td><button type="button" class="essay-jump-btn" data-jump-page="${s.pageNum}" data-jump-zone="${s.zoneId}">📍 p.${s.pageNum}</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="essay-sec-card">
+      <div class="essay-sec-title">🔎 三、字词与卷面问题快查</div>
+      <div class="essay-issue-grid">
+        ${(essay.issues || []).map(it => `<div class="essay-issue-item">
+          <div>
+            <span class="essay-tag-pill tone-red" style="display:inline-block;margin-bottom:4px">${it.type}</span>
+            <div style="font-size:13px;font-weight:800;color:#881337;line-height:1.5">${it.text}</div>
           </div>
-          <div class="essay-zone-card-body">${z.summary}</div>
-        </button>`).join('')}
+          <button type="button" class="essay-jump-btn" data-jump-page="${it.pageNum}" data-jump-zone="${it.zoneId}">📍 p.${it.pageNum}</button>
+        </div>`).join('')}
       </div>
-    </div>
-  </section>` : '';
-
-  const sectionsHtml = `<section class="essay-sec-card">
-    <div class="essay-sec-title">📋 二、批改稿各部分内容构成与要点</div>
-    <div style="overflow-x:auto">
-      <table class="essay-table">
-        <thead>
-          <tr><th style="width:155px">报告板块</th><th style="width:185px">内容构成</th><th>核心要点</th><th style="width:92px">原稿定位</th></tr>
-        </thead>
-        <tbody>
-          ${(essay.sections || []).map(s => `<tr>
-            <td style="font-weight:900;color:#0f172a">${s.module}</td>
-            <td style="color:#475569;font-weight:700">${s.composition}</td>
-            <td style="color:#334155;line-height:1.55">${s.keyPoints}</td>
-            <td><button type="button" class="essay-jump-btn" data-jump-page="${s.pageNum}" data-jump-zone="${s.zoneId}">📍 p.${s.pageNum}</button></td>
-          </tr>`).join('')}
-        </tbody>
-      </table>
-    </div>
-  </section>`;
-
-  const issuesHtml = `<section class="essay-sec-card">
-    <div class="essay-sec-title">🔎 三、字词与卷面问题快查</div>
-    <div class="essay-issue-grid">
-      ${(essay.issues || []).map(it => `<div class="essay-issue-item">
-        <div>
-          <span class="essay-tag-pill tone-red" style="display:inline-block;margin-bottom:4px">${it.type}</span>
-          <div style="font-size:13px;font-weight:800;color:#881337;line-height:1.5">${it.text}</div>
+    </section>`;
+  } else if (essaySubTab === 'scan' && curPage) {
+    bodyHtml = `<section class="essay-sec-card" id="essay-scan-anchor">
+      <div class="essay-sec-head">
+        <div class="essay-sec-title">🖼️ 原始扫描件分区高亮对照</div>
+        <button type="button" class="soft-btn" id="btn-toggle-hl" style="padding:4px 12px;font-size:12px">${essayShowHighlights ? '🖍️ 分区高亮：开' : '👁️ 分区高亮：关'}</button>
+      </div>
+      <div class="essay-scan-toolbar">
+        <div class="essay-page-tabs">
+          ${pages.map((pg, idx) => `<button type="button" class="essay-page-btn ${idx === essayPageIdx ? 'active' : ''}" data-epage="${idx}">${pg.tabLabel}</button>`).join('')}
         </div>
-        <button type="button" class="essay-jump-btn" data-jump-page="${it.pageNum}" data-jump-zone="${it.zoneId}">📍 p.${it.pageNum}</button>
-      </div>`).join('')}
-    </div>
-  </section>`;
+        <div class="essay-legend">
+          <span><i class="hw-dot" style="background:#2563eb"></i>总评/专项</span>
+          <span><i class="hw-dot" style="background:#059669"></i>亮点/主线</span>
+          <span><i class="hw-dot" style="background:#d97706"></i>可提升/润色</span>
+          <span><i class="hw-dot" style="background:#7c3aed"></i>段评/升格</span>
+          <span><i class="hw-dot" style="background:#dc2626"></i>错字/误词</span>
+        </div>
+      </div>
+      <div class="essay-scan-layout">
+        <div class="essay-scan-frame">
+          <img src="${curPage.img}" alt="${essay.title} 第${curPage.pageNum}页批改扫描件" />
+          ${essayShowHighlights ? zones.map(z => `<div class="essay-zone tone-${z.tone} ${z.id === essayActiveZoneId ? 'active' : ''}"
+            data-ezone="${z.id}"
+            title="${z.title}"
+            style="left:${z.box.x}%;top:${z.box.y}%;width:${z.box.w}%;height:${z.box.h}%">
+            <span class="essay-zone-badge">${z.num} · ${z.tag}</span>
+          </div>`).join('') : ''}
+        </div>
+        <div class="essay-zone-list">
+          <div style="font-size:12px;font-weight:800;color:#64748b">点击扫描图上高亮框或下方卡片联动定位（当前第 ${curPage.pageNum} 页）：</div>
+          ${zones.map(z => `<button type="button" class="essay-zone-card ${z.id === essayActiveZoneId ? 'active' : ''}" data-ezone-card="${z.id}">
+            <div class="essay-zone-card-head">
+              <span class="essay-tag-pill tone-${z.tone}">${z.num} · ${z.tag}</span>
+              <span class="essay-zone-card-title">${z.title}</span>
+            </div>
+            <div class="essay-zone-card-body">${z.summary}</div>
+          </button>`).join('')}
+        </div>
+      </div>
+    </section>`;
+  } else if (essaySubTab === 'bosses') {
+    bodyHtml = `<section class="essay-sec-card">
+      <div class="essay-sec-head">
+        <div class="essay-sec-title">⚔️ 四、简化版：核心提升方向（升级打怪任务卡）</div>
+        <span style="font-size:12.5px;font-weight:900;color:${doneIds.size >= dirs.length ? '#059669' : '#b45309'}">
+          ${doneIds.size >= dirs.length ? '🏆 全部通关！下次作文冲满星！' : '勾选已练会的关卡（' + doneIds.size + '/' + dirs.length + '）'}
+        </span>
+      </div>
+      <div class="essay-boss-grid">
+        ${dirs.map(d => {
+          const checked = doneIds.has(d.id);
+          return `<div class="essay-boss-card ${checked ? 'done' : ''}">
+            <div class="essay-boss-top">
+              <span class="essay-boss-badge">${checked ? '✅ ' : '👾 '}${d.boss}</span>
+              <label class="essay-boss-check">
+                <input type="checkbox" data-boss-id="${d.id}" ${checked ? 'checked' : ''} />
+                ${checked ? '已攻克' : '打卡攻克'}
+              </label>
+            </div>
+            <div style="font-size:14.5px;font-weight:900;color:#0f172a">${d.title}</div>
+            <div style="font-size:12px;font-weight:700;color:#64748b">${d.gap}</div>
+            <div style="font-size:12.5px;font-weight:700;color:#334155;line-height:1.55">👉 ${d.action}</div>
+            <div style="margin-top:2px">
+              <button type="button" class="essay-jump-btn" data-jump-page="${d.pageNum}" data-jump-zone="${d.zoneId}">📍 查看原稿 p.${d.pageNum}</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </section>`;
+  } else if (essaySubTab === 'upgrade' && essay.upgradedEssay) {
+    const up = essay.upgradedEssay;
+    const dims = up.dimensions || [];
+    const dimMap = new Map(dims.map(d => [d.id, d]));
+    const spansByDim = new Map(dims.map(d => [d.id, []]));
+    (up.paragraphs || []).forEach(segs => segs.forEach(seg => {
+      if (seg.dim && spansByDim.has(seg.dim)) spansByDim.get(seg.dim).push(seg);
+    }));
+    const pHtml = (up.paragraphs || []).map(segs => '<p>' + segs.map(seg => {
+      if (!seg.dim || !dimMap.has(seg.dim)) return seg.t;
+      const d = dimMap.get(seg.dim);
+      const cls = ['e-hl', 'tone-' + d.tone, !essayUpShowHl ? 'plain-mode' : '', (essayUpShowHl && essayUpActiveDim && essayUpActiveDim !== d.id) ? 'dimmed' : ''].filter(Boolean).join(' ');
+      return `<span class="${cls}" data-up-dim="${d.id}" title="${d.label}"><span class="e-hl-tag">${d.num}</span>${seg.t}</span>`;
+    }).join('') + '</p>').join('');
 
-  const bossesHtml = `<section class="essay-sec-card">
-    <div class="essay-sec-head">
-      <div class="essay-sec-title">⚔️ 四、简化版：核心提升方向（升级打怪任务卡）</div>
-      <span style="font-size:12.5px;font-weight:900;color:${doneIds.size >= dirs.length ? '#059669' : '#b45309'}">
-        ${doneIds.size >= dirs.length ? '🏆 全部通关！下次作文冲满星！' : '勾选已练会的关卡（' + doneIds.size + '/' + dirs.length + '）'}
-      </span>
-    </div>
-    <div class="essay-boss-grid">
-      ${dirs.map(d => {
-        const checked = doneIds.has(d.id);
-        return `<div class="essay-boss-card ${checked ? 'done' : ''}">
-          <div class="essay-boss-top">
-            <span class="essay-boss-badge">${checked ? '✅ ' : '👾 '}${d.boss}</span>
-            <label class="essay-boss-check">
-              <input type="checkbox" data-boss-id="${d.id}" ${checked ? 'checked' : ''} />
-              ${checked ? '已攻克' : '打卡攻克'}
-            </label>
+    bodyHtml = `<section class="essay-sec-card">
+      <div class="essay-sec-head">
+        <div class="essay-sec-title">✨ 升级后全文与提升要点对照</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${essayUpActiveDim ? `<button type="button" class="soft-btn" id="btn-up-all" style="padding:4px 10px;font-size:12px">🌈 显示全部高亮</button>` : ''}
+          <button type="button" class="soft-btn" id="btn-up-hl" style="padding:4px 10px;font-size:12px">${essayUpShowHl ? '🖍️ 高亮标注：开' : '📄 纯净阅读'}</button>
+          <a class="essay-up-link" style="padding:5px 11px;font-size:12px" href="essay-upgrade.html?id=${encodeURIComponent(essay.id)}">🔗 全屏无干扰阅读 →</a>
+        </div>
+      </div>
+      <div class="essay-up-grid">
+        <div class="essay-up-paper">
+          <div style="text-align:center;font-size:22px;font-weight:900;color:#0f172a;margin-bottom:14px">${essay.title}</div>
+          <div class="essay-up-body">${pHtml}</div>
+          <div style="margin-top:16px;padding:11px 13px;border-radius:12px;background:#f8fafc;border:1.5px solid #e2e8f0;font-size:12.5px;line-height:1.65;color:#475569;font-weight:600">
+            <b style="color:#0f172a">升格总旨：</b>${up.summaryReason}
           </div>
-          <div style="font-size:14.5px;font-weight:900;color:#0f172a">${d.title}</div>
-          <div style="font-size:12px;font-weight:700;color:#64748b">${d.gap}</div>
-          <div style="font-size:12.5px;font-weight:700;color:#334155;line-height:1.55">👉 ${d.action}</div>
-          <div style="margin-top:2px">
-            <button type="button" class="essay-jump-btn" data-jump-page="${d.pageNum}" data-jump-zone="${d.zoneId}">📍 查看原稿 p.${d.pageNum}</button>
-          </div>
-        </div>`;
-      }).join('')}
-    </div>
-  </section>`;
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:12px;font-weight:800;color:#64748b">点击要点卡片聚焦对应句子：</div>
+          ${dims.map(d => {
+            const items = spansByDim.get(d.id) || [];
+            const act = essayUpActiveDim === d.id;
+            const dimd = essayUpActiveDim && essayUpActiveDim !== d.id;
+            return `<div class="e-dim-card tone-${d.tone} ${act ? 'active' : ''} ${dimd ? 'dimmed' : ''}" data-up-card="${d.id}">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+                <span class="essay-tag-pill tone-${d.tone}">${d.num} · ${items.length}处</span>
+                <span style="font-size:13.5px;font-weight:900;color:#0f172a">${d.label}</span>
+              </div>
+              <div style="font-size:12px;font-weight:700;color:#334155;line-height:1.55">${d.takeaway}</div>
+              <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;display:flex;flex-direction:column;gap:5px">
+                ${items.map(seg => `<div style="font-size:11.5px;line-height:1.5">
+                  <div style="color:#94a3b8;text-decoration:line-through">原：${seg.before}</div>
+                  <div style="color:#0f172a;font-weight:800">升：${seg.t}</div>
+                  <div style="color:#475569">💡 ${seg.why}</div>
+                </div>`).join('')}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </section>`;
+  }
 
-  stage.innerHTML = `<div class="essay-shell">${pickerHtml}${overviewHtml}${scanHtml}${sectionsHtml}${issuesHtml}${bossesHtml}</div>`;
+  stage.innerHTML = `<div class="essay-shell">${subHeaderHtml}${bodyHtml}</div>`;
 
-  // Bind essay picker
-  stage.querySelectorAll('[data-essay-idx]').forEach(btn => {
-    btn.onclick = () => {
-      essayIndex = Number(btn.dataset.essayIdx) || 0;
-      essayPageIdx = 0;
-      essayActiveZoneId = null;
-      render(false);
-    };
+  // Bind back to bookshelf
+  const backBtn = document.getElementById('btn-essay-back');
+  if (backBtn) backBtn.onclick = () => { essaySelectedId = null; render(false); };
+
+  // Bind 2nd-level directory tabs
+  stage.querySelectorAll('[data-subtab]').forEach(btn => {
+    btn.onclick = () => { essaySubTab = btn.dataset.subtab; render(false); };
   });
-  // Bind page tabs
+
+  // Bind scan page tabs & highlight controls
   stage.querySelectorAll('[data-epage]').forEach(btn => {
-    btn.onclick = () => {
-      essayPageIdx = Number(btn.dataset.epage) || 0;
-      essayActiveZoneId = null;
-      render(false);
-    };
+    btn.onclick = () => { essayPageIdx = Number(btn.dataset.epage) || 0; essayActiveZoneId = null; render(false); };
   });
-  // Bind highlight toggle
   const hlBtn = document.getElementById('btn-toggle-hl');
   if (hlBtn) hlBtn.onclick = () => { essayShowHighlights = !essayShowHighlights; render(false); };
-  // Bind zone clicks (image overlay + sidebar card)
   const selectZone = (zid) => {
     essayActiveZoneId = zid;
     stage.querySelectorAll('.essay-zone').forEach(el => el.classList.toggle('active', el.dataset.ezone === zid));
     stage.querySelectorAll('.essay-zone-card').forEach(el => el.classList.toggle('active', el.dataset.ezoneCard === zid));
   };
-  stage.querySelectorAll('[data-ezone]').forEach(el => {
-    el.onclick = () => selectZone(el.dataset.ezone);
-  });
+  stage.querySelectorAll('[data-ezone]').forEach(el => { el.onclick = () => selectZone(el.dataset.ezone); });
   stage.querySelectorAll('[data-ezone-card]').forEach(el => {
     el.onclick = () => {
       if (!essayShowHighlights) { essayShowHighlights = true; essayActiveZoneId = el.dataset.ezoneCard; render(false); return; }
       selectZone(el.dataset.ezoneCard);
     };
   });
-  // Bind cross-module jump-to-scan buttons
+
+  // Bind cross-tab jump-to-scan buttons (switches directly into 'scan' sub-tab at that exact page & zone!)
   stage.querySelectorAll('[data-jump-page]').forEach(btn => {
     btn.onclick = () => {
       const targetPage = Number(btn.dataset.jumpPage);
       const targetZone = btn.dataset.jumpZone;
       const pIdx = pages.findIndex(p => p.pageNum === targetPage);
       if (pIdx >= 0) essayPageIdx = pIdx;
+      essaySubTab = 'scan';
       essayShowHighlights = true;
       essayActiveZoneId = targetZone || null;
       render(false);
-      const anchor = document.getElementById('essay-scan-anchor');
-      if (anchor && anchor.scrollIntoView) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
   });
+
+  // Bind embedded upgrade-view controls
+  const upAll = document.getElementById('btn-up-all');
+  if (upAll) upAll.onclick = () => { essayUpActiveDim = null; render(false); };
+  const upHl = document.getElementById('btn-up-hl');
+  if (upHl) upHl.onclick = () => { essayUpShowHl = !essayUpShowHl; if (!essayUpShowHl) essayUpActiveDim = null; render(false); };
+  stage.querySelectorAll('[data-up-dim]').forEach(el => {
+    el.onclick = () => { if (!essayUpShowHl) return; const d = el.dataset.upDim; essayUpActiveDim = essayUpActiveDim === d ? null : d; render(false); };
+  });
+  stage.querySelectorAll('[data-up-card]').forEach(el => {
+    el.onclick = () => { essayUpShowHl = true; const d = el.dataset.upCard; essayUpActiveDim = essayUpActiveDim === d ? null : d; render(false); };
+  });
+
   // Bind upgrade boss checkboxes
   stage.querySelectorAll('[data-boss-id]').forEach(cb => {
     cb.onchange = () => {
@@ -4409,6 +4653,7 @@ document.getElementById('tab-essay').onclick = () => {
   if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
   _overrideItem = null;
   appMode = 'essay';
+  essaySelectedId = null;
   render(false);
 };
 
@@ -4443,7 +4688,7 @@ document.getElementById('login-modal').onsubmit = (e) => {
 };
 
 const h = location.hash.replace('#', '');
-const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct' || h === 'essay';
+const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct' || h === 'essay' || h.startsWith('essay/');
 if (h === 'reset') {
   previewMode = false;
   appMode = 'quest10';
@@ -4495,9 +4740,16 @@ if (h === 'reset') {
   appMode = 'quest10';
   state = ENGINE.defaultState();
   _overrideItem = ITEMS.find(x => x.id === 'p9') || null;
-} else if (h === 'essay') {
+} else if (h === 'essay' || h.startsWith('essay/')) {
   previewMode = true;
   appMode = 'essay';
+  if (h.startsWith('essay/')) {
+    const eid = h.slice('essay/'.length);
+    const list = (typeof ESSAYS_DATA !== 'undefined' && Array.isArray(ESSAYS_DATA)) ? ESSAYS_DATA : [];
+    essaySelectedId = list.some(e => e.id === eid) ? eid : null;
+  } else {
+    essaySelectedId = null;
+  }
 } else if (h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct') {
   previewMode = true;
   appMode = 'dictation';
