@@ -215,8 +215,7 @@
   </header>
 
   <div class="banner" id="scope-banner">
-    ✅ <b>本页调权与补充词保存在当前浏览器同源 localStorage（<code>hk_user_overrides_v1</code>）</b>，
-    与闯关页实时共享，<b>修改后返回闯关页立即影响抽题权重</b>；也可点击「📋 复制覆写 JSON」贴回对话同步进仓库 <code>data/feedback.json</code>。
+    ☁️ <b>本页调权、置顶、屏蔽与补充词已接入云端多端实时同步</b>（沙盒模式自动隔离）：电脑端修改后自动上传云端，孩子 iPad 刷新或切回页面自动生效；<b>犹豫耗时不再计入加权</b>。
   </div>
 
   <h2>📊 词库总览</h2>
@@ -422,11 +421,32 @@ let SUMMARY = null;
 let selectedLesson = '';
 let scopeOnly = true;
 
-function upsertOverride(word, patch) {
-  const idx = userOverrides.wordOverrides.findIndex(o => o.word === word);
-  if (idx >= 0) userOverrides.wordOverrides[idx] = Object.assign({}, userOverrides.wordOverrides[idx], patch, { word });
-  else userOverrides.wordOverrides.push(Object.assign({ word }, patch));
+let _ovSyncTimer = null;
+function persistOverridesAndSync() {
+  userOverrides = HK.normalizeUserOverrides(userOverrides);
   writeJson(OVERRIDES_KEY, userOverrides);
+  const st = getState();
+  st.userOverrides = userOverrides;
+  st.updatedAt = Math.max(st.updatedAt || 0, Date.now());
+  writeJson(STORAGE_KEY, st);
+  if (syncEnabled()) {
+    setCloudBadge('idle', '☁️ 权重同步中…');
+    clearTimeout(_ovSyncTimer);
+    _ovSyncTimer = setTimeout(async () => {
+      const ok = await syncPushToCloud(getState());
+      const hhmm = new Date().toTimeString().slice(0, 5);
+      setCloudBadge(ok ? 'ok' : 'err', ok ? `☁️ 权重已同步 ${hhmm}` : '⚠️ 同步失败（已存本机）');
+    }, 400);
+  }
+}
+
+function upsertOverride(word, patch) {
+  const now = Date.now();
+  const idx = userOverrides.wordOverrides.findIndex(o => o.word === word);
+  if (idx >= 0) userOverrides.wordOverrides[idx] = Object.assign({}, userOverrides.wordOverrides[idx], patch, { word, updatedAt: now });
+  else userOverrides.wordOverrides.push(Object.assign({ word, updatedAt: now }, patch));
+  userOverrides.updatedAt = now;
+  persistOverridesAndSync();
   refresh();
 }
 
@@ -609,13 +629,8 @@ function renderTable() {
     sel.onchange = () => {
       const w = sel.dataset.w;
       const v = sel.value === '' ? null : Number(sel.value);
-      const patch = {};
-      if (v === null) patch.weight = undefined; else patch.weight = v;
-      const existing = userOverrides.wordOverrides.find(o => o.word === w);
-      if (v === null && existing) {
-        delete existing.weight;
-        writeJson(OVERRIDES_KEY, userOverrides);
-        refresh();
+      if (v === null) {
+        upsertOverride(w, { weight: null });
       } else {
         upsertOverride(w, { weight: v });
       }
@@ -666,10 +681,11 @@ document.getElementById('btn-add-word').onclick = () => {
   const distractors = distRaw.filter(c => c !== targetChar).slice(0, 3);
   if (distractors.length < 3) { setMsg('⚠️ 请提供 3 个不同的单字干扰字', true); return; }
 
+  const now = Date.now();
   const entry = {
-    id: 'ext_' + Date.now(), word, lesson: '补充', lessons: ['补充'],
+    id: 'ext_' + now, word, lesson: '补充', lessons: ['补充'],
     isBlue: true, targetChar, targetIndex, targetPinyin: pinyin,
-    distractors, tags: ['extra'], curatedItemIds: []
+    distractors, tags: ['extra'], curatedItemIds: [], updatedAt: now
   };
   userOverrides.extraWords = userOverrides.extraWords.filter(x => x.word !== word);
   userOverrides.extraWords.push(entry);
@@ -722,12 +738,14 @@ document.getElementById('btn-import-progress').onclick = async () => {
 };
 
 document.getElementById('btn-reset-ov').onclick = () => {
-  if (!confirm('确定清空本浏览器的所有手动调权与补充词？')) return;
-  userOverrides = { wordOverrides: [], extraWords: [] };
-  writeJson(OVERRIDES_KEY, userOverrides);
+  if (!confirm('确定将所有手动调权恢复默认？（将同步到云端各设备）')) return;
+  const now = Date.now();
+  const tombstones = (userOverrides.wordOverrides || []).map(o => ({ word: o.word, weight: null, pinned: false, muted: false, updatedAt: now }));
+  userOverrides = { updatedAt: now, wordOverrides: tombstones, extraWords: [] };
+  persistOverridesAndSync();
   selectedLesson = '';
   refresh();
-  setMsg('♻️ 已恢复默认权重配置');
+  setMsg('♻️ 已恢复默认权重配置并同步云端');
 };
 
 ['f-q', 'f-lesson', 'f-kind', 'f-status', 'f-sort', 'f-limit'].forEach(id => {
@@ -790,7 +808,10 @@ async function syncFromCloudAndRefresh() {
   const local = getState();
   if (remote) {
     const normRemote = HK.normalizeState(remote, PRIZES);
-    const merged = HK.mergeStates(local, normRemote, PRIZES);
+    const localWithOv = Object.assign({}, local, { userOverrides: HK.mergeUserOverrides(local.userOverrides, userOverrides) });
+    const merged = HK.mergeStates(localWithOv, normRemote, PRIZES);
+    userOverrides = HK.normalizeUserOverrides(merged.userOverrides);
+    writeJson(OVERRIDES_KEY, userOverrides);
     writeJson(STORAGE_KEY, merged);
     if (JSON.stringify(merged) !== JSON.stringify(normRemote)) {
       await syncPushToCloud(merged);

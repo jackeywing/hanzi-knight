@@ -93,19 +93,80 @@
     return !!(session && session.account === LOGIN_ACCOUNT && session.token === EXPECTED_SESSION_TOKEN);
   }
 
-  /** 将浏览器本地覆写（调权/置顶/屏蔽/补充词）合并到静态 feedback 之上，同词用户修改优先 */
+  function normalizeUserOverrides(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {};
+    const wordOverrides = [];
+    const seenW = new Map();
+    (Array.isArray(r.wordOverrides) ? r.wordOverrides : []).forEach(function (o) {
+      if (!o || !o.word) return;
+      const w = String(o.word);
+      const copy = Object.assign({}, o, { word: w, updatedAt: Math.max(0, Number(o.updatedAt) || 0) });
+      if (o.weight === null) copy.weight = null;
+      else if (typeof o.weight === 'number' && Number.isFinite(o.weight)) copy.weight = o.weight;
+      else delete copy.weight;
+      const prev = seenW.get(w);
+      if (!prev || copy.updatedAt >= prev.updatedAt) seenW.set(w, copy);
+    });
+    seenW.forEach(function (v) { wordOverrides.push(v); });
+
+    const seenE = new Map();
+    (Array.isArray(r.extraWords) ? r.extraWords : []).forEach(function (e) {
+      if (!e || !e.word) return;
+      const w = String(e.word);
+      const copy = Object.assign({}, e, { word: w, updatedAt: Math.max(0, Number(e.updatedAt) || 0) });
+      const prev = seenE.get(w);
+      if (!prev || copy.updatedAt >= prev.updatedAt) seenE.set(w, copy);
+    });
+    const extraWords = Array.from(seenE.values());
+    const maxTs = wordOverrides.concat(extraWords).reduce(function (m, x) { return Math.max(m, x.updatedAt || 0); }, Math.max(0, Number(r.updatedAt) || 0));
+    return { updatedAt: maxTs, wordOverrides: wordOverrides, extraWords: extraWords };
+  }
+
+  function mergeUserOverrides(localRaw, remoteRaw) {
+    const a = normalizeUserOverrides(localRaw);
+    const b = normalizeUserOverrides(remoteRaw);
+    const byWord = new Map();
+    a.wordOverrides.forEach(function (o) { byWord.set(o.word, Object.assign({}, o)); });
+    b.wordOverrides.forEach(function (o) {
+      const prev = byWord.get(o.word);
+      if (!prev) { byWord.set(o.word, Object.assign({}, o)); return; }
+      const newer = (o.updatedAt || 0) >= (prev.updatedAt || 0) ? o : prev;
+      const older = newer === o ? prev : o;
+      const merged = Object.assign({}, older, newer);
+      // 保留显式 null（恢复默认）墓碑值，防止旧设备值复活
+      if (newer.weight === null) merged.weight = null;
+      merged.updatedAt = Math.max(prev.updatedAt || 0, o.updatedAt || 0);
+      byWord.set(o.word, merged);
+    });
+    const extraByWord = new Map();
+    a.extraWords.forEach(function (e) { extraByWord.set(e.word, Object.assign({}, e)); });
+    b.extraWords.forEach(function (e) {
+      const prev = extraByWord.get(e.word);
+      if (!prev || (e.updatedAt || 0) >= (prev.updatedAt || 0)) extraByWord.set(e.word, Object.assign({}, e));
+    });
+    return normalizeUserOverrides({
+      updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0),
+      wordOverrides: Array.from(byWord.values()),
+      extraWords: Array.from(extraByWord.values())
+    });
+  }
+
+  /** 将云端/本地覆写（调权/置顶/屏蔽/补充词）合并到静态 feedback 之上，同词用户修改优先 */
   function mergeFeedbackData(base, userOverrides) {
     const b = base && typeof base === 'object' ? base : {};
-    const u = userOverrides && typeof userOverrides === 'object' ? userOverrides : {};
+    const u = normalizeUserOverrides(userOverrides);
     const byWord = new Map();
     (Array.isArray(b.wordOverrides) ? b.wordOverrides : []).forEach(function (o) {
       if (o && o.word) byWord.set(o.word, Object.assign({}, o));
     });
-    (Array.isArray(u.wordOverrides) ? u.wordOverrides : []).forEach(function (o) {
-      if (o && o.word) byWord.set(o.word, Object.assign({}, byWord.get(o.word) || {}, o));
+    u.wordOverrides.forEach(function (o) {
+      if (!o || !o.word) return;
+      const next = Object.assign({}, byWord.get(o.word) || {}, o);
+      if (o.weight === null) delete next.weight;
+      byWord.set(o.word, next);
     });
     const extraByWord = new Map();
-    (Array.isArray(b.extraWords) ? b.extraWords : []).concat(Array.isArray(u.extraWords) ? u.extraWords : []).forEach(function (e) {
+    (Array.isArray(b.extraWords) ? b.extraWords : []).concat(u.extraWords).forEach(function (e) {
       if (e && e.word) extraByWord.set(e.word, e);
     });
     return Object.assign({}, b, {
@@ -206,7 +267,7 @@
     missBoost: 3.5,
     recentDecay: 0.15,
     hesitationMs: 8000,
-    hesitationBoost: 1.2
+    hesitationBoost: 0
   };
 
   function prizeIdList(prizes) {
@@ -367,7 +428,8 @@
       recentWords: [],
       adventureRounds: 0,
       dailyProgress: {},
-      finalDictation: { units: {} }
+      finalDictation: { units: {} },
+      userOverrides: { updatedAt: 0, wordOverrides: [], extraWords: [] }
     };
   }
 
@@ -461,6 +523,7 @@
     const adventureRounds = Math.max(0, Number(raw.adventureRounds) || 0);
     const dailyProgress = normalizeDailyProgress(raw.dailyProgress);
     const finalDictation = normalizeFinalDictation(raw.finalDictation);
+    const userOverrides = normalizeUserOverrides(raw.userOverrides);
 
     return {
       currentDay: currentDay,
@@ -476,7 +539,8 @@
       recentWords: recentWords,
       adventureRounds: adventureRounds,
       dailyProgress: dailyProgress,
-      finalDictation: finalDictation
+      finalDictation: finalDictation,
+      userOverrides: userOverrides
     };
   }
 
@@ -501,6 +565,7 @@
     const adventureRounds = Math.max(a.adventureRounds, b.adventureRounds);
     const dailyProgress = mergeDailyProgress(a.dailyProgress, b.dailyProgress);
     const finalDictation = mergeFinalDictation(a.finalDictation, b.finalDictation);
+    const userOverrides = mergeUserOverrides(a.userOverrides, b.userOverrides);
 
     return {
       currentDay: newer.currentDay,
@@ -516,7 +581,8 @@
       recentWords: recentWords,
       adventureRounds: adventureRounds,
       dailyProgress: dailyProgress,
-      finalDictation: finalDictation
+      finalDictation: finalDictation,
+      userOverrides: userOverrides
     };
   }
 
@@ -715,10 +781,7 @@
       if (Array.isArray(state.missWords) && state.missWords.indexOf(entry.word) >= 0) {
         w += cfgW.missBoost;
       }
-      const stat = state.wordStats && state.wordStats[entry.word];
-      if (stat && stat.lastMs > cfgW.hesitationMs) {
-        w += cfgW.hesitationBoost;
-      }
+      // 犹豫耗时不再计入加权
       if (Array.isArray(state.recentWords) && state.recentWords.indexOf(entry.word) >= 0) {
         w *= cfgW.recentDecay;
       }
@@ -1412,6 +1475,8 @@
     sha256Hex: sha256Hex,
     verifyLogin: verifyLogin,
     isSessionValid: isSessionValid,
+    normalizeUserOverrides: normalizeUserOverrides,
+    mergeUserOverrides: mergeUserOverrides,
     mergeFeedbackData: mergeFeedbackData,
     STORAGE_KEY: STORAGE_KEY,
     FINAL_DICTATION_UNITS: FINAL_DICTATION_UNITS,

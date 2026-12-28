@@ -1776,27 +1776,31 @@ function readUserOverrides() {
   }
 }
 
-const ENGINE = HK.createEngine({
-  items: ITEMS,
-  daysPlan: DAYS_PLAN_DATA.days,
-  scopedDays: DAYS_PLAN_DATA.scopedDays,
-  drawMilestones: DRAW_MILESTONES,
-  prizes: PRIZES,
-  lexicon: LEXICON,
-  feedback: FEEDBACK_DATA,
-  userOverrides: readUserOverrides(),
-  readState: function () {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
+function rebuildEngine(ov) {
+  return HK.createEngine({
+    items: ITEMS,
+    daysPlan: DAYS_PLAN_DATA.days,
+    scopedDays: DAYS_PLAN_DATA.scopedDays,
+    drawMilestones: DRAW_MILESTONES,
+    prizes: PRIZES,
+    lexicon: LEXICON,
+    feedback: FEEDBACK_DATA,
+    userOverrides: HK.normalizeUserOverrides(ov),
+    readState: function () {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    },
+    writeState: function (st) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch {}
     }
-  },
-  writeState: function (st) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch {}
-  }
-});
+  });
+}
+
+let ENGINE = rebuildEngine(readUserOverrides());
 const DAYS_PLAN = ENGINE.getDaysPlan();
 
 // ===================== 图形 SVG（原样复用 MVP） =====================
@@ -2181,15 +2185,37 @@ async function syncInit() {
   if (!syncEnabled() || previewMode) return;
   const remote = await syncPull();
   if (remote) {
-    state = HK.mergeStates(state, remote, PRIZES);
+    const prevOvJson = JSON.stringify(HK.normalizeUserOverrides(state.userOverrides));
+    const localWithOv = Object.assign({}, state, {
+      userOverrides: HK.mergeUserOverrides(state.userOverrides, readUserOverrides())
+    });
+    state = HK.mergeStates(localWithOv, remote, PRIZES);
     state = ENGINE.saveState(state);
+    const mergedOv = HK.normalizeUserOverrides(state.userOverrides);
+    const nextOvJson = JSON.stringify(mergedOv);
+    if (nextOvJson !== prevOvJson) {
+      try { localStorage.setItem(OVERRIDES_KEY, nextOvJson); } catch {}
+      ENGINE = rebuildEngine(mergedOv);
+      if (appMode === 'dictation' && typeof rebuildDictQueue === 'function') {
+        const anyDrawn = Array.from(document.querySelectorAll('[id^="hw-cnt-"]')).some(el => el.textContent && el.textContent !== '0笔');
+        if (!anyDrawn) rebuildDictQueue(finalUnitId);
+      }
+    }
     updateHud();
     syncNextBtn();
-    await syncPush();
+    if (JSON.stringify(state) !== JSON.stringify(HK.normalizeState(remote, PRIZES))) {
+      await syncPush();
+    } else {
+      _syncStatus = 'ok';
+    }
   } else {
     await syncPush();
   }
   renderSyncFooter();
+}
+if (!IS_SANDBOX) {
+  window.addEventListener('online', () => { syncInit(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncInit(); });
 }
 
 // ===================== D1 结算批量上报（不存 IP / 原始错答文本） =====================

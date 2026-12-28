@@ -553,4 +553,32 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
   assert.strictEqual(lastRes.summary.agateWon, false, '错字 6 个（>5）不应赢得玛瑙石');
 }
 
+// 14. 犹豫时间不再加权 + userOverrides 跨设备合并（含 weight: null 恢复默认墓碑）
+{
+  const e0 = lexicon.find((x) => x.word === '山坡');
+  const stFast = engine.defaultState();
+  stFast.wordStats['山坡'] = { ok: 1, err: 0, lastMs: 1000 };
+  const stSlow = engine.defaultState();
+  stSlow.wordStats['山坡'] = { ok: 1, err: 0, lastMs: 25000 };
+  const wFast = HK.computeWordWeight(e0, stFast, feedback);
+  const wSlow = HK.computeWordWeight(e0, stSlow, feedback);
+  assert.strictEqual(wSlow, wFast, '犹豫耗时（lastMs=25000 vs 1000）不应影响权重');
+
+  // 跨设备合并：PC 更新为 5.0 覆盖 iPad 旧值 2.0；随后 PC 恢复默认(null) 同步后不能复活 2.0
+  const ipadState = engine.defaultState();
+  ipadState.userOverrides = { updatedAt: 1000, wordOverrides: [{ word: '山坡', weight: 2.0, updatedAt: 1000 }], extraWords: [] };
+  const pcBoost = engine.defaultState();
+  pcBoost.userOverrides = { updatedAt: 2000, wordOverrides: [{ word: '山坡', weight: 5.0, updatedAt: 2000 }], extraWords: [] };
+  const m1 = HK.mergeStates(ipadState, pcBoost, daysPlanData.prizes);
+  assert.strictEqual(m1.userOverrides.wordOverrides.find((o) => o.word === '山坡').weight, 5.0);
+
+  const pcReset = engine.defaultState();
+  pcReset.userOverrides = { updatedAt: 3000, wordOverrides: [{ word: '山坡', weight: null, updatedAt: 3000 }], extraWords: [] };
+  const m2 = HK.mergeStates(m1, pcReset, daysPlanData.prizes);
+  const ovReset = m2.userOverrides.wordOverrides.find((o) => o.word === '山坡');
+  assert.strictEqual(ovReset.weight, null, '恢复默认墓碑 weight: null 必须保留');
+  const mergedFb = HK.mergeFeedbackData({ wordOverrides: [{ word: '山坡', weight: 4.0 }] }, m2.userOverrides);
+  assert.strictEqual('weight' in mergedFb.wordOverrides.find((o) => o.word === '山坡'), false, 'weight: null 应删除静态/旧覆写权重');
+}
+
 console.log('engine.test: ALL PASS');

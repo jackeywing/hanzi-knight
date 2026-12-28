@@ -15,7 +15,7 @@
     "missBoost": 3.5,
     "recentDecay": 0.15,
     "hesitationMs": 8000,
-    "hesitationBoost": 1.2
+    "hesitationBoost": 0
   },
   "wordOverrides": [
     {
