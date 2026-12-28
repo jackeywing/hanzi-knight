@@ -1959,7 +1959,7 @@
     "lessons": [
       "语文园地三"
     ],
-    "isBlue": false,
+    "isBlue": true,
     "targetChar": "恒",
     "targetIndex": 0,
     "targetPinyin": "héng",
@@ -2020,7 +2020,7 @@
     "lessons": [
       "语文园地三"
     ],
-    "isBlue": false,
+    "isBlue": true,
     "targetChar": "妥",
     "targetIndex": 0,
     "targetPinyin": "tuǒ",
@@ -2079,7 +2079,7 @@
     "lessons": [
       "语文园地三"
     ],
-    "isBlue": false,
+    "isBlue": true,
     "targetChar": "植",
     "targetIndex": 1,
     "targetPinyin": "zhí",

@@ -1103,12 +1103,13 @@
         const ls = Array.isArray(e.lessons) && e.lessons.length ? e.lessons : [e.lesson];
         return ls.some(function (l) { return set.has(String(l)); });
       });
-      // 根据 feedback.json 动态权重排序：置顶红圈高频错词优先出现在田字格听写队列最前
+      // 蓝字词严格优先（先过蓝字再过非蓝字）；同组内维持：置顶红圈高频错词优先 → 动态权重降序 → 原序
       return filtered.map(function (e, idx) {
         const ov = ovMap.get(e.word);
         const w = computeWordWeight(e, null, feedback, ovMap);
-        return { e: e, idx: idx, pinned: !!(ov && ov.pinned), w: w };
+        return { e: e, idx: idx, isBlue: !!e.isBlue, pinned: !!(ov && ov.pinned), w: w };
       }).sort(function (a, b) {
+        if (a.isBlue !== b.isBlue) return a.isBlue ? -1 : 1;
         if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
         if (Math.abs(b.w - a.w) > 1e-6) return b.w - a.w;
         return a.idx - b.idx;

@@ -1090,6 +1090,30 @@
     display: flex; align-items: center; justify-content: center; gap: 8px;
     flex-wrap: wrap; margin: 0 0 8px;
   }
+  .dict-phase-bar {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    flex-wrap: wrap; width: 100%; margin: 0 0 8px;
+  }
+  .phase-pill {
+    padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    border: 1.5px solid #cbd5e1; background: #f8fafc; color: #475569; white-space: nowrap;
+  }
+  .phase-pill.blue { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+  .phase-pill.blue.active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
+  .phase-pill.retry { background: #fff7ed; border-color: #fdba74; color: #c2410c; }
+  .phase-pill.retry.active { background: #ea580c; border-color: #c2410c; color: #ffffff; }
+  .phase-pill.black.active { background: #1e293b; border-color: #0f172a; color: #ffffff; }
+  .fast-retry-banner {
+    width: 100%; max-width: 660px; padding: 11px 16px; border-radius: 16px;
+    background: #fff7ed; border: 2px solid #fb923c;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .fast-retry-btn {
+    padding: 7px 15px; border-radius: 999px; border: 2px solid #c2410c;
+    background: linear-gradient(180deg, #fb923c, #ea580c); color: #ffffff;
+    font-size: 13px; font-weight: 900; cursor: pointer; box-shadow: 0 2px 0 #9a3412;
+  }
+  .fast-retry-btn:active { transform: translateY(1px); }
   .multi-tz-wrap {
     display: flex; align-items: flex-start; justify-content: center; gap: 16px;
     flex-wrap: wrap; width: 100%; margin: 4px 0 8px;
@@ -2913,6 +2937,9 @@ function renderDailyEmptyState(stage) {
 // ===================== 第4部分：田格本听写（Hanzi Writer / Make Me a Hanzi + 模糊笔顺诊断） =====================
 const HW_PROFILE_KEY = IS_SANDBOX ? 'hk_hw_profile_v1_sandbox' : 'hk_hw_profile_v1';
 let dictPool = [];
+let dictQueue = []; // { entry, isFastRetry: boolean }
+let dictFastRetrySet = new Set();
+let dictQueueUnitId = null;
 let dictIndex = 0;
 let dictShowGhost = false;
 let _dictDemoStrokes = null;
@@ -3008,6 +3035,36 @@ function getDictationPool() {
     if (filtered.length) return filtered;
   }
   return words;
+}
+
+function rebuildDictQueue(unitId) {
+  finalUnitId = unitId || finalUnitId;
+  const words = getDictationPool();
+  const blueWords = words.filter(e => !!e.isBlue);
+  const blackWords = words.filter(e => !e.isBlue);
+  dictPool = blueWords.concat(blackWords);
+  dictQueue = dictPool.map(e => ({ entry: e, isFastRetry: false }));
+  dictFastRetrySet = new Set();
+  dictQueueUnitId = finalUnitId;
+  dictIndex = 0;
+}
+
+function scheduleFastRetry(entry) {
+  if (!entry || !entry.word) return;
+  const word = entry.word;
+  dictFastRetrySet.add(word);
+  // 若当前位置之后已有同词的极速再听写项，不重复插入
+  const alreadyAhead = dictQueue.slice(dictIndex + 1).some(it => it.isFastRetry && it.entry.word === word);
+  if (alreadyAhead) return;
+  // 若是蓝字词：确保在进入非蓝字词之前完成极速再听写巩固
+  let insertAt = Math.min(dictQueue.length, dictIndex + 2);
+  if (entry.isBlue) {
+    const firstBlackAfter = dictQueue.findIndex((it, idx) => idx > dictIndex && !it.entry.isBlue && !it.isFastRetry);
+    if (firstBlackAfter !== -1 && insertAt > firstBlackAfter) {
+      insertAt = firstBlackAfter;
+    }
+  }
+  dictQueue.splice(insertAt, 0, { entry, isFastRetry: true });
 }
 
 function buildFinalRivals(ch, entry) {
@@ -3117,13 +3174,36 @@ function renderStandardHighlightSvg(stdData, report, highlightAnimIdx) {
 
 function renderDictation(stage, autoSpeak) {
   clearFinalAnimTimers();
-  if (!dictPool.length) dictPool = getDictationPool();
-  const entry = dictPool[Math.max(0, Math.min(dictPool.length - 1, dictIndex))];
-  if (!entry) return;
+  if (!dictQueue.length || dictQueueUnitId !== finalUnitId) {
+    rebuildDictQueue(finalUnitId);
+  }
+  dictIndex = Math.max(0, Math.min(dictQueue.length - 1, dictIndex));
+  const curItem = dictQueue[dictIndex];
+  if (!curItem || !curItem.entry) return;
+  const entry = curItem.entry;
+  const isFastRetryItem = !!curItem.isFastRetry;
   const wordChars = Array.from(entry.word);
   const cSize = wordChars.length <= 2 ? 228 : (wordChars.length === 3 ? 196 : 168);
   const sum = ENGINE.getFinalUnitSummary(state, finalUnitId);
+  const uData = (state.finalDictation && state.finalDictation.units && state.finalDictation.units[finalUnitId]) || { wordResults: {} };
+  const blueAll = dictPool.filter(e => !!e.isBlue);
+  const blackAll = dictPool.filter(e => !e.isBlue);
+  const blueDone = blueAll.filter(e => !!(uData.wordResults && uData.wordResults[e.word])).length;
+  const blackDone = blackAll.filter(e => !!(uData.wordResults && uData.wordResults[e.word])).length;
+  const pendingRetryCount = dictFastRetrySet.size;
   const voicePrompt = '请听题：' + entry.word + '！写出空位里正确的字！';
+
+  const phaseBarHtml = `<div class="dict-phase-bar" id="dict-phase-bar">
+    <span class="phase-pill blue ${entry.isBlue && !isFastRetryItem ? 'active' : ''}">① 🔵 蓝字词先过一遍（${blueDone}/${blueAll.length}）</span>
+    ${pendingRetryCount > 0 ? `<span class="phase-pill retry ${isFastRetryItem ? 'active' : ''}">⚡ 错词极速再听写（待巩固 ${pendingRetryCount} 词）</span>` : ''}
+    <span class="phase-pill black ${!entry.isBlue && !isFastRetryItem ? 'active' : ''}">② ⚫ 其余非蓝字词（${blackDone}/${blackAll.length}）</span>
+  </div>`;
+
+  const wordTypeBadgeHtml = isFastRetryItem
+    ? `<span class="q-meta-pill" style="background:#ffedd5;color:#c2410c;border:1.5px solid #fb923c">⚡ 错词极速再听写</span>`
+    : (entry.isBlue
+      ? `<span class="q-meta-pill" style="background:#dbeafe;color:#1d4ed8;border:1.5px solid #60a5fa">🔵 蓝字词</span>`
+      : `<span class="q-meta-pill" style="background:#f1f5f9;color:#334155;border:1.5px solid #cbd5e1">⚫ 非蓝字词</span>`);
 
   const unitStripHtml = `<div class="final-unit-strip" id="final-unit-strip">
     ${HK.FINAL_DICTATION_UNITS.map(u => {
@@ -3180,9 +3260,11 @@ function renderDictation(stage, autoSpeak) {
     ? `<span class="q-meta-pill" style="background:${focusMeta.errorTag === 'yu_no_hook' ? '#fee2e2;color:#b91c1c;border:1.5px solid #f87171' : '#fef3c7;color:#92400e;border:1.5px solid #fbbf24'}" title="${focusMeta.note || ''}">${focusMeta.errorTag === 'yu_no_hook' ? '🔎 羽头无钩必查' : (focusMeta.pinned ? '🔴 错词强化 ×' + focusMeta.weight : '📝 重点巩固 ×' + focusMeta.weight)}</span>`
     : '';
   stage.innerHTML = `${unitStripHtml}
+    ${phaseBarHtml}
     <div class="voice-bar">
-      <span class="q-meta-pill">第 ${dictIndex + 1}/${dictPool.length} 词</span>
+      <span class="q-meta-pill">第 ${dictIndex + 1}/${dictQueue.length} 词</span>
       <span class="q-meta-pill cloze">✍️ 整词田格听写</span>
+      ${wordTypeBadgeHtml}
       ${focusBadgeHtml}
       <button class="btn-listen" id="btn-listen" type="button">
         <span>🔊 听写播报</span>
@@ -3209,7 +3291,7 @@ function renderDictation(stage, autoSpeak) {
       </div>
       <div id="hw-report-slot" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:8px"></div>
       <details class="hw-offline-drawer">
-        <summary>📎 离线儿童书写物料（上传手写照片 / 录入错别字与笔顺细节问题）</summary>
+        <summary>📎 离线儿童书写物料（上传手写照片 / 录入错别字与笔顺细节问题；反写挑错排期周五后开启）</summary>
         <div class="hw-offline-body">
           <div class="hw-offline-row">
             <label style="font-weight:800">上传手写照片：</label>
@@ -3243,10 +3325,8 @@ function renderDictation(stage, autoSpeak) {
   // Unit switch buttons
   stage.querySelectorAll('.fu-btn').forEach(btn => {
     btn.onclick = () => {
-      finalUnitId = btn.dataset.unit;
       _finalWrongOnly = false;
-      dictPool = getDictationPool();
-      dictIndex = 0;
+      rebuildDictQueue(btn.dataset.unit);
       render(true);
     };
   });
@@ -3255,8 +3335,7 @@ function renderDictation(stage, autoSpeak) {
     state = ENGINE.resetFinalUnit(state, finalUnitId, true);
     saveState();
     _finalWrongOnly = false;
-    dictPool = getDictationPool();
-    dictIndex = 0;
+    rebuildDictQueue(finalUnitId);
     render(true);
   };
   const resetUBtn = document.getElementById('btn-reset-unit');
@@ -3264,8 +3343,7 @@ function renderDictation(stage, autoSpeak) {
     state = ENGINE.resetFinalUnit(state, finalUnitId, false);
     saveState();
     _finalWrongOnly = false;
-    dictPool = getDictationPool();
-    dictIndex = 0;
+    rebuildDictQueue(finalUnitId);
     render(true);
   };
 
@@ -3498,16 +3576,84 @@ function renderDictation(stage, autoSpeak) {
     });
 
     syncCheckBtnLabel();
-    const rewriteBanner = (wasRewriting && wrongChars.length === 0)
-      ? `<div class="hw-report-panel ok" style="text-align:center;font-weight:900;color:#065f46;font-size:15px">🎉 对照范例重写完成！点击下方「下一词 →」继续吧！</div>`
+    let fastRetryPassed = false;
+    let fastRetryBanner = '';
+    let blueStageDoneBanner = '';
+
+    if (!silent) {
+      if (wrongChars.length > 0) {
+        scheduleFastRetry(entry);
+        fastRetryBanner = `<div class="fast-retry-banner" id="fast-retry-banner">
+          <div style="font-size:13.5px;font-weight:900;color:#9a3412">⚡ 这个词有错字，趁热闭卷再听写一遍记住最快！（反写挑错周五后再开）</div>
+          <button type="button" class="fast-retry-btn" id="btn-fast-retry-now">⚡ 马上闭卷再听写这词</button>
+        </div>`;
+      } else if (isFastRetryItem || dictFastRetrySet.has(entry.word)) {
+        dictFastRetrySet.delete(entry.word);
+        for (let qi = dictQueue.length - 1; qi > dictIndex; qi--) {
+          if (dictQueue[qi].isFastRetry && dictQueue[qi].entry.word === entry.word) {
+            dictQueue.splice(qi, 1);
+          }
+        }
+        fastRetryPassed = true;
+      }
+      // 刚过完最后一个蓝字词且没有待巩固的蓝字错词
+      if (wrongChars.length === 0 && entry.isBlue) {
+        const nextItem = dictQueue[dictIndex + 1];
+        const hasPendingBlueRetry = Array.from(dictFastRetrySet).some(w => blueAll.some(e => e.word === w));
+        if (nextItem && !nextItem.entry.isBlue && !hasPendingBlueRetry) {
+          blueStageDoneBanner = `<div class="hw-report-panel ok" style="text-align:center;font-weight:900;color:#065f46;font-size:14.5px">🎉 蓝字词全部过关！点「下一词 →」继续过一遍其余非蓝字词吧！</div>`;
+        }
+      }
+    }
+
+    const buildPhaseBarInner = () => {
+      const ud = (state.finalDictation && state.finalDictation.units && state.finalDictation.units[finalUnitId]) || { wordResults: {} };
+      const bDone = blueAll.filter(e => !!(ud.wordResults && ud.wordResults[e.word])).length;
+      const kDone = blackAll.filter(e => !!(ud.wordResults && ud.wordResults[e.word])).length;
+      const pCnt = dictFastRetrySet.size;
+      return `<span class="phase-pill blue ${entry.isBlue && !isFastRetryItem ? 'active' : ''}">① 🔵 蓝字词先过一遍（${bDone}/${blueAll.length}）</span>
+        ${pCnt > 0 ? `<span class="phase-pill retry ${isFastRetryItem ? 'active' : ''}">⚡ 错词极速再听写（待巩固 ${pCnt} 词）</span>` : ''}
+        <span class="phase-pill black ${!entry.isBlue && !isFastRetryItem ? 'active' : ''}">② ⚫ 其余非蓝字词（${kDone}/${blackAll.length}）</span>`;
+    };
+    const syncPhaseBar = () => {
+      const el = document.getElementById('dict-phase-bar');
+      if (el) el.innerHTML = buildPhaseBarInner();
+    };
+
+    const rewriteBanner = (fastRetryPassed || (wasRewriting && wrongChars.length === 0))
+      ? `<div class="hw-report-panel ok" style="text-align:center;font-weight:900;color:#065f46;font-size:15px">🎉 极速再听写过关！记住啦！点击下方「下一词 →」继续吧！</div>`
       : '';
-    document.getElementById('hw-report-slot').innerHTML = rewriteBanner + panels.join('');
+    document.getElementById('hw-report-slot').innerHTML = fastRetryBanner + blueStageDoneBanner + rewriteBanner + panels.join('');
+    syncPhaseBar();
+    const fastBtn = document.getElementById('btn-fast-retry-now');
+    if (fastBtn) fastBtn.onclick = () => {
+      // 清空全部田字格、隐藏范例，立刻闭卷重新播报该词
+      if (rewriteAutoTimer) { clearTimeout(rewriteAutoTimer); rewriteAutoTimer = null; }
+      charStates.forEach(cs => {
+        cs.strokes = []; cs.report = null; cs.refReport = null; cs.rewriting = false; cs.redraw(null);
+        const card = document.getElementById(`cc-${cs.ci}`);
+        if (card) card.classList.remove('ok', 'bad', 'rewriting');
+        const ref = document.getElementById(`ref-mini-${cs.ci}`);
+        if (ref) { ref.style.display = 'none'; ref.innerHTML = ''; }
+        const ab = document.getElementById(`btn-anim-${cs.ci}`);
+        if (ab) ab.style.display = 'none';
+        const tip = document.getElementById(`ref-tip-${cs.ci}`);
+        if (tip) tip.style.display = 'none';
+        const blank = document.getElementById(`dict-blank-${cs.ci}`);
+        if (blank) { blank.textContent = '?'; blank.classList.remove('revealed'); }
+      });
+      document.getElementById('hw-report-slot').innerHTML = `<div class="fast-retry-banner" style="justify-content:center;background:#eff6ff;border-color:#60a5fa;color:#1d4ed8;font-weight:900;font-size:13.5px">🎧 已进入闭卷极速再听写：认真听词，凭记忆写一遍！</div>`;
+      const nb = document.getElementById('btn-next');
+      if (nb) nb.classList.remove('ready-next');
+      syncCheckBtnLabel();
+      speak(voicePrompt);
+    };
     const nextBtn = document.getElementById('btn-next');
     if (nextBtn) nextBtn.classList.toggle('ready-next', wrongChars.length === 0);
 
     if (!silent) {
-      // 首次提交计入单元错字统计；答题后对照范例重写订正不覆盖首次成绩、不重复加星
-      if (!recordedThisWord && !wasRewriting) {
+      // 首次提交计入单元错字统计；极速再听写 / 对照范例重写订正不覆盖首次成绩、不重复加星
+      if (!recordedThisWord && !wasRewriting && !isFastRetryItem) {
         recordedThisWord = true;
         const fRes = ENGINE.recordFinalWordResult(state, finalUnitId, entry.word, wrongChars, Date.now());
         state = fRes.state;
@@ -3598,8 +3744,8 @@ function renderDictation(stage, autoSpeak) {
 
   const lb = document.getElementById('btn-listen');
   if (lb) lb.onclick = () => speak(voicePrompt);
-  document.getElementById('btn-prev').onclick = () => { dictIndex = dictIndex > 0 ? dictIndex - 1 : dictPool.length - 1; render(true); };
-  document.getElementById('btn-next').onclick = () => { dictIndex = (dictIndex + 1) % dictPool.length; render(true); };
+  document.getElementById('btn-prev').onclick = () => { dictIndex = dictIndex > 0 ? dictIndex - 1 : dictQueue.length - 1; render(true); };
+  document.getElementById('btn-next').onclick = () => { dictIndex = (dictIndex + 1) % dictQueue.length; render(true); };
 
   if (_finalDemoPayload && _finalDemoPayload.word === entry.word) {
     const demo = _finalDemoPayload;

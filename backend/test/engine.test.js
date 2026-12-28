@@ -517,9 +517,17 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
   assert.deepStrictEqual(counts, { u1: 27, u2: 48, u3: 27, u4: 47, u5: 28, u6: 65, u7: 58, u8: 53 });
   assert.strictEqual(total, 353);
 
-  // 场景 A：第 3 单元错 5 字（≤ 5）→ 奖励玛瑙石
+  // 场景 A：第 3 单元前 5 词必须全部为蓝字词（含 恒心/妥当/培植/好哦/风吹日晒），后 22 词均为非蓝字词；错 5 字（≤ 5）→ 奖励玛瑙石
   let fs = engine.defaultState();
   const u3Words = engine.getFinalUnitWords('u3');
+  const u3First5 = u3Words.slice(0, 5);
+  assert.ok(u3First5.every((e) => e.isBlue === true), 'u3 前 5 词必须全部为蓝字词');
+  assert.deepStrictEqual(
+    u3First5.map((e) => e.word).sort(),
+    ['好哦', '妥当', '培植', '恒心', '风吹日晒'].sort(),
+    'u3 蓝字词集合必须包含 恒心/妥当/培植/好哦/风吹日晒'
+  );
+  assert.ok(u3Words.slice(5).every((e) => !e.isBlue), 'u3 后 22 词必须全部为非蓝字词');
   let lastRes;
   u3Words.forEach((e, i) => {
     const wrongs = i < 5 ? [e.targetChar] : [];
