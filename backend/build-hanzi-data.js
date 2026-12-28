@@ -20,11 +20,13 @@ if (!fs.existsSync(HWD_DIR)) {
 
 const lexicon = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'lexicon.json'), 'utf8'));
 const items = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'items.json'), 'utf8'));
+const fbPath = path.join(DATA_DIR, 'feedback.json');
+const feedback = fs.existsSync(fbPath) ? JSON.parse(fs.readFileSync(fbPath, 'utf8')) : {};
 
 const chars = new Set();
 const isCjk = (ch) => /[\u4e00-\u9fff]/.test(ch);
 
-for (const e of lexicon) {
+for (const e of lexicon.concat(feedback.extraWords || [])) {
   for (const ch of Array.from(e.word || '')) if (isCjk(ch)) chars.add(ch);
   for (const d of (e.distractors || [])) {
     for (const ch of Array.from(d || '')) if (isCjk(ch)) chars.add(ch);

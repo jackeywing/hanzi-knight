@@ -3063,7 +3063,19 @@ function clearFinalAnimTimers() {
   }
 }
 
+function getTomorrowDictationWords() {
+  const list = (FEEDBACK_DATA && Array.isArray(FEEDBACK_DATA.tomorrowDictationWords)) ? FEEDBACK_DATA.tomorrowDictationWords : [];
+  if (!list.length) return [];
+  const all = LEXICON.concat((FEEDBACK_DATA && Array.isArray(FEEDBACK_DATA.extraWords)) ? FEEDBACK_DATA.extraWords : []);
+  const byWord = new Map(all.map(e => [e.word, e]));
+  return list.map(w => byWord.get(w)).filter(Boolean);
+}
+
 function getDictationPool() {
+  if (finalUnitId === '__tomorrow__') {
+    const tmr = getTomorrowDictationWords();
+    if (tmr.length) return tmr;
+  }
   const words = ENGINE.getFinalUnitWords(finalUnitId);
   if (_finalWrongOnly) {
     const sum = ENGINE.getFinalUnitSummary(state, finalUnitId);
@@ -3251,6 +3263,8 @@ function renderDictation(stage, autoSpeak) {
       ? `<span class="q-meta-pill" style="background:#dbeafe;color:#1d4ed8;border:1.5px solid #60a5fa">🔵 蓝字词</span>`
       : `<span class="q-meta-pill" style="background:#f1f5f9;color:#334155;border:1.5px solid #cbd5e1">⚫ 非蓝字词</span>`);
 
+  const isTomorrow = finalUnitId === '__tomorrow__';
+  const tmrWords = getTomorrowDictationWords();
   const unitStripHtml = `<div class="final-unit-strip" id="final-unit-strip">
     ${HK.FINAL_DICTATION_UNITS.map(u => {
       const us = ENGINE.getFinalUnitSummary(state, u.id);
@@ -3261,6 +3275,7 @@ function renderDictation(stage, autoSpeak) {
         ${us.agateWon ? '💎 ' : ''}${u.title}（${us.doneWords}/${us.totalWords}）${featTag}
       </button>`;
     }).join('')}
+    ${tmrWords.length ? `<button type="button" class="fu-btn ${isTomorrow ? 'active' : ''}" data-unit="__tomorrow__" style="border-color:#f59e0b;color:#92400e">📅 明日加练（${tmrWords.length}词）</button>` : ''}
   </div>`;
 
   const cardsHtml = wordChars.map((ch, ci) => {
@@ -3710,8 +3725,8 @@ function renderDictation(stage, autoSpeak) {
     if (nextBtn) nextBtn.classList.toggle('ready-next', wrongChars.length === 0);
 
     if (!silent) {
-      // 首次提交计入单元错字统计；极速再听写 / 对照范例重写订正不覆盖首次成绩、不重复加星
-      if (!recordedThisWord && !wasRewriting && !isFastRetryItem) {
+      // 首次提交计入单元错字统计；明日加练/极速再听写/对照范例重写订正不计入8单元玛瑙石统计
+      if (!recordedThisWord && !wasRewriting && !isFastRetryItem && !isTomorrow) {
         recordedThisWord = true;
         const fRes = ENGINE.recordFinalWordResult(state, finalUnitId, entry.word, wrongChars, Date.now());
         state = fRes.state;

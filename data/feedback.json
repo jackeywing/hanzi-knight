@@ -767,6 +767,56 @@
       "errorTag": "parent_1228_bujin",
       "source": "parent-feedback-1228",
       "note": "家长重点加权（第22课蓝字词）"
+    },
+    {
+      "word": "精神",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "parent_1228_tomorrow_精神",
+      "source": "parent-feedback-1228-tomorrow",
+      "note": "家长临时加练重点词（高权重置顶，列入明日加练听写）"
+    },
+    {
+      "word": "等待",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "parent_1228_tomorrow_等待",
+      "source": "parent-feedback-1228-tomorrow",
+      "note": "家长临时加练重点词（高权重置顶，列入明日加练听写）"
+    },
+    {
+      "word": "演奏",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "parent_1228_tomorrow_演奏",
+      "source": "parent-feedback-1228-tomorrow",
+      "note": "家长临时加练重点词（高权重置顶，列入明日加练听写）"
+    },
+    {
+      "word": "充满",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "parent_1228_tomorrow_充满",
+      "source": "parent-feedback-1228-tomorrow",
+      "note": "家长临时加练重点词（高权重置顶，列入明日加练听写）"
+    },
+    {
+      "word": "威力",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "parent_1228_tomorrow_威力",
+      "source": "parent-feedback-1228-tomorrow",
+      "note": "家长临时加练重点词（高权重置顶，列入明日加练听写）"
     }
   ],
   "radicalConfusionRules": [
@@ -782,5 +832,35 @@
       "note": "作文中出现摔/操等动作字易混淆，对扌/⻊相关词温和加权"
     }
   ],
-  "extraWords": []
+  "extraWords": [
+    {
+      "id": "ext_yanzou",
+      "word": "演奏",
+      "lesson": "21",
+      "lessons": [
+        "21"
+      ],
+      "isBlue": false,
+      "targetChar": "奏",
+      "targetIndex": 1,
+      "targetPinyin": "zòu",
+      "distractors": [
+        "凑",
+        "秦",
+        "奉"
+      ],
+      "tags": [
+        "l21",
+        "extra"
+      ],
+      "curatedItemIds": []
+    }
+  ],
+  "tomorrowDictationWords": [
+    "精神",
+    "等待",
+    "演奏",
+    "充满",
+    "威力"
+  ]
 }

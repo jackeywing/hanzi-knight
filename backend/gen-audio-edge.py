@@ -76,7 +76,9 @@ def collect_texts() -> list[str]:
     texts: set[str] = set(COMMON_PHRASES)
 
     lexicon = json.loads((DATA_DIR / "lexicon.json").read_text(encoding="utf-8"))
-    for entry in lexicon:
+    fb_path = DATA_DIR / "feedback.json"
+    fb_extra = json.loads(fb_path.read_text(encoding="utf-8")).get("extraWords", []) if fb_path.exists() else []
+    for entry in lexicon + fb_extra:
         w = entry.get("word", "").strip()
         if not w:
             continue

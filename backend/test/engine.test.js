@@ -387,8 +387,9 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
   s = customEng.recordWordFeedback(s, '山坡', false, 3000, 100);
   s = customEng.recordWordFeedback(s, '摔倒', true, 1500, 200);
   const sum = customEng.getLexiconSummary(s);
-  assert.strictEqual(sum.totalWords, lexicon.length + 1);
-  assert.strictEqual(sum.extraCount, 1);
+  const baseExtra = Array.isArray(feedback.extraWords) ? feedback.extraWords.length : 0;
+  assert.strictEqual(sum.totalWords, lexicon.length + baseExtra + 1);
+  assert.strictEqual(sum.extraCount, baseExtra + 1);
   assert.strictEqual(sum.reviewedCount, 2);
   assert.strictEqual(sum.missCount, 1);
   assert.strictEqual(sum.totalErrors, 1);
@@ -439,7 +440,8 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
       );
     }
   }
-  assert.strictEqual(totalNew, lexicon.length, '10 天新词总数必须遍历全部 352 词');
+  const expectedTotal = lexicon.length + (Array.isArray(feedback.extraWords) ? feedback.extraWords.length : 0);
+  assert.strictEqual(totalNew, expectedTotal, '10 天新词总数必须遍历全部词库含补充词');
 
   // 错词连续答对 2 次规则测试
   let ds = engine.defaultState();
