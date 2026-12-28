@@ -273,7 +273,7 @@
     return resample(ptsA.concat(ptsB), RESAMPLE_N);
   }
 
-  function evaluateSingle(userStrokesRaw, stdData, canvasSize) {
+  function evaluateSingle(userStrokesRaw, stdData, canvasSize, mode) {
     const stdMediansRaw = (stdData && stdData.m) || [];
     const n = stdMediansRaw.length;
     const m = (userStrokesRaw || []).length;
@@ -430,15 +430,25 @@
       if (ur.status === 'extra') stats.extra++;
     });
 
+    const shapeFirst = mode === 'shape_first';
     const coverageScore = n ? (n - stats.missing) / n : 0;
-    const rawScore = 100 * coverageScore
-      - stats.orderWrong * 8
-      - stats.merged * 6
-      - stats.split * 6
-      - stats.reversed * 10
-      - stats.extra * 10;
+    const rawScore = shapeFirst
+      ? (100 * coverageScore
+        - stats.orderWrong * 3
+        - stats.merged * 2
+        - stats.split * 2
+        - stats.reversed * 4
+        - stats.extra * 10)
+      : (100 * coverageScore
+        - stats.orderWrong * 8
+        - stats.merged * 6
+        - stats.split * 6
+        - stats.reversed * 10
+        - stats.extra * 10);
     const score = Math.max(0, Math.min(100, Math.round(rawScore)));
-    const passed = score >= 78 && stats.missing === 0 && stats.extra === 0 && stats.reversed === 0;
+    const passed = shapeFirst
+      ? (score >= 72 && stats.missing === 0 && stats.extra === 0 && stats.reversed <= 1)
+      : (score >= 78 && stats.missing === 0 && stats.extra === 0 && stats.reversed === 0);
     const matchedCosts = userStatus.filter(function (ur) { return ur.stdIndices.length > 0 && ur.status !== 'extra'; }).map(function (ur) { return ur.cost; });
     const avgCost = matchedCosts.length ? (matchedCosts.reduce(function (a, b) { return a + b; }, 0) / matchedCosts.length) : 1;
 
@@ -664,7 +674,7 @@
    * - 标准为 纯竖（无钩）但儿童画出了左上方钩 → detail_error
    * 自动跳过已在 STROKE_DETAIL_RULES 显式配置的笔画，避免重复报错。
    */
-  function applyAutoVertHookRules(targetChar, rawUserStrokes, targetData, canvasSize, res) {
+  function applyAutoVertHookRules(targetChar, rawUserStrokes, targetData, canvasSize, res, mode) {
     if (!targetData || !Array.isArray(targetData.m) || !res || !res.stdStrokeReport) return;
     const cs = canvasSize || 280;
     const rawNorm = (rawUserStrokes || []).map(function (st) {
@@ -734,8 +744,9 @@
     });
 
     if (added > 0) {
-      res.score = Math.max(0, res.score - added * 12);
-      res.passed = false;
+      const shapeFirst = mode === 'shape_first';
+      res.score = Math.max(0, res.score - added * (shapeFirst ? 3 : 12));
+      if (!shapeFirst) res.passed = false;
       res.summaryTips = res.summaryTips.filter(function (v, i, arr) {
         return v !== '写得真棒！笔画、笔顺都超级标准！' && arr.indexOf(v) === i;
       });
@@ -757,7 +768,7 @@
     return maxY - pts[topRightIdx][1];
   }
 
-  function applyDetailRules(targetChar, rawUserStrokes, canvasSize, res) {
+  function applyDetailRules(targetChar, rawUserStrokes, canvasSize, res, mode) {
     const rules = targetChar && STROKE_DETAIL_RULES[targetChar];
     if (!rules || !rules.length || !res || !res.stdStrokeReport) return;
     const cs = canvasSize || 280;
@@ -773,7 +784,8 @@
     });
 
     let extraPenalty = 0;
-    const flagStd = function (si, tip, penalty) {
+    let blockingDetailError = false;
+    const flagStd = function (si, tip, penalty, isBlocking) {
       const sr = res.stdStrokeReport.find(function (x) { return x.stdIndex === si; });
       if (sr && sr.status !== 'missing') {
         sr.status = 'detail_error';
@@ -786,6 +798,7 @@
       }
       res.stats.detailError = (res.stats.detailError || 0) + 1;
       extraPenalty += (typeof penalty === 'number' ? penalty : 12);
+      if (isBlocking) blockingDetailError = true;
       res.summaryTips.unshift(tip);
     };
 
@@ -795,13 +808,13 @@
         if (typeof ui !== 'number' || !rawNorm[ui]) return;
         const pts = rawNorm[ui];
         if (rule.rule === 'require_hook_left' && !hasLeftUpHook(pts)) {
-          flagStd(rule.stdIndex, rule.tip, rule.penalty);
+          flagStd(rule.stdIndex, rule.tip, rule.penalty, false);
         } else if (rule.rule === 'forbid_hook_left' && hasLeftUpHook(pts)) {
-          flagStd(rule.stdIndex, rule.tip, rule.penalty);
+          flagStd(rule.stdIndex, rule.tip, rule.penalty, false);
         } else if (rule.rule === 'forbid_hook_left_strict' && hasAnyLeftHookStrict(pts)) {
-          flagStd(rule.stdIndex, rule.tip, rule.penalty);
+          flagStd(rule.stdIndex, rule.tip, rule.penalty, true);
         } else if (rule.rule === 'forbid_long_drop' && verticalDropAfterCorner(pts) > 0.14) {
-          flagStd(rule.stdIndex, rule.tip, rule.penalty);
+          flagStd(rule.stdIndex, rule.tip, rule.penalty, false);
         }
       } else if (rule.rule === 'shorter_than_next' && Array.isArray(rule.pair)) {
         const u0 = stdToUser.get(rule.pair[0]);
@@ -810,14 +823,15 @@
         const l0 = polyLen(rawNorm[u0] || []);
         const l1 = polyLen(rawNorm[u1] || []);
         if (l1 > 0.05 && l0 >= l1 * 0.96) {
-          flagStd(rule.pair[0], rule.tip, rule.penalty);
+          flagStd(rule.pair[0], rule.tip, rule.penalty, true);
         }
       }
     });
 
     if (res.stats.detailError > 0) {
-      res.score = Math.max(0, res.score - extraPenalty);
-      res.passed = false;
+      const shapeFirst = mode === 'shape_first';
+      res.score = Math.max(0, res.score - (shapeFirst ? Math.round(extraPenalty * 0.4) : extraPenalty));
+      if (!shapeFirst || blockingDetailError) res.passed = false;
       res.summaryTips = res.summaryTips.filter(function (v, i, arr) {
         return v !== '写得真棒！笔画、笔顺都超级标准！' && arr.indexOf(v) === i;
       });
@@ -925,7 +939,7 @@
     };
   }
 
-  function checkTiers(targetChar, rawUserStrokes, targetData, canvasSize, res) {
+  function checkTiers(targetChar, rawUserStrokes, targetData, canvasSize, res, mode) {
     const st = targetData && targetData.st;
     const cs = canvasSize || 280;
     const rawNorm = (rawUserStrokes || []).map(function (s) {
@@ -1130,8 +1144,9 @@
       }
 
       if (!globalOrderTier.passed) {
-        res.score = Math.max(0, res.score - 15);
-        res.passed = false;
+        const shapeFirst = mode === 'shape_first';
+        res.score = Math.max(0, res.score - (shapeFirst ? 5 : 15));
+        if (!shapeFirst) res.passed = false;
         // 标记整体顺序错误涉及的逆序笔画
         const flagSet = (rule === 'a_first' || rule === 'outer_first') ? uIdxB.filter(function (i) { return i < maxA; }) :
           ((rule === 'b_first' || rule === 'inner_first') ? uIdxA.filter(function (i) { return i < maxB; }) : []);
@@ -1169,7 +1184,8 @@
    */
   function evaluate(userStrokes, targetData, opts) {
     const o = opts || {};
-    const res = evaluateSingle(userStrokes, targetData, o.canvasSize || 280);
+    const mode = o.mode === 'shape_first' ? 'shape_first' : 'strict';
+    const res = evaluateSingle(userStrokes, targetData, o.canvasSize || 280, mode);
     let wrongChar = null;
 
     if (Array.isArray(o.rivals) && o.rivals.length && userStrokes && userStrokes.length) {
@@ -1177,7 +1193,7 @@
       for (let i = 0; i < o.rivals.length; i++) {
         const rv = o.rivals[i];
         if (!rv || !rv.data || rv.char === o.targetChar) continue;
-        const rr = evaluateSingle(userStrokes, rv.data, o.canvasSize || 280);
+        const rr = evaluateSingle(userStrokes, rv.data, o.canvasSize || 280, 'strict');
         const betterScore = rr.score >= 70 && rr.score >= res.score + 8 && rr.avgCost < res.avgCost * 0.92;
         // 对同笔画易混形近字（如「未 vs 末」「土 vs 士」），用连续笔画平均误差做精细区分
         const clearlyCloserShape = rr.score >= 85 && rr.avgCost < res.avgCost * 0.65 && (res.avgCost - rr.avgCost) >= 0.015;
@@ -1195,15 +1211,16 @@
     }
 
     // 笔画细节专项校验（如 耍 第4笔横折钩、翠 第1/4笔无钩横折）
-    applyDetailRules(o.targetChar, userStrokes, o.canvasSize || 280, res);
+    applyDetailRules(o.targetChar, userStrokes, o.canvasSize || 280, res, mode);
     // 竖钩 / 弯钩 / 纯竖 有钩无钩敏感度自动增强校验（覆盖全词库）
-    applyAutoVertHookRules(o.targetChar, userStrokes, targetData, o.canvasSize || 280, res);
+    applyAutoVertHookRules(o.targetChar, userStrokes, targetData, o.canvasSize || 280, res, mode);
     res.wrongChar = wrongChar;
 
     // 3 关层级诊断（结构 → 整体顺序 → 局部细节）
-    const tiers = checkTiers(o.targetChar, userStrokes, targetData, o.canvasSize || 280, res);
+    const tiers = checkTiers(o.targetChar, userStrokes, targetData, o.canvasSize || 280, res, mode);
     res.tiers = tiers;
     res.structureLabel = tiers.structure.label;
+    res.mode = mode;
 
     // 严格按照「① 整体结构 → ② 整体顺序 → ③ 局部笔顺与笔画」重排诊断文案
     const orderedTips = [];
@@ -1211,6 +1228,9 @@
     if (!tiers.globalOrder.passed && tiers.globalOrder.tip) orderedTips.push(tiers.globalOrder.tip);
     if (tiers.structure.passed || tiers.structure.status === 'misplaced') {
       tiers.localDetail.tips.forEach(function (t) { orderedTips.push(t); });
+    }
+    if (mode === 'shape_first' && res.passed && orderedTips.length > 0) {
+      orderedTips.unshift('✅ 字形正确！笔顺/小细节稍加留意就更完美啦！');
     }
     if (!orderedTips.length) {
       orderedTips.push('三关全过！整体结构、书写顺序和局部笔画都很标准！');

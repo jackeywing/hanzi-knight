@@ -355,6 +355,49 @@ function getStd(ch) {
       assert.ok(r.wrongChar && r.wrongChar.char === wrong, target + ' 写成 ' + wrong + ' 必须检出 wrongChar: ' + JSON.stringify(r.wrongChar));
     }
   }
+  // 22. 字形优先模式（mode: 'shape_first'）：笔顺/顺序/竖钩小细节放宽但温和提示，错别字/整体结构/漏笔仍严格拦截
+  {
+    const stdMu = BUNDLE['木'];
+    const uMuSwap = stdMu.m.map(toCanvas);
+    const swappedMu = [uMuSwap[1], uMuSwap[0], uMuSwap[2], uMuSwap[3]];
+    const rMu = HW.evaluate(swappedMu, stdMu, { canvasSize: SIZE, targetChar: '木', mode: 'shape_first' });
+    assert.strictEqual(rMu.passed, true, 'shape_first 下「木」笔顺颠倒应通过: ' + JSON.stringify(rMu.stats));
+    assert.ok(rMu.score >= 85, 'shape_first 下「木」笔顺颠倒应高分: ' + rMu.score);
+
+    const stdShua = BUNDLE['耍'];
+    const uShuaRev = stdShua.st.b.concat(stdShua.st.a).map((i) => toCanvas(stdShua.m[i]));
+    const rShua = HW.evaluate(uShuaRev, stdShua, { canvasSize: SIZE, targetChar: '耍', mode: 'shape_first' });
+    assert.strictEqual(rShua.passed, true, 'shape_first 下「耍」整体顺序颠倒应通过: ' + JSON.stringify(rShua.tiers));
+    assert.ok(rShua.score >= 85, 'shape_first 下「耍」整体顺序颠倒应高分: ' + rShua.score);
+
+    const stdZhao = BUNDLE['招'];
+    const uZhaoNoHook = stdZhao.m.map(toCanvas);
+    uZhaoNoHook[1] = stripHook(uZhaoNoHook[1]);
+    const rZhao = HW.evaluate(uZhaoNoHook, stdZhao, { canvasSize: SIZE, targetChar: '招', mode: 'shape_first' });
+    assert.strictEqual(rZhao.passed, true, 'shape_first 下「招」竖钩未出钩应通过');
+    assert.ok(rZhao.summaryTips.some((t) => t.includes('字形正确')), '应附温和鼓励提示');
+
+    // 核心字形错误仍必须严格拦截
+    const rWrong = HW.evaluate(getStd('末').m.map(toCanvas), getStd('未'), {
+      canvasSize: SIZE, targetChar: '未', rivals: [{ char: '末', data: getStd('末') }], mode: 'shape_first'
+    });
+    assert.strictEqual(rWrong.passed, false, 'shape_first 下错别字「未/末」仍须拦截');
+
+    const stdWan = getStd('玩');
+    const cxOf = (idxs) => {
+      let mn = 9999, mx = -9999;
+      idxs.forEach((i) => stdWan.m[i].forEach(([x]) => { if (x < mn) mn = x; if (x > mx) mx = x; }));
+      return (mn + mx) / 2;
+    };
+    const dx = cxOf(stdWan.st.b) - cxOf(stdWan.st.a);
+    const wanSwapped = stdWan.m.map((st, i) => toCanvas(st.map(([x, y]) => [x + (stdWan.st.a.includes(i) ? dx : (stdWan.st.b.includes(i) ? -dx : 0)), y])));
+    const rStruct = HW.evaluate(wanSwapped, stdWan, { canvasSize: SIZE, targetChar: '玩', mode: 'shape_first' });
+    assert.strictEqual(rStruct.passed, false, 'shape_first 下左右结构写反仍须拦截');
+
+    const stdLing = getStd('令');
+    const rMiss = HW.evaluate(stdLing.m.slice(0, -1).map(toCanvas), stdLing, { canvasSize: SIZE, targetChar: '令', mode: 'shape_first' });
+    assert.strictEqual(rMiss.passed, false, 'shape_first 下漏笔仍须拦截');
+  }
 }
 
 console.log('handwriting.test: ALL PASS');

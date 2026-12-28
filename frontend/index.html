@@ -3048,6 +3048,7 @@ const HW_COLORS = {
 
 let finalUnitId = 'u3'; // 今晚首推第三单元（第8课 + 语文园地三）
 let dictScrollLock = true; // iPad 单手书写防误滑锁（默认开启）
+let dictShapeFirst = true; // 今晚默认开启「字形优先」：字形正确为主，笔顺/笔画温和提示
 let _dictWindowTouchMove = null;
 let _finalDemoPayload = null; // { unitId, word, strokesByChar: [...] }
 let _finalWrongOnly = false;
@@ -3320,6 +3321,7 @@ function renderDictation(stage, autoSpeak) {
       <span class="pinyin-tag">${entry.targetPinyin}</span>
       <button type="button" class="soft-btn" id="btn-ghost-toggle" style="padding:4px 10px;font-size:12px">${dictShowGhost ? '🙈 隐藏描红' : '👁️ 淡字描红'}</button>
       <button type="button" class="soft-btn ${dictScrollLock ? 'green' : ''}" id="btn-scroll-lock" style="padding:4px 10px;font-size:12px">${dictScrollLock ? '🔒 防误滑书写：开' : '🔓 允许自由滑动'}</button>
+      <button type="button" class="soft-btn ${dictShapeFirst ? 'green' : ''}" id="btn-shape-mode" style="padding:4px 10px;font-size:12px" title="字形、整体结构与无错别字为主要判断，适当降低笔顺/小细节扣分">${dictShapeFirst ? '🎯 字形优先：开' : '📏 严格笔顺：开'}</button>
     </div>
     <div class="play-area">
       ${unitDoneBanner}
@@ -3473,7 +3475,8 @@ function renderDictation(stage, autoSpeak) {
             const quick = window.HK_HW.evaluate(cs.strokes, hd, {
               canvasSize: cSize,
               targetChar: cs.ch,
-              rivals: buildFinalRivals(cs.ch, entry)
+              rivals: buildFinalRivals(cs.ch, entry),
+              mode: dictShapeFirst ? 'shape_first' : 'strict'
             });
             if (quick && quick.passed && charStates.every(c => c.ci === cs.ci || c.strokes.length > 0)) {
               evaluateAll(false, true);
@@ -3579,7 +3582,8 @@ function renderDictation(stage, autoSpeak) {
       const res = window.HK_HW.evaluate(cs.strokes, hd, {
         canvasSize: cSize,
         targetChar: cs.ch,
-        rivals: buildFinalRivals(cs.ch, entry)
+        rivals: buildFinalRivals(cs.ch, entry),
+        mode: dictShapeFirst ? 'shape_first' : 'strict'
       });
       cs.report = res;
       cs.refReport = res;
@@ -3752,6 +3756,12 @@ function renderDictation(stage, autoSpeak) {
     if (wrap) wrap.classList.toggle('scroll-locked', dictScrollLock);
     lockBtn.classList.toggle('green', dictScrollLock);
     lockBtn.textContent = dictScrollLock ? '🔒 防误滑书写：开' : '🔓 允许自由滑动';
+  };
+  const shapeBtn = document.getElementById('btn-shape-mode');
+  if (shapeBtn) shapeBtn.onclick = () => {
+    dictShapeFirst = !dictShapeFirst;
+    shapeBtn.classList.toggle('green', dictShapeFirst);
+    shapeBtn.textContent = dictShapeFirst ? '🎯 字形优先：开' : '📏 严格笔顺：开';
   };
   const tzWrapEl = document.getElementById('multi-tz-wrap');
   if (tzWrapEl) {
