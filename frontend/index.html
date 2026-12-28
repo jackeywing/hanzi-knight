@@ -3118,7 +3118,7 @@ function buildFinalRivals(ch, entry) {
     if (it.char === ch && it.compare && it.compare.rightChar) add(it.compare.rightChar);
     if (it.compare && it.compare.rightChar === ch && it.char) add(it.char);
   });
-  // 12.24 五、六单元听写扫描件中的真实易混错字表
+  // 12.24 五、六单元与 12.25 一、二单元听写扫描件中的真实易混错字表
   const SCAN_CONFUSIONS = {
     '捉': ['提'],
     '除': ['涂'],
@@ -3129,7 +3129,12 @@ function buildFinalRivals(ch, entry) {
     '各': ['外'],
     '使': ['史'],
     '劲': ['经'],
-    '翠': ['羽']
+    '翠': ['羽'],
+    '扬': ['杨'],
+    '相': ['想'],
+    '注': ['住'],
+    '住': ['注'],
+    '漂': ['飘']
   };
   (SCAN_CONFUSIONS[ch] || []).forEach(add);
   const prof = readHwProfile();

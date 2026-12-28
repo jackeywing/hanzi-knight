@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-27",
-  "description": "汉字骑士反馈与动态权重配置（已纳入 12.24 五、六单元听写扫描件全部红圈/蓝改错词与笔画细节）",
+  "updatedAt": "2026-12-28",
+  "description": "汉字骑士反馈与动态权重配置（已纳入 12.24 五、六单元与 12.25 一、二单元听写扫描件红圈/蓝改错词与形近字加权）",
   "activeLessons": [
     "1",
     "2",
@@ -497,6 +497,246 @@
       "errorTag": "yi_inner_strokes",
       "source": "mvp-baseline",
       "note": "宝盖头下且内两横"
+    },
+    {
+      "word": "飘扬",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1225_yang",
+      "source": "scan-1225-u1u2",
+      "note": "红圈错（订正×3）：「扬」误写「杨」，提手旁扌勿混木字旁木"
+    },
+    {
+      "word": "寒冷",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1225_leng",
+      "source": "scan-1225-u1u2",
+      "note": "红圈错（订正×2）：「冷」两点水冫及右侧令漏点"
+    },
+    {
+      "word": "规则",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1225_guize",
+      "source": "scan-1225-u1u2",
+      "note": "红圈错（订正×3）：「规」「则」两字均重写"
+    },
+    {
+      "word": "展示",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1225_zhan",
+      "source": "scan-1225-u1u2",
+      "note": "红圈错（订正×2）：「展」下半部易错漏，与五六单元「发展」同错字"
+    },
+    {
+      "word": "相信",
+      "weight": 3.6,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1225_xiang",
+      "source": "scan-1225-u1u2",
+      "note": "红圈错：「相」误写成「想」"
+    },
+    {
+      "word": "明朗",
+      "weight": 3.6,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1225_lang",
+      "source": "scan-1225-u1u2",
+      "note": "红圈错：「朗」左部「良」误写"
+    },
+    {
+      "word": "脚印",
+      "weight": 3.6,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1225_yin",
+      "source": "scan-1225-u1u2",
+      "note": "红圈错（订正×2）：「印」字左右笔顺与结构易错"
+    },
+    {
+      "word": "挖苦",
+      "weight": 3.6,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1225_wa",
+      "source": "scan-1225-u1u2",
+      "note": "红圈错：「挖」提手旁+穴+乙易涂改"
+    },
+    {
+      "word": "急急忙忙",
+      "weight": 3.6,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1225_jimang",
+      "source": "scan-1225-u1u2",
+      "note": "红圈错（订正×2）：「急」「忙」反复涂改重写"
+    },
+    {
+      "word": "湿润",
+      "weight": 3.5,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1225_shi",
+      "source": "scan-1225-u1u2",
+      "note": "红圈错：「湿」三点水+显结构易错"
+    },
+    {
+      "word": "处罚",
+      "weight": 3.5,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1225_chu",
+      "source": "scan-1225-u1u2",
+      "note": "红圈错：「处」字结构及笔顺涂改"
+    },
+    {
+      "word": "深刻",
+      "weight": 3.5,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1225_ke",
+      "source": "scan-1225-u1u2",
+      "note": "红圈错：「刻」左部亥易写错"
+    },
+    {
+      "word": "珍珠",
+      "weight": 3.5,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1225_zhen",
+      "source": "scan-1225-u1u2",
+      "note": "红圈错：「珍」右部三撇易错"
+    },
+    {
+      "word": "亮晶晶",
+      "weight": 3.5,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 2,
+      "errorTag": "scan_1225_liang",
+      "source": "scan-1225-u1u2",
+      "note": "红圈错（订正×2）：「亮」中部口与下部几易涂改"
+    },
+    {
+      "word": "丰收",
+      "weight": 3.4,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1225_feng",
+      "source": "scan-1225-u1u2",
+      "note": "红圈错：「丰」三横一竖易漏改"
+    },
+    {
+      "word": "勾住",
+      "weight": 3.4,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1225_zhu",
+      "source": "scan-1225-u1u2",
+      "note": "红圈错：「住」单人旁+主，注意与「注」区分"
+    },
+    {
+      "word": "凉爽",
+      "weight": 3.2,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1225_liangshuang",
+      "source": "scan-1225-u1u2",
+      "note": "扫描件「凉」两点水易与三点水混淆"
+    },
+    {
+      "word": "闪闪发光",
+      "weight": 3.0,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1225_shan",
+      "source": "scan-1225-u1u2",
+      "note": "扫描件红线标出「闪」门字框"
+    },
+    {
+      "word": "触碰",
+      "weight": 2.8,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "scan_1225_chupeng",
+      "source": "scan-1225-u1u2",
+      "note": "扫描件「触」字涂改"
+    },
+    {
+      "word": "漂亮",
+      "weight": 3.0,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 0,
+      "errorTag": "similar_1225_liang_piao",
+      "source": "similar-to-u1u2-1225",
+      "note": "关联12.25错字「亮晶晶/亮」，且「漂/飘」极度形近"
+    },
+    {
+      "word": "准备",
+      "weight": 2.8,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 0,
+      "errorTag": "similar_1225_ice_radical",
+      "source": "similar-to-u1u2-1225",
+      "note": "关联12.25错字「寒冷/凉爽」两点水 冫 易混三点水 氵"
+    },
+    {
+      "word": "注意",
+      "weight": 2.8,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 0,
+      "errorTag": "similar_1225_zhu",
+      "source": "similar-to-u1u2-1225",
+      "note": "关联12.25错字「勾住/住」极度形近（氵注 vs 亻住）"
+    },
+    {
+      "word": "阁楼",
+      "weight": 2.8,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 0,
+      "errorTag": "similar_1225_men_ge",
+      "source": "similar-to-u1u2-1225",
+      "note": "门字框关联12.25「闪」，内含「各」关联12.24高频错字「各」"
+    },
+    {
+      "word": "恒心",
+      "weight": 2.6,
+      "pinned": false,
+      "muted": false,
+      "errorCount": 0,
+      "errorTag": "similar_1225_xin_radical",
+      "source": "similar-to-u1u2-1225",
+      "note": "蓝字词，竖心旁 忄 关联12.25错字「忙」"
     }
   ],
   "radicalConfusionRules": [
