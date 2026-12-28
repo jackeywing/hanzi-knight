@@ -23,6 +23,8 @@ const essaysPath = path.join(ROOT, 'data', 'essays.json');
 const essaysData = fs.existsSync(essaysPath) ? JSON.parse(fs.readFileSync(essaysPath, 'utf8')) : [];
 const grammarPath = path.join(ROOT, 'data', 'grammar.json');
 const grammarData = fs.existsSync(grammarPath) ? JSON.parse(fs.readFileSync(grammarPath, 'utf8')) : { punctuation: [], sentences: [] };
+const reciteL21Path = path.join(ROOT, 'data', 'recite-l21.json');
+const reciteL21Data = fs.existsSync(reciteL21Path) ? JSON.parse(fs.readFileSync(reciteL21Path, 'utf8')) : null;
 
 const engineSrc = fs.readFileSync(path.join(ROOT, 'shared', 'engine.js'), 'utf8')
   .replace(/^#![^\n]*\n/, '');
@@ -159,6 +161,30 @@ buildOne('lexicon.html', 'lexicon.html', [
   }
   fs.writeFileSync(path.join(OUT_DIR, 'essay-upgrade.html'), html, 'utf8');
   console.log('wrote docs/essay-upgrade.html', (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1) + ' KB | scripts=' + scriptCount + ' OK');
+})();
+
+// 独立构建第 21 课《大自然的声音》图文卡拉 OK 背诵馆 docs/recite-l21.html
+(function buildReciteL21Page() {
+  const srcPath = path.join(ROOT, 'frontend', 'recite-l21.html');
+  if (!fs.existsSync(srcPath) || !reciteL21Data) return;
+  let html = fs.readFileSync(srcPath, 'utf8');
+  if (!html.includes('<!-- HK_RECITE_L21_INJECT -->')) throw new Error('recite-l21.html 缺少 <!-- HK_RECITE_L21_INJECT -->');
+  const inject = '<script>\nconst RECITE_L21_DATA = ' + safeJson(reciteL21Data) + ';\n</script>';
+  html = html.replace('<!-- HK_RECITE_L21_INJECT -->', function () { return inject; });
+
+  const scriptRe = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+  let match;
+  let scriptCount = 0;
+  while ((match = scriptRe.exec(html)) !== null) {
+    scriptCount++;
+    try { new Function(match[1]); }
+    catch (e) { throw new Error('recite-l21.html 第 ' + scriptCount + ' 个 <script> 语法错误: ' + e.message); }
+  }
+  for (const forbidden of ['attachAsrButton', 'SpeechRecognition', '跟读', 'fonts.googleapis.com', FORBIDDEN_PLAIN_PWD]) {
+    if (html.includes(forbidden)) throw new Error('recite-l21.html 包含禁止内容: ' + forbidden);
+  }
+  fs.writeFileSync(path.join(OUT_DIR, 'recite-l21.html'), html, 'utf8');
+  console.log('wrote docs/recite-l21.html', (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1) + ' KB | scripts=' + scriptCount + ' OK');
 })();
 
 // 若存在自托管字体，同步复制到 docs/fonts/
