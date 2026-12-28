@@ -737,6 +737,36 @@
       "errorTag": "similar_1225_xin_radical",
       "source": "similar-to-u1u2-1225",
       "note": "蓝字词，竖心旁 忄 关联12.25错字「忙」"
+    },
+    {
+      "word": "光荣",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "parent_1228_guangrong",
+      "source": "parent-feedback-1228",
+      "note": "家长重点加权（第22课蓝字词）"
+    },
+    {
+      "word": "汇合",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "parent_1228_huihe",
+      "source": "parent-feedback-1228",
+      "note": "家长重点加权（第21课蓝字词），注意勿与同音词「回合」混淆"
+    },
+    {
+      "word": "不仅",
+      "weight": 3.8,
+      "pinned": true,
+      "muted": false,
+      "errorCount": 1,
+      "errorTag": "parent_1228_bujin",
+      "source": "parent-feedback-1228",
+      "note": "家长重点加权（第22课蓝字词）"
     }
   ],
   "radicalConfusionRules": [
