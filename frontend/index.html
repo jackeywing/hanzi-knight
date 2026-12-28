@@ -1614,6 +1614,55 @@
   }
   .gram-fb.ok   { background: #ecfdf5; border: 2px solid #34d399; color: #065f46; }
   .gram-fb.warn { background: #fff7ed; border: 2px solid #fb923c; color: #9a3412; }
+  /* 顶部更多练习目录（收纳今日必做与拓展词库） */
+  .mode-more-menu { position: relative; display: inline-block; }
+  .mode-more-menu > summary { list-style: none; cursor: pointer; }
+  .mode-more-menu > summary::-webkit-details-marker { display: none; }
+  .mode-more-pop {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 60;
+    min-width: 220px; background: #ffffff; border: 2px solid #cbd5e1;
+    border-radius: 16px; padding: 8px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .mode-more-pop .mode-tab {
+    width: 100%; justify-content: flex-start; box-shadow: none;
+    border-width: 1.5px; border-radius: 12px; padding: 8px 12px;
+  }
+  /* 听写单元紧凑列表 + 无虚线清爽播报条 */
+  .unit-list-drawer {
+    width: 100%; max-width: 680px; margin: 0 auto 6px;
+    background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px;
+    overflow: hidden;
+  }
+  .unit-list-drawer > summary {
+    list-style: none; cursor: pointer; padding: 8px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 13.5px; font-weight: 800; color: #0f172a;
+    background: #f8fafc;
+  }
+  .unit-list-drawer > summary::-webkit-details-marker { display: none; }
+  .unit-list-rows {
+    display: flex; flex-direction: column;
+    border-top: 1px solid #e2e8f0;
+  }
+  .unit-list-row {
+    width: 100%; border: none; border-bottom: 1px solid #f1f5f9;
+    background: #ffffff; padding: 9px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 13px; font-weight: 800; color: #334155; text-align: left;
+    cursor: pointer; transition: background-color .12s;
+  }
+  .unit-list-row:last-child { border-bottom: none; }
+  .unit-list-row:hover { background: #f0f9ff; }
+  .unit-list-row.active { background: #e0f2fe; color: #0369a1; }
+  .unit-row-meta { font-size: 12px; font-weight: 700; color: #64748b; }
+  .unit-list-row.active .unit-row-meta { color: #0284c7; }
+  .voice-bar.dict-clean {
+    background: #ffffff; border: 1.5px solid #e2e8f0;
+    border-radius: 16px; padding: 8px 14px; gap: 10px;
+  }
+
   .gram-fb.info { background: #f0f9ff; border: 1.5px solid #7dd3fc; color: #0369a1; }
 </style>
 </head>
@@ -1638,12 +1687,17 @@
 
   <!-- Mode Switch Bar -->
   <nav class="mode-bar" aria-label="闯关模式切换">
-    <button type="button" class="mode-tab quest active" id="tab-quest10">📅 每日必做（3大板块）</button>
-    <button type="button" class="mode-tab" id="tab-adventure">⚔️ 全库拓展（<span id="pool-size-label">352</span>词）</button>
-    <button type="button" class="mode-tab" id="tab-dictation">✍️ 期末听写闯关</button>
+    <button type="button" class="mode-tab" id="tab-dictation">✍️ 期末听写</button>
     <button type="button" class="mode-tab" id="tab-essay">📝 作文升级打怪</button>
     <button type="button" class="mode-tab" id="tab-grammar">📐 标点与改病句</button>
-<a class="mode-tab" href="recite-l21.html" style="text-decoration:none">🎵 21课背诵</a>
+    <a class="mode-tab" href="recite-l21.html" style="text-decoration:none">🎵 21课背诵</a>
+    <details class="mode-more-menu" id="mode-more-menu">
+      <summary class="mode-tab" id="tab-more-summary">📂 更多练习 ▾</summary>
+      <div class="mode-more-pop">
+        <button type="button" class="mode-tab quest active" id="tab-quest10">📅 每日必做（3大板块）</button>
+        <button type="button" class="mode-tab" id="tab-adventure">⚔️ 全库拓展（<span id="pool-size-label">352</span>词）</button>
+      </div>
+    </details>
   </nav>
 
   <!-- Adventure Round Progress (shown in adventure mode) -->
@@ -2659,6 +2713,8 @@ function updateHud() {
   if (tabEssay) tabEssay.classList.toggle('active', appMode === 'essay');
   const tabGrammar = document.getElementById('tab-grammar');
   if (tabGrammar) tabGrammar.classList.toggle('active', appMode === 'grammar');
+  const tabMoreSummary = document.getElementById('tab-more-summary');
+  if (tabMoreSummary) tabMoreSummary.classList.toggle('active', appMode === 'quest10' || appMode === 'adventure');
 
   const advStrip = document.getElementById('adv-strip');
   const strip = document.getElementById('day-strip');
@@ -2702,13 +2758,7 @@ function updateHud() {
 
   if (appMode === 'dictation') {
     if (strip) strip.style.display = 'none';
-    if (advStrip) {
-      advStrip.style.display = '';
-      const sum = ENGINE.getFinalUnitSummary(state, finalUnitId);
-      advStrip.innerHTML = `<span class="adv-pill" style="background:#fffbeb;border-color:#fbbf24;color:#92400e">✍️ ${sum.unit.title}（${sum.unit.label}）· ${sum.doneWords}/${sum.totalWords} 词</span>
-        <span class="adv-pill" style="${sum.wrongCharCount > 5 ? 'background:#ffe4e6;border-color:#fb7185;color:#be123c' : 'background:#ecfdf5;border-color:#6ee7b7;color:#047857'}">错字 ${sum.wrongCharCount}/5（≤5 奖玛瑙石）</span>
-        <span class="adv-pill" style="background:#fff7ed;border-color:#fdba74;color:#9a3412">💎 已赢玛瑙石 ${sum.totalAgatesWon}/${HK.FINAL_DICTATION_UNITS.length}</span>`;
-    }
+    if (advStrip) advStrip.style.display = 'none';
     return;
   }
 
@@ -3239,29 +3289,29 @@ function renderDictation(stage, autoSpeak) {
   const pendingRetryCount = dictFastRetrySet.size;
   const voicePrompt = '请听题：' + entry.word + '！写出空位里正确的字！';
 
-  const phaseBarHtml = `<div class="dict-phase-bar" id="dict-phase-bar">
-    <span class="phase-pill blue ${entry.isBlue && !isFastRetryItem ? 'active' : ''}">① 🔵 蓝字词先过一遍（${blueDone}/${blueAll.length}）</span>
-    ${pendingRetryCount > 0 ? `<span class="phase-pill retry ${isFastRetryItem ? 'active' : ''}">⚡ 错词极速再听写（待巩固 ${pendingRetryCount} 词）</span>` : ''}
-    <span class="phase-pill black ${!entry.isBlue && !isFastRetryItem ? 'active' : ''}">② ⚫ 其余非蓝字词（${blackDone}/${blackAll.length}）</span>
-  </div>`;
-
   const wordTypeBadgeHtml = isFastRetryItem
-    ? `<span class="q-meta-pill" style="background:#ffedd5;color:#c2410c;border:1.5px solid #fb923c">⚡ 错词极速再听写</span>`
+    ? `<span class="q-meta-pill" style="background:#ffedd5;color:#c2410c;border:1.5px solid #fb923c">⚡ 再听写</span>`
     : (entry.isBlue
-      ? `<span class="q-meta-pill" style="background:#dbeafe;color:#1d4ed8;border:1.5px solid #60a5fa">🔵 蓝字词</span>`
-      : `<span class="q-meta-pill" style="background:#f1f5f9;color:#334155;border:1.5px solid #cbd5e1">⚫ 非蓝字词</span>`);
+      ? `<span class="q-meta-pill" style="background:#dbeafe;color:#1d4ed8;border:1.5px solid #60a5fa">🔵 蓝字</span>`
+      : '');
 
-  const unitStripHtml = `<div class="final-unit-strip" id="final-unit-strip">
-    ${HK.FINAL_DICTATION_UNITS.map(u => {
-      const us = ENGINE.getFinalUnitSummary(state, u.id);
-      const act = u.id === finalUnitId ? 'active' : '';
-      const ag = us.agateWon ? 'agate' : '';
-      const featTag = u.featured ? '<span style="background:#fef3c7;color:#b45309;border-radius:999px;padding:1px 6px;font-size:10.5px;margin-left:3px">今晚首推</span>' : '';
-      return `<button type="button" class="fu-btn ${act} ${ag}" data-unit="${u.id}">
-        ${us.agateWon ? '💎 ' : ''}${u.title}（${us.doneWords}/${us.totalWords}）${featTag}
-      </button>`;
-    }).join('')}
-  </div>`;
+  const unitStripHtml = `<details class="unit-list-drawer" id="unit-list-drawer">
+    <summary>
+      <span>📚 ${sum.unit.title} · ${sum.unit.label}${sum.agateWon ? ' 💎' : ''}</span>
+      <span style="font-size:12px;color:#0284c7;font-weight:800">切换单元 ▾</span>
+    </summary>
+    <div class="unit-list-rows" id="final-unit-strip">
+      ${HK.FINAL_DICTATION_UNITS.map(u => {
+        const us = ENGINE.getFinalUnitSummary(state, u.id);
+        const act = u.id === finalUnitId ? 'active' : '';
+        const featTag = u.featured ? ' · 今晚首推' : '';
+        return `<button type="button" class="unit-list-row fu-btn ${act}" data-unit="${u.id}">
+          <span>${us.agateWon ? '💎 ' : ''}${u.title}<span class="unit-row-meta"> · ${u.label}${featTag}</span></span>
+          <span class="unit-row-meta">${us.doneWords}/${us.totalWords} 词</span>
+        </button>`;
+      }).join('')}
+    </div>
+  </details>`;
 
   const cardsHtml = wordChars.map((ch, ci) => {
     const hasDetail = !!(window.HK_HW && window.HK_HW.STROKE_DETAIL_RULES && window.HK_HW.STROKE_DETAIL_RULES[ch]);
@@ -3306,10 +3356,7 @@ function renderDictation(stage, autoSpeak) {
     ? `<span class="q-meta-pill" style="background:${focusMeta.errorTag === 'yu_no_hook' ? '#fee2e2;color:#b91c1c;border:1.5px solid #f87171' : '#fef3c7;color:#92400e;border:1.5px solid #fbbf24'}" title="${focusMeta.note || ''}">${focusMeta.errorTag === 'yu_no_hook' ? '🔎 羽头无钩必查' : (focusMeta.pinned ? '🔴 错词强化 ×' + focusMeta.weight : '📝 重点巩固 ×' + focusMeta.weight)}</span>`
     : '';
   stage.innerHTML = `${unitStripHtml}
-    ${phaseBarHtml}
-    <div class="voice-bar">
-      <span class="q-meta-pill">第 ${dictIndex + 1}/${dictQueue.length} 词</span>
-      <span class="q-meta-pill cloze">✍️ 整词田格听写</span>
+    <div class="voice-bar dict-clean">
       ${wordTypeBadgeHtml}
       ${focusBadgeHtml}
       <button class="btn-listen" id="btn-listen" type="button">
@@ -3320,9 +3367,9 @@ function renderDictation(stage, autoSpeak) {
         ${wordChars.map((_, ci) => `<span class="blank-box" id="dict-blank-${ci}" style="min-width:44px;height:44px;font-size:26px">?</span>`).join('')}
       </div>
       <span class="pinyin-tag">${entry.targetPinyin}</span>
-      <button type="button" class="soft-btn" id="btn-ghost-toggle" style="padding:4px 10px;font-size:12px">${dictShowGhost ? '🙈 隐藏描红' : '👁️ 淡字描红'}</button>
-      <button type="button" class="soft-btn ${dictScrollLock ? 'green' : ''}" id="btn-scroll-lock" style="padding:4px 10px;font-size:12px">${dictScrollLock ? '🔒 防误滑书写：开' : '🔓 允许自由滑动'}</button>
-      <button type="button" class="soft-btn ${dictShapeFirst ? 'green' : ''}" id="btn-shape-mode" style="padding:4px 10px;font-size:12px" title="字形、整体结构与无错别字为主要判断，适当降低笔顺/小细节扣分">${dictShapeFirst ? '🎯 字形优先：开' : '📏 严格笔顺：开'}</button>
+      <button type="button" class="soft-btn" id="btn-ghost-toggle" style="padding:4px 10px;font-size:12px">${dictShowGhost ? '🙈 描红' : '👁️ 描红'}</button>
+      <button type="button" class="soft-btn ${dictScrollLock ? 'green' : ''}" id="btn-scroll-lock" style="padding:4px 10px;font-size:12px">${dictScrollLock ? '🔒 防误滑' : '🔓 可滑动'}</button>
+      <button type="button" class="soft-btn ${dictShapeFirst ? 'green' : ''}" id="btn-shape-mode" style="padding:4px 10px;font-size:12px" title="字形、整体结构与无错别字为主要判断，适当降低笔顺/小细节扣分">${dictShapeFirst ? '🎯 字形优先' : '📏 严格笔顺'}</button>
     </div>
     <div class="play-area">
       ${unitDoneBanner}
@@ -3370,9 +3417,11 @@ function renderDictation(stage, autoSpeak) {
       <button class="nav-btn next" id="btn-next" type="button">下一词 →</button>
     </div>`;
 
-  // Unit switch buttons
+  // Unit switch buttons (list rows inside collapsible drawer)
   stage.querySelectorAll('.fu-btn').forEach(btn => {
     btn.onclick = () => {
+      const dr = document.getElementById('unit-list-drawer');
+      if (dr) dr.open = false;
       _finalWrongOnly = false;
       rebuildDictQueue(btn.dataset.unit);
       render(true);
@@ -3756,13 +3805,13 @@ function renderDictation(stage, autoSpeak) {
     const wrap = document.getElementById('multi-tz-wrap');
     if (wrap) wrap.classList.toggle('scroll-locked', dictScrollLock);
     lockBtn.classList.toggle('green', dictScrollLock);
-    lockBtn.textContent = dictScrollLock ? '🔒 防误滑书写：开' : '🔓 允许自由滑动';
+    lockBtn.textContent = dictScrollLock ? '🔒 防误滑' : '🔓 可滑动';
   };
   const shapeBtn = document.getElementById('btn-shape-mode');
   if (shapeBtn) shapeBtn.onclick = () => {
     dictShapeFirst = !dictShapeFirst;
     shapeBtn.classList.toggle('green', dictShapeFirst);
-    shapeBtn.textContent = dictShapeFirst ? '🎯 字形优先：开' : '📏 严格笔顺：开';
+    shapeBtn.textContent = dictShapeFirst ? '🎯 字形优先' : '📏 严格笔顺';
   };
   const tzWrapEl = document.getElementById('multi-tz-wrap');
   if (tzWrapEl) {
@@ -5422,8 +5471,14 @@ function spinDraw() {
 document.getElementById('evo-close').onclick = () => document.getElementById('evo-backdrop').classList.remove('open');
 document.getElementById('evo-backdrop').onclick = (e) => { if (e.target.id === 'evo-backdrop') e.target.classList.remove('open'); };
 
-document.getElementById('tab-adventure').onclick = () => switchMode('adventure', true);
-document.getElementById('tab-quest10').onclick = () => switchMode('quest10', true);
+document.getElementById('tab-adventure').onclick = () => {
+  const m = document.getElementById('mode-more-menu'); if (m) m.open = false;
+  switchMode('adventure', true);
+};
+document.getElementById('tab-quest10').onclick = () => {
+  const m = document.getElementById('mode-more-menu'); if (m) m.open = false;
+  switchMode('quest10', true);
+};
 document.getElementById('tab-dictation').onclick = () => {
   if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
   _overrideItem = null;
