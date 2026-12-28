@@ -118,11 +118,9 @@
     content: "✓"; margin-left: 2px; color: #059669; font-weight: 900; text-decoration: none; display: inline-block;
   }
 
-  /* 10-Day Milestone Progress Bar */
+  /* 10-Day Milestone Progress Bar (hidden to keep UI clean) */
   .day-strip {
-    background: #ffffff; border: 2.5px solid #bae6fd; border-radius: 18px;
-    padding: 8px 24px 7px; margin: 2px 0 10px;
-    box-shadow: 0 4px 0 #e0f2fe;
+    display: none !important;
   }
   .dp-track-wrap {
     position: relative; height: 46px; margin: 0 10px;
@@ -866,8 +864,9 @@
   }
   .sync-toast.show { opacity: 0.94; }
 
-  /* Mode Switch Bar (below .topbar, never crowds .topbar) */
+  /* Mode Switch Bar (below .topbar, elevated stacking context for dropdown) */
   .mode-bar {
+    position: relative; z-index: 50;
     display: flex; align-items: center; justify-content: center; gap: 8px;
     flex-wrap: wrap; max-width: 100%;
     margin: 9px 0 8px;
@@ -1619,15 +1618,16 @@
   .mode-more-menu > summary { list-style: none; cursor: pointer; }
   .mode-more-menu > summary::-webkit-details-marker { display: none; }
   .mode-more-pop {
-    position: absolute; top: calc(100% + 6px); right: 0; z-index: 60;
-    min-width: 220px; background: #ffffff; border: 2px solid #cbd5e1;
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 90;
+    min-width: 220px; max-width: calc(100vw - 24px); background: #ffffff; border: 2px solid #cbd5e1;
     border-radius: 16px; padding: 8px;
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
     display: flex; flex-direction: column; gap: 6px;
   }
   .mode-more-pop .mode-tab {
     width: 100%; justify-content: flex-start; box-shadow: none;
     border-width: 1.5px; border-radius: 12px; padding: 8px 12px;
+    white-space: nowrap;
   }
   /* 听写单元紧凑列表 + 无虚线清爽播报条 */
   .unit-list-drawer {
@@ -5487,7 +5487,7 @@ function updateHud() {
   }
 
   if (advStrip) advStrip.style.display = 'none';
-  if (strip) strip.style.display = '';
+  if (strip) strip.style.display = 'none';
   const pct = Math.min(100, Math.round((doneCount / DAYS_PLAN.length) * 100));
   const nodesHtml = DAYS_PLAN.map((_, idx) => {
     const day = idx + 1;
@@ -8185,6 +8185,10 @@ document.getElementById('tab-quest10').onclick = () => {
   const m = document.getElementById('mode-more-menu'); if (m) m.open = false;
   switchMode('quest10', true);
 };
+document.addEventListener('click', (e) => {
+  const m = document.getElementById('mode-more-menu');
+  if (m && m.open && !m.contains(e.target)) m.open = false;
+});
 document.getElementById('tab-dictation').onclick = () => {
   if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
   _overrideItem = null;
