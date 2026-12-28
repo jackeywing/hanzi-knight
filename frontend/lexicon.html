@@ -119,7 +119,7 @@
   .msg.err { color: var(--coral); }
 
   /* Table */
-  .table-wrap { overflow-x: auto; max-height: 540px; border: 1.5px solid #e2e8f0; border-radius: 12px; }
+  .table-wrap { overflow-x: auto; border: 1.5px solid #e2e8f0; border-radius: 12px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
   th {
@@ -280,6 +280,12 @@
         <option value="err-desc">出错次数 ↓</option>
         <option value="blue-first">蓝字优先</option>
         <option value="index-asc">按课次顺序</option>
+      </select>
+      <select id="f-limit" aria-label="每页显示条数">
+        <option value="50" selected>显示 50 条</option>
+        <option value="100">显示 100 条</option>
+        <option value="200">显示 200 条</option>
+        <option value="all">显示全部</option>
       </select>
       <button class="btn soft" type="button" id="btn-refresh">🔄 刷新</button>
     </div>
@@ -558,11 +564,13 @@ function renderTable() {
   else if (sort === 'blue-first') list.sort((a, b) => (b.isBlue - a.isBlue) || b.currentWeight - a.currentWeight);
   else list.sort((a, b) => a.index - b.index);
 
-  document.getElementById('tbl-cnt').textContent = `（显示 ${list.length} / ${baseRows.length} 词）`;
+  const limitVal = (document.getElementById('f-limit') && document.getElementById('f-limit').value) || '50';
+  const visibleList = limitVal === 'all' ? list : list.slice(0, Number(limitVal) || 50);
+  document.getElementById('tbl-cnt').textContent = `（显示 ${visibleList.length} / 匹配 ${list.length} / 总计 ${baseRows.length} 词）`;
 
   const wOpts = [null, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5];
   const tb = document.getElementById('rows');
-  tb.innerHTML = list.map(r => {
+  tb.innerHTML = visibleList.map(r => {
     const wtCls = r.muted ? 'muted' : (r.currentWeight >= 2.5 ? 'high' : '');
     const optsHtml = wOpts.map(v => {
       const val = v === null ? '' : String(v);
@@ -722,7 +730,7 @@ document.getElementById('btn-reset-ov').onclick = () => {
   setMsg('♻️ 已恢复默认权重配置');
 };
 
-['f-q', 'f-lesson', 'f-kind', 'f-status', 'f-sort'].forEach(id => {
+['f-q', 'f-lesson', 'f-kind', 'f-status', 'f-sort', 'f-limit'].forEach(id => {
   const el = document.getElementById(id);
   el.oninput = () => { if (id === 'f-lesson') { selectedLesson = el.value; renderLessons(SUMMARY); } renderTable(); };
   el.onchange = el.oninput;
