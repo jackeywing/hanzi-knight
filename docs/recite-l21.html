@@ -25,6 +25,7 @@
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0; min-height: 100%;
+    overflow-x: hidden; overscroll-behavior: none; touch-action: manipulation;
     background: var(--bg-wind); color: var(--ink);
     font-family: var(--font-ui);
     -webkit-font-smoothing: antialiased;
@@ -152,7 +153,7 @@
     border-radius: 16px; overflow: hidden;
     background: #f0f9ff; border: 1.5px solid #e2e8f0;
   }
-  .scene-svg-box svg { width: 100%; height: 100%; display: block; }
+  .scene-svg-box svg { width: 100%; height: 100%; display: block; overflow: hidden; }
   .scene-meta {
     margin-top: 10px; display: flex; flex-direction: column; gap: 5px;
   }
@@ -188,7 +189,7 @@
     width: 68px; height: 52px; border-radius: 10px; overflow: hidden;
     flex-shrink: 0; border: 1.5px solid #e2e8f0; background: #f8fafc;
   }
-  .line-thumb svg { width: 100%; height: 100%; display: block; }
+  .line-thumb svg { width: 100%; height: 100%; display: block; overflow: hidden; }
   .line-body { flex: 1; min-width: 0; }
   .line-head {
     display: flex; align-items: center; justify-content: space-between;
@@ -289,6 +290,12 @@
   }
   .checkin-btn.done {
     background: #ecfdf5; color: #065f46; border-color: #10b981; box-shadow: none;
+  }
+  @media (max-width: 860px) {
+    .wrap { padding: 12px 12px 32px; gap: 12px; }
+    .topbar, .ctrl-card, .mode-bar, .roadmap-flow { flex-wrap: wrap; max-width: 100%; }
+    .para-tab, .mode-pill, .rm-node, .mini-btn, .rate-btn { max-width: 100%; white-space: normal; text-align: center; }
+    .seek-wrap { min-width: 140px; }
   }
   .trophy-pill {
     font-size: 13px; font-weight: 900; color: #92400e;
