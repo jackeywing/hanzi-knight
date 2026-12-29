@@ -1663,6 +1663,56 @@
     border-radius: 16px; padding: 8px 14px; gap: 10px;
   }
 
+  /* 二级子导航（4大考场模块下切换，无下拉遮挡） */
+  .sub-nav-bar {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    flex-wrap: wrap; max-width: 100%; margin: 0 0 8px;
+  }
+  .sub-nav-btn {
+    border: 1.5px solid #cbd5e1; background: #ffffff; color: #475569;
+    border-radius: 999px; padding: 5px 13px; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; transition: all .14s; white-space: nowrap; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .sub-nav-btn:hover { border-color: #38bdf8; color: #0369a1; }
+  .sub-nav-btn.active { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+
+  /* 多音字 / 园地 / 阅读微训卡片 */
+  .exam-wrap {
+    width: 100%; max-width: 760px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .exam-card {
+    background: #ffffff; border: 2px solid #e2e8f0; border-radius: 20px;
+    padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .exam-badge-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .exam-prompt { font-size: 18px; font-weight: 900; color: #0f172a; line-height: 1.55; }
+  .exam-opts {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  }
+  @media (max-width: 640px) { .exam-opts { grid-template-columns: 1fr; } }
+  .exam-opt {
+    border: 2px solid #cbd5e1; background: #f8fafc; color: #1e293b;
+    border-radius: 14px; padding: 12px 14px; font-size: 15px; font-weight: 800;
+    text-align: left; cursor: pointer; transition: all .14s; line-height: 1.45;
+  }
+  .exam-opt:hover { border-color: #38bdf8; background: #f0f9ff; }
+  .exam-opt.correct { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+  .exam-opt.wrong { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+  .sent-box {
+    display: flex; flex-direction: column; gap: 8px;
+    background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 14px;
+  }
+  .sent-item {
+    border: 2px solid #cbd5e1; background: #ffffff; color: #1e293b;
+    border-radius: 12px; padding: 10px 13px; font-size: 16px; font-weight: 700;
+    line-height: 1.6; text-align: left; cursor: pointer; transition: all .14s;
+  }
+  .sent-item:hover { border-color: #38bdf8; background: #f0f9ff; }
+  .sent-item.correct { background: #ecfdf5; border-color: #10b981; color: #065f46; font-weight: 900; }
+  .sent-item.wrong { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+
   .gram-fb.info { background: #f0f9ff; border: 1.5px solid #7dd3fc; color: #0369a1; }
 </style>
 </head>
@@ -1685,20 +1735,15 @@
     </div>
   </header>
 
-  <!-- Mode Switch Bar -->
-  <nav class="mode-bar" aria-label="闯关模式切换">
-    <button type="button" class="mode-tab" id="tab-dictation">✍️ 期末听写</button>
-    <button type="button" class="mode-tab" id="tab-essay">📝 作文升级打怪</button>
-    <button type="button" class="mode-tab" id="tab-grammar">📐 标点与改病句</button>
-    <a class="mode-tab" href="recite-l21.html" style="text-decoration:none">🎵 21课背诵</a>
-    <details class="mode-more-menu" id="mode-more-menu">
-      <summary class="mode-tab" id="tab-more-summary">📂 更多练习 ▾</summary>
-      <div class="mode-more-pop">
-        <button type="button" class="mode-tab quest active" id="tab-quest10">📅 每日必做（3大板块）</button>
-        <button type="button" class="mode-tab" id="tab-adventure">⚔️ 全库拓展（<span id="pool-size-label">352</span>词）</button>
-      </div>
-    </details>
+  <!-- 4 大考场一级模块导航 -->
+  <nav class="mode-bar" aria-label="期末四大考场模块">
+    <button type="button" class="mode-tab" id="tab-base">✍️ 基础·字词园地</button>
+    <button type="button" class="mode-tab" id="tab-recite-hub">🎵 积累·背诵古诗</button>
+    <button type="button" class="mode-tab" id="tab-reading">📖 阅读·抓要点</button>
+    <button type="button" class="mode-tab" id="tab-essay">📝 表达·作文打怪</button>
   </nav>
+  <!-- 二级子导航（按大类自动切换） -->
+  <div class="sub-nav-bar" id="sub-nav-bar" aria-label="子模块切换"></div>
 
   <!-- Adventure Round Progress (shown in adventure mode) -->
   <div class="adv-strip" id="adv-strip" style="display:none" aria-label="本轮闯关进度"></div>
@@ -2711,39 +2756,62 @@ function updateHud() {
   }
 
   const scope = ENGINE.getScopeInfo();
-  const tabAdv = document.getElementById('tab-adventure');
-  const tabQ10 = document.getElementById('tab-quest10');
-  if (tabAdv) {
-    if (scope.activeLessons) {
-      const shortLabel = scope.scopeLabel ? scope.scopeLabel.replace(/（.*）/, '') : '当前范围';
-      tabAdv.innerHTML = '⚔️ ' + shortLabel + '拓展（<span id="pool-size-label">' + scope.activeCount + '</span>词）';
-      tabAdv.title = '当前测试词库范围：' + (scope.scopeLabel || scope.activeLessons.join(',')) + '（共 ' + scope.activeCount + ' 词）';
-    } else {
-      tabAdv.innerHTML = '⚔️ 全库拓展（<span id="pool-size-label">' + scope.totalCount + '</span>词）';
-      tabAdv.title = '全量词库拓展（共 ' + scope.totalCount + ' 词）';
-    }
-    tabAdv.classList.toggle('active', appMode === 'adventure');
-  }
-  if (tabQ10) {
-    if (scope.activeLessons) {
-      const lbl = scope.scopeLabel ? scope.scopeLabel.replace(/（.*）/, '') : '当前范围';
-      tabQ10.textContent = '📅 今日必做（' + lbl + '）';
-    } else {
-      tabQ10.textContent = '📅 每日必做（新词+复习）';
-    }
-    tabQ10.classList.toggle('active', appMode === 'quest10');
-  }
-  const tabDict = document.getElementById('tab-dictation');
-  if (tabDict) tabDict.classList.toggle('active', appMode === 'dictation');
+  const tabBase = document.getElementById('tab-base');
+  const tabReciteHub = document.getElementById('tab-recite-hub');
+  const tabReading = document.getElementById('tab-reading');
   const tabEssay = document.getElementById('tab-essay');
+  const isBaseMode = appMode === 'dictation' || appMode === 'garden' || appMode === 'grammar' || appMode === 'quest10' || appMode === 'adventure';
+  const isReciteHub = appMode === 'poems';
+  if (tabBase) tabBase.classList.toggle('active', isBaseMode);
+  if (tabReciteHub) tabReciteHub.classList.toggle('active', isReciteHub);
+  if (tabReading) tabReading.classList.toggle('active', appMode === 'reading');
   if (tabEssay) tabEssay.classList.toggle('active', appMode === 'essay');
-  const tabGrammar = document.getElementById('tab-grammar');
-  if (tabGrammar) tabGrammar.classList.toggle('active', appMode === 'grammar');
-  const tabMoreSummary = document.getElementById('tab-more-summary');
-  if (tabMoreSummary) tabMoreSummary.classList.toggle('active', appMode === 'quest10' || appMode === 'adventure');
+
+  const subNav = document.getElementById('sub-nav-bar');
+  if (subNav) {
+    if (isBaseMode) {
+      const advLabel = scope.activeLessons ? '拓展词库（' + scope.activeCount + '）' : '拓展词库（' + scope.totalCount + '）';
+      subNav.style.display = '';
+      subNav.innerHTML = `<button type="button" class="sub-nav-btn ${appMode === 'dictation' ? 'active' : ''}" data-submode="dictation">✍️ 期末听写</button>
+        <button type="button" class="sub-nav-btn ${appMode === 'garden' ? 'active' : ''}" data-submode="garden">🔤 多音字与园地</button>
+        <button type="button" class="sub-nav-btn ${appMode === 'grammar' ? 'active' : ''}" data-submode="grammar">📐 标点与改病句</button>
+        <button type="button" class="sub-nav-btn ${appMode === 'quest10' ? 'active' : ''}" data-submode="quest10">📅 今日必做</button>
+        <button type="button" class="sub-nav-btn ${appMode === 'adventure' ? 'active' : ''}" data-submode="adventure">⚔️ ${advLabel}</button>`;
+    } else if (isReciteHub) {
+      subNav.style.display = '';
+      subNav.innerHTML = `<a class="sub-nav-btn" href="recite-l21.html">🎵 21课《大自然的声音》卡拉OK背诵</a>
+        <button type="button" class="sub-nav-btn active" data-submode="poems">📜 古诗易错字与名言</button>`;
+    } else {
+      subNav.style.display = 'none';
+      subNav.innerHTML = '';
+    }
+    subNav.querySelectorAll('[data-submode]').forEach(btn => {
+      btn.onclick = () => {
+        const sm = btn.dataset.submode;
+        if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+        _overrideItem = null;
+        if (sm === 'quest10' || sm === 'adventure') {
+          switchMode(sm, true);
+          return;
+        }
+        appMode = sm;
+        if (sm === 'dictation') { dictPool = getDictationPool(); render(true); return; }
+        if (sm === 'grammar') { const np = getGrammarPool(); resetGramQuestionState(np[gramIdx] || np[0]); render(false); return; }
+        if (sm === 'garden') { gardenTab = 'poly-hot'; examIdx = 0; examPicked = null; render(false); return; }
+        if (sm === 'poems') { examIdx = 0; examPicked = null; render(false); return; }
+        render(false);
+      };
+    });
+  }
 
   const advStrip = document.getElementById('adv-strip');
   const strip = document.getElementById('day-strip');
+
+  if (appMode === 'garden' || appMode === 'poems' || appMode === 'reading') {
+    if (strip) strip.style.display = 'none';
+    if (advStrip) advStrip.style.display = 'none';
+    return;
+  }
 
   if (appMode === 'grammar') {
     if (strip) strip.style.display = 'none';
@@ -4695,6 +4763,189 @@ function renderGrammarMode(stage) {
   };
 }
 
+// ===================== 多音字 / 园地词句 / 古诗名言 / 阅读抓要点 =====================
+const EXAM_DONE_KEY = IS_SANDBOX ? 'hk_sandbox_exam_done_v1' : 'hk_exam_done_v1';
+let gardenTab = 'poly-hot';   // 'poly-hot' | 'poly-all' | 'garden'
+let readingTab = 'center';    // 'center' | 'trap' | 'appreciate'
+let examIdx = 0;
+let examPicked = null;
+
+function readExamDone() {
+  try {
+    const raw = localStorage.getItem(EXAM_DONE_KEY);
+    return new Set(raw ? JSON.parse(raw) : []);
+  } catch { return new Set(); }
+}
+function markExamDone(id) {
+  const s = readExamDone();
+  s.add(id);
+  try { localStorage.setItem(EXAM_DONE_KEY, JSON.stringify(Array.from(s))); } catch {}
+}
+function getExamData() {
+  return (typeof EXAM_PRACTICE_DATA !== 'undefined' && EXAM_PRACTICE_DATA)
+    ? EXAM_PRACTICE_DATA
+    : { polyphones: [], garden: [], reading: [] };
+}
+
+function renderGarden(stage, poemsOnly) {
+  const ex = getExamData();
+  const doneSet = readExamDone();
+  let pool = [];
+  let pillsHtml = '';
+  if (poemsOnly) {
+    pool = (ex.garden || []).filter(q => q.cat === 'poem');
+    pillsHtml = `<a class="sub-nav-btn" href="recite-l21.html">🎵 跳去 21 课卡拉 OK 背诵馆</a>`;
+  } else {
+    const hot = (ex.polyphones || []).filter(q => q.priority === 'high');
+    const allPp = ex.polyphones || [];
+    const gd = (ex.garden || []).filter(q => q.cat === 'garden');
+    pillsHtml = `
+      <button type="button" class="sub-nav-btn ${gardenTab === 'poly-hot' ? 'active' : ''}" data-gtab="poly-hot">🔥 蓝笔错题（${hot.filter(x => doneSet.has(x.id)).length}/${hot.length}）</button>
+      <button type="button" class="sub-nav-btn ${gardenTab === 'poly-all' ? 'active' : ''}" data-gtab="poly-all">🔤 多音字全练（${allPp.filter(x => doneSet.has(x.id)).length}/${allPp.length}）</button>
+      <button type="button" class="sub-nav-btn ${gardenTab === 'garden' ? 'active' : ''}" data-gtab="garden">🌿 园地归类与词义（${gd.filter(x => doneSet.has(x.id)).length}/${gd.length}）</button>`;
+    pool = gardenTab === 'poly-hot' ? hot : (gardenTab === 'poly-all' ? allPp : gd);
+  }
+  if (!pool.length) {
+    stage.innerHTML = '<div class="exam-wrap"><div class="exam-card">暂无题目数据。</div></div>';
+    return;
+  }
+  examIdx = Math.max(0, Math.min(pool.length - 1, examIdx));
+  const q = pool[examIdx];
+  const isOk = examPicked !== null && examPicked === q.answer;
+  const tagText = q.char
+    ? (q.priority === 'high' ? `🔥 原卷蓝笔错题 · 「${q.char}」` : `多音字 · 「${q.char}」`)
+    : (q.badge || '园地真题');
+
+  stage.innerHTML = `<div class="exam-wrap">
+    <div class="sub-nav-bar" style="margin:0">${pillsHtml}</div>
+    <div class="exam-card">
+      <div class="exam-badge-row">
+        <span class="q-meta-pill">${examIdx + 1} / ${pool.length}</span>
+        <span class="q-meta-pill" style="${q.priority === 'high' ? 'background:#fff1f2;border-color:#fda4af;color:#be123c' : 'background:#f0f9ff;border-color:#7dd3fc;color:#0369a1'}">${tagText}</span>
+        ${doneSet.has(q.id) ? '<span class="q-meta-pill" style="background:#ecfdf5;border-color:#6ee7b7;color:#047857">✓ 已掌握</span>' : ''}
+      </div>
+      <div class="exam-prompt">${q.prompt}</div>
+      <div class="exam-opts">
+        ${(q.options || []).map(opt => {
+          let cls = 'exam-opt';
+          if (examPicked !== null) {
+            if (opt === q.answer) cls += ' correct';
+            else if (opt === examPicked) cls += ' wrong';
+          }
+          return `<button type="button" class="${cls}" data-opt="${String(opt).replace(/"/g, '&quot;')}">${opt}</button>`;
+        }).join('')}
+      </div>
+      ${examPicked !== null ? `<div class="gram-fb ${isOk ? 'ok' : 'warn'}">${isOk ? '✅ 答对啦！' : '💡 再记一下：正确答案是「<b>' + q.answer + '</b>」。'}<br>${q.tip || ''}</div>` : ''}
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" id="ex-prev" type="button">← 上一题</button>
+      <button class="nav-btn next" id="ex-next" type="button">下一题 →</button>
+    </div>
+  </div>`;
+
+  stage.querySelectorAll('[data-gtab]').forEach(btn => {
+    btn.onclick = () => { gardenTab = btn.dataset.gtab; examIdx = 0; examPicked = null; render(false); };
+  });
+  stage.querySelectorAll('[data-opt]').forEach(btn => {
+    btn.onclick = () => {
+      if (examPicked !== null) return;
+      examPicked = btn.dataset.opt;
+      if (examPicked === q.answer) {
+        markExamDone(q.id);
+        chime('ok');
+      } else {
+        chime('err');
+      }
+      render(false);
+    };
+  });
+  document.getElementById('ex-prev').onclick = () => { examIdx = examIdx > 0 ? examIdx - 1 : pool.length - 1; examPicked = null; render(false); };
+  document.getElementById('ex-next').onclick = () => { examIdx = (examIdx + 1) % pool.length; examPicked = null; render(false); };
+}
+
+function renderReading(stage) {
+  const ex = getExamData();
+  const doneSet = readExamDone();
+  const allR = ex.reading || [];
+  const cntOf = (k) => allR.filter(q => q.kind === k);
+  const pool = cntOf(readingTab);
+  const tabsHtml = `
+    <button type="button" class="sub-nav-btn ${readingTab === 'center' ? 'active' : ''}" data-rtab="center">① 点出中心句（${cntOf('center').filter(x => doneSet.has(x.id)).length}/${cntOf('center').length}）</button>
+    <button type="button" class="sub-nav-btn ${readingTab === 'trap' ? 'active' : ''}" data-rtab="trap">② 审题防坑（${cntOf('trap').filter(x => doneSet.has(x.id)).length}/${cntOf('trap').length}）</button>
+    <button type="button" class="sub-nav-btn ${readingTab === 'appreciate' ? 'active' : ''}" data-rtab="appreciate">③ 拟人赏析（${cntOf('appreciate').filter(x => doneSet.has(x.id)).length}/${cntOf('appreciate').length}）</button>`;
+
+  if (!pool.length) {
+    stage.innerHTML = '<div class="exam-wrap"><div class="exam-card">暂无阅读题目。</div></div>';
+    return;
+  }
+  examIdx = Math.max(0, Math.min(pool.length - 1, examIdx));
+  const q = pool[examIdx];
+  let bodyHtml = '';
+  let isOk = false;
+
+  if (q.kind === 'center') {
+    isOk = examPicked !== null && Number(examPicked) === q.answerIdx;
+    bodyHtml = `<div class="sent-box">${(q.sentences || []).map((s, i) => {
+      let cls = 'sent-item';
+      if (examPicked !== null) {
+        if (i === q.answerIdx) cls += ' correct';
+        else if (i === Number(examPicked)) cls += ' wrong';
+      }
+      return `<button type="button" class="${cls}" data-sidx="${i}">${s}</button>`;
+    }).join('')}</div>`;
+  } else {
+    isOk = examPicked !== null && examPicked === q.answer;
+    bodyHtml = `<div class="exam-opts">${(q.options || []).map(opt => {
+      let cls = 'exam-opt';
+      if (examPicked !== null) {
+        if (opt === q.answer) cls += ' correct';
+        else if (opt === examPicked) cls += ' wrong';
+      }
+      return `<button type="button" class="${cls}" data-ropt="${String(opt).replace(/"/g, '&quot;')}">${opt}</button>`;
+    }).join('')}</div>`;
+  }
+
+  stage.innerHTML = `<div class="exam-wrap">
+    <div class="sub-nav-bar" style="margin:0">${tabsHtml}</div>
+    <div class="exam-card">
+      <div class="exam-badge-row">
+        <span class="q-meta-pill">${examIdx + 1} / ${pool.length}</span>
+        <span class="q-meta-pill" style="background:#f5f3ff;border-color:#c4b5fd;color:#6d28d9">${q.title}</span>
+        ${doneSet.has(q.id) ? '<span class="q-meta-pill" style="background:#ecfdf5;border-color:#6ee7b7;color:#047857">✓ 已掌握</span>' : ''}
+      </div>
+      <div class="exam-prompt">${q.prompt}</div>
+      ${bodyHtml}
+      ${examPicked !== null ? `<div class="gram-fb ${isOk ? 'ok' : 'warn'}">${isOk ? '✅ 抓得真准！' : '💡 再看看解析：'}<br>${q.tip || ''}</div>` : ''}
+    </div>
+    <div class="nav-bar">
+      <button class="nav-btn" id="rd-prev" type="button">← 上一题</button>
+      <button class="nav-btn next" id="rd-next" type="button">下一题 →</button>
+    </div>
+  </div>`;
+
+  stage.querySelectorAll('[data-rtab]').forEach(btn => {
+    btn.onclick = () => { readingTab = btn.dataset.rtab; examIdx = 0; examPicked = null; render(false); };
+  });
+  stage.querySelectorAll('[data-sidx]').forEach(btn => {
+    btn.onclick = () => {
+      if (examPicked !== null) return;
+      examPicked = Number(btn.dataset.sidx);
+      if (examPicked === q.answerIdx) { markExamDone(q.id); chime('ok'); } else chime('err');
+      render(false);
+    };
+  });
+  stage.querySelectorAll('[data-ropt]').forEach(btn => {
+    btn.onclick = () => {
+      if (examPicked !== null) return;
+      examPicked = btn.dataset.ropt;
+      if (examPicked === q.answer) { markExamDone(q.id); chime('ok'); } else chime('err');
+      render(false);
+    };
+  });
+  document.getElementById('rd-prev').onclick = () => { examIdx = examIdx > 0 ? examIdx - 1 : pool.length - 1; examPicked = null; render(false); };
+  document.getElementById('rd-next').onclick = () => { examIdx = (examIdx + 1) % pool.length; examPicked = null; render(false); };
+}
+
 // ===================== 渲染 4 种纯闭卷题型 + 全库轮次总结 =====================
 function render(autoSpeak = false) {
   if (appMode !== 'essay') stopEssayReadAudio();
@@ -4702,6 +4953,18 @@ function render(autoSpeak = false) {
   qStartAt = Date.now();
   _lastDailyRes = null;
   const stage = document.getElementById('stage');
+  if (appMode === 'garden') {
+    renderGarden(stage, false);
+    return;
+  }
+  if (appMode === 'poems') {
+    renderGarden(stage, true);
+    return;
+  }
+  if (appMode === 'reading') {
+    renderReading(stage);
+    return;
+  }
   if (appMode === 'grammar') {
     renderGrammarMode(stage);
     return;
@@ -5497,38 +5760,34 @@ function spinDraw() {
 document.getElementById('evo-close').onclick = () => document.getElementById('evo-backdrop').classList.remove('open');
 document.getElementById('evo-backdrop').onclick = (e) => { if (e.target.id === 'evo-backdrop') e.target.classList.remove('open'); };
 
-document.getElementById('tab-adventure').onclick = () => {
-  const m = document.getElementById('mode-more-menu'); if (m) m.open = false;
-  switchMode('adventure', true);
-};
-document.getElementById('tab-quest10').onclick = () => {
-  const m = document.getElementById('mode-more-menu'); if (m) m.open = false;
-  switchMode('quest10', true);
-};
-document.addEventListener('click', (e) => {
-  const m = document.getElementById('mode-more-menu');
-  if (m && m.open && !m.contains(e.target)) m.open = false;
-});
-document.getElementById('tab-dictation').onclick = () => {
+document.getElementById('tab-base').onclick = () => {
   if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
   _overrideItem = null;
   appMode = 'dictation';
   dictPool = getDictationPool();
   render(true);
 };
+document.getElementById('tab-recite-hub').onclick = () => {
+  if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+  _overrideItem = null;
+  appMode = 'poems';
+  examIdx = 0;
+  examPicked = null;
+  render(false);
+};
+document.getElementById('tab-reading').onclick = () => {
+  if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+  _overrideItem = null;
+  appMode = 'reading';
+  examIdx = 0;
+  examPicked = null;
+  render(false);
+};
 document.getElementById('tab-essay').onclick = () => {
   if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
   _overrideItem = null;
   appMode = 'essay';
   essaySelectedId = null;
-  render(false);
-};
-document.getElementById('tab-grammar').onclick = () => {
-  if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
-  _overrideItem = null;
-  appMode = 'grammar';
-  const np = getGrammarPool();
-  resetGramQuestionState(np[gramIdx] || np[0]);
   render(false);
 };
 
@@ -5563,14 +5822,27 @@ document.getElementById('login-modal').onsubmit = (e) => {
 };
 
 const h = location.hash.replace('#', '');
-const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct' || h === 'essay' || h.startsWith('essay/') || h === 'grammar' || h === 'grammar-punct' || h === 'grammar-fix';
+const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct' || h === 'essay' || h.startsWith('essay/') || h === 'grammar' || h === 'grammar-punct' || h === 'grammar-fix' || h === 'garden' || h === 'reading' || h === 'poems';
 if (h === 'reset') {
   previewMode = false;
-  appMode = 'quest10';
+  appMode = 'dictation';
   state = ENGINE.defaultState();
   try { localStorage.removeItem(STORAGE_KEY); } catch {}
-} else if (h === 'login' || h === '') {
+} else if (h === 'garden') {
+  appMode = 'garden';
+  gardenTab = 'poly-hot';
+  examIdx = 0; examPicked = null;
+} else if (h === 'reading') {
+  appMode = 'reading';
+  readingTab = 'center';
+  examIdx = 0; examPicked = null;
+} else if (h === 'poems') {
+  appMode = 'poems';
+  examIdx = 0; examPicked = null;
+} else if (h === 'today') {
   appMode = 'quest10';
+} else if (h === 'login' || h === '') {
+  appMode = 'dictation';
 } else if (h === 'full-bank' || h === 'adventure') {
   appMode = 'adventure';
   previewMode = false;
