@@ -5302,29 +5302,29 @@ function renderReading(stage) {
   document.getElementById('rd-next').onclick = () => { examIdx = (examIdx + 1) % pool.length; examPicked = null; render(false); };
 }
 
-// ===================== ☀️ 晨练 10 分钟 · 20 个高危错词快刷 =====================
+// ===================== ☀️ 晨练 10 分钟 · 20 个高危错词四向拖拽拼字 =====================
 const MORNING_KEY = 'hk_morning_drill_20261230' + ACTIVE_PROFILE.storageSuffix + (IS_SANDBOX ? '_sandbox' : '');
 const MORNING_DRILL_LIST = [
-  { word: '卷曲', tip: '上下结构：上面「龹」两横，下面「㔾」；「曲」框内两竖出头。' },
-  { word: '肯定', tip: '双上下结构：「肯」上止下月；「定」宝盖头下是「疋」。' },
-  { word: '尽管', tip: '双上下结构：「尽」上面是「尺」+两点；「管」竹字头下是「官」。' },
-  { word: '介绍', tip: '「介」上人下撇竖；「绍」绞丝旁「纟」加「召」（注意不是刀）。' },
-  { word: '普通', tip: '「普」上并下日；「通」半包围，先写里面「甬」再写走之底「辶」。' },
-  { word: '冒险', tip: '「冒」上面是「冃」（两横不碰左右），不是「日」；「险」左耳旁加「佥」。' },
-  { word: '做梦', tip: '「做」左中右三拼（亻+古+攵）；「梦」上「林」下「夕」。' },
-  { word: '来得及', tip: '「得」是双人旁「彳」（不是单人旁）；「及」先撇后横折折撇再捺。' },
-  { word: '消化', tip: '「消」三点水加「肖」；「化」单人旁加「匕」（先撇后竖弯钩）。' },
-  { word: '主旨', tip: '「旨」上「匕」下「日」，记「上面匕首指太阳」。' },
-  { word: '宗旨', tip: '「宗」宝盖头下是「示」；和「主旨」一样都有「旨」（上匕下日）。' },
-  { word: '皆大欢喜', tip: '「皆」上「比」下「白」；「喜」上「士」下口、豆，中间两横要分清。' },
-  { word: '满分', tip: '「满」是左右结构！三点水在最左，草字头只在右边，千万别盖过三点水。' },
-  { word: '猛烈', tip: '「猛」反犬旁「犭」加「孟」；「烈」下面是四点底「灬」（像火烧）。' },
-  { word: '勇敢', tip: '25卷复发词！「敢」左边耳上有横，右边是反文旁「攵」（4笔）。' },
-  { word: '独特', tip: '25卷复发词！「独」反犬旁「犭」；「特」牛字旁「牜」加「寺」。' },
-  { word: '翅膀', tip: '「翅」先写「支」再写「羽」；「膀」月字旁加「旁」。' },
-  { word: '野狼', tip: '「野」左「里」右「予」；「狼」反犬旁「犭」加「良」（别写成狠）。' },
-  { word: '联系', tip: '「联」耳字旁加「关」（不是连）；「系」撇+撇折+撇折+点+小。' },
-  { word: '狐狸', tip: '两个字都是反犬旁「犭」！「狐」加「瓜」；「狸」加「里」。' }
+  { word: '卷曲', char: '卷', charIdx: 0, pinyin: 'juǎn', anchor: '龹', part: '㔾', pos: 'bottom', distractors: ['巳', '己', '力'], structLabel: '上下结构', tip: '上下结构：上面「龹」两横，下面「㔾」；「曲」框内两竖出头。' },
+  { word: '肯定', char: '肯', charIdx: 0, pinyin: 'kěn', anchor: '月', part: '止', pos: 'top', distractors: ['上', '正', '山'], structLabel: '上下结构', tip: '双上下结构：「肯」上止下月；「定」宝盖头下是「疋」。' },
+  { word: '尽管', char: '管', charIdx: 1, pinyin: 'guǎn', anchor: '官', part: '⺮', pos: 'top', distractors: ['艹', '宀', '广'], structLabel: '上下结构', tip: '双上下结构：「尽」上面是「尺」+两点；「管」竹字头下是「官」。' },
+  { word: '介绍', char: '绍', charIdx: 1, pinyin: 'shào', anchor: '召', part: '纟', pos: 'left', distractors: ['讠', '亻', '氵'], structLabel: '左右结构', tip: '「介」上人下撇竖；「绍」绞丝旁「纟」加「召」（注意不是刀）。' },
+  { word: '普通', char: '通', charIdx: 1, pinyin: 'tōng', anchor: '甬', part: '辶', pos: 'left', distractors: ['廴', '氵', '亻'], structLabel: '半包围（左下方）', tip: '「普」上并下日；「通」半包围，先写里面「甬」再写走之底「辶」。' },
+  { word: '冒险', char: '险', charIdx: 1, pinyin: 'xiǎn', anchor: '佥', part: '阝', pos: 'left', distractors: ['亻', '彳', '木'], structLabel: '左右结构', tip: '「冒」上面是「冃」（两横不碰左右），不是「日」；「险」左耳旁加「佥」。' },
+  { word: '做梦', char: '梦', charIdx: 1, pinyin: 'mèng', anchor: '夕', part: '林', pos: 'top', distractors: ['木', '艹', '⺮'], structLabel: '上下结构', tip: '「做」左中右三拼（亻+古+攵）；「梦」上「林」下「夕」。' },
+  { word: '来得及', char: '得', charIdx: 1, pinyin: 'dé', anchor: '㝵', part: '彳', pos: 'left', distractors: ['亻', '扌', '氵'], structLabel: '左右结构', tip: '「得」是双人旁「彳」（不是单人旁）；「及」先撇后横折折撇再捺。' },
+  { word: '消化', char: '消', charIdx: 0, pinyin: 'xiāo', anchor: '肖', part: '氵', pos: 'left', distractors: ['冫', '忄', '火'], structLabel: '左右结构', tip: '「消」三点水加「肖」；「化」单人旁加「匕」（先撇后竖弯钩）。' },
+  { word: '主旨', char: '旨', charIdx: 1, pinyin: 'zhǐ', anchor: '日', part: '匕', pos: 'top', distractors: ['七', '十', '山'], structLabel: '上下结构', tip: '「旨」上「匕」下「日」，记「上面匕首指太阳」。' },
+  { word: '宗旨', char: '宗', charIdx: 0, pinyin: 'zōng', anchor: '示', part: '宀', pos: 'top', distractors: ['广', '穴', '冖'], structLabel: '上下结构', tip: '「宗」宝盖头下是「示」；和「主旨」一样都有「旨」（上匕下日）。' },
+  { word: '皆大欢喜', char: '皆', charIdx: 0, pinyin: 'jiē', anchor: '白', part: '比', pos: 'top', distractors: ['北', '化', '从'], structLabel: '上下结构', tip: '「皆」上「比」下「白」；「喜」上「士」下口、豆，中间两横要分清。' },
+  { word: '满分', char: '满', charIdx: 0, pinyin: 'mǎn', anchor: '㒼', part: '氵', pos: 'left', distractors: ['艹', '冫', '木'], structLabel: '左右结构', tip: '「满」是左右结构！三点水在最左，草字头只在右边，千万别盖过三点水。' },
+  { word: '猛烈', char: '猛', charIdx: 0, pinyin: 'měng', anchor: '孟', part: '犭', pos: 'left', distractors: ['扌', '亻', '忄'], structLabel: '左右结构（反犬旁）', tip: '「猛」反犬旁「犭」加「孟」；「烈」下面是四点底「灬」（像火烧）。' },
+  { word: '勇敢', char: '勇', charIdx: 0, pinyin: 'yǒng', anchor: '力', part: '甬', pos: 'top', distractors: ['男', '田', '用'], structLabel: '上下结构', tip: '25卷复发词！「勇」上「甬」下「力」；「敢」左边耳上有横，右边是反文旁「攵」。' },
+  { word: '独特', char: '特', charIdx: 1, pinyin: 'tè', anchor: '寺', part: '牜', pos: 'left', distractors: ['扌', '犭', '木'], structLabel: '左右结构（牛字旁）', tip: '25卷复发词！「独」反犬旁「犭」；「特」牛字旁「牜」加「寺」。' },
+  { word: '翅膀', char: '膀', charIdx: 1, pinyin: 'bǎng', anchor: '旁', part: '月', pos: 'left', distractors: ['扌', '木', '亻'], structLabel: '左右结构', tip: '「翅」先写「支」再写「羽」；「膀」月字旁加「旁」。' },
+  { word: '野狼', char: '狼', charIdx: 1, pinyin: 'láng', anchor: '良', part: '犭', pos: 'left', distractors: ['氵', '扌', '亻'], structLabel: '左右结构（反犬旁）', tip: '「野」左「里」右「予」；「狼」反犬旁「犭」加「良」（别写成狠）。' },
+  { word: '联系', char: '联', charIdx: 0, pinyin: 'lián', anchor: '关', part: '耳', pos: 'left', distractors: ['辶', '扌', '木'], structLabel: '左右结构（耳字旁）', tip: '「联」耳字旁加「关」（不是连）；「系」撇+撇折+撇折+点+小。' },
+  { word: '狐狸', char: '狸', charIdx: 1, pinyin: 'lí', anchor: '里', part: '犭', pos: 'left', distractors: ['扌', '亻', '氵'], structLabel: '左右结构（反犬旁）', tip: '两个字都是反犬旁「犭」！「狐」加「瓜」；「狸」加「里」。' }
 ];
 let morningState = loadMorningState();
 let morningQueue = [];
@@ -5369,17 +5369,18 @@ function startMorningTimer() {
     updateMorningTimerDom();
   }, 1000);
 }
-function getMorningEntryMap() {
-  const map = new Map();
-  LEXICON.concat(BASE_FEEDBACK.extraWords || []).forEach(e => {
-    if (e && e.word && !map.has(e.word)) map.set(e.word, e);
-  });
-  return map;
-}
 function ensureMorningQueue() {
   const pending = MORNING_DRILL_LIST.map(x => x.word).filter(w => !morningState.mastered[w]);
   morningQueue = morningQueue.filter(w => !morningState.mastered[w]);
   pending.forEach(w => { if (!morningQueue.includes(w)) morningQueue.push(w); });
+}
+function shuffleMorningChoices(list) {
+  const arr = list.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
 }
 
 function renderMorningMode(stage, autoSpeak) {
@@ -5393,9 +5394,9 @@ function renderMorningMode(stage, autoSpeak) {
     saveMorningState();
     stage.innerHTML = `<div class="play-area">
       <div class="agate-banner" style="max-width:620px;margin:16px auto">
-        <div style="font-size:24px;font-weight:900;color:#065f46">🎉 晨练 10 分钟全部通关！</div>
+        <div style="font-size:24px;font-weight:900;color:#065f46">🎉 晨练 10 分钟拖拽拼字通关！</div>
         <div style="font-size:15px;font-weight:800;color:#334155;margin-top:8px">
-          完成 <b>${doneCount}/${total}</b> 词 · 一次答对 <b>${firstPassCount}</b> 词 · 用时 <b>${formatMmSs(morningState.elapsedSec)}</b>
+          完成 <b>${doneCount}/${total}</b> 词 · 一次拼对 <b>${firstPassCount}</b> 词 · 用时 <b>${formatMmSs(morningState.elapsedSec)}</b>
         </div>
         <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px">
           <button type="button" class="soft-btn green" id="btn-morn-restart">🔄 再刷一轮</button>
@@ -5418,39 +5419,56 @@ function renderMorningMode(stage, autoSpeak) {
   }
 
   const curWord = morningQueue[0];
-  const meta = MORNING_DRILL_LIST.find(x => x.word === curWord) || { word: curWord, tip: '' };
-  const entry = getMorningEntryMap().get(curWord);
-  if (!entry) { morningQueue.shift(); renderMorningMode(stage, autoSpeak); return; }
-  const cloze = HK.buildClozeItem(entry);
+  const item = MORNING_DRILL_LIST.find(x => x.word === curWord);
+  if (!item) { morningQueue.shift(); renderMorningMode(stage, autoSpeak); return; }
+  const wChars = Array.from(item.word);
+  const before = wChars.slice(0, item.charIdx).join('');
+  const after = wChars.slice(item.charIdx + 1).join('');
+  const choices = shuffleMorningChoices([item.part].concat(item.distractors));
+  const dirNames = { top: '上', bottom: '下', left: '左', right: '右' };
   const hadErr = !!morningState.errWords[curWord];
   const stCount = Number(morningState.streak[curWord]) || 0;
-  const voicePrompt = '请听题：' + entry.word;
+  const voicePrompt = '请听题：' + item.word;
+  let selectedRad = null;
+  let wrongTimer = null;
   morningAnswered = false;
 
   stage.innerHTML = `<div class="voice-bar dict-clean">
-    <span class="q-meta-pill" style="background:#fef3c7;border-color:#fbbf24;color:#92400e">☀️ 晨练 ${doneCount}/${total}</span>
+    <span class="q-meta-pill" style="background:#fef3c7;border-color:#fbbf24;color:#92400e">☀️ 拼字晨练 ${doneCount}/${total}</span>
     ${hadErr ? `<span class="q-meta-pill" style="background:#fee2e2;border-color:#f87171;color:#b91c1c">🔁 错词回炉 · 连对 ${stCount}/2</span>` : ''}
     <button class="btn-listen" id="btn-listen" type="button">
       <span>🔊 听读音</span>
       <span class="wave"><i></i><i></i><i></i></span>
     </button>
     <div class="masked-word">
-      ${cloze.before ? `<span>${cloze.before}</span>` : ''}
+      ${before ? `<span>${before}</span>` : ''}
       <span class="blank-box" id="morn-blank">?</span>
-      ${cloze.after ? `<span>${cloze.after}</span>` : ''}
+      ${after ? `<span>${after}</span>` : ''}
     </div>
-    <span class="pinyin-tag">${cloze.pinyin}</span>
+    <span class="pinyin-tag">${item.pinyin}</span>
     <span class="dict-stopwatch" id="morning-stopwatch">⏱ ${formatMmSs(morningState.elapsedSec)} <small>/ 10:00</small></span>
   </div>
   <div class="play-area">
     <div class="monster-row">
       <div class="mascot-box" id="mascot">${mascotSvg('curious')}</div>
-      <div class="choice-row" id="morn-choices">
-        ${cloze.choices.map(ch => `<button class="tile-btn" data-g="${ch.g}" type="button"><span class="glyph">${glyphHtml(ch.g)}</span></button>`).join('')}
+      <div class="dock-cross" id="morn-dock-cross">
+        ${['top', 'left', 'right', 'bottom'].map(pos => `
+          <div class="dock-slot ${pos}" data-pos="${pos}">
+            <span class="dock-q">?</span>
+            <span class="dock-dir">${dirNames[pos]}</span>
+          </div>`).join('')}
+        <div class="dock-center">${item.anchor}</div>
       </div>
     </div>
+    <div class="choice-row" id="morn-choices">
+      ${choices.map(g => `
+        <button class="tile-btn rad-tile" data-g="${g}" type="button">
+          ${ORACLE_LIB[g] ? `<span class="bone-btn" data-evo="${g}" title="查看甲骨文演进">🦴</span>` : ''}
+          <span class="glyph">${glyphHtml(g)}</span>
+        </button>`).join('')}
+    </div>
     <div id="morn-reveal"></div>
-    <div class="fb-bubble" id="morn-fb">轻点选出正确的字！答错会自动插回队尾，连对 2 遍就清零。</div>
+    <div class="fb-bubble" id="morn-fb">把正确的偏旁拖进「上 / 下 / 左 / 右」方位框！也可以先点偏旁再点方位框。</div>
     <div class="nav-bar">
       <button class="nav-btn" id="morn-skip" type="button">⏭️ 先放后面</button>
       <button class="nav-btn next" id="morn-next" type="button">下一题 →</button>
@@ -5462,71 +5480,173 @@ function renderMorningMode(stage, autoSpeak) {
   if (lb) lb.onclick = () => speak(voicePrompt, { rate: 1.22 });
   if (autoSpeak) speak(voicePrompt, { rate: 1.22 });
 
-  const goNext = () => {
-    render(true);
-  };
+  const slotEls = [...stage.querySelectorAll('#morn-dock-cross .dock-slot')];
+  const tileEls = [...stage.querySelectorAll('#morn-choices .rad-tile')];
+  const fb = document.getElementById('morn-fb');
+  const rev = document.getElementById('morn-reveal');
+  const blank = document.getElementById('morn-blank');
+  const mascot = document.getElementById('mascot');
+
+  function clearWrongSlots() {
+    if (wrongTimer) { clearTimeout(wrongTimer); wrongTimer = null; }
+    slotEls.forEach(sl => {
+      if (sl.classList.contains('wrong-pos')) {
+        sl.classList.remove('wrong-pos');
+        const p = sl.dataset.pos;
+        sl.innerHTML = `<span class="dock-q">?</span><span class="dock-dir">${dirNames[p]}</span>`;
+      }
+    });
+  }
+  function setSelected(g) {
+    selectedRad = g;
+    tileEls.forEach(b => b.classList.toggle('selected', b.dataset.g === g));
+    slotEls.forEach(sl => sl.classList.toggle('armed', !!g && !morningAnswered));
+  }
+  function markMorningError() {
+    morningState.errWords[curWord] = true;
+    morningState.streak[curWord] = 0;
+    if (!morningQueue.slice(1).includes(curWord)) morningQueue.push(curWord);
+    saveMorningState();
+  }
+  function tryDock(g, pos) {
+    if (morningAnswered) return;
+    clearWrongSlots();
+    const targetSlot = slotEls.find(s => s.dataset.pos === pos);
+    const tileBtn = tileEls.find(b => b.dataset.g === g);
+    if (!targetSlot) return;
+
+    const partOk = g === item.part;
+    const posOk = pos === item.pos;
+    if (partOk && posOk) {
+      morningAnswered = true;
+      setSelected(null);
+      if (tileBtn) tileBtn.classList.add('correct');
+      slotEls.forEach(s => { if (s !== targetSlot) s.classList.add('dimmed'); });
+      targetSlot.innerHTML = glyphHtml(g);
+      targetSlot.classList.add('filled');
+      if (blank) { blank.textContent = item.char; blank.classList.add('revealed'); }
+      if (mascot) { mascot.innerHTML = mascotSvg('happy'); mascot.className = 'mascot-box happy'; }
+      chime('ok'); boomConfetti();
+
+      const nowHadErr = !!morningState.errWords[curWord];
+      if (nowHadErr) {
+        const ns = (Number(morningState.streak[curWord]) || 0) + 1;
+        morningState.streak[curWord] = ns;
+        morningQueue.shift();
+        if (ns >= 2) {
+          morningState.mastered[curWord] = true;
+          fb.className = 'fb-bubble ok';
+          fb.textContent = `🎉 「${curWord}」已连对 2/2 遍，成功清零！`;
+        } else {
+          morningQueue.push(curWord);
+          fb.className = 'fb-bubble ok';
+          fb.textContent = `🔥 拼对啦！已连对 ${ns}/2 遍，稍后再拼对 1 遍就彻底清零！`;
+        }
+      } else {
+        morningState.mastered[curWord] = true;
+        morningQueue.shift();
+        fb.className = 'fb-bubble ok';
+        fb.textContent = `✅ 一次拼对！「${curWord}」已清零！`;
+      }
+      saveMorningState();
+      rev.innerHTML = `<div class="reveal-panel">
+        <div class="reveal-title">🎉 合体成功！<span style="font-family:var(--hanzi-font);font-size:38px;margin:0 6px">${item.char}</span>（${curWord}）<span class="struct-badge">${item.structLabel}</span></div>
+        <div class="reveal-rhyme">${item.tip}</div>
+      </div>`;
+      const nb = document.getElementById('morn-next');
+      if (nb) nb.classList.add('ready-next');
+      speak('合体成功！' + curWord + '！', { rate: 1.2 });
+    } else if (partOk && !posOk) {
+      chime('err');
+      markMorningError();
+      if (mascot) { mascot.innerHTML = mascotSvg('wiggle'); mascot.className = 'mascot-box wiggle'; }
+      targetSlot.innerHTML = glyphHtml(g);
+      targetSlot.classList.add('wrong-pos');
+      rev.innerHTML = `<div class="reveal-panel" style="border-color:#fca5a5;background:#fef2f2"><div class="reveal-title" style="color:#b91c1c">🧭 方位放反啦！</div><div class="reveal-rhyme">${item.tip}</div></div>`;
+      fb.className = 'fb-bubble err';
+      fb.textContent = '偏旁选对啦，但上下左右放反咯！再拖到正确方位吧（已记入回炉，需连对 2 遍清零）。';
+      wrongTimer = setTimeout(clearWrongSlots, 1200);
+    } else {
+      chime('err');
+      markMorningError();
+      if (mascot) { mascot.innerHTML = mascotSvg('wiggle'); mascot.className = 'mascot-box wiggle'; }
+      if (tileBtn) { tileBtn.classList.add('wrong'); setTimeout(() => tileBtn.classList.remove('wrong'), 500); }
+      rev.innerHTML = `<div class="reveal-panel" style="border-color:#fca5a5;background:#fef2f2"><div class="reveal-title" style="color:#b91c1c">💡 记住「${curWord}」</div><div class="reveal-rhyme">${item.tip}</div></div>`;
+      fb.className = 'fb-bubble err';
+      fb.textContent = '这个偏旁不对哦，看看提示再试一次（已记入回炉，稍后连对 2 遍清零）。';
+    }
+  }
+
+  stage.querySelectorAll('#morn-choices .bone-btn').forEach(bb => {
+    bb.addEventListener('pointerdown', (e) => e.stopPropagation());
+    bb.addEventListener('click', (e) => { e.stopPropagation(); openEvoModal(bb.dataset.evo); });
+  });
+  slotEls.forEach(sl => {
+    sl.onclick = () => {
+      if (morningAnswered || !selectedRad) return;
+      tryDock(selectedRad, sl.dataset.pos);
+    };
+  });
+  tileEls.forEach(btn => {
+    btn.addEventListener('pointerdown', (e) => {
+      if (morningAnswered || e.target.closest('.bone-btn')) return;
+      const g = btn.dataset.g;
+      const startX = e.clientX, startY = e.clientY;
+      let dragged = false, ghost = null;
+      btn.setPointerCapture(e.pointerId);
+
+      const move = (ev) => {
+        if (!dragged && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 6) {
+          dragged = true;
+          btn.classList.add('dragging');
+          ghost = document.createElement('div');
+          ghost.className = 'drag-ghost';
+          ghost.innerHTML = glyphHtml(g);
+          document.body.appendChild(ghost);
+        }
+        if (dragged && ghost) {
+          ghost.style.left = ev.clientX + 'px';
+          ghost.style.top = ev.clientY + 'px';
+          slotEls.forEach(sl => {
+            const r = sl.getBoundingClientRect();
+            const over = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+            sl.classList.toggle('drag-over', over);
+          });
+        }
+      };
+      const up = (ev) => {
+        btn.removeEventListener('pointermove', move);
+        btn.removeEventListener('pointerup', up);
+        btn.removeEventListener('pointercancel', up);
+        btn.classList.remove('dragging');
+        slotEls.forEach(sl => sl.classList.remove('drag-over'));
+        if (ghost) { ghost.remove(); ghost = null; }
+        if (dragged) {
+          const hit = slotEls.find(sl => {
+            const r = sl.getBoundingClientRect();
+            return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+          });
+          if (hit) tryDock(g, hit.dataset.pos);
+        } else {
+          setSelected(selectedRad === g ? null : g);
+          if (selectedRad === g) {
+            fb.className = 'fb-bubble';
+            fb.textContent = '已选中偏旁，再点「上 / 下 / 左 / 右」放进去吧！';
+          }
+        }
+      };
+      btn.addEventListener('pointermove', move);
+      btn.addEventListener('pointerup', up);
+      btn.addEventListener('pointercancel', up);
+    });
+  });
+
   document.getElementById('morn-skip').onclick = () => {
     const w = morningQueue.shift();
     if (w) morningQueue.push(w);
     render(true);
   };
-  document.getElementById('morn-next').onclick = goNext;
-
-  stage.querySelectorAll('#morn-choices .tile-btn').forEach(btn => {
-    btn.onclick = () => {
-      if (morningAnswered) return;
-      const g = btn.dataset.g;
-      const ok = g === cloze.char;
-      const fb = document.getElementById('morn-fb');
-      const rev = document.getElementById('morn-reveal');
-      const blank = document.getElementById('morn-blank');
-      const mascot = document.getElementById('mascot');
-      if (ok) {
-        morningAnswered = true;
-        btn.classList.add('correct');
-        if (blank) { blank.textContent = cloze.char; blank.classList.add('revealed'); }
-        if (mascot) { mascot.innerHTML = mascotSvg('happy'); mascot.className = 'mascot-box happy'; }
-        chime('ok'); boomConfetti();
-        if (hadErr) {
-          const ns = (Number(morningState.streak[curWord]) || 0) + 1;
-          morningState.streak[curWord] = ns;
-          morningQueue.shift();
-          if (ns >= 2) {
-            morningState.mastered[curWord] = true;
-            fb.className = 'fb-bubble ok';
-            fb.textContent = `🎉 「${curWord}」已连对 2/2 遍，成功清零！`;
-          } else {
-            morningQueue.push(curWord);
-            fb.className = 'fb-bubble ok';
-            fb.textContent = `🔥 答对啦！已连对 ${ns}/2 遍，稍后再过 1 遍就彻底清零！`;
-          }
-        } else {
-          morningState.mastered[curWord] = true;
-          morningQueue.shift();
-          fb.className = 'fb-bubble ok';
-          fb.textContent = `✅ 一次过关！「${curWord}」已清零！`;
-        }
-        saveMorningState();
-        rev.innerHTML = `<div class="reveal-panel"><div class="reveal-title">「${curWord}」· 记住口诀</div><div class="reveal-rhyme">${meta.tip}</div></div>`;
-        const nb = document.getElementById('morn-next');
-        if (nb) nb.classList.add('ready-next');
-        speak('答对啦！' + curWord + '！', { rate: 1.2 });
-      } else {
-        btn.classList.add('wrong');
-        if (mascot) { mascot.innerHTML = mascotSvg('oops'); mascot.className = 'mascot-box oops'; }
-        chime('err');
-        morningState.errWords[curWord] = true;
-        morningState.streak[curWord] = 0;
-        if (!morningQueue.slice(1).includes(curWord)) {
-          morningQueue.push(curWord);
-        }
-        saveMorningState();
-        rev.innerHTML = `<div class="reveal-panel" style="border-color:#fca5a5;background:#fef2f2"><div class="reveal-title" style="color:#b91c1c">💡 记住「${curWord}」</div><div class="reveal-rhyme">${meta.tip}</div></div>`;
-        fb.className = 'fb-bubble err';
-        fb.textContent = `再看看口诀，重新点选正确的字哦！该词已放回队尾，稍后连对 2 遍清零。`;
-      }
-    };
-  });
+  document.getElementById('morn-next').onclick = () => render(true);
 }
 
 // ===================== 渲染 4 种纯闭卷题型 + 全库轮次总结 =====================
