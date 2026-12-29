@@ -490,13 +490,13 @@
     },
     {
       "word": "适宜",
-      "weight": 2.2,
-      "pinned": false,
+      "weight": 4.2,
+      "pinned": true,
       "muted": false,
-      "errorCount": 1,
+      "errorCount": 2,
       "errorTag": "yi_inner_strokes",
-      "source": "mvp-baseline",
-      "note": "宝盖头下且内两横"
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写适、宜两字均错"
     },
     {
       "word": "飘扬",
@@ -690,13 +690,13 @@
     },
     {
       "word": "漂亮",
-      "weight": 3,
-      "pinned": false,
+      "weight": 4,
+      "pinned": true,
       "muted": false,
-      "errorCount": 0,
+      "errorCount": 2,
       "errorTag": "similar_1225_liang_piao",
-      "source": "similar-to-u1u2-1225",
-      "note": "关联12.25错字「亮晶晶/亮」，且「漂/飘」极度形近"
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写漂字出错"
     },
     {
       "word": "准备",
@@ -710,23 +710,23 @@
     },
     {
       "word": "注意",
-      "weight": 2.8,
-      "pinned": false,
+      "weight": 4,
+      "pinned": true,
       "muted": false,
-      "errorCount": 0,
+      "errorCount": 2,
       "errorTag": "similar_1225_zhu",
-      "source": "similar-to-u1u2-1225",
-      "note": "关联12.25错字「勾住/住」极度形近（氵注 vs 亻住）"
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写注字误写为住"
     },
     {
       "word": "阁楼",
-      "weight": 2.8,
-      "pinned": false,
+      "weight": 4,
+      "pinned": true,
       "muted": false,
-      "errorCount": 0,
+      "errorCount": 2,
       "errorTag": "similar_1225_men_ge",
-      "source": "similar-to-u1u2-1225",
-      "note": "门字框关联12.25「闪」，内含「各」关联12.24高频错字「各」"
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写阁字出错"
     },
     {
       "word": "恒心",
@@ -780,13 +780,13 @@
     },
     {
       "word": "等待",
-      "weight": 3.8,
+      "weight": 4,
       "pinned": true,
       "muted": false,
-      "errorCount": 1,
+      "errorCount": 2,
       "errorTag": "parent_1228_tomorrow_等待",
-      "source": "parent-feedback-1228-tomorrow",
-      "note": "家长临时加练重点词（高权重置顶，列入明日加练听写）"
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写待字误写为持"
     },
     {
       "word": "演奏",
@@ -868,11 +868,11 @@
     },
     {
       "word": "联系",
-      "weight": 3.8,
+      "weight": 4,
       "pinned": true,
-      "errorCount": 1,
+      "errorCount": 2,
       "source": "exam_2025_01",
-      "note": "25年卷第13题误写为连系上下文，加入今晚第八单元"
+      "note": "25年卷第13题误写为连系上下文，加入今晚第八单元；12.29听写「联系上下文」系字出错"
     },
     {
       "word": "狐狸",
@@ -905,6 +905,126 @@
       "errorCount": 0,
       "source": "exam_2025_01",
       "note": "反犬旁犭重点加权"
+    },
+    {
+      "word": "因此",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_29",
+      "note": "12.29三七听写完全空着画双圈(位于意思与等待之间)，最高优先级强化"
+    },
+    {
+      "word": "钻洞",
+      "weight": 4,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写钻字误写为铅"
+    },
+    {
+      "word": "爬行",
+      "weight": 4,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写爬字误写为瓜"
+    },
+    {
+      "word": "神圣",
+      "weight": 3.8,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写圣字出错"
+    },
+    {
+      "word": "乐器",
+      "weight": 4.2,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写乐、器两字均错"
+    },
+    {
+      "word": "刺激",
+      "weight": 4.2,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写刺、激两字均错"
+    },
+    {
+      "word": "井然有序",
+      "weight": 4.2,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写井、序两字均错"
+    },
+    {
+      "word": "千姿百态",
+      "weight": 4.2,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写姿、态两字均错"
+    },
+    {
+      "word": "感受",
+      "weight": 3.8,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写感字出错"
+    },
+    {
+      "word": "温柔",
+      "weight": 4,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写温字出错(24卷也曾失分)"
+    },
+    {
+      "word": "轻快",
+      "weight": 3.8,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写轻字出错"
+    },
+    {
+      "word": "沉思",
+      "weight": 3.8,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写沉字出错"
+    },
+    {
+      "word": "倒映",
+      "weight": 3.8,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写映字出错"
+    },
+    {
+      "word": "无穷",
+      "weight": 3.8,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写穷字出错"
+    },
+    {
+      "word": "螃蟹",
+      "weight": 3.8,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "dictation_2026_12_29",
+      "note": "12.29听写蟹字出错"
     }
   ],
   "radicalConfusionRules": [
