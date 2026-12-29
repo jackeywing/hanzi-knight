@@ -3263,7 +3263,7 @@ const HW_COLORS = {
   extra: '#e11d48'
 };
 
-let finalUnitId = 'u3'; // 今晚首推第三单元（第8课 + 语文园地三）
+let finalUnitId = 'u4'; // 今晚首推第四、八单元
 let dictScrollLock = true; // iPad 单手书写防误滑锁（默认开启）
 let dictShapeFirst = true; // 今晚默认开启「字形优先」：字形正确为主，笔顺/笔画温和提示
 let _dictWindowTouchMove = null;
@@ -3468,7 +3468,7 @@ function renderDictation(stage, autoSpeak) {
       <span style="font-size:12px;color:#0284c7;font-weight:800">切换单元 ▾</span>
     </summary>
     <div class="unit-list-rows" id="final-unit-strip">
-      ${HK.FINAL_DICTATION_UNITS.map(u => {
+      ${HK.FINAL_DICTATION_UNITS.filter(u => !(getLocalIsoDate() === '2026-12-29' && (u.id === 'u3' || u.id === 'u7'))).map(u => {
         const us = ENGINE.getFinalUnitSummary(state, u.id);
         const act = u.id === finalUnitId ? 'active' : '';
         const featTag = u.featured ? ' · 今晚首推' : '';
@@ -4842,13 +4842,16 @@ function getSprintPlan() {
     ? SPRINT_PLAN_DATA
     : { examDate: '2027-01-05', rules: [], days: [] };
 }
-function getDefaultSprintDayId() {
-  const plan = getSprintPlan();
+function getLocalIsoDate() {
   const now = new Date();
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, '0');
   const d = String(now.getDate()).padStart(2, '0');
-  const iso = `${y}-${m}-${d}`;
+  return `${y}-${m}-${d}`;
+}
+function getDefaultSprintDayId() {
+  const plan = getSprintPlan();
+  const iso = getLocalIsoDate();
   const hit = plan.days.find(x => x.isoDate === iso);
   return hit ? hit.id : (plan.days[0] ? plan.days[0].id : 'd1');
 }
@@ -4968,8 +4971,23 @@ function renderSprintMode(stage) {
       if (act.type === 'dictation') {
         appMode = 'dictation';
         if (typeof act.shapeFirst === 'boolean') dictShapeFirst = act.shapeFirst;
-        _finalWrongOnly = false;
-        rebuildDictQueue(act.unitId || finalUnitId);
+        if (act.wrongOnly) {
+          const u4Wrong = ENGINE.getFinalUnitSummary(state, 'u4').wrongWords.length;
+          const u8Wrong = ENGINE.getFinalUnitSummary(state, 'u8').wrongWords.length;
+          if (u4Wrong > 0) {
+            _finalWrongOnly = true;
+            rebuildDictQueue('u4');
+          } else if (u8Wrong > 0) {
+            _finalWrongOnly = true;
+            rebuildDictQueue('u8');
+          } else {
+            _finalWrongOnly = false;
+            rebuildDictQueue(act.unitId || 'u4');
+          }
+        } else {
+          _finalWrongOnly = false;
+          rebuildDictQueue(act.unitId || finalUnitId);
+        }
         render(true);
       } else if (act.type === 'garden') {
         appMode = 'garden';

@@ -15,32 +15,32 @@
       "isoDate": "2026-12-29",
       "date": "12/29",
       "weekday": "周二",
-      "title": "七单元蓝字 + 蓝笔多音字",
-      "estMinutes": 75,
+      "title": "4+8单元听写专场（约60分钟）",
+      "estMinutes": 60,
       "tasks": [
         {
           "id": "d1-a",
           "part": "A",
           "label": "基础听写",
           "minutes": 25,
-          "desc": "第七单元 20 个蓝字词 + 重点词（光荣/汇合/不仅/精神/充满/威力/演奏）",
-          "action": { "type": "dictation", "unitId": "u7", "shapeFirst": true }
+          "desc": "第四单元全部 47 词（蓝字 7 词优先 → 非蓝字 40 词，保持「字形优先」，写错字形即时闭卷重复强化）",
+          "action": { "type": "dictation", "unitId": "u4", "shapeFirst": true }
         },
         {
           "id": "d1-b",
           "part": "B",
-          "label": "专项补洞",
-          "minutes": 25,
-          "desc": "多音字原卷蓝笔错题 14 题一遍过透（磨/中/系/应/臂/角）",
-          "action": { "type": "garden", "gardenTab": "poly-hot" }
+          "label": "基础听写",
+          "minutes": 28,
+          "desc": "第八单元全部 53 词（蓝字 9 词优先 → 非蓝字 44 词，保持「字形优先」，写错字形即时闭卷重复强化）",
+          "action": { "type": "dictation", "unitId": "u8", "shapeFirst": true }
         },
         {
           "id": "d1-c",
           "part": "C",
-          "label": "背诵与作文",
-          "minutes": 25,
-          "desc": "21课《大自然的声音》第 2 段（风）：全文伴唱 → 留关键词 → 看图留首字",
-          "action": { "type": "href", "url": "recite-l21.html" }
+          "label": "错词巩固",
+          "minutes": 7,
+          "desc": "4+8 单元今晚写错/字形偏差词快速复写清零（只重练本轮错词，确保整体字形过关）",
+          "action": { "type": "dictation", "unitId": "u4", "shapeFirst": true, "wrongOnly": true }
         }
       ]
     },
@@ -49,21 +49,21 @@
       "isoDate": "2026-12-30",
       "date": "12/30",
       "weekday": "周三",
-      "title": "七单元非蓝字 + 阅读中心句",
-      "estMinutes": 80,
+      "title": "蓝笔多音字 + 21课第2段 + 阅读中心句",
+      "estMinutes": 75,
       "tasks": [
         {
           "id": "d2-a",
           "part": "A",
-          "label": "基础听写",
-          "minutes": 30,
-          "desc": "第七单元其余 38 个非蓝字词（分两段写，保持「字形优先」）",
-          "action": { "type": "dictation", "unitId": "u7", "shapeFirst": true }
+          "label": "专项补洞",
+          "minutes": 25,
+          "desc": "多音字原卷蓝笔错题 14 题一遍过透（磨/中/系/应/臂/角）",
+          "action": { "type": "garden", "gardenTab": "poly-hot" }
         },
         {
           "id": "d2-b",
           "part": "B",
-          "label": "专项补洞",
+          "label": "阅读抓要点",
           "minutes": 25,
           "desc": "阅读「点出中心句（4题）+ 审题防坑（3题）」+ 园地归类与词义（7题）",
           "action": { "type": "reading", "readingTab": "center" }
@@ -71,9 +71,9 @@
         {
           "id": "d2-c",
           "part": "C",
-          "label": "背诵与作文",
+          "label": "课文背诵",
           "minutes": 25,
-          "desc": "21课第 3 段（水）卡拉 OK 伴唱 + 第 2 段纯图盲背打卡",
+          "desc": "21课《大自然的声音》第 2 段（风）：全文伴唱 → 留关键词 → 看图留首字",
           "action": { "type": "href", "url": "recite-l21.html" }
         }
       ]
@@ -83,29 +83,29 @@
       "isoDate": "2026-12-31",
       "date": "12/31",
       "weekday": "周四",
-      "title": "第四单元 + 标点修改符号",
+      "title": "标点改病句 + 21课第3段 + 作文寻宝",
       "estMinutes": 80,
       "tasks": [
         {
           "id": "d3-a",
           "part": "A",
-          "label": "基础听写",
-          "minutes": 30,
-          "desc": "第四单元 47 词（先蓝字再非蓝字）",
-          "action": { "type": "dictation", "unitId": "u4", "shapeFirst": true }
-        },
-        {
-          "id": "d3-b",
-          "part": "B",
           "label": "专项补洞",
           "minutes": 25,
           "desc": "原卷标点 + 改病句（含 2024.01 第 7 题，纸上规范练画删除/增补/对调符号）",
           "action": { "type": "grammar" }
         },
         {
+          "id": "d3-b",
+          "part": "B",
+          "label": "课文背诵",
+          "minutes": 30,
+          "desc": "21课第 3 段（水）卡拉 OK 伴唱 + 第 2 段纯图盲背打卡",
+          "action": { "type": "href", "url": "recite-l21.html" }
+        },
+        {
           "id": "d3-c",
           "part": "C",
-          "label": "背诵与作文",
+          "label": "作文升级",
           "minutes": 25,
           "desc": "《美丽的新西兰》「🎧 寻宝听」+ 3 张战利品词卡口头造句",
           "action": { "type": "href", "url": "essay-upgrade.html?id=nz-20261208" }
@@ -117,32 +117,32 @@
       "isoDate": "2027-01-01",
       "date": "1/1",
       "weekday": "周五",
-      "title": "第八单元 + 严格笔顺反写挑错",
-      "estMinutes": 85,
+      "title": "严格笔顺反写挑错 + 多音字全扫",
+      "estMinutes": 80,
       "tasks": [
         {
           "id": "d4-a",
           "part": "A",
-          "label": "基础听写",
-          "minutes": 30,
-          "desc": "第八单元 53 词（蓝字优先）",
-          "action": { "type": "dictation", "unitId": "u8", "shapeFirst": false }
-        },
-        {
-          "id": "d4-b",
-          "part": "B",
-          "label": "专项补洞",
+          "label": "严格挑错",
           "minutes": 30,
           "desc": "切「严格笔顺」，集中反写挑错一二/五六单元红圈置顶词（翠/耍/观察/钓鱼/飘扬/寒冷/规则/展示）",
           "action": { "type": "dictation", "unitId": "u5", "shapeFirst": false }
         },
         {
-          "id": "d4-c",
-          "part": "C",
-          "label": "背诵与作文",
+          "id": "d4-b",
+          "part": "B",
+          "label": "专项补洞",
           "minutes": 25,
           "desc": "多音字全练 30 题全扫 + 古诗易错字与名言",
           "action": { "type": "garden", "gardenTab": "poly-all" }
+        },
+        {
+          "id": "d4-c",
+          "part": "C",
+          "label": "阅读抓要点",
+          "minutes": 25,
+          "desc": "阅读拟人赏析 + 纸面做 1 篇课外写景阅读（强制圈关键词 + 划段首中心句）",
+          "action": { "type": "reading", "readingTab": "appreciate" }
         }
       ]
     },
@@ -151,29 +151,29 @@
       "isoDate": "2027-01-02",
       "date": "1/2",
       "weekday": "周六",
-      "title": "错词清零 + 限时作文实战",
+      "title": "周末补强：第七单元听写 + 限时作文",
       "estMinutes": 85,
       "tasks": [
         {
           "id": "d5-a",
           "part": "A",
-          "label": "基础听写",
-          "minutes": 25,
-          "desc": "全 8 单元听写错词总清零（只重练各单元错词）",
-          "action": { "type": "dictation", "unitId": "u6", "shapeFirst": false }
+          "label": "周末听写",
+          "minutes": 30,
+          "desc": "第七单元全部 58 词听写（20 个蓝字词 + 重点词光荣/汇合/不仅/精神/充满/威力/演奏优先）",
+          "action": { "type": "dictation", "unitId": "u7", "shapeFirst": true }
         },
         {
           "id": "d5-b",
           "part": "B",
-          "label": "专项补洞",
-          "minutes": 30,
-          "desc": "阅读拟人赏析 + 纸面做 1 篇课外写景阅读（强制圈关键词 + 划段首中心句）",
-          "action": { "type": "reading", "readingTab": "appreciate" }
+          "label": "古诗积累",
+          "minutes": 25,
+          "desc": "古诗易错字纸面默写（坐爱枫林晚、日边来、傲霜枝）+ 园地名言俗语",
+          "action": { "type": "poems" }
         },
         {
           "id": "d5-c",
           "part": "C",
-          "label": "背诵与作文",
+          "label": "作文实战",
           "minutes": 30,
           "desc": "考场 30 分钟限时作文 1 篇（套用《聪明的小兔子》结构，硬目标 ≥250 字、少涂改）",
           "action": { "type": "href", "url": "essay-upgrade.html?id=smart-rabbit" }
@@ -185,24 +185,24 @@
       "isoDate": "2027-01-03",
       "date": "1/3",
       "weekday": "周日",
-      "title": "迷你全真模拟 + 背诵验收",
+      "title": "周末补强：第三单元听写 + 迷你全真模拟",
       "estMinutes": 85,
       "tasks": [
         {
           "id": "d6-a",
           "part": "A",
-          "label": "基础模拟",
-          "minutes": 35,
-          "desc": "迷你模拟：看拼音写词 + 多音字成语 + 改病句 + 阅读 1 篇（练「有依据才改答案」）",
-          "action": { "type": "reading", "readingTab": "trap" }
+          "label": "周末听写",
+          "minutes": 25,
+          "desc": "第三单元全部 27 词听写（恒心/妥当/培植等 5 蓝字优先）+ 全册高频错词清零",
+          "action": { "type": "dictation", "unitId": "u3", "shapeFirst": false }
         },
         {
           "id": "d6-b",
           "part": "B",
-          "label": "古诗默写",
-          "minutes": 25,
-          "desc": "复盘模拟错题 + 纸面默写三上古诗易错字（坐爱枫林晚、日边来、傲霜枝）",
-          "action": { "type": "poems" }
+          "label": "全真模拟",
+          "minutes": 35,
+          "desc": "迷你模拟：看拼音写词 + 多音字成语 + 改病句 + 阅读 1 篇（练「有依据才改答案」）",
+          "action": { "type": "reading", "readingTab": "trap" }
         },
         {
           "id": "d6-c",

@@ -183,16 +183,16 @@
     { id: 'agate', name: '玛瑙石' }
   ];
 
-  // 期末听写复习闯关：按全部 8 个单元每日一关（今晚首推第三单元），每单元错字 ≤ 5 个奖励玛瑙石
+  // 期末听写复习闯关：按全部 8 个单元每日一关（今晚首推第四、八单元），每单元错字 ≤ 5 个奖励玛瑙石
   const FINAL_DICTATION_UNITS = [
     { id: 'u1', day: 1, title: '第一单元', lessons: ['1', '2'], label: '第1、2课' },
     { id: 'u2', day: 2, title: '第二单元', lessons: ['4', '5', '6'], label: '第4、5、6课' },
-    { id: 'u3', day: 3, title: '第三单元', lessons: ['8', '语文园地三'], label: '第8课+园地三', featured: true },
-    { id: 'u4', day: 4, title: '第四单元', lessons: ['11', '12', '语文园地四'], label: '第11、12课+园地四' },
+    { id: 'u3', day: 3, title: '第三单元', lessons: ['8', '语文园地三'], label: '第8课+园地三' },
+    { id: 'u4', day: 4, title: '第四单元', lessons: ['11', '12', '语文园地四'], label: '第11、12课+园地四', featured: true },
     { id: 'u5', day: 5, title: '第五单元', lessons: ['14', '15'], label: '第14、15课' },
     { id: 'u6', day: 6, title: '第六单元', lessons: ['16', '17', '18'], label: '第16、17、18课' },
     { id: 'u7', day: 7, title: '第七单元', lessons: ['20', '21', '22', '语文园地七'], label: '第20-22课+园地七' },
-    { id: 'u8', day: 8, title: '第八单元', lessons: ['23', '24', '25', '语文园地八'], label: '第23-25课+园地八' }
+    { id: 'u8', day: 8, title: '第八单元', lessons: ['23', '24', '25', '语文园地八'], label: '第23-25课+园地八', featured: true }
   ];
   const FINAL_MAX_WRONG = 5;
 
