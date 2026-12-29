@@ -6191,8 +6191,12 @@ document.getElementById('login-modal').onsubmit = (e) => {
   errEl.textContent = '';
   document.getElementById('login-password').value = '';
   closeLoginModal();
-  // 切换账号后刷新页面以彻底重建存储分桶、词库基线与 UI 权限
-  location.reload();
+  // 切换账号后刷新页面以彻底重建存储分桶、词库基线与 UI 权限（若当前在 #login 路由则去掉 #login 避免死循环弹窗）
+  if (location.hash === '#login') {
+    location.replace(location.pathname + location.search);
+  } else {
+    location.reload();
+  }
 };
 
 const h = location.hash.replace('#', '');
