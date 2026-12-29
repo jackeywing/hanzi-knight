@@ -1727,6 +1727,12 @@
   .dict-stopwatch.sw-warn { background: #fef3c7; color: #b45309; border-color: #fbbf24; }
   .dict-stopwatch.sw-slow { background: #fee2e2; color: #b91c1c; border-color: #f87171; }
 
+  /* 纯听写镜像模式（如 xuxu 账号）：隐藏非听写入口与 Alan 专属板块 */
+  body.dictation-only-mode .mode-bar,
+  body.dictation-only-mode #sub-nav-bar,
+  body.dictation-only-mode #draw-hud,
+  body.dictation-only-mode .hw-offline-drawer { display: none !important; }
+
   /* 7天期末冲刺打卡 & 每日玛瑙石宝库 */
   .sprint-wrap {
     width: 100%; max-width: 820px; margin: 0 auto;
@@ -1925,9 +1931,42 @@ const SPRINT_PLAN_DATA = {"version":1,"examDate":"2027-01-05","title":"7天期�
   const AUTH_SESSION_KEY = 'hk_auth_session_v1';
   const USER_OVERRIDES_KEY = 'hk_user_overrides_v1';
   // 仅保存校验摘要，源码中不出现明文密码
-  const EXPECTED_LOGIN_HASH = '0ec7f7fdc7f1ecdb57d9ec8a920b72d4bc9df8220145281e4bfa36d070e780bf';
-  const EXPECTED_SESSION_TOKEN = '068256c93d0c401ff6af69d606f8b1d5';
-  const LOGIN_ACCOUNT = 'Alan';
+  const ACCOUNT_PROFILES = {
+    Alan: {
+      account: 'Alan',
+      hash: '0ec7f7fdc7f1ecdb57d9ec8a920b72d4bc9df8220145281e4bfa36d070e780bf',
+      token: '068256c93d0c401ff6af69d606f8b1d5',
+      syncCode: 'ALAN',
+      storageSuffix: '',
+      dictationOnly: false,
+      useBaseFeedback: true
+    },
+    xuxu: {
+      account: 'xuxu',
+      hash: '2bfdbe6d69e5c30cfde0b56cbe12f7fb05dea8fee3d341231c4b8676b7182197',
+      token: '715f016979c612a056e112bd22daf426',
+      syncCode: 'XUXU',
+      storageSuffix: '_xuxu',
+      dictationOnly: true,
+      useBaseFeedback: false
+    }
+  };
+
+  function getAccountProfile(accountOrSession) {
+    const acc = typeof accountOrSession === 'string'
+      ? String(accountOrSession).trim()
+      : (accountOrSession && accountOrSession.account ? String(accountOrSession.account).trim() : '');
+    const prof = (acc && Object.prototype.hasOwnProperty.call(ACCOUNT_PROFILES, acc))
+      ? ACCOUNT_PROFILES[acc]
+      : ACCOUNT_PROFILES.Alan;
+    return {
+      account: prof.account,
+      syncCode: prof.syncCode,
+      storageSuffix: prof.storageSuffix,
+      dictationOnly: !!prof.dictationOnly,
+      useBaseFeedback: !!prof.useBaseFeedback
+    };
+  }
 
   /** 纯 JS SHA-256（file:// / HTTP / Node 下行为一致，不依赖 crypto.subtle） */
   function sha256Hex(str) {
@@ -1985,15 +2024,21 @@ const SPRINT_PLAN_DATA = {"version":1,"examDate":"2027-01-05","title":"7天期�
   function verifyLogin(account, password) {
     const acc = String(account == null ? '' : account).trim();
     const pwd = String(password == null ? '' : password);
-    if (acc !== LOGIN_ACCOUNT) return { ok: false, error: '账号或密码不正确' };
-    if (sha256Hex('hk:v1:' + acc + ':' + pwd) !== EXPECTED_LOGIN_HASH) {
+    const prof = (acc && Object.prototype.hasOwnProperty.call(ACCOUNT_PROFILES, acc))
+      ? ACCOUNT_PROFILES[acc]
+      : null;
+    if (!prof) return { ok: false, error: '账号或密码不正确' };
+    if (sha256Hex('hk:v1:' + acc + ':' + pwd) !== prof.hash) {
       return { ok: false, error: '账号或密码不正确' };
     }
-    return { ok: true, account: LOGIN_ACCOUNT, token: EXPECTED_SESSION_TOKEN };
+    return { ok: true, account: prof.account, token: prof.token, profile: getAccountProfile(prof.account) };
   }
 
   function isSessionValid(session) {
-    return !!(session && session.account === LOGIN_ACCOUNT && session.token === EXPECTED_SESSION_TOKEN);
+    if (!session || !session.account || !session.token) return false;
+    const acc = String(session.account).trim();
+    const prof = Object.prototype.hasOwnProperty.call(ACCOUNT_PROFILES, acc) ? ACCOUNT_PROFILES[acc] : null;
+    return !!(prof && session.token === prof.token);
   }
 
   function normalizeUserOverrides(raw) {
@@ -3418,6 +3463,7 @@ const SPRINT_PLAN_DATA = {"version":1,"examDate":"2027-01-05","title":"7天期�
     sha256Hex: sha256Hex,
     verifyLogin: verifyLogin,
     isSessionValid: isSessionValid,
+    getAccountProfile: getAccountProfile,
     normalizeUserOverrides: normalizeUserOverrides,
     mergeUserOverrides: mergeUserOverrides,
     normalizeSprint7: normalizeSprint7,
@@ -4709,8 +4755,24 @@ const SPRINT_PLAN_DATA = {"version":1,"examDate":"2027-01-05","title":"7天期�
 const DRAW_MILESTONES = DAYS_PLAN_DATA.drawMilestones;
 const PRIZES = DAYS_PLAN_DATA.prizes;
 const IS_SANDBOX = new URLSearchParams(location.search).get('sandbox') === '1' || location.hash === '#sandbox';
-const STORAGE_KEY = IS_SANDBOX ? (HK.STORAGE_KEY + '_sandbox') : HK.STORAGE_KEY;
-const OVERRIDES_KEY = IS_SANDBOX ? (HK.USER_OVERRIDES_KEY + '_sandbox') : HK.USER_OVERRIDES_KEY;
+const _INIT_SESSION = (function () {
+  try {
+    const raw = localStorage.getItem(HK.AUTH_SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+})();
+const ACTIVE_PROFILE = HK.isSessionValid(_INIT_SESSION)
+  ? HK.getAccountProfile(_INIT_SESSION)
+  : HK.getAccountProfile('Alan');
+const IS_DICTATION_ONLY = !!ACTIVE_PROFILE.dictationOnly;
+if (IS_DICTATION_ONLY && typeof document !== 'undefined' && document.body) {
+  document.body.classList.add('dictation-only-mode');
+}
+const STORAGE_KEY = HK.STORAGE_KEY + ACTIVE_PROFILE.storageSuffix + (IS_SANDBOX ? '_sandbox' : '');
+const OVERRIDES_KEY = HK.USER_OVERRIDES_KEY + ACTIVE_PROFILE.storageSuffix + (IS_SANDBOX ? '_sandbox' : '');
+const BASE_FEEDBACK = ACTIVE_PROFILE.useBaseFeedback
+  ? FEEDBACK_DATA
+  : { version: 1, activeLessons: null, wordOverrides: [], extraWords: [], rules: [] };
 
 function readUserOverrides() {
   try {
@@ -4729,7 +4791,7 @@ function rebuildEngine(ov) {
     drawMilestones: DRAW_MILESTONES,
     prizes: PRIZES,
     lexicon: LEXICON,
-    feedback: FEEDBACK_DATA,
+    feedback: BASE_FEEDBACK,
     userOverrides: HK.normalizeUserOverrides(ov),
     readState: function () {
       try {
@@ -5024,8 +5086,8 @@ function syncEnabled() {
 }
 
 function getFamCode() {
-  // 界面已移除家庭码，后台静默同步统一绑定到专属骑士账户
-  return 'ALAN';
+  // 按当前登录账号绑定独立云端同步桶（Alan -> ALAN, xuxu -> XUXU）
+  return ACTIVE_PROFILE.syncCode;
 }
 
 function getAuthSession() {
@@ -6106,7 +6168,7 @@ const HW_COLORS = {
   extra: '#e11d48'
 };
 
-let finalUnitId = 'u4'; // 今晚首推第四、八单元
+let finalUnitId = IS_DICTATION_ONLY ? 'u1' : 'u4'; // xuxu 从第一单元干净起步，Alan 今晚首推第四、八单元
 let dictScrollLock = true; // iPad 单手书写防误滑锁（默认开启）
 let dictShapeFirst = true; // 今晚默认开启「字形优先」：字形正确为主，笔顺/笔画温和提示
 let _dictWindowTouchMove = null;
@@ -6344,10 +6406,10 @@ function renderDictation(stage, autoSpeak) {
       <span style="font-size:12px;color:#0284c7;font-weight:800">切换单元 ▾</span>
     </summary>
     <div class="unit-list-rows" id="final-unit-strip">
-      ${HK.FINAL_DICTATION_UNITS.filter(u => !(getLocalIsoDate() === '2026-12-29' && (u.id === 'u3' || u.id === 'u7'))).map(u => {
+      ${HK.FINAL_DICTATION_UNITS.filter(u => IS_DICTATION_ONLY || !(getLocalIsoDate() === '2026-12-29' && (u.id === 'u3' || u.id === 'u7'))).map(u => {
         const us = ENGINE.getFinalUnitSummary(state, u.id);
         const act = u.id === finalUnitId ? 'active' : '';
-        const featTag = u.featured ? ' · 今晚首推' : '';
+        const featTag = (!IS_DICTATION_ONLY && u.featured) ? ' · 今晚首推' : '';
         return `<button type="button" class="unit-list-row fu-btn ${act}" data-unit="${u.id}">
           <span>${us.agateWon ? '💎 ' : ''}${u.title}<span class="unit-row-meta"> · ${u.label}${featTag}</span></span>
           <span class="unit-row-meta">${us.doneWords}/${us.totalWords} 词</span>
@@ -8092,6 +8154,7 @@ function renderReading(stage) {
 
 // ===================== 渲染 4 种纯闭卷题型 + 全库轮次总结 =====================
 function render(autoSpeak = false) {
+  if (IS_DICTATION_ONLY) appMode = 'dictation';
   if (appMode !== 'essay') stopEssayReadAudio();
   if (appMode !== 'dictation') stopDictStopwatch();
   updateHud();
@@ -8983,7 +9046,8 @@ document.getElementById('login-modal').onsubmit = (e) => {
   errEl.textContent = '';
   document.getElementById('login-password').value = '';
   closeLoginModal();
-  renderSyncFooter();
+  // 切换账号后刷新页面以彻底重建存储分桶、词库基线与 UI 权限
+  location.reload();
 };
 
 const h = location.hash.replace('#', '');
@@ -9136,6 +9200,9 @@ if (h === 'reset') {
   } else {
     dictIndex = 0;
   }
+}
+if (IS_DICTATION_ONLY) {
+  appMode = 'dictation';
 }
 
 function renderSandboxBar() {

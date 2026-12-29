@@ -210,7 +210,7 @@
     <div class="top-actions">
       <span class="nav-pill" id="cloud-sync-badge" style="cursor:default;background:#f8fafc;color:#475569;border-color:#cbd5e1">☁️ 检查同步中…</span>
       <a class="nav-pill" href="./index.html#full-bank">🎮 返回闯关</a>
-      <a class="nav-pill" href="./index.html#day1">📅 10天打卡</a>
+      <a class="nav-pill" id="nav-day1" href="./index.html#day1">📅 10天打卡</a>
       <button class="nav-pill danger" type="button" id="btn-logout">🚪 退出登录</button>
     </div>
   </header>
@@ -365,9 +365,42 @@ const SPRINT_PLAN_DATA = {"version":1,"examDate":"2027-01-05","title":"7天期�
   const AUTH_SESSION_KEY = 'hk_auth_session_v1';
   const USER_OVERRIDES_KEY = 'hk_user_overrides_v1';
   // 仅保存校验摘要，源码中不出现明文密码
-  const EXPECTED_LOGIN_HASH = '0ec7f7fdc7f1ecdb57d9ec8a920b72d4bc9df8220145281e4bfa36d070e780bf';
-  const EXPECTED_SESSION_TOKEN = '068256c93d0c401ff6af69d606f8b1d5';
-  const LOGIN_ACCOUNT = 'Alan';
+  const ACCOUNT_PROFILES = {
+    Alan: {
+      account: 'Alan',
+      hash: '0ec7f7fdc7f1ecdb57d9ec8a920b72d4bc9df8220145281e4bfa36d070e780bf',
+      token: '068256c93d0c401ff6af69d606f8b1d5',
+      syncCode: 'ALAN',
+      storageSuffix: '',
+      dictationOnly: false,
+      useBaseFeedback: true
+    },
+    xuxu: {
+      account: 'xuxu',
+      hash: '2bfdbe6d69e5c30cfde0b56cbe12f7fb05dea8fee3d341231c4b8676b7182197',
+      token: '715f016979c612a056e112bd22daf426',
+      syncCode: 'XUXU',
+      storageSuffix: '_xuxu',
+      dictationOnly: true,
+      useBaseFeedback: false
+    }
+  };
+
+  function getAccountProfile(accountOrSession) {
+    const acc = typeof accountOrSession === 'string'
+      ? String(accountOrSession).trim()
+      : (accountOrSession && accountOrSession.account ? String(accountOrSession.account).trim() : '');
+    const prof = (acc && Object.prototype.hasOwnProperty.call(ACCOUNT_PROFILES, acc))
+      ? ACCOUNT_PROFILES[acc]
+      : ACCOUNT_PROFILES.Alan;
+    return {
+      account: prof.account,
+      syncCode: prof.syncCode,
+      storageSuffix: prof.storageSuffix,
+      dictationOnly: !!prof.dictationOnly,
+      useBaseFeedback: !!prof.useBaseFeedback
+    };
+  }
 
   /** 纯 JS SHA-256（file:// / HTTP / Node 下行为一致，不依赖 crypto.subtle） */
   function sha256Hex(str) {
@@ -425,15 +458,21 @@ const SPRINT_PLAN_DATA = {"version":1,"examDate":"2027-01-05","title":"7天期�
   function verifyLogin(account, password) {
     const acc = String(account == null ? '' : account).trim();
     const pwd = String(password == null ? '' : password);
-    if (acc !== LOGIN_ACCOUNT) return { ok: false, error: '账号或密码不正确' };
-    if (sha256Hex('hk:v1:' + acc + ':' + pwd) !== EXPECTED_LOGIN_HASH) {
+    const prof = (acc && Object.prototype.hasOwnProperty.call(ACCOUNT_PROFILES, acc))
+      ? ACCOUNT_PROFILES[acc]
+      : null;
+    if (!prof) return { ok: false, error: '账号或密码不正确' };
+    if (sha256Hex('hk:v1:' + acc + ':' + pwd) !== prof.hash) {
       return { ok: false, error: '账号或密码不正确' };
     }
-    return { ok: true, account: LOGIN_ACCOUNT, token: EXPECTED_SESSION_TOKEN };
+    return { ok: true, account: prof.account, token: prof.token, profile: getAccountProfile(prof.account) };
   }
 
   function isSessionValid(session) {
-    return !!(session && session.account === LOGIN_ACCOUNT && session.token === EXPECTED_SESSION_TOKEN);
+    if (!session || !session.account || !session.token) return false;
+    const acc = String(session.account).trim();
+    const prof = Object.prototype.hasOwnProperty.call(ACCOUNT_PROFILES, acc) ? ACCOUNT_PROFILES[acc] : null;
+    return !!(prof && session.token === prof.token);
   }
 
   function normalizeUserOverrides(raw) {
@@ -1858,6 +1897,7 @@ const SPRINT_PLAN_DATA = {"version":1,"examDate":"2027-01-05","title":"7天期�
     sha256Hex: sha256Hex,
     verifyLogin: verifyLogin,
     isSessionValid: isSessionValid,
+    getAccountProfile: getAccountProfile,
     normalizeUserOverrides: normalizeUserOverrides,
     mergeUserOverrides: mergeUserOverrides,
     normalizeSprint7: normalizeSprint7,
@@ -3149,8 +3189,17 @@ const DAYS_PLAN = DAYS_PLAN_DATA.days;
 const DRAW_MILESTONES = DAYS_PLAN_DATA.drawMilestones;
 const PRIZES = DAYS_PLAN_DATA.prizes;
 const IS_SANDBOX = new URLSearchParams(location.search).get('sandbox') === '1' || location.hash === '#sandbox';
-const STORAGE_KEY = IS_SANDBOX ? (HK.STORAGE_KEY + '_sandbox') : HK.STORAGE_KEY;
-const OVERRIDES_KEY = IS_SANDBOX ? (HK.USER_OVERRIDES_KEY + '_sandbox') : HK.USER_OVERRIDES_KEY;
+const _INIT_SESSION = (function () {
+  try { const r = localStorage.getItem(HK.AUTH_SESSION_KEY); return r ? JSON.parse(r) : null; } catch { return null; }
+})();
+const ACTIVE_PROFILE = HK.isSessionValid(_INIT_SESSION)
+  ? HK.getAccountProfile(_INIT_SESSION)
+  : HK.getAccountProfile('Alan');
+const STORAGE_KEY = HK.STORAGE_KEY + ACTIVE_PROFILE.storageSuffix + (IS_SANDBOX ? '_sandbox' : '');
+const OVERRIDES_KEY = HK.USER_OVERRIDES_KEY + ACTIVE_PROFILE.storageSuffix + (IS_SANDBOX ? '_sandbox' : '');
+const BASE_FEEDBACK = ACTIVE_PROFILE.useBaseFeedback
+  ? FEEDBACK_DATA
+  : { version: 1, activeLessons: null, wordOverrides: [], extraWords: [], rules: [] };
 
 function readJson(key, fallback) {
   try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch { return fallback; }
@@ -3171,7 +3220,7 @@ function buildEngine() {
     drawMilestones: DRAW_MILESTONES,
     prizes: PRIZES,
     lexicon: LEXICON,
-    feedback: FEEDBACK_DATA,
+    feedback: BASE_FEEDBACK,
     userOverrides: userOverrides
   });
 }
@@ -3591,7 +3640,7 @@ function setCloudBadge(kind, text) {
 async function syncPullFromCloud() {
   if (!syncEnabled()) return null;
   try {
-    const r = await fetch(window.HK_SYNC_BASE + '/api/state/ALAN', { cache: 'no-store' });
+    const r = await fetch(window.HK_SYNC_BASE + '/api/state/' + ACTIVE_PROFILE.syncCode, { cache: 'no-store' });
     if (!r.ok) return null;
     const d = await r.json();
     return d && d.payload ? d.payload : null;
@@ -3603,7 +3652,7 @@ async function syncPullFromCloud() {
 async function syncPushToCloud(st) {
   if (!syncEnabled()) return false;
   try {
-    const r = await fetch(window.HK_SYNC_BASE + '/api/state/ALAN', {
+    const r = await fetch(window.HK_SYNC_BASE + '/api/state/' + ACTIVE_PROFILE.syncCode, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ payload: st })
@@ -3669,7 +3718,17 @@ document.getElementById('login-modal').onsubmit = (e) => {
   document.getElementById('login-password').value = '';
   document.getElementById('login-err').textContent = '';
   closeLogin();
+  location.reload();
 };
+
+const logoutBtnEl = document.getElementById('btn-logout');
+if (logoutBtnEl && HK.isSessionValid(_INIT_SESSION)) {
+  logoutBtnEl.textContent = '🚪 退出（' + ACTIVE_PROFILE.account + '）';
+}
+if (ACTIVE_PROFILE.dictationOnly) {
+  const navDay1 = document.getElementById('nav-day1');
+  if (navDay1) navDay1.style.display = 'none';
+}
 
 if (IS_SANDBOX) {
   const backLinks = document.querySelectorAll('.top-actions a');

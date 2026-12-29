@@ -22,9 +22,42 @@
   const AUTH_SESSION_KEY = 'hk_auth_session_v1';
   const USER_OVERRIDES_KEY = 'hk_user_overrides_v1';
   // 仅保存校验摘要，源码中不出现明文密码
-  const EXPECTED_LOGIN_HASH = '0ec7f7fdc7f1ecdb57d9ec8a920b72d4bc9df8220145281e4bfa36d070e780bf';
-  const EXPECTED_SESSION_TOKEN = '068256c93d0c401ff6af69d606f8b1d5';
-  const LOGIN_ACCOUNT = 'Alan';
+  const ACCOUNT_PROFILES = {
+    Alan: {
+      account: 'Alan',
+      hash: '0ec7f7fdc7f1ecdb57d9ec8a920b72d4bc9df8220145281e4bfa36d070e780bf',
+      token: '068256c93d0c401ff6af69d606f8b1d5',
+      syncCode: 'ALAN',
+      storageSuffix: '',
+      dictationOnly: false,
+      useBaseFeedback: true
+    },
+    xuxu: {
+      account: 'xuxu',
+      hash: '2bfdbe6d69e5c30cfde0b56cbe12f7fb05dea8fee3d341231c4b8676b7182197',
+      token: '715f016979c612a056e112bd22daf426',
+      syncCode: 'XUXU',
+      storageSuffix: '_xuxu',
+      dictationOnly: true,
+      useBaseFeedback: false
+    }
+  };
+
+  function getAccountProfile(accountOrSession) {
+    const acc = typeof accountOrSession === 'string'
+      ? String(accountOrSession).trim()
+      : (accountOrSession && accountOrSession.account ? String(accountOrSession.account).trim() : '');
+    const prof = (acc && Object.prototype.hasOwnProperty.call(ACCOUNT_PROFILES, acc))
+      ? ACCOUNT_PROFILES[acc]
+      : ACCOUNT_PROFILES.Alan;
+    return {
+      account: prof.account,
+      syncCode: prof.syncCode,
+      storageSuffix: prof.storageSuffix,
+      dictationOnly: !!prof.dictationOnly,
+      useBaseFeedback: !!prof.useBaseFeedback
+    };
+  }
 
   /** 纯 JS SHA-256（file:// / HTTP / Node 下行为一致，不依赖 crypto.subtle） */
   function sha256Hex(str) {
@@ -82,15 +115,21 @@
   function verifyLogin(account, password) {
     const acc = String(account == null ? '' : account).trim();
     const pwd = String(password == null ? '' : password);
-    if (acc !== LOGIN_ACCOUNT) return { ok: false, error: '账号或密码不正确' };
-    if (sha256Hex('hk:v1:' + acc + ':' + pwd) !== EXPECTED_LOGIN_HASH) {
+    const prof = (acc && Object.prototype.hasOwnProperty.call(ACCOUNT_PROFILES, acc))
+      ? ACCOUNT_PROFILES[acc]
+      : null;
+    if (!prof) return { ok: false, error: '账号或密码不正确' };
+    if (sha256Hex('hk:v1:' + acc + ':' + pwd) !== prof.hash) {
       return { ok: false, error: '账号或密码不正确' };
     }
-    return { ok: true, account: LOGIN_ACCOUNT, token: EXPECTED_SESSION_TOKEN };
+    return { ok: true, account: prof.account, token: prof.token, profile: getAccountProfile(prof.account) };
   }
 
   function isSessionValid(session) {
-    return !!(session && session.account === LOGIN_ACCOUNT && session.token === EXPECTED_SESSION_TOKEN);
+    if (!session || !session.account || !session.token) return false;
+    const acc = String(session.account).trim();
+    const prof = Object.prototype.hasOwnProperty.call(ACCOUNT_PROFILES, acc) ? ACCOUNT_PROFILES[acc] : null;
+    return !!(prof && session.token === prof.token);
   }
 
   function normalizeUserOverrides(raw) {
@@ -1515,6 +1554,7 @@
     sha256Hex: sha256Hex,
     verifyLogin: verifyLogin,
     isSessionValid: isSessionValid,
+    getAccountProfile: getAccountProfile,
     normalizeUserOverrides: normalizeUserOverrides,
     mergeUserOverrides: mergeUserOverrides,
     normalizeSprint7: normalizeSprint7,

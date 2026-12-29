@@ -598,4 +598,41 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
   assert.strictEqual(merged.sprint7.agates.d2, 9000);
 }
 
+// 16. 多账号鉴权与词库权重基线隔离（Alan vs xuxu 纯听写镜像）
+{
+  const badAlan = HK.verifyLogin('Alan', 'wrong');
+  assert.strictEqual(badAlan.ok, false, 'Alan 错误密码应被拒绝');
+  const badXuxu = HK.verifyLogin('xuxu', 'wrong');
+  assert.strictEqual(badXuxu.ok, false, 'xuxu 错误密码应被拒绝');
+  const xuxuProf = HK.getAccountProfile('xuxu');
+  assert.strictEqual(xuxuProf.syncCode, 'XUXU');
+  assert.strictEqual(xuxuProf.storageSuffix, '_xuxu');
+  assert.strictEqual(xuxuProf.dictationOnly, true);
+  assert.strictEqual(xuxuProf.useBaseFeedback, false);
+  const alanProf = HK.getAccountProfile('Alan');
+  assert.strictEqual(alanProf.syncCode, 'ALAN');
+  assert.strictEqual(alanProf.storageSuffix, '');
+  assert.strictEqual(alanProf.dictationOnly, false);
+  assert.strictEqual(alanProf.useBaseFeedback, true);
+  // 校验空 token / 跨账号 token 不能伪造会话
+  assert.strictEqual(HK.isSessionValid({ account: 'xuxu', token: '068256c93d0c401ff6af69d606f8b1d5' }), false);
+  assert.strictEqual(HK.isSessionValid({ account: 'Alan', token: '715f016979c612a056e112bd22daf426' }), false);
+  assert.strictEqual(HK.isSessionValid({ account: 'xuxu', token: '715f016979c612a056e112bd22daf426' }), true);
+  // xuxu 使用空 feedback 基线：全库 352 词初始权重均为 1.0，无置顶，u8 为标准 53 词
+  const xuxuEngine = HK.createEngine({
+    items,
+    daysPlan: daysPlanData.days,
+    scopedDays: daysPlanData.scopedDays,
+    drawMilestones: daysPlanData.drawMilestones,
+    prizes: daysPlanData.prizes,
+    lexicon,
+    feedback: { version: 1, activeLessons: null, wordOverrides: [], extraWords: [], rules: [] },
+    userOverrides: { updatedAt: 0, wordOverrides: [], extraWords: [] }
+  });
+  assert.strictEqual(xuxuEngine.getFinalUnitWords('u8').length, 53);
+  const summary = xuxuEngine.getLexiconSummary(xuxuEngine.defaultState());
+  assert.strictEqual(summary.rows.length, 352);
+  assert.ok(summary.rows.every((r) => r.manualWeight === null && !r.pinned && !r.muted && !r.reviewed), 'xuxu 初始词库必须零覆写、零置顶、零屏蔽、零进度');
+}
+
 console.log('engine.test: ALL PASS');

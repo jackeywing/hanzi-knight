@@ -209,7 +209,7 @@
     <div class="top-actions">
       <span class="nav-pill" id="cloud-sync-badge" style="cursor:default;background:#f8fafc;color:#475569;border-color:#cbd5e1">☁️ 检查同步中…</span>
       <a class="nav-pill" href="./index.html#full-bank">🎮 返回闯关</a>
-      <a class="nav-pill" href="./index.html#day1">📅 10天打卡</a>
+      <a class="nav-pill" id="nav-day1" href="./index.html#day1">📅 10天打卡</a>
       <button class="nav-pill danger" type="button" id="btn-logout">🚪 退出登录</button>
     </div>
   </header>
@@ -334,8 +334,17 @@ const DAYS_PLAN = DAYS_PLAN_DATA.days;
 const DRAW_MILESTONES = DAYS_PLAN_DATA.drawMilestones;
 const PRIZES = DAYS_PLAN_DATA.prizes;
 const IS_SANDBOX = new URLSearchParams(location.search).get('sandbox') === '1' || location.hash === '#sandbox';
-const STORAGE_KEY = IS_SANDBOX ? (HK.STORAGE_KEY + '_sandbox') : HK.STORAGE_KEY;
-const OVERRIDES_KEY = IS_SANDBOX ? (HK.USER_OVERRIDES_KEY + '_sandbox') : HK.USER_OVERRIDES_KEY;
+const _INIT_SESSION = (function () {
+  try { const r = localStorage.getItem(HK.AUTH_SESSION_KEY); return r ? JSON.parse(r) : null; } catch { return null; }
+})();
+const ACTIVE_PROFILE = HK.isSessionValid(_INIT_SESSION)
+  ? HK.getAccountProfile(_INIT_SESSION)
+  : HK.getAccountProfile('Alan');
+const STORAGE_KEY = HK.STORAGE_KEY + ACTIVE_PROFILE.storageSuffix + (IS_SANDBOX ? '_sandbox' : '');
+const OVERRIDES_KEY = HK.USER_OVERRIDES_KEY + ACTIVE_PROFILE.storageSuffix + (IS_SANDBOX ? '_sandbox' : '');
+const BASE_FEEDBACK = ACTIVE_PROFILE.useBaseFeedback
+  ? FEEDBACK_DATA
+  : { version: 1, activeLessons: null, wordOverrides: [], extraWords: [], rules: [] };
 
 function readJson(key, fallback) {
   try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch { return fallback; }
@@ -356,7 +365,7 @@ function buildEngine() {
     drawMilestones: DRAW_MILESTONES,
     prizes: PRIZES,
     lexicon: LEXICON,
-    feedback: FEEDBACK_DATA,
+    feedback: BASE_FEEDBACK,
     userOverrides: userOverrides
   });
 }
@@ -776,7 +785,7 @@ function setCloudBadge(kind, text) {
 async function syncPullFromCloud() {
   if (!syncEnabled()) return null;
   try {
-    const r = await fetch(window.HK_SYNC_BASE + '/api/state/ALAN', { cache: 'no-store' });
+    const r = await fetch(window.HK_SYNC_BASE + '/api/state/' + ACTIVE_PROFILE.syncCode, { cache: 'no-store' });
     if (!r.ok) return null;
     const d = await r.json();
     return d && d.payload ? d.payload : null;
@@ -788,7 +797,7 @@ async function syncPullFromCloud() {
 async function syncPushToCloud(st) {
   if (!syncEnabled()) return false;
   try {
-    const r = await fetch(window.HK_SYNC_BASE + '/api/state/ALAN', {
+    const r = await fetch(window.HK_SYNC_BASE + '/api/state/' + ACTIVE_PROFILE.syncCode, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ payload: st })
@@ -854,7 +863,17 @@ document.getElementById('login-modal').onsubmit = (e) => {
   document.getElementById('login-password').value = '';
   document.getElementById('login-err').textContent = '';
   closeLogin();
+  location.reload();
 };
+
+const logoutBtnEl = document.getElementById('btn-logout');
+if (logoutBtnEl && HK.isSessionValid(_INIT_SESSION)) {
+  logoutBtnEl.textContent = '🚪 退出（' + ACTIVE_PROFILE.account + '）';
+}
+if (ACTIVE_PROFILE.dictationOnly) {
+  const navDay1 = document.getElementById('nav-day1');
+  if (navDay1) navDay1.style.display = 'none';
+}
 
 if (IS_SANDBOX) {
   const backLinks = document.querySelectorAll('.top-actions a');
