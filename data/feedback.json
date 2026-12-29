@@ -390,13 +390,13 @@
     },
     {
       "word": "成群结队",
-      "weight": 2.6,
-      "pinned": false,
+      "weight": 4,
+      "pinned": true,
       "muted": false,
       "errorCount": 1,
       "errorTag": "scan_1224_chengqunjiedui",
       "source": "scan-1224-u5u6",
-      "note": "扫描件「群」涂改"
+      "note": "扫描件「群」涂改；25年卷第1题群字出错，升级置顶"
     },
     {
       "word": "密密层层",
@@ -520,13 +520,13 @@
     },
     {
       "word": "规则",
-      "weight": 3.8,
+      "weight": 4,
       "pinned": true,
       "muted": false,
       "errorCount": 2,
       "errorTag": "scan_1225_guize",
       "source": "scan-1225-u1u2",
-      "note": "红圈错（订正×3）：「规」「则」两字均重写"
+      "note": "红圈错（订正×3）：「规」「则」两字均重写；25年卷第1题规则两字均错，权重升至4.0"
     },
     {
       "word": "展示",
@@ -670,7 +670,7 @@
     },
     {
       "word": "闪闪发光",
-      "weight": 3.0,
+      "weight": 3,
       "pinned": false,
       "muted": false,
       "errorCount": 1,
@@ -690,7 +690,7 @@
     },
     {
       "word": "漂亮",
-      "weight": 3.0,
+      "weight": 3,
       "pinned": false,
       "muted": false,
       "errorCount": 0,
@@ -790,13 +790,13 @@
     },
     {
       "word": "演奏",
-      "weight": 3.8,
+      "weight": 4,
       "pinned": true,
       "muted": false,
       "errorCount": 1,
       "errorTag": "parent_1228_tomorrow_演奏",
       "source": "parent-feedback-1228-tomorrow",
-      "note": "家长临时加练重点词（高权重置顶，列入明日加练听写）"
+      "note": "家长临时加练重点词（高权重置顶，列入明日加练听写）；25年卷第1题演字出错，权重升至4.0"
     },
     {
       "word": "充满",
@@ -817,6 +817,94 @@
       "errorTag": "parent_1228_tomorrow_威力",
       "source": "parent-feedback-1228-tomorrow",
       "note": "家长临时加练重点词（高权重置顶，列入明日加练听写）"
+    },
+    {
+      "word": "或者",
+      "weight": 4,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "exam_2025_01",
+      "note": "25年期末卷第1题看拼音写词失分，加入今晚第八单元"
+    },
+    {
+      "word": "翅膀",
+      "weight": 4,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "exam_2025_01",
+      "note": "24/25连续两年期末必考，25年写错，加入今晚第八单元"
+    },
+    {
+      "word": "勇敢",
+      "weight": 4,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "exam_2025_01",
+      "note": "25年卷第10题写拼音gǎn不会写敢字，加入今晚第八单元"
+    },
+    {
+      "word": "独特",
+      "weight": 4,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "exam_2025_01",
+      "note": "25年卷第21题照抄特字出错+反犬旁犭加权，加入今晚第八单元"
+    },
+    {
+      "word": "野狼",
+      "weight": 4,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "exam_2025_01",
+      "note": "25年卷第10题误写为野狠+反犬旁犭加权，加入今晚第八单元"
+    },
+    {
+      "word": "颜料",
+      "weight": 3.8,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "exam_2025_01",
+      "note": "25年卷第1题料字出错，加入今晚第八单元"
+    },
+    {
+      "word": "联系",
+      "weight": 3.8,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "exam_2025_01",
+      "note": "25年卷第13题误写为连系上下文，加入今晚第八单元"
+    },
+    {
+      "word": "狐狸",
+      "weight": 3.8,
+      "pinned": true,
+      "errorCount": 0,
+      "source": "exam_2025_01",
+      "note": "反犬旁犭重点加权，加入今晚第八单元"
+    },
+    {
+      "word": "猜想",
+      "weight": 3.8,
+      "pinned": true,
+      "errorCount": 0,
+      "source": "exam_2025_01",
+      "note": "反犬旁犭重点加权，加入今晚第八单元"
+    },
+    {
+      "word": "猛烈",
+      "weight": 3.8,
+      "pinned": true,
+      "errorCount": 0,
+      "source": "exam_2025_01",
+      "note": "反犬旁犭重点加权，加入今晚第八单元"
+    },
+    {
+      "word": "狂欢",
+      "weight": 3.8,
+      "pinned": true,
+      "errorCount": 0,
+      "source": "exam_2025_01",
+      "note": "反犬旁犭重点加权"
     }
   ],
   "radicalConfusionRules": [
@@ -851,6 +939,239 @@
       ],
       "tags": [
         "l21",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_huozhe",
+      "word": "或者",
+      "lesson": "25",
+      "lessons": [
+        "25"
+      ],
+      "isBlue": false,
+      "targetChar": "或",
+      "targetIndex": 0,
+      "targetPinyin": "huò",
+      "distractors": [
+        "威",
+        "成",
+        "戒"
+      ],
+      "tags": [
+        "l25",
+        "exam25",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_chibang",
+      "word": "翅膀",
+      "lesson": "25",
+      "lessons": [
+        "25"
+      ],
+      "isBlue": false,
+      "targetChar": "翅",
+      "targetIndex": 0,
+      "targetPinyin": "chì",
+      "distractors": [
+        "支",
+        "羽",
+        "起"
+      ],
+      "tags": [
+        "l25",
+        "exam25",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_yanliao",
+      "word": "颜料",
+      "lesson": "25",
+      "lessons": [
+        "25"
+      ],
+      "isBlue": false,
+      "targetChar": "料",
+      "targetIndex": 1,
+      "targetPinyin": "liào",
+      "distractors": [
+        "科",
+        "抖",
+        "斜"
+      ],
+      "tags": [
+        "l25",
+        "exam25",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_yonggan",
+      "word": "勇敢",
+      "lesson": "25",
+      "lessons": [
+        "25"
+      ],
+      "isBlue": false,
+      "targetChar": "敢",
+      "targetIndex": 1,
+      "targetPinyin": "gǎn",
+      "distractors": [
+        "取",
+        "散",
+        "感"
+      ],
+      "tags": [
+        "l25",
+        "exam25",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_lianxi",
+      "word": "联系",
+      "lesson": "25",
+      "lessons": [
+        "25"
+      ],
+      "isBlue": false,
+      "targetChar": "联",
+      "targetIndex": 0,
+      "targetPinyin": "lián",
+      "distractors": [
+        "连",
+        "莲",
+        "怜"
+      ],
+      "tags": [
+        "l25",
+        "exam25",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_dute",
+      "word": "独特",
+      "lesson": "25",
+      "lessons": [
+        "25"
+      ],
+      "isBlue": false,
+      "targetChar": "独",
+      "targetIndex": 0,
+      "targetPinyin": "dú",
+      "distractors": [
+        "浊",
+        "触",
+        "烛"
+      ],
+      "tags": [
+        "l25",
+        "exam25",
+        "quan",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_yelang",
+      "word": "野狼",
+      "lesson": "25",
+      "lessons": [
+        "25"
+      ],
+      "isBlue": false,
+      "targetChar": "狼",
+      "targetIndex": 1,
+      "targetPinyin": "láng",
+      "distractors": [
+        "狠",
+        "浪",
+        "朗"
+      ],
+      "tags": [
+        "l25",
+        "exam25",
+        "quan",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_huli",
+      "word": "狐狸",
+      "lesson": "25",
+      "lessons": [
+        "25"
+      ],
+      "isBlue": false,
+      "targetChar": "狐",
+      "targetIndex": 0,
+      "targetPinyin": "hú",
+      "distractors": [
+        "孤",
+        "抓",
+        "弧"
+      ],
+      "tags": [
+        "l25",
+        "quan",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_caixiang",
+      "word": "猜想",
+      "lesson": "25",
+      "lessons": [
+        "25"
+      ],
+      "isBlue": false,
+      "targetChar": "猜",
+      "targetIndex": 0,
+      "targetPinyin": "cāi",
+      "distractors": [
+        "请",
+        "清",
+        "晴"
+      ],
+      "tags": [
+        "l25",
+        "quan",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_menglie",
+      "word": "猛烈",
+      "lesson": "25",
+      "lessons": [
+        "25"
+      ],
+      "isBlue": false,
+      "targetChar": "猛",
+      "targetIndex": 0,
+      "targetPinyin": "měng",
+      "distractors": [
+        "孟",
+        "猫",
+        "猴"
+      ],
+      "tags": [
+        "l25",
+        "exam25",
+        "quan",
         "extra"
       ],
       "curatedItemIds": []

@@ -1202,7 +1202,7 @@
       const unit = FINAL_DICTATION_UNITS.find(function (u) { return u.id === unitId; }) || FINAL_DICTATION_UNITS[0];
       const set = new Set(unit.lessons.map(String));
       const ovMap = indexOverrides(feedback);
-      const filtered = lexicon.filter(function (e) {
+      const filtered = fullPool().filter(function (e) {
         const ls = Array.isArray(e.lessons) && e.lessons.length ? e.lessons : [e.lesson];
         return ls.some(function (l) { return set.has(String(l)); });
       });

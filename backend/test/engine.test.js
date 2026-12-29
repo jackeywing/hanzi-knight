@@ -421,9 +421,12 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
   });
   let totalNew = 0;
   const seenAll = new Set();
+  const totalExpected = lexicon.length + (feedback.extraWords || []).length;
+  const minPerDay = Math.floor(totalExpected / 10);
+  const maxPerDay = Math.ceil(totalExpected / 10);
   for (let d = 1; d <= 10; d++) {
     const plan = fullDailyEngine.getDayPlanWords(d);
-    assert.ok(plan.newWords.length >= 35 && plan.newWords.length <= 36, `第 ${d} 天新词数应在 35-36 之间，实际 ${plan.newWords.length}`);
+    assert.ok(plan.newWords.length >= minPerDay && plan.newWords.length <= maxPerDay, `第 ${d} 天新词数应在 ${minPerDay}-${maxPerDay} 之间，实际 ${plan.newWords.length}`);
     totalNew += plan.newWords.length;
     plan.newWords.forEach((e) => {
       assert.ok(!seenAll.has(e.word), `10 天新词出现重复: ${e.word}`);
@@ -516,8 +519,8 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
     counts[u.id] = ws.length;
     total += ws.length;
   });
-  assert.deepStrictEqual(counts, { u1: 27, u2: 48, u3: 27, u4: 47, u5: 28, u6: 65, u7: 58, u8: 53 });
-  assert.strictEqual(total, 353);
+  assert.deepStrictEqual(counts, { u1: 27, u2: 48, u3: 27, u4: 47, u5: 28, u6: 65, u7: 59, u8: 63 });
+  assert.strictEqual(total, 364);
 
   // 场景 A：第 3 单元前 5 词必须全部为蓝字词（含 恒心/妥当/培植/好哦/风吹日晒），后 22 词均为非蓝字词；错 5 字（≤ 5）→ 奖励玛瑙石
   let fs = engine.defaultState();
