@@ -2882,7 +2882,7 @@ function updateHud() {
   const tabReciteHub = document.getElementById('tab-recite-hub');
   const tabReading = document.getElementById('tab-reading');
   const tabEssay = document.getElementById('tab-essay');
-  const isBaseMode = appMode === 'dictation' || appMode === 'garden' || appMode === 'grammar' || appMode === 'quest10' || appMode === 'adventure';
+  const isBaseMode = appMode === 'morning' || appMode === 'dictation' || appMode === 'garden' || appMode === 'grammar' || appMode === 'quest10' || appMode === 'adventure';
   const isReciteHub = appMode === 'poems';
   if (tabSprint) tabSprint.classList.toggle('active', appMode === 'sprint');
   if (tabBase) tabBase.classList.toggle('active', isBaseMode);
@@ -2895,7 +2895,8 @@ function updateHud() {
     if (isBaseMode) {
       const advLabel = scope.activeLessons ? '拓展词库（' + scope.activeCount + '）' : '拓展词库（' + scope.totalCount + '）';
       subNav.style.display = '';
-      subNav.innerHTML = `<button type="button" class="sub-nav-btn ${appMode === 'dictation' ? 'active' : ''}" data-submode="dictation">✍️ 期末听写</button>
+      subNav.innerHTML = `<button type="button" class="sub-nav-btn ${appMode === 'morning' ? 'active' : ''}" data-submode="morning">☀️ 晨练10分钟</button>
+        <button type="button" class="sub-nav-btn ${appMode === 'dictation' ? 'active' : ''}" data-submode="dictation">✍️ 期末听写</button>
         <button type="button" class="sub-nav-btn ${appMode === 'garden' ? 'active' : ''}" data-submode="garden">🔤 多音字与园地</button>
         <button type="button" class="sub-nav-btn ${appMode === 'grammar' ? 'active' : ''}" data-submode="grammar">📐 标点与改病句</button>
         <button type="button" class="sub-nav-btn ${appMode === 'quest10' ? 'active' : ''}" data-submode="quest10">📅 今日必做</button>
@@ -2918,6 +2919,7 @@ function updateHud() {
           return;
         }
         appMode = sm;
+        if (sm === 'morning') { render(true); return; }
         if (sm === 'dictation') { dictPool = getDictationPool(); render(true); return; }
         if (sm === 'grammar') { const np = getGrammarPool(); resetGramQuestionState(np[gramIdx] || np[0]); render(false); return; }
         if (sm === 'garden') { gardenTab = 'poly-hot'; examIdx = 0; examPicked = null; render(false); return; }
@@ -2930,7 +2932,7 @@ function updateHud() {
   const advStrip = document.getElementById('adv-strip');
   const strip = document.getElementById('day-strip');
 
-  if (appMode === 'sprint' || appMode === 'garden' || appMode === 'poems' || appMode === 'reading') {
+  if (appMode === 'sprint' || appMode === 'morning' || appMode === 'garden' || appMode === 'poems' || appMode === 'reading') {
     if (strip) strip.style.display = 'none';
     if (advStrip) advStrip.style.display = 'none';
     return;
@@ -5065,7 +5067,10 @@ function renderSprintMode(stage) {
       if (!act) return;
       if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
       _overrideItem = null;
-      if (act.type === 'dictation') {
+      if (act.type === 'morning') {
+        appMode = 'morning';
+        render(true);
+      } else if (act.type === 'dictation') {
         appMode = 'dictation';
         if (typeof act.shapeFirst === 'boolean') dictShapeFirst = act.shapeFirst;
         if (act.wrongOnly) {
@@ -5297,17 +5302,249 @@ function renderReading(stage) {
   document.getElementById('rd-next').onclick = () => { examIdx = (examIdx + 1) % pool.length; examPicked = null; render(false); };
 }
 
+// ===================== ☀️ 晨练 10 分钟 · 20 个高危错词快刷 =====================
+const MORNING_KEY = 'hk_morning_drill_20261230' + ACTIVE_PROFILE.storageSuffix + (IS_SANDBOX ? '_sandbox' : '');
+const MORNING_DRILL_LIST = [
+  { word: '卷曲', tip: '上下结构：上面「龹」两横，下面「㔾」；「曲」框内两竖出头。' },
+  { word: '肯定', tip: '双上下结构：「肯」上止下月；「定」宝盖头下是「疋」。' },
+  { word: '尽管', tip: '双上下结构：「尽」上面是「尺」+两点；「管」竹字头下是「官」。' },
+  { word: '介绍', tip: '「介」上人下撇竖；「绍」绞丝旁「纟」加「召」（注意不是刀）。' },
+  { word: '普通', tip: '「普」上并下日；「通」半包围，先写里面「甬」再写走之底「辶」。' },
+  { word: '冒险', tip: '「冒」上面是「冃」（两横不碰左右），不是「日」；「险」左耳旁加「佥」。' },
+  { word: '做梦', tip: '「做」左中右三拼（亻+古+攵）；「梦」上「林」下「夕」。' },
+  { word: '来得及', tip: '「得」是双人旁「彳」（不是单人旁）；「及」先撇后横折折撇再捺。' },
+  { word: '消化', tip: '「消」三点水加「肖」；「化」单人旁加「匕」（先撇后竖弯钩）。' },
+  { word: '主旨', tip: '「旨」上「匕」下「日」，记「上面匕首指太阳」。' },
+  { word: '宗旨', tip: '「宗」宝盖头下是「示」；和「主旨」一样都有「旨」（上匕下日）。' },
+  { word: '皆大欢喜', tip: '「皆」上「比」下「白」；「喜」上「士」下口、豆，中间两横要分清。' },
+  { word: '满分', tip: '「满」是左右结构！三点水在最左，草字头只在右边，千万别盖过三点水。' },
+  { word: '猛烈', tip: '「猛」反犬旁「犭」加「孟」；「烈」下面是四点底「灬」（像火烧）。' },
+  { word: '勇敢', tip: '25卷复发词！「敢」左边耳上有横，右边是反文旁「攵」（4笔）。' },
+  { word: '独特', tip: '25卷复发词！「独」反犬旁「犭」；「特」牛字旁「牜」加「寺」。' },
+  { word: '翅膀', tip: '「翅」先写「支」再写「羽」；「膀」月字旁加「旁」。' },
+  { word: '野狼', tip: '「野」左「里」右「予」；「狼」反犬旁「犭」加「良」（别写成狠）。' },
+  { word: '联系', tip: '「联」耳字旁加「关」（不是连）；「系」撇+撇折+撇折+点+小。' },
+  { word: '狐狸', tip: '两个字都是反犬旁「犭」！「狐」加「瓜」；「狸」加「里」。' }
+];
+let morningState = loadMorningState();
+let morningQueue = [];
+let morningAnswered = false;
+let morningTimer = null;
+
+function loadMorningState() {
+  try {
+    const raw = localStorage.getItem(MORNING_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      return {
+        mastered: (p && p.mastered) || {},
+        errWords: (p && p.errWords) || {},
+        streak: (p && p.streak) || {},
+        elapsedSec: (p && Number(p.elapsedSec)) || 0
+      };
+    }
+  } catch {}
+  return { mastered: {}, errWords: {}, streak: {}, elapsedSec: 0 };
+}
+function saveMorningState() {
+  try { localStorage.setItem(MORNING_KEY, JSON.stringify(morningState)); } catch {}
+}
+function stopMorningTimer() {
+  if (morningTimer) { clearInterval(morningTimer); morningTimer = null; }
+}
+function updateMorningTimerDom() {
+  const el = document.getElementById('morning-stopwatch');
+  if (!el) return;
+  el.innerHTML = '⏱ ' + formatMmSs(morningState.elapsedSec) + ' <small>/ 10:00</small>';
+  el.classList.toggle('sw-warn', morningState.elapsedSec >= 480 && morningState.elapsedSec < 600);
+  el.classList.toggle('sw-slow', morningState.elapsedSec >= 600);
+}
+function startMorningTimer() {
+  stopMorningTimer();
+  updateMorningTimerDom();
+  morningTimer = setInterval(() => {
+    if (appMode !== 'morning') { stopMorningTimer(); return; }
+    morningState.elapsedSec = (morningState.elapsedSec || 0) + 1;
+    if (morningState.elapsedSec % 5 === 0) saveMorningState();
+    updateMorningTimerDom();
+  }, 1000);
+}
+function getMorningEntryMap() {
+  const map = new Map();
+  LEXICON.concat(BASE_FEEDBACK.extraWords || []).forEach(e => {
+    if (e && e.word && !map.has(e.word)) map.set(e.word, e);
+  });
+  return map;
+}
+function ensureMorningQueue() {
+  const pending = MORNING_DRILL_LIST.map(x => x.word).filter(w => !morningState.mastered[w]);
+  morningQueue = morningQueue.filter(w => !morningState.mastered[w]);
+  pending.forEach(w => { if (!morningQueue.includes(w)) morningQueue.push(w); });
+}
+
+function renderMorningMode(stage, autoSpeak) {
+  ensureMorningQueue();
+  const total = MORNING_DRILL_LIST.length;
+  const doneCount = Object.keys(morningState.mastered).filter(w => MORNING_DRILL_LIST.some(x => x.word === w)).length;
+  const firstPassCount = MORNING_DRILL_LIST.filter(x => morningState.mastered[x.word] && !morningState.errWords[x.word]).length;
+
+  if (morningQueue.length === 0) {
+    stopMorningTimer();
+    saveMorningState();
+    stage.innerHTML = `<div class="play-area">
+      <div class="agate-banner" style="max-width:620px;margin:16px auto">
+        <div style="font-size:24px;font-weight:900;color:#065f46">🎉 晨练 10 分钟全部通关！</div>
+        <div style="font-size:15px;font-weight:800;color:#334155;margin-top:8px">
+          完成 <b>${doneCount}/${total}</b> 词 · 一次答对 <b>${firstPassCount}</b> 词 · 用时 <b>${formatMmSs(morningState.elapsedSec)}</b>
+        </div>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px">
+          <button type="button" class="soft-btn green" id="btn-morn-restart">🔄 再刷一轮</button>
+          <button type="button" class="soft-btn" id="btn-morn-sprint">📅 去今日冲刺</button>
+        </div>
+      </div>
+    </div>`;
+    document.getElementById('btn-morn-restart').onclick = () => {
+      morningState = { mastered: {}, errWords: {}, streak: {}, elapsedSec: 0 };
+      morningQueue = [];
+      morningAnswered = false;
+      saveMorningState();
+      render(true);
+    };
+    document.getElementById('btn-morn-sprint').onclick = () => {
+      appMode = 'sprint';
+      render(false);
+    };
+    return;
+  }
+
+  const curWord = morningQueue[0];
+  const meta = MORNING_DRILL_LIST.find(x => x.word === curWord) || { word: curWord, tip: '' };
+  const entry = getMorningEntryMap().get(curWord);
+  if (!entry) { morningQueue.shift(); renderMorningMode(stage, autoSpeak); return; }
+  const cloze = HK.buildClozeItem(entry);
+  const hadErr = !!morningState.errWords[curWord];
+  const stCount = Number(morningState.streak[curWord]) || 0;
+  const voicePrompt = '请听题：' + entry.word;
+  morningAnswered = false;
+
+  stage.innerHTML = `<div class="voice-bar dict-clean">
+    <span class="q-meta-pill" style="background:#fef3c7;border-color:#fbbf24;color:#92400e">☀️ 晨练 ${doneCount}/${total}</span>
+    ${hadErr ? `<span class="q-meta-pill" style="background:#fee2e2;border-color:#f87171;color:#b91c1c">🔁 错词回炉 · 连对 ${stCount}/2</span>` : ''}
+    <button class="btn-listen" id="btn-listen" type="button">
+      <span>🔊 听读音</span>
+      <span class="wave"><i></i><i></i><i></i></span>
+    </button>
+    <div class="masked-word">
+      ${cloze.before ? `<span>${cloze.before}</span>` : ''}
+      <span class="blank-box" id="morn-blank">?</span>
+      ${cloze.after ? `<span>${cloze.after}</span>` : ''}
+    </div>
+    <span class="pinyin-tag">${cloze.pinyin}</span>
+    <span class="dict-stopwatch" id="morning-stopwatch">⏱ ${formatMmSs(morningState.elapsedSec)} <small>/ 10:00</small></span>
+  </div>
+  <div class="play-area">
+    <div class="monster-row">
+      <div class="mascot-box" id="mascot">${mascotSvg('curious')}</div>
+      <div class="choice-row" id="morn-choices">
+        ${cloze.choices.map(ch => `<button class="tile-btn" data-g="${ch.g}" type="button"><span class="glyph">${glyphHtml(ch.g)}</span></button>`).join('')}
+      </div>
+    </div>
+    <div id="morn-reveal"></div>
+    <div class="fb-bubble" id="morn-fb">轻点选出正确的字！答错会自动插回队尾，连对 2 遍就清零。</div>
+    <div class="nav-bar">
+      <button class="nav-btn" id="morn-skip" type="button">⏭️ 先放后面</button>
+      <button class="nav-btn next" id="morn-next" type="button">下一题 →</button>
+    </div>
+  </div>`;
+
+  startMorningTimer();
+  const lb = document.getElementById('btn-listen');
+  if (lb) lb.onclick = () => speak(voicePrompt, { rate: 1.22 });
+  if (autoSpeak) speak(voicePrompt, { rate: 1.22 });
+
+  const goNext = () => {
+    render(true);
+  };
+  document.getElementById('morn-skip').onclick = () => {
+    const w = morningQueue.shift();
+    if (w) morningQueue.push(w);
+    render(true);
+  };
+  document.getElementById('morn-next').onclick = goNext;
+
+  stage.querySelectorAll('#morn-choices .tile-btn').forEach(btn => {
+    btn.onclick = () => {
+      if (morningAnswered) return;
+      const g = btn.dataset.g;
+      const ok = g === cloze.char;
+      const fb = document.getElementById('morn-fb');
+      const rev = document.getElementById('morn-reveal');
+      const blank = document.getElementById('morn-blank');
+      const mascot = document.getElementById('mascot');
+      if (ok) {
+        morningAnswered = true;
+        btn.classList.add('correct');
+        if (blank) { blank.textContent = cloze.char; blank.classList.add('revealed'); }
+        if (mascot) { mascot.innerHTML = mascotSvg('happy'); mascot.className = 'mascot-box happy'; }
+        chime('ok'); boomConfetti();
+        if (hadErr) {
+          const ns = (Number(morningState.streak[curWord]) || 0) + 1;
+          morningState.streak[curWord] = ns;
+          morningQueue.shift();
+          if (ns >= 2) {
+            morningState.mastered[curWord] = true;
+            fb.className = 'fb-bubble ok';
+            fb.textContent = `🎉 「${curWord}」已连对 2/2 遍，成功清零！`;
+          } else {
+            morningQueue.push(curWord);
+            fb.className = 'fb-bubble ok';
+            fb.textContent = `🔥 答对啦！已连对 ${ns}/2 遍，稍后再过 1 遍就彻底清零！`;
+          }
+        } else {
+          morningState.mastered[curWord] = true;
+          morningQueue.shift();
+          fb.className = 'fb-bubble ok';
+          fb.textContent = `✅ 一次过关！「${curWord}」已清零！`;
+        }
+        saveMorningState();
+        rev.innerHTML = `<div class="reveal-panel"><div class="reveal-title">「${curWord}」· 记住口诀</div><div class="reveal-rhyme">${meta.tip}</div></div>`;
+        const nb = document.getElementById('morn-next');
+        if (nb) nb.classList.add('ready-next');
+        speak('答对啦！' + curWord + '！', { rate: 1.2 });
+      } else {
+        btn.classList.add('wrong');
+        if (mascot) { mascot.innerHTML = mascotSvg('oops'); mascot.className = 'mascot-box oops'; }
+        chime('err');
+        morningState.errWords[curWord] = true;
+        morningState.streak[curWord] = 0;
+        if (!morningQueue.slice(1).includes(curWord)) {
+          morningQueue.push(curWord);
+        }
+        saveMorningState();
+        rev.innerHTML = `<div class="reveal-panel" style="border-color:#fca5a5;background:#fef2f2"><div class="reveal-title" style="color:#b91c1c">💡 记住「${curWord}」</div><div class="reveal-rhyme">${meta.tip}</div></div>`;
+        fb.className = 'fb-bubble err';
+        fb.textContent = `再看看口诀，重新点选正确的字哦！该词已放回队尾，稍后连对 2 遍清零。`;
+      }
+    };
+  });
+}
+
 // ===================== 渲染 4 种纯闭卷题型 + 全库轮次总结 =====================
 function render(autoSpeak = false) {
   if (IS_DICTATION_ONLY) appMode = 'dictation';
   if (appMode !== 'essay') stopEssayReadAudio();
   if (appMode !== 'dictation') stopDictStopwatch();
+  if (appMode !== 'morning') stopMorningTimer();
   updateHud();
   qStartAt = Date.now();
   _lastDailyRes = null;
   const stage = document.getElementById('stage');
   if (appMode === 'sprint') {
     renderSprintMode(stage);
+    return;
+  }
+  if (appMode === 'morning') {
+    renderMorningMode(stage, autoSpeak);
     return;
   }
   if (appMode === 'garden') {
@@ -6200,12 +6437,14 @@ document.getElementById('login-modal').onsubmit = (e) => {
 };
 
 const h = location.hash.replace('#', '');
-const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct' || h === 'essay' || h.startsWith('essay/') || h === 'grammar' || h === 'grammar-punct' || h === 'grammar-fix' || h === 'garden' || h === 'reading' || h === 'poems' || h === 'sprint';
+const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct' || h === 'essay' || h.startsWith('essay/') || h === 'grammar' || h === 'grammar-punct' || h === 'grammar-fix' || h === 'garden' || h === 'reading' || h === 'poems' || h === 'sprint' || h === 'morning';
 if (h === 'reset') {
   previewMode = false;
   appMode = 'sprint';
   state = ENGINE.defaultState();
   try { localStorage.removeItem(STORAGE_KEY); } catch {}
+} else if (h === 'morning') {
+  appMode = 'morning';
 } else if (h === 'sprint') {
   appMode = 'sprint';
 } else if (h === 'garden') {
