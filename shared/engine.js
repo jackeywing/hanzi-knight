@@ -413,6 +413,41 @@
     return out;
   }
 
+  function normalizeSprint7(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {};
+    const tasks = {};
+    if (r.tasks && typeof r.tasks === 'object') {
+      Object.keys(r.tasks).forEach(function (k) {
+        if (r.tasks[k]) tasks[String(k)] = true;
+      });
+    }
+    const agates = {};
+    if (r.agates && typeof r.agates === 'object') {
+      Object.keys(r.agates).forEach(function (k) {
+        const ts = Number(r.agates[k]);
+        if (Number.isFinite(ts) && ts > 0) agates[String(k)] = ts;
+      });
+    }
+    return { tasks: tasks, agates: agates };
+  }
+
+  function mergeSprint7(aRaw, bRaw) {
+    const a = normalizeSprint7(aRaw);
+    const b = normalizeSprint7(bRaw);
+    const tasks = {};
+    Object.keys(a.tasks).concat(Object.keys(b.tasks)).forEach(function (k) {
+      if (a.tasks[k] || b.tasks[k]) tasks[k] = true;
+    });
+    const agates = {};
+    Object.keys(a.agates).concat(Object.keys(b.agates)).forEach(function (k) {
+      const ta = a.agates[k] || 0;
+      const tb = b.agates[k] || 0;
+      if (ta && tb) agates[k] = Math.min(ta, tb);
+      else if (ta || tb) agates[k] = ta || tb;
+    });
+    return { tasks: tasks, agates: agates };
+  }
+
   function defaultState(prizes) {
     return {
       currentDay: 1,
@@ -429,6 +464,7 @@
       adventureRounds: 0,
       dailyProgress: {},
       finalDictation: { units: {} },
+      sprint7: { tasks: {}, agates: {} },
       userOverrides: { updatedAt: 0, wordOverrides: [], extraWords: [] }
     };
   }
@@ -523,6 +559,7 @@
     const adventureRounds = Math.max(0, Number(raw.adventureRounds) || 0);
     const dailyProgress = normalizeDailyProgress(raw.dailyProgress);
     const finalDictation = normalizeFinalDictation(raw.finalDictation);
+    const sprint7 = normalizeSprint7(raw.sprint7);
     const userOverrides = normalizeUserOverrides(raw.userOverrides);
 
     return {
@@ -540,6 +577,7 @@
       adventureRounds: adventureRounds,
       dailyProgress: dailyProgress,
       finalDictation: finalDictation,
+      sprint7: sprint7,
       userOverrides: userOverrides
     };
   }
@@ -565,6 +603,7 @@
     const adventureRounds = Math.max(a.adventureRounds, b.adventureRounds);
     const dailyProgress = mergeDailyProgress(a.dailyProgress, b.dailyProgress);
     const finalDictation = mergeFinalDictation(a.finalDictation, b.finalDictation);
+    const sprint7 = mergeSprint7(a.sprint7, b.sprint7);
     const userOverrides = mergeUserOverrides(a.userOverrides, b.userOverrides);
 
     return {
@@ -582,6 +621,7 @@
       adventureRounds: adventureRounds,
       dailyProgress: dailyProgress,
       finalDictation: finalDictation,
+      sprint7: sprint7,
       userOverrides: userOverrides
     };
   }
@@ -1477,6 +1517,8 @@
     isSessionValid: isSessionValid,
     normalizeUserOverrides: normalizeUserOverrides,
     mergeUserOverrides: mergeUserOverrides,
+    normalizeSprint7: normalizeSprint7,
+    mergeSprint7: mergeSprint7,
     mergeFeedbackData: mergeFeedbackData,
     STORAGE_KEY: STORAGE_KEY,
     FINAL_DICTATION_UNITS: FINAL_DICTATION_UNITS,

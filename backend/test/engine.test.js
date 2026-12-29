@@ -581,4 +581,18 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
   assert.strictEqual('weight' in mergedFb.wordOverrides.find((o) => o.word === '山坡'), false, 'weight: null 应删除静态/旧覆写权重');
 }
 
+// 15. 7天期末冲刺打卡 sprint7 跨设备并集合并（已赢得玛瑙石永不丢失，保留最早时间戳）
+{
+  const sA = engine.defaultState();
+  sA.sprint7 = { tasks: { 'd1-a': true, 'd1-b': true }, agates: { d1: 5000 } };
+  const sB = engine.defaultState();
+  sB.sprint7 = { tasks: { 'd1-c': true, 'd2-a': true }, agates: { d1: 3000, d2: 9000 } };
+  const merged = HK.mergeStates(sA, sB, daysPlanData.prizes);
+  assert.strictEqual(merged.sprint7.tasks['d1-a'], true);
+  assert.strictEqual(merged.sprint7.tasks['d1-c'], true);
+  assert.strictEqual(merged.sprint7.tasks['d2-a'], true);
+  assert.strictEqual(merged.sprint7.agates.d1, 3000, '同日玛瑙石应保留最早解锁时间');
+  assert.strictEqual(merged.sprint7.agates.d2, 9000);
+}
+
 console.log('engine.test: ALL PASS');
