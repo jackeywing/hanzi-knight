@@ -63,48 +63,45 @@
       "isoDate": "2026-12-30",
       "date": "12/30",
       "weekday": "周三",
-      "title": "晨练错词 + 蓝笔多音字 + 21课第2段 + 阅读中心句",
-      "estMinutes": 85,
+      "title": "标点改错互动 + 蓝笔多音字 + 阅读防坑（≤1小时）",
+      "estMinutes": 55,
       "tasks": [
         {
           "id": "d2-0",
-          "part": "晨",
-          "label": "晨练10分钟",
+          "part": "热",
+          "label": "轻拼字热身",
           "minutes": 10,
-          "desc": "拖拽偏旁拼字快刷 12/29 高危错词 20 词（选对偏旁+放对上下左右位置，错词连对2遍清零）",
+          "desc": "拖拽偏旁拼字快刷 12/29 高危错词 20 词（替代重型听写，只做偏旁+方位拖拽，错词连对2遍清零）",
           "action": { "type": "morning" }
         },
         {
           "id": "d2-a",
           "part": "A",
-          "label": "专项补洞",
-          "minutes": 25,
-          "desc": "多音字原卷蓝笔错题 14 题一遍过透（磨/中/系/应/臂/角）",
+          "label": "标点与改病句",
+          "minutes": 20,
+          "desc": "提示语标点（前/中/后）+ 修改符号改病句互动闯关（原卷专项 + 2024.01 第 7 题 + 课文段落改错，边点边练）",
+          "action": { "type": "grammar" }
+        },
+        {
+          "id": "d2-b",
+          "part": "B",
+          "label": "多音字补洞",
+          "minutes": 15,
+          "desc": "多音字原卷蓝笔错题 14 题快刷过透（磨/中/系/应/臂/角，点选即时判分）",
           "action": {
             "type": "garden",
             "gardenTab": "poly-hot"
           }
         },
         {
-          "id": "d2-b",
-          "part": "B",
-          "label": "阅读抓要点",
-          "minutes": 25,
-          "desc": "阅读「点出中心句（4题）+ 审题防坑（3题）」+ 园地归类与词义（7题）",
-          "action": {
-            "type": "reading",
-            "readingTab": "center"
-          }
-        },
-        {
           "id": "d2-c",
           "part": "C",
-          "label": "课文背诵",
-          "minutes": 25,
-          "desc": "21课《大自然的声音》第 2 段（风）：全文伴唱 → 留关键词 → 看图留首字",
+          "label": "阅读防坑解词",
+          "minutes": 10,
+          "desc": "24/25 卷阅读失分点快刷：审题防坑（只有/没有/跨页画线）+ 主观解词「兴高采烈/联系上下文」",
           "action": {
-            "type": "href",
-            "url": "recite-l21.html"
+            "type": "reading",
+            "readingTab": "trap"
           }
         }
       ]
@@ -114,17 +111,18 @@
       "isoDate": "2026-12-31",
       "date": "12/31",
       "weekday": "周四",
-      "title": "标点改病句 + 21课第3段 + 作文寻宝",
+      "title": "阅读中心句 + 21课背诵 + 作文寻宝",
       "estMinutes": 80,
       "tasks": [
         {
           "id": "d3-a",
           "part": "A",
-          "label": "专项补洞",
+          "label": "阅读与园地",
           "minutes": 25,
-          "desc": "原卷标点 + 改病句（含 2024.01 第 7 题，纸上规范练画删除/增补/对调符号）",
+          "desc": "阅读「点出中心句（4题）」+ 美景推荐卡 2 句升级 + 园地归类与词义（7题）",
           "action": {
-            "type": "grammar"
+            "type": "reading",
+            "readingTab": "center"
           }
         },
         {
@@ -132,7 +130,7 @@
           "part": "B",
           "label": "课文背诵",
           "minutes": 30,
-          "desc": "21课第 3 段（水）卡拉 OK 伴唱 + 第 2 段纯图盲背打卡",
+          "desc": "21课《大自然的声音》第 2、3 段（风与水）图文卡拉 OK 伴唱 → 留关键词 → 看图留首字",
           "action": {
             "type": "href",
             "url": "recite-l21.html"
