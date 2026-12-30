@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "examDate": "2027-01-05",
-  "title": "7天期末语文冲刺打卡",
-  "subtitle": "12/29 → 1/4 · 每天按量完成 3 项任务，解锁 1 颗玛瑙石！",
+  "version": 2,
+  "examDate": "2027-01-06",
+  "title": "考前8天期末语文冲刺打卡",
+  "subtitle": "12/29 → 1/5（1/6上午考试）· 每天按量完成任务，解锁 1 颗玛瑙石！",
   "rules": [
-    "审题先圈词：看到「没有」「本篇短文」「除外」「错误的一项」先用铅笔画圈再动笔。",
-    "写景阅读先找第一句：概括自然段意思，优先检查段首总起句。",
-    "没把握不乱改第一直觉：复查改答案必须能在原文找到明确依据。",
-    "作文保底 13 行（约 260 字）：开头预告 2–3 个点，正文逐个写齐「画面 + 感官/动作 + 心情」。",
-    "90 分钟控时铁律：前 50 分钟完成基础+阅读（少涂改、查跨页画线），最后 35–40 分钟全留给作文，开头限 2 句（≤35字）直奔主题，先写完 250 字再检查！"
+    "认真审题，答完逐题检查画 ✓，不漏题（尤其跨页画波浪线/横线题，当场翻页画完再打勾）。",
+    "大作文一定要写完！保底 300 字以上（350 字合适，40 分钟内写完），开头限 2 句直奔主题。",
+    "时间控速铁律：前 50 分钟完成基础+阅读（少涂改），最后 40 分钟留给大作文。",
+    "写景阅读先找段首中心句；写人文章中心题多写 2–3 个品质词 + 结合原文分点说理由。",
+    "时间充足再读一遍题思考一遍答案（尤其阅读理解）；改答案必须能在原文找到明确依据。"
   ],
   "days": [
     {
@@ -16,7 +16,7 @@
       "isoDate": "2026-12-29",
       "date": "12/29",
       "weekday": "周二",
-      "title": "4+8单元听写专场（约60分钟）",
+      "title": "4+8单元听写专场（已完成）",
       "estMinutes": 60,
       "tasks": [
         {
@@ -24,37 +24,24 @@
           "part": "A",
           "label": "基础听写",
           "minutes": 25,
-          "desc": "第四单元全部 47 词（蓝字 7 词优先 → 非蓝字 40 词，保持「字形优先」，写错字形即时闭卷重复强化）",
-          "action": {
-            "type": "dictation",
-            "unitId": "u4",
-            "shapeFirst": true
-          }
+          "desc": "第四单元全部 47 词（已完成，已筛出 11 个双字全错高危词）",
+          "action": { "type": "dictation", "unitId": "u4", "shapeFirst": true }
         },
         {
           "id": "d1-b",
           "part": "B",
           "label": "基础听写",
           "minutes": 28,
-          "desc": "第八单元全部 63 词（含 9 蓝字 + 25 卷错词「或者/翅膀/勇敢/独特/野狼」+ 反犬旁犭重点加权，开启右上角读秒提速练）",
-          "action": {
-            "type": "dictation",
-            "unitId": "u8",
-            "shapeFirst": true
-          }
+          "desc": "第八单元全部 63 词（含 25 卷错词与反犬旁犭加权）",
+          "action": { "type": "dictation", "unitId": "u8", "shapeFirst": true }
         },
         {
           "id": "d1-c",
           "part": "C",
           "label": "错词巩固",
           "minutes": 7,
-          "desc": "4+8 单元今晚写错/字形偏差词快速复写清零（只重练本轮错词，确保整体字形过关）",
-          "action": {
-            "type": "dictation",
-            "unitId": "u4",
-            "shapeFirst": true,
-            "wrongOnly": true
-          }
+          "desc": "4+8 单元今晚写错/字形偏差词快速复写清零",
+          "action": { "type": "dictation", "unitId": "u4", "shapeFirst": true, "wrongOnly": true }
         }
       ]
     },
@@ -71,7 +58,7 @@
           "part": "热",
           "label": "轻拼字热身",
           "minutes": 10,
-          "desc": "拖拽偏旁拼字快刷 12/29 高危错词 20 词（替代重型听写，只做偏旁+方位拖拽，错词连对2遍清零）",
+          "desc": "拖拽偏旁拼字快刷 12/29 高危错词 20 词（替代重型听写，错词连对2遍清零）",
           "action": { "type": "morning" }
         },
         {
@@ -79,7 +66,7 @@
           "part": "A",
           "label": "标点与改病句",
           "minutes": 20,
-          "desc": "提示语标点（前/中/后）+ 修改符号改病句互动闯关（原卷专项 + 2024.01 第 7 题 + 课文段落改错，边点边练）",
+          "desc": "提示语标点（前/中/后）+ 修改符号改病句互动闯关（P44 专项 + 2024.01 第 7 题 + 课文段落改错）",
           "action": { "type": "grammar" }
         },
         {
@@ -88,21 +75,15 @@
           "label": "多音字补洞",
           "minutes": 15,
           "desc": "多音字原卷蓝笔错题 14 题快刷过透（磨/中/系/应/臂/角，点选即时判分）",
-          "action": {
-            "type": "garden",
-            "gardenTab": "poly-hot"
-          }
+          "action": { "type": "garden", "gardenTab": "poly-hot" }
         },
         {
           "id": "d2-c",
           "part": "C",
           "label": "阅读防坑解词",
           "minutes": 10,
-          "desc": "24/25 卷阅读失分点快刷：审题防坑（只有/没有/跨页画线）+ 主观解词「兴高采烈/联系上下文」",
-          "action": {
-            "type": "reading",
-            "readingTab": "trap"
-          }
+          "desc": "审题防坑（只有/没有/跨页画线/近反义词要求/预测依据）+ 解词「兴高采烈/联系上下文」",
+          "action": { "type": "reading", "readingTab": "trap" }
         }
       ]
     },
@@ -111,41 +92,32 @@
       "isoDate": "2026-12-31",
       "date": "12/31",
       "weekday": "周四",
-      "title": "阅读中心句 + 21课背诵 + 作文寻宝",
-      "estMinutes": 80,
+      "title": "遗漏前置①：司马光 + 重点古诗 + 查字典 + 21课",
+      "estMinutes": 75,
       "tasks": [
         {
           "id": "d3-a",
           "part": "A",
-          "label": "阅读与园地",
+          "label": "★司马光与重点古诗",
           "minutes": 25,
-          "desc": "阅读「点出中心句（4题）」+ 美景推荐卡 2 句升级 + 园地归类与词义（7题）",
-          "action": {
-            "type": "reading",
-            "readingTab": "center"
-          }
+          "desc": "《司马光》全文默写+加点字义（庭/没/皆/弃/持/迸）+ 重点诗《山行》《望天门山》字义 + 《秋天的雨》第2段填空",
+          "action": { "type": "poems" }
         },
         {
           "id": "d3-b",
           "part": "B",
-          "label": "课文背诵",
-          "minutes": 30,
-          "desc": "21课《大自然的声音》第 2、3 段（风与水）图文卡拉 OK 伴唱 → 留关键词 → 看图留首字",
-          "action": {
-            "type": "href",
-            "url": "recite-l21.html"
-          }
+          "label": "查字典与园地",
+          "minutes": 20,
+          "desc": "音序/部首查字法、易错笔画笔顺（爽/耍/翠）+ 园地 5 类词句（身体/目字旁/数字/四季/口字旁）",
+          "action": { "type": "garden", "gardenTab": "garden" }
         },
         {
           "id": "d3-c",
           "part": "C",
-          "label": "作文升级",
-          "minutes": 25,
-          "desc": "《美丽的新西兰》「🎧 寻宝听」+ 3 张战利品词卡口头造句",
-          "action": {
-            "type": "href",
-            "url": "essay-upgrade.html?id=nz-20261208"
-          }
+          "label": "21课背诵默写",
+          "minutes": 30,
+          "desc": "21课《大自然的声音》第 2、3 段（风与水）图文卡拉 OK 伴唱 → 留关键词 → 看图留首字",
+          "action": { "type": "href", "url": "recite-l21.html" }
         }
       ]
     },
@@ -154,42 +126,32 @@
       "isoDate": "2027-01-01",
       "date": "1/1",
       "weekday": "周五",
-      "title": "严格笔顺反写挑错 + 多音字全扫",
+      "title": "遗漏前置②：10首古诗全扫 + 阅读补漏 + 作文①",
       "estMinutes": 80,
       "tasks": [
         {
           "id": "d4-a",
           "part": "A",
-          "label": "严格挑错",
-          "minutes": 30,
-          "desc": "切「严格笔顺」，集中反写挑错一二/五六单元红圈置顶词（翠/耍/观察/钓鱼/飘扬/寒冷/规则/展示）",
-          "action": {
-            "type": "dictation",
-            "unitId": "u5",
-            "shapeFirst": false
-          }
+          "label": "10首古诗分类字义",
+          "minutes": 20,
+          "desc": "其余 8 首古诗作者配对、季节/题材分类及★加点字义（和/潋滟/空蒙/返景/萧萧/欲）全扫",
+          "action": { "type": "poems" }
         },
         {
           "id": "d4-b",
           "part": "B",
-          "label": "专项补洞",
-          "minutes": 25,
-          "desc": "多音字全练 30 题全扫 + 古诗易错字与名言",
-          "action": {
-            "type": "garden",
-            "gardenTab": "poly-all"
-          }
+          "label": "阅读4项补漏",
+          "minutes": 20,
+          "desc": "4种修辞（比喻/拟人/夸张/排比）+ 文章中心（写人品质分点）+ 中心句提取 + 美景推荐卡 2 句升级",
+          "action": { "type": "reading", "readingTab": "appreciate" }
         },
         {
           "id": "d4-c",
           "part": "C",
-          "label": "阅读抓要点",
-          "minutes": 25,
-          "desc": "阅读拟人赏析 + 纸面做 1 篇课外写景阅读（强制圈关键词 + 划段首中心句）",
-          "action": {
-            "type": "reading",
-            "readingTab": "appreciate"
-          }
+          "label": "40分钟作文①",
+          "minutes": 40,
+          "desc": "考场 40 分钟限时纸面作文①：《我们眼中的缤纷世界》/小兔子（硬目标 ≥320 字，350 字合适、开头 ≤2 句）",
+          "action": { "type": "href", "url": "essay-upgrade.html?id=smart-rabbit" }
         }
       ]
     },
@@ -198,41 +160,32 @@
       "isoDate": "2027-01-02",
       "date": "1/2",
       "weekday": "周六",
-      "title": "周末补强：第七单元听写 + 限时作文",
-      "estMinutes": 85,
+      "title": "4张纸错词①(七单元) + 多音字全扫 + 新西兰素材",
+      "estMinutes": 80,
       "tasks": [
         {
           "id": "d5-a",
           "part": "A",
-          "label": "周末听写",
+          "label": "错词复听①",
           "minutes": 30,
-          "desc": "第七单元全部 59 词听写（12.29 错词置顶强化：适宜/乐器/刺激/井然有序/千姿百态/感受/温柔/轻快/沉思/倒映/无穷/螃蟹 + 20蓝字与演奏）",
-          "action": {
-            "type": "dictation",
-            "unitId": "u7",
-            "shapeFirst": true
-          }
+          "desc": "最后一轮听写纸错词 + 第七单元高危词置顶强化（适宜/乐器/刺激/井然有序/千姿百态/温柔/倒映/螃蟹 + 演奏）",
+          "action": { "type": "dictation", "unitId": "u7", "shapeFirst": false }
         },
         {
           "id": "d5-b",
           "part": "B",
-          "label": "古诗积累",
+          "label": "多音字全扫",
           "minutes": 25,
-          "desc": "古诗易错字纸面默写（坐爱枫林晚、日边来、傲霜枝）+ 园地名言俗语",
-          "action": {
-            "type": "poems"
-          }
+          "desc": "多音字全练 30 题全扫 + 园三/园四/园八名言会写会用（辩/泰/贰/仁者爱人）",
+          "action": { "type": "garden", "gardenTab": "poly-all" }
         },
         {
           "id": "d5-c",
           "part": "C",
-          "label": "作文实战",
-          "minutes": 30,
-          "desc": "考场 30 分钟限时作文 1 篇（套用《聪明的小兔子》结构，硬目标 ≥250 字、少涂改）",
-          "action": {
-            "type": "href",
-            "url": "essay-upgrade.html?id=smart-rabbit"
-          }
+          "label": "作文寻宝听",
+          "minutes": 25,
+          "desc": "《美丽的新西兰》（这儿真美）寻宝听 + 3 张战利品词卡口头造句",
+          "action": { "type": "href", "url": "essay-upgrade.html?id=nz-20261208" }
         }
       ]
     },
@@ -241,42 +194,32 @@
       "isoDate": "2027-01-03",
       "date": "1/3",
       "weekday": "周日",
-      "title": "周末补强：第三单元听写 + 迷你全真模拟",
+      "title": "4张纸错词②(三单元) + 备选稿过目 + 作文②",
       "estMinutes": 85,
       "tasks": [
         {
           "id": "d6-a",
           "part": "A",
-          "label": "周末听写",
+          "label": "错词复听②",
           "minutes": 25,
-          "desc": "第三单元全部 27 词听写（12.29 错词置顶强化：因此[全空重点]/注意/漂亮/等待/钻洞/爬行/神圣/阁楼 + 5蓝字）",
-          "action": {
-            "type": "dictation",
-            "unitId": "u3",
-            "shapeFirst": false
-          }
+          "desc": "第三单元错词置顶强化（因此[全空重点]/注意/漂亮/等待/钻洞/爬行/神圣/阁楼 + 5蓝字）",
+          "action": { "type": "dictation", "unitId": "u3", "shapeFirst": false }
         },
         {
           "id": "d6-b",
           "part": "B",
-          "label": "全真模拟",
-          "minutes": 35,
-          "desc": "迷你模拟：看拼音写词 + 多音字成语 + 改病句 + 阅读 1 篇（练「有依据才改答案」）",
-          "action": {
-            "type": "reading",
-            "readingTab": "trap"
-          }
+          "label": "备选与童话题",
+          "minutes": 20,
+          "desc": "过目《猜猜他是谁》完整稿（家长备好）+ 复习小册子童话故事题固定答案防错字",
+          "action": { "type": "essay" }
         },
         {
           "id": "d6-c",
           "part": "C",
-          "label": "背诵与作文",
-          "minutes": 25,
-          "desc": "21课第 2、3 段双段盲背通关 + 听 1 遍《那次骑车受伤真难忘》寻宝听",
-          "action": {
-            "type": "href",
-            "url": "essay-upgrade.html?id=bike-injury"
-          }
+          "label": "40分钟作文②",
+          "minutes": 40,
+          "desc": "考场 40 分钟限时纸面作文②：《那次经历真难忘》（骑车受伤），硬目标 ≥320 字、少涂改",
+          "action": { "type": "href", "url": "essay-upgrade.html?id=bike-injury" }
         }
       ]
     },
@@ -285,41 +228,66 @@
       "isoDate": "2027-01-04",
       "date": "1/4",
       "weekday": "周一",
-      "title": "考前夜轻量保温 · 早睡稳心态",
-      "estMinutes": 50,
+      "title": "全真控时演练 + 三篇必考课文抽默 + 错词清零",
+      "estMinutes": 80,
       "tasks": [
         {
           "id": "d7-a",
           "part": "A",
-          "label": "轻量听写",
-          "minutes": 20,
-          "desc": "只听写终极高频错词（玩耍/翠绿/钓鱼/观察/飘扬/寒冷/恒心/汇合/演奏等）",
-          "action": {
-            "type": "dictation",
-            "unitId": "u3",
-            "shapeFirst": true
-          }
+          "label": "模拟演练",
+          "minutes": 35,
+          "desc": "阅读中心句 + 审题防坑 + 标点改病句限时综合练（强制演练「答完逐题画 ✓ 不漏题」）",
+          "action": { "type": "reading", "readingTab": "center" }
         },
         {
           "id": "d7-b",
           "part": "B",
-          "label": "快扫铁律",
-          "minutes": 15,
-          "desc": "10 分钟快扫 14 道蓝笔多音字 + 口头复述考场 4 条防白丢分铁律",
-          "action": {
-            "type": "garden",
-            "gardenTab": "poly-hot"
-          }
+          "label": "三篇课文抽默",
+          "minutes": 25,
+          "desc": "纸面填空抽默：《秋天的雨》第2段 + 《大自然的声音》第2-3段 + 《司马光》全文",
+          "action": { "type": "href", "url": "recite-l21.html" }
         },
         {
           "id": "d7-c",
           "part": "C",
-          "label": "放松收尾",
+          "label": "拖拽复温错词",
+          "minutes": 20,
+          "desc": "二刷 20 个高危词拖拽拼字（重点盯紧 4+8 单元与 25 卷复发词：勇敢/独特/翅膀/野狼/联系）",
+          "action": { "type": "morning" }
+        }
+      ]
+    },
+    {
+      "id": "d8",
+      "isoDate": "2027-01-05",
+      "date": "1/5",
+      "weekday": "周二",
+      "title": "考前最后一日 · 轻量保温早睡蓄力",
+      "estMinutes": 50,
+      "tasks": [
+        {
+          "id": "d8-a",
+          "part": "A",
+          "label": "顽固错词快扫",
           "minutes": 15,
-          "desc": "轻松浏览 3 篇作文的「战利品词卡」，21:00 前早睡蓄力！",
-          "action": {
-            "type": "essay"
-          }
+          "desc": "只看 4 张听写纸最后一轮顽固错词 + 查字典口诀（音序大写不带调）",
+          "action": { "type": "morning" }
+        },
+        {
+          "id": "d8-b",
+          "part": "B",
+          "label": "字义与多音字",
+          "minutes": 20,
+          "desc": "速览 10 首古诗 + 《司马光》★加点字义 + 14 道蓝笔多音字",
+          "action": { "type": "poems" }
+        },
+        {
+          "id": "d8-c",
+          "part": "C",
+          "label": "考场定心丸",
+          "minutes": 15,
+          "desc": "翻看 3 篇重点作文（320–350 字结构）+ 复述 5 条铁律（尤其逐题画✓、写完作文），21:00 前早睡迎接 1/6 上午考试！",
+          "action": { "type": "essay" }
         }
       ]
     }
