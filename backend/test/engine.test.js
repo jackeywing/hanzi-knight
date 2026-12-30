@@ -519,8 +519,8 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
     counts[u.id] = ws.length;
     total += ws.length;
   });
-  assert.deepStrictEqual(counts, { u1: 27, u2: 48, u3: 27, u4: 47, u5: 28, u6: 65, u7: 59, u8: 63 });
-  assert.strictEqual(total, 364);
+  assert.deepStrictEqual(counts, { u1: 27, u2: 48, u3: 27, u4: 47, u5: 28, u6: 65, u7: 59, u8: 64 });
+  assert.strictEqual(total, 365);
 
   // 场景 A：第 3 单元前 5 词必须全部为蓝字词（含 恒心/妥当/培植/好哦/风吹日晒），后 22 词均为非蓝字词；错 5 字（≤ 5）→ 奖励玛瑙石
   let fs = engine.defaultState();

@@ -1025,6 +1025,182 @@
       "errorCount": 1,
       "source": "dictation_2026_12_29",
       "note": "12.29听写蟹字出错"
+    },
+    {
+      "word": "赶忙",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_30",
+      "note": "12.30四八听写空白〇忙(连错2天)，最高优强化"
+    },
+    {
+      "word": "争分夺秒",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_30",
+      "note": "12.30四八听写空白争分〇秒(连错2天)，最高优强化"
+    },
+    {
+      "word": "错误",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_30",
+      "note": "12.30四八蓝字错写为错物(连错2天)"
+    },
+    {
+      "word": "胃口",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "dictation_2026_12_30",
+      "note": "12.30四八蓝字错写为味口(同音替代)"
+    },
+    {
+      "word": "尽管",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_30",
+      "note": "12.30四八蓝字错写为仅管(连错2天)"
+    },
+    {
+      "word": "普通",
+      "weight": 4.2,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_30",
+      "note": "12.30四八听写普字出错(连错2天)"
+    },
+    {
+      "word": "方式",
+      "weight": 4.2,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_30",
+      "note": "12.30四八听写错写为方或(连错2天)"
+    },
+    {
+      "word": "做梦",
+      "weight": 4.2,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_30",
+      "note": "12.30四八听写错写为坐梦(同音替代，连错2天)"
+    },
+    {
+      "word": "另外",
+      "weight": 4.2,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_30",
+      "note": "12.30四八听写错写为令外(同音形近，连错2天)"
+    },
+    {
+      "word": "乏力",
+      "weight": 4.2,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_30",
+      "note": "12.30四八听写错写为穷力(连错2天)"
+    },
+    {
+      "word": "大吃一惊",
+      "weight": 4.2,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_30",
+      "note": "12.30四八听写错写为大吃一晶(连错2天)"
+    },
+    {
+      "word": "坚持",
+      "weight": 4.2,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_30",
+      "note": "12.30四八听写错写为坚池(偏旁混氵/扌，连错2天)"
+    },
+    {
+      "word": "神仙",
+      "weight": 4.2,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "dictation_2026_12_30",
+      "note": "12.30四八听写神字出错(示字旁礻)"
+    },
+    {
+      "word": "最好",
+      "weight": 4.2,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "dictation_2026_12_30",
+      "note": "12.30四八听写最字结构松散出错"
+    },
+    {
+      "word": "葫芦",
+      "weight": 2.6,
+      "pinned": false,
+      "errorCount": 0,
+      "source": "dictation_2026_12_30",
+      "note": "12.30笔画不规整：芦字下部扁斜"
+    },
+    {
+      "word": "登山",
+      "weight": 2.6,
+      "pinned": false,
+      "errorCount": 0,
+      "source": "dictation_2026_12_30",
+      "note": "12.30笔画不规整：登上部癶叠写涂改"
+    },
+    {
+      "word": "跌倒",
+      "weight": 2.6,
+      "pinned": false,
+      "errorCount": 0,
+      "source": "dictation_2026_12_30",
+      "note": "12.30笔画不规整：足字旁偏斜挤在一起"
+    },
+    {
+      "word": "地盘",
+      "weight": 2.6,
+      "pinned": false,
+      "errorCount": 0,
+      "source": "dictation_2026_12_30",
+      "note": "12.30笔画不规整：皿字底压扁歪斜"
+    },
+    {
+      "word": "怒目圆睁",
+      "weight": 2.6,
+      "pinned": false,
+      "errorCount": 0,
+      "source": "dictation_2026_12_30",
+      "note": "12.30笔画不规整：圆字涂改+目字旁窄"
+    },
+    {
+      "word": "目瞪口呆",
+      "weight": 2.6,
+      "pinned": false,
+      "errorCount": 0,
+      "source": "dictation_2026_12_30",
+      "note": "12.30笔画不规整：目字旁窄+呆偏斜"
+    },
+    {
+      "word": "手术台",
+      "weight": 2.6,
+      "pinned": false,
+      "errorCount": 0,
+      "source": "dictation_2026_12_30",
+      "note": "12.30笔画不规整：术字松散"
+    },
+    {
+      "word": "留守",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 2,
+      "source": "dictation_2026_12_30",
+      "note": "12.30四八听写两字全错为流手(同音替代)"
     }
   ],
   "radicalConfusionRules": [
@@ -1292,6 +1468,29 @@
         "l25",
         "exam25",
         "quan",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_liushou",
+      "word": "留守",
+      "lesson": "25",
+      "lessons": [
+        "25"
+      ],
+      "isBlue": false,
+      "targetChar": "留",
+      "targetIndex": 0,
+      "targetPinyin": "liú",
+      "distractors": [
+        "流",
+        "溜",
+        "刘"
+      ],
+      "tags": [
+        "l25",
+        "dict1230",
         "extra"
       ],
       "curatedItemIds": []
