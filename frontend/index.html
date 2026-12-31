@@ -5009,7 +5009,10 @@ function renderSprintMode(stage) {
     <section class="agate-vault">
       <div class="agate-vault-head">
         <span class="agate-vault-title">💎 玛瑙石宝库 · 已解锁 ${wonCount} / ${days.length} 颗</span>
-        <span class="q-meta-pill" style="background:#ffffff;border-color:#fbbf24;color:#92400e">🎯 距 1月5日考试还剩 ${daysLeft} 天</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <a class="sprint-go-btn" href="review-outline.html" style="text-decoration:none;padding:6px 12px;font-size:12.5px">🗺️ 复习提纲 & 6天时间线</a>
+          <span class="q-meta-pill" style="background:#ffffff;border-color:#fbbf24;color:#92400e">🎯 距 1月6日考试还剩 ${daysLeft} 天</span>
+        </div>
       </div>
       <div class="agate-slots">${slotsHtml}</div>
     </section>

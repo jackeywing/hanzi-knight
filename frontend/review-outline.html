@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Alan 的三上语文期末闯关地图 · 复习提纲与 6 天时间线</title>
+<style>
+  :root {
+    --bg: #f0f9ff;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --border: #bae6fd;
+    --blue: #0284c7;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+    --radius: 18px;
+    --shadow: 0 6px 20px rgba(2, 132, 199, .08);
+    --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font); line-height: 1.55;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 960px; margin: 0 auto; padding: 16px 14px 48px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 100%);
+    border: 2px solid #7dd3fc; border-radius: 22px; padding: 18px 20px;
+    box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .hero-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .hero h1 {
+    margin: 0; font-size: 22px; font-weight: 900; color: #0c4a6e;
+  }
+  .hero-sub {
+    margin: 6px 0 0; font-size: 13.5px; font-weight: 700; color: #334155;
+  }
+  .hero-actions {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 13px; border-radius: 999px;
+    border: 2px solid #7dd3fc; background: #fff; color: #0369a1;
+    font-size: 13px; font-weight: 900; cursor: pointer; text-decoration: none;
+    transition: transform .1s, background .15s;
+  }
+  .btn:hover { background: #f0f9ff; }
+  .btn:active { transform: translateY(1px); }
+  .btn.amber { border-color: #fbbf24; background: #fef3c7; color: #92400e; }
+  .btn.danger { border-color: #fca5a5; color: #b91c1c; }
+  .stats-row {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+    margin-top: 14px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 12px; border-radius: 999px;
+    background: #fff; border: 1.5px solid #cbd5e1;
+    font-size: 13px; font-weight: 800; color: #334155;
+  }
+  .pill.exam { border-color: #f59e0b; color: #92400e; background: #fffbeb; }
+  .prog-wrap {
+    margin-top: 12px; background: rgba(255,255,255,.8);
+    border: 1.5px solid #bae6fd; border-radius: 999px; padding: 4px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .prog-track {
+    flex: 1; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #10b981);
+    border-radius: 999px; transition: width .25s ease;
+  }
+  .prog-text {
+    font-size: 13px; font-weight: 900; color: #065f46; padding-right: 8px;
+    white-space: nowrap;
+  }
+
+  .sec-title {
+    margin: 22px 0 10px; font-size: 18px; font-weight: 900; color: #0c4a6e;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .sec-hint { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+
+  .legend {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+    font-size: 12.5px; font-weight: 800;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 900;
+    white-space: nowrap;
+  }
+  .b-ok { background: var(--green-bg); color: var(--green); border: 1px solid #6ee7b7; }
+  .b-warn { background: var(--amber-bg); color: var(--amber); border: 1px solid #fcd34d; }
+  .b-red { background: var(--red-bg); color: var(--red); border: 1px solid #fca5a5; }
+  .b-ref { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+  .mod-card {
+    background: var(--card); border: 2px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .mod-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; padding-bottom: 10px;
+    border-bottom: 2px dashed #e0f2fe; margin-bottom: 8px;
+  }
+  .mod-head h2 { margin: 0; font-size: 16.5px; font-weight: 900; color: #0f172a; }
+  .mod-count { font-size: 12.5px; font-weight: 900; color: var(--blue); }
+
+  .item-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 8px; border-radius: 12px;
+    border: 1.5px solid transparent; transition: background .15s;
+  }
+  .item-row + .item-row { border-top: 1px solid #f1f5f9; }
+  .item-row.done { background: #f0fdf4; border-color: #bbf7d0; }
+  .item-chk {
+    width: 22px; height: 22px; margin-top: 2px;
+    accent-color: #059669; cursor: pointer; flex-shrink: 0;
+  }
+  .item-body { flex: 1; min-width: 180px; cursor: pointer; }
+  .item-top {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 3px;
+  }
+  .item-name { font-size: 15px; font-weight: 900; color: #0f172a; }
+  .item-row.done .item-name { color: #065f46; text-decoration: line-through; opacity: .8; }
+  .item-goal { font-size: 13.5px; font-weight: 700; color: #334155; }
+  .go-link {
+    align-self: center; padding: 6px 11px; border-radius: 999px;
+    background: #e0f2fe; color: #0369a1; border: 1.5px solid #7dd3fc;
+    font-size: 12.5px; font-weight: 900; text-decoration: none; white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .go-link:hover { background: #bae6fd; }
+
+  .prev-strip {
+    background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 14px;
+    padding: 10px 14px; margin-bottom: 14px; font-size: 13.5px; font-weight: 800;
+    color: #166534; display: flex; gap: 14px; flex-wrap: wrap;
+  }
+
+  .tl-wrap {
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .tl-card {
+    background: var(--card); border: 2px solid #cbd5e1;
+    border-radius: var(--radius); padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .tl-card.today {
+    border-color: #f59e0b; background: #fffdf5;
+    box-shadow: 0 8px 24px rgba(245, 158, 11, .16);
+  }
+  .tl-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .tl-date {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 16px; font-weight: 900; color: #0c4a6e;
+  }
+  .tl-today-tag {
+    padding: 2px 9px; border-radius: 999px;
+    background: #f59e0b; color: #fff; font-size: 11.5px; font-weight: 900;
+  }
+  .tl-meta { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+  .tl-tasks { display: flex; flex-direction: column; gap: 8px; }
+  .tl-task {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; padding: 9px 12px;
+    background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px;
+  }
+  .tl-task-text { flex: 1; min-width: 190px; font-size: 13.5px; font-weight: 700; color: #1e293b; }
+  .tl-part {
+    display: inline-block; padding: 1px 7px; border-radius: 999px;
+    background: #e0f2fe; color: #0369a1; font-size: 11.5px; font-weight: 900;
+    margin-right: 6px;
+  }
+
+  .rules-box {
+    margin-top: 20px; background: linear-gradient(135deg, #fffbeb 0%, #fef2f2 100%);
+    border: 2.5px solid #fb923c; border-radius: 20px; padding: 16px 20px;
+  }
+  .rules-box h3 {
+    margin: 0 0 10px; font-size: 17px; font-weight: 900; color: #9a3412;
+  }
+  .rules-box ol {
+    margin: 0; padding-left: 20px; font-size: 15px; font-weight: 800; color: #7c2d12;
+  }
+  .rules-box li + li { margin-top: 6px; }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 19px; }
+    .item-row { flex-wrap: wrap; }
+    .go-link { margin-left: 32px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .hero-actions, .go-link, .legend-tip { display: none !important; }
+    .wrap { max-width: 100%; padding: 0; }
+    .mod-card, .tl-card, .hero, .rules-box {
+      box-shadow: none; break-inside: avoid; border-color: #94a3b8;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>🛡️ Alan 的三上语文期末闯关地图</h1>
+        <div class="hero-sub">依据老师原版《三年级语文复习清单》PDF 逐条整理 · 每打一个 ✓ 就离满分更近一步！</div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn" href="index.html#sprint">← 返回汉字骑士</a>
+        <button class="btn amber" type="button" id="btn-print">🖨️ 打印提纲</button>
+        <button class="btn danger" type="button" id="btn-reset">♻️ 重置勾选</button>
+      </div>
+    </div>
+    <div class="stats-row">
+      <span class="pill exam" id="exam-countdown">🎯 距 1 月 6 日上午考试还剩 — 天</span>
+      <span class="pill">📘 覆盖老师清单：字词 4 + 积累 8 + 阅读 10 + 作文 4</span>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+      <div class="prog-text" id="prog-text">已完成 0 / 22 项</div>
+    </div>
+  </header>
+
+  <h2 class="sec-title">📋 第一部分：可量化过关提纲（共 22 项） <span class="sec-hint legend-tip">做完一项就点左边打勾 ✓</span></h2>
+  <div class="legend">
+    <span class="badge b-red">🔴 重点攻克（最容易丢分）</span>
+    <span class="badge b-warn">🟡 再巩固（已经会一半）</span>
+    <span class="badge b-ok">🟢 已稳住（保持就行）</span>
+  </div>
+  <div id="outline-host"></div>
+
+  <h2 class="sec-title">🗓️ 第二部分：拆解到天的 6 天冲刺时间线 <span class="sec-hint">2026/12/31 → 2027/1/5（1/6 上午考试）</span></h2>
+  <div class="prev-strip">
+    <span>✅ 12/29（周二）4+8 单元听写专场已完成</span>
+    <span>✅ 12/30（周三）4+8 纸面优★86 分 + 标点改病句互动已完成</span>
+  </div>
+  <div class="tl-wrap" id="timeline-host"></div>
+
+  <section class="rules-box">
+    <h3>🏆 老师原版 PDF 叮嘱的 3 条考场终极铁律</h3>
+    <ol>
+      <li><b>认真审题，答完逐题检查画 ✓，不漏题！</b>（特别是跨页画横线/波浪线的题，翻回前页画完马上打勾。）</li>
+      <li><b>大作文一定要写完！保底 300 字以上（350 字最合适），40 分钟内写完！</b>（前 50 分钟搞定基础和阅读。）</li>
+      <li><b>时间充足，再读一遍题、再思考一遍答案！</b>（尤其是阅读理解，改答案一定要在原文找到根据。）</li>
+    </ol>
+  </section>
+</div>
+
+<!-- HK_SPRINT_INJECT -->
+<script>
+(function () {
+  'use strict';
+  const CHECK_KEY = 'hk_outline_checks_v1';
+
+  const OUTLINE_MODULES = [
+    {
+      id: 'word',
+      title: '一、字词大关（老师清单 1–4 条）',
+      items: [
+        { id: 'w1', ref: '字词 1', status: 'red', name: '看拼音写词语（8 个单元 · 最后 4 张听写纸为主）', goal: '把顽固错词「赶忙、争分夺秒、留守、错误、胃口、尽管、因此、适宜、乐器、刺激」全部再听写 1 遍，错字 ≤ 3 个。', link: 'index.html#morning' },
+        { id: 'w2', ref: '字词 2', status: 'warn', name: '多音字（字音、组词、字义）', goal: '原卷 14 道蓝笔多音字（磨/中/系/应/臂/角）正确率 100%，全库 30 题刷 1 遍。', link: 'index.html#garden' },
+        { id: 'w3', ref: '字词 3', status: 'warn', name: '易错笔顺与笔画细节', goal: '记住 3 个明星字：「爽」先横后4小叉再撇捺、「耍」第4笔横折钩、「翠」上面羽字无钩！', link: 'index.html#garden' },
+        { id: 'w4', ref: '字词 4', status: 'red', name: '音序查字法、部首查字法与笔画', goal: '记住口诀「音序大写不带调，音节不带声调号」，算对「总笔画 − 部首笔画 = 剩余笔画」（做对 3 题）。', link: 'index.html#garden' }
+      ]
+    },
+    {
+      id: 'accum',
+      title: '二、积累大关（老师清单 1–7 条 + ★）',
+      items: [
+        { id: 'a1', ref: '积累 1', status: 'red', name: '10 首古诗分类积累（重点：《山行》《望天门山》）', goal: '能分清作者、季节（秋 4 首 / 夏 2 首 / 山水 3 首），两首重点诗一字不差默出来（注意「日边来」「坐爱」）。', link: 'index.html#poems' },
+        { id: 'a2', ref: '积累 ★', status: 'red', name: '古诗 & 文言文加点字义（字词注释）', goal: '一口气说出 8 个必考字义：庭、没(mò)、皆、弃、持、迸、坐(因为)、景(日光)，外加「和/潋滟/空蒙/欲」。', link: 'index.html#poems' },
+        { id: 'a3', ref: '积累 2', status: 'red', name: '《司马光》全文填空默写', goal: '纸上默写全文 1 次，盯死 3 个最容易写错的字：「没」「瓮」「迸」。', link: 'index.html#poems' },
+        { id: 'a4', ref: '积累 2', status: 'warn', name: '《秋天的雨》第 2 自然段填空', goal: '能默写总起句和 4 个颜色句，不写反「扇哪扇哪 / 飘哇飘哇」。', link: 'index.html#poems' },
+        { id: 'a5', ref: '积累 2', status: 'warn', name: '《大自然的声音》第 2–3 自然段（风与水）', goal: '用图文卡拉 OK 背诵馆练到「看图留首字」通关，纸面抽默错字 ≤ 2 个。', link: 'recite-l21.html' },
+        { id: 'a6', ref: '积累 3', status: 'warn', name: '名言（园三、园四、园八）会写会用', goal: '默写对 4 句重点名言，盯死易错字：「辩」(言字旁)、「泰山移」、「不贰过」、「仁者爱人」。', link: 'index.html#garden' },
+        { id: 'a7', ref: '积累 4', status: 'warn', name: '园地 5 类词句（身体/口字旁/目字旁/数字/四季）', goal: '每类至少能说出 3 个词，别写错「张牙舞爪、眼疾手快、耳闻目睹」。', link: 'index.html#garden' },
+        { id: 'a8', ref: '积累 5', status: 'ok', name: '标点符号（提示语在前/中/后 · P44）', goal: '记住引号逗号规律：前用冒号「：“」，中用逗号「”，」，后用句号「”。」（再练 3 题保温）。', link: 'index.html#grammar' },
+        { id: 'a9', ref: '积累 6', status: 'ok', name: '修改病句（改正/增补/删除符号 · P44）', goal: '纸上会正确画 3 种修改符号，互动改病句连对 5 题（24 卷第 7 题类型）。', link: 'index.html#grammar' },
+        { id: 'a10', ref: '积累 7', status: 'warn', name: '童话故事题（复习小册子）', goal: '提前定好 1 个固定推荐故事和理由，消灭错字（别再把「勇敢」写成拼音、「野狼」写成「野狠」）。', link: 'index.html#sprint' }
+      ]
+    },
+    {
+      id: 'read',
+      title: '三、阅读理解大关（老师清单 1–10 条 · 整合为 4 大过关项）',
+      items: [
+        { id: 'r1', ref: '阅读 1–3', status: 'red', name: '字音词形 + 画句子（横/曲线）+ 抄新鲜感词句', goal: '圈清要画「横线」还是「波浪线」，跨页题立刻翻回前页画完整句并打 ✓，抄原文「独特」不抄错！', link: 'index.html#reading' },
+        { id: 'r2', ref: '阅读 4–5', status: 'red', name: '解词（拆字组词）+ 近反义词审题', goal: '答四字词意思要拆开说具体（兴高采烈=兴致高、情绪热烈）；答题词写耳字旁「联系上下文」；看清「文中找」还是「自己写」。', link: 'index.html#reading' },
+        { id: 'r3', ref: '阅读 6–8', status: 'warn', name: '4 种修辞 + 预测题 + 关键句（前/中/后）', goal: '分清比喻/拟人/夸张/排比；预测必写「内容+依据」；概括段意先看段首第一句！', link: 'index.html#reading' },
+        { id: 'r4', ref: '阅读 9–10', status: 'red', name: '文章中心 + 准确提取信息', goal: '写景=赞美热爱；写事=道理；写人=先写 2–3 个品质词再分点说理由！判断题圈出「只有/全都/一定」。', link: 'index.html#reading' }
+      ]
+    },
+    {
+      id: 'essay',
+      title: '四、大作文大关（3 重点 + 1 备选 · 40 分钟 300–350 字）',
+      items: [
+        { id: 'e1', ref: '作文重点①', status: 'red', name: '《我们眼中的缤纷世界》（小兔子观察发现）', goal: '40 分钟纸面实战写满 ≥ 320 字（约 16 行），开头限 2 句直奔「发现」，少涂改！', link: 'essay-upgrade.html?id=smart-rabbit' },
+        { id: 'e2', ref: '作文重点②', status: 'warn', name: '《这儿真美》（美丽的新西兰）', goal: '听 1 遍「寻宝听」记住 3 张战利品词卡，能用「总—分—总」写出画面+感官+心情（≥ 320 字）。', link: 'essay-upgrade.html?id=nz-20261208' },
+        { id: 'e3', ref: '作文重点③', status: 'red', name: '《那次经历真难忘》（骑车受伤）', goal: '40 分钟纸面实战写满 ≥ 320 字，把「动作 + 感受 + 收获」写完整，不准烂尾！', link: 'essay-upgrade.html?id=bike-injury' },
+        { id: 'e4', ref: '作文备选', status: 'ok', name: '《猜猜他是谁》（非重点备选）', goal: '周末过目 1 遍家长备好的完整稿，记住 2 个外貌特点 + 1 件代表事件就行。', link: 'index.html#essay' }
+      ]
+    }
+  ];
+
+  function readChecks() {
+    try {
+      const r = localStorage.getItem(CHECK_KEY);
+      return r ? JSON.parse(r) : {};
+    } catch { return {}; }
+  }
+  function saveChecks(obj) {
+    try { localStorage.setItem(CHECK_KEY, JSON.stringify(obj)); } catch {}
+  }
+
+  function statusBadge(st) {
+    if (st === 'ok') return '<span class="badge b-ok">🟢 已稳住</span>';
+    if (st === 'warn') return '<span class="badge b-warn">🟡 再巩固</span>';
+    return '<span class="badge b-red">🔴 重点攻克</span>';
+  }
+
+  function localIso() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function resolveTaskHref(act) {
+    if (!act) return 'index.html#sprint';
+    if (act.type === 'href' && act.url) return act.url;
+    if (act.type === 'morning') return 'index.html#morning';
+    if (act.type === 'poems') return 'index.html#poems';
+    if (act.type === 'garden') return 'index.html#garden';
+    if (act.type === 'grammar') return 'index.html#grammar';
+    if (act.type === 'reading') return 'index.html#reading';
+    if (act.type === 'essay') return 'index.html#essay';
+    if (act.type === 'dictation') return 'index.html#sprint';
+    return 'index.html#sprint';
+  }
+
+  function renderCountdown() {
+    const el = document.getElementById('exam-countdown');
+    const examDate = (typeof SPRINT_PLAN_DATA !== 'undefined' && SPRINT_PLAN_DATA.examDate) || '2027-01-06';
+    const examMs = new Date(examDate + 'T09:00:00+08:00').getTime();
+    const daysLeft = Math.max(0, Math.ceil((examMs - Date.now()) / 86400000));
+    if (el) el.textContent = '🎯 距 1 月 6 日上午考试还剩 ' + daysLeft + ' 天';
+  }
+
+  function renderOutline() {
+    const checks = readChecks();
+    const host = document.getElementById('outline-host');
+    let total = 0;
+    let done = 0;
+
+    host.innerHTML = OUTLINE_MODULES.map(mod => {
+      const mDone = mod.items.filter(it => !!checks[it.id]).length;
+      total += mod.items.length;
+      done += mDone;
+      const rows = mod.items.map(it => {
+        const isDone = !!checks[it.id];
+        return '<div class="item-row ' + (isDone ? 'done' : '') + '">'
+          + '<input type="checkbox" class="item-chk" id="chk-' + it.id + '" data-oid="' + it.id + '" ' + (isDone ? 'checked' : '') + ' />'
+          + '<label class="item-body" for="chk-' + it.id + '">'
+          + '<div class="item-top">'
+          + '<span class="badge b-ref">' + it.ref + '</span>'
+          + statusBadge(it.status)
+          + '<span class="item-name">' + it.name + '</span>'
+          + '</div>'
+          + '<div class="item-goal">过关标准：' + it.goal + '</div>'
+          + '</label>'
+          + '<a class="go-link" href="' + it.link + '">去练 →</a>'
+          + '</div>';
+      }).join('');
+      return '<section class="mod-card">'
+        + '<div class="mod-head"><h2>' + mod.title + '</h2><span class="mod-count">已过关 ' + mDone + ' / ' + mod.items.length + '</span></div>'
+        + rows
+        + '</section>';
+    }).join('');
+
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-text').textContent = '已完成 ' + done + ' / ' + total + ' 项（' + pct + '%）';
+
+    host.querySelectorAll('[data-oid]').forEach(chk => {
+      chk.onchange = () => {
+        const next = readChecks();
+        if (chk.checked) next[chk.dataset.oid] = true;
+        else delete next[chk.dataset.oid];
+        saveChecks(next);
+        renderOutline();
+      };
+    });
+  }
+
+  function renderTimeline() {
+    const host = document.getElementById('timeline-host');
+    const allDays = (typeof SPRINT_PLAN_DATA !== 'undefined' && Array.isArray(SPRINT_PLAN_DATA.days))
+      ? SPRINT_PLAN_DATA.days
+      : [];
+    const days = allDays.filter(d => d.isoDate >= '2026-12-31');
+    const today = localIso();
+    host.innerHTML = days.map(d => {
+      const isToday = d.isoDate === today;
+      const tasksHtml = (d.tasks || []).map(t => {
+        return '<div class="tl-task">'
+          + '<div class="tl-task-text"><span class="tl-part">' + t.part + ' · ' + t.label + '（' + t.minutes + '分钟）</span>' + t.desc + '</div>'
+          + '<a class="go-link" href="' + resolveTaskHref(t.action) + '">去练习 →</a>'
+          + '</div>';
+      }).join('');
+      return '<article class="tl-card ' + (isToday ? 'today' : '') + '">'
+        + '<div class="tl-head">'
+        + '<div class="tl-date">📅 ' + d.date + ' ' + d.weekday + ' · ' + d.title + (isToday ? ' <span class="tl-today-tag">今天</span>' : '') + '</div>'
+        + '<span class="tl-meta">预计总计 ' + d.estMinutes + ' 分钟</span>'
+        + '</div>'
+        + '<div class="tl-tasks">' + tasksHtml + '</div>'
+        + '</article>';
+    }).join('');
+  }
+
+  document.getElementById('btn-print').onclick = () => window.print();
+  document.getElementById('btn-reset').onclick = () => {
+    if (!confirm('确定清空提纲里的勾选记录吗？（不影响听写进度和玛瑙石）')) return;
+    saveChecks({});
+    renderOutline();
+  };
+
+  renderCountdown();
+  renderOutline();
+  renderTimeline();
+})();
+</script>
+</body>
+</html>

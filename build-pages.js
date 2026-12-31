@@ -193,6 +193,30 @@ buildOne('lexicon.html', 'lexicon.html', [
   console.log('wrote docs/recite-l21.html', (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1) + ' KB | scripts=' + scriptCount + ' OK');
 })();
 
+// 独立构建面向 3 年级学生的可量化复习提纲与 6 天时间线 docs/review-outline.html
+(function buildReviewOutlinePage() {
+  const srcPath = path.join(ROOT, 'frontend', 'review-outline.html');
+  if (!fs.existsSync(srcPath)) return;
+  let html = fs.readFileSync(srcPath, 'utf8');
+  if (!html.includes('<!-- HK_SPRINT_INJECT -->')) throw new Error('review-outline.html 缺少 <!-- HK_SPRINT_INJECT -->');
+  const inject = '<script>\nconst SPRINT_PLAN_DATA = ' + safeJson(sprintPlanData) + ';\n</script>';
+  html = html.replace('<!-- HK_SPRINT_INJECT -->', function () { return inject; });
+
+  const scriptRe = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+  let match;
+  let scriptCount = 0;
+  while ((match = scriptRe.exec(html)) !== null) {
+    scriptCount++;
+    try { new Function(match[1]); }
+    catch (e) { throw new Error('review-outline.html 第 ' + scriptCount + ' 个 <script> 语法错误: ' + e.message); }
+  }
+  for (const forbidden of ['attachAsrButton', 'SpeechRecognition', '跟读', 'fonts.googleapis.com', FORBIDDEN_PLAIN_PWD]) {
+    if (html.includes(forbidden)) throw new Error('review-outline.html 包含禁止内容: ' + forbidden);
+  }
+  fs.writeFileSync(path.join(OUT_DIR, 'review-outline.html'), html, 'utf8');
+  console.log('wrote docs/review-outline.html', (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1) + ' KB | scripts=' + scriptCount + ' OK');
+})();
+
 // 若存在自托管字体，同步复制到 docs/fonts/
 const FONT_SRC = path.join(ROOT, 'frontend', 'fonts');
 if (fs.existsSync(FONT_SRC)) {
