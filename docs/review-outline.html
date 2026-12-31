@@ -42,6 +42,32 @@
   .hero h1 { margin: 0; font-size: 22px; font-weight: 900; color: #0c4a6e; }
   .hero-sub { margin: 6px 0 0; font-size: 13.5px; font-weight: 700; color: #334155; }
   .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .linear-cta {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 14px 18px; margin: 4px 0 12px;
+    border-radius: 16px; border: 2.5px solid #059669;
+    background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+    color: #fff; font-size: 16px; font-weight: 900; text-decoration: none;
+    box-shadow: 0 5px 0 #047857; cursor: pointer; font-family: inherit;
+    text-align: center;
+  }
+  .linear-cta:hover { filter: brightness(1.04); }
+  .linear-cta.done {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border-color: #f59e0b; color: #92400e; box-shadow: 0 4px 0 #d97706;
+  }
+
+  .outline-drawer {
+    margin-top: 18px; background: #fff; border: 2px solid #bae6fd;
+    border-radius: 18px; padding: 10px 14px; box-shadow: var(--shadow);
+  }
+  .outline-drawer > summary {
+    cursor: pointer; list-style: none; font-size: 15px; font-weight: 900;
+    color: #0c4a6e; display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 2px;
+  }
+  .outline-drawer > summary::-webkit-details-marker { display: none; }
   .btn {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 7px 13px; border-radius: 999px;
@@ -448,31 +474,43 @@
     </div>
   </section>
 
-  <!-- 22 项可量化过关提纲（直连原版 PDF） -->
-  <h2 class="sec-title">📋 22 项可量化过关提纲（点击「📄 编号 ↗」定位老师原版 PDF） <span class="sec-hint legend-tip">做完打勾 ✓</span></h2>
-  <div class="legend">
-    <span class="badge b-red">🔴 重点攻克（最容易丢分）</span>
-    <span class="badge b-warn">🟡 再巩固（已经会一半）</span>
-    <span class="badge b-ok">🟢 已稳住（保持就行）</span>
-  </div>
-  <div id="outline-host"></div>
+  <!-- 22 项可量化过关提纲（默认折叠，突出上方统一线性入口） -->
+  <details class="outline-drawer" id="outline-drawer">
+    <summary>
+      <span id="outline-drawer-title">📋 展开查看老师原版 22 项清单与 PDF 定位（已过关 0 / 22 项）</span>
+      <span style="font-size:12.5px;color:#0284c7;font-weight:800">点击展开 ▾</span>
+    </summary>
+    <div style="margin-top:10px">
+      <div class="legend">
+        <span class="badge b-red">🔴 重点攻克（最容易丢分）</span>
+        <span class="badge b-warn">🟡 再巩固（已经会一半）</span>
+        <span class="badge b-ok">🟢 已稳住（保持就行）</span>
+      </div>
+      <div id="outline-host"></div>
+    </div>
+  </details>
 
-  <!-- 独立增项：往年试卷原题错题对照复盘（不混入日常练习） -->
-  <section class="mod-card" style="border-color:#fbbf24;background:linear-gradient(180deg,#fffdf5 0%,#ffffff 100%)">
-    <div class="mod-head" style="border-bottom-color:#fde68a">
-      <h2>📎 复习增项：2024 & 2025 往年试卷错题对照复盘（不混入日常练习）</h2>
-      <a class="go-link" href="index.html#reading-paper" style="background:#fef3c7;border-color:#f59e0b;color:#92400e">打开试卷错题复盘 →</a>
+  <!-- 独立增项：往年试卷原题错题对照复盘（默认折叠） -->
+  <details class="outline-drawer" style="border-color:#fbbf24;background:linear-gradient(180deg,#fffdf5 0%,#ffffff 100%)">
+    <summary style="color:#92400e">
+      <span>📎 复习增项：2024 & 2025 往年试卷错题对照复盘（6 题 · 不混入日常练习）</span>
+      <span style="font-size:12.5px;color:#b45309;font-weight:800">点击展开 ▾</span>
+    </summary>
+    <div style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <span style="font-size:13px;font-weight:700;color:#64748b">以下 6 题需结合纸质往年卷原文复盘，已从日常练习移出：</span>
+        <a class="go-link" href="index.html#reading-paper" style="background:#fef3c7;border-color:#f59e0b;color:#92400e">打开试卷错题复盘 →</a>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;font-size:13.5px;font-weight:800;color:#334155">
+        <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2024.01 第 12 题</b> · 《若有所思》拆字解词</div>
+        <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2024.01 第 17(2) 题</b> · 《小镇》“躺”字拟人赏析</div>
+        <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2024.01 第 18 题</b> · 「从本篇短文摘录」范围限定</div>
+        <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2025.01 第 13 题</b> · 《兴高采烈》主观解词与「联系」</div>
+        <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2025.01 第 19 题</b> · 跨页画波浪线防漏题</div>
+        <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2025.01 第 21 题</b> · 《黄山》美景推荐卡升级</div>
+      </div>
     </div>
-    <div style="font-size:13px;font-weight:700;color:#64748b;margin-bottom:8px">以下 6 题需要结合纸质往年卷原文对照复盘，已从日常「①点出中心句 / ②审题防坑 / ③赏析与方法」中移出：</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;font-size:13.5px;font-weight:800;color:#334155">
-      <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2024.01 第 12 题</b> · 《若有所思》拆字解词</div>
-      <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2024.01 第 17(2) 题</b> · 《小镇》“躺”字拟人赏析</div>
-      <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2024.01 第 18 题</b> · 「从本篇短文摘录」范围限定</div>
-      <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2025.01 第 13 题</b> · 《兴高采烈》主观解词与「联系」</div>
-      <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2025.01 第 19 题</b> · 跨页画波浪线防漏题</div>
-      <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2025.01 第 21 题</b> · 《黄山》美景推荐卡升级</div>
-    </div>
-  </section>
+  </details>
 
   <section class="rules-box">
     <h3>🏆 老师原版 PDF 叮嘱的 3 条考场终极铁律</h3>
@@ -510,7 +548,7 @@
 </div>
 
 <script>
-const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8天期末语文冲刺打卡","subtitle":"12/29 → 1/5（1/6上午考试）· 每天按量完成任务，解锁 1 颗玛瑙石！","rules":["认真审题，答完逐题检查画 ✓，不漏题（尤其跨页画波浪线/横线题，当场翻页画完再打勾）。","大作文一定要写完！保底 300 字以上（350 字合适，40 分钟内写完），开头限 2 句直奔主题。","时间控速铁律：前 50 分钟完成基础+阅读（少涂改），最后 40 分钟留给大作文。","写景阅读先找段首中心句；写人文章中心题多写 2–3 个品质词 + 结合原文分点说理由。","时间充足再读一遍题思考一遍答案（尤其阅读理解）；改答案必须能在原文找到明确依据。"],"days":[{"id":"d1","isoDate":"2026-12-29","date":"12/29","weekday":"周二","title":"4+8单元听写专场（已完成）","estMinutes":60,"tasks":[{"id":"d1-a","part":"A","label":"基础听写","minutes":25,"desc":"第四单元全部 47 词（已完成，已筛出 11 个双字全错高危词）","action":{"type":"dictation","unitId":"u4","shapeFirst":true}},{"id":"d1-b","part":"B","label":"基础听写","minutes":28,"desc":"第八单元全部 63 词（含 25 卷错词与反犬旁犭加权）","action":{"type":"dictation","unitId":"u8","shapeFirst":true}},{"id":"d1-c","part":"C","label":"错词巩固","minutes":7,"desc":"4+8 单元今晚写错/字形偏差词快速复写清零","action":{"type":"dictation","unitId":"u4","shapeFirst":true,"wrongOnly":true}}]},{"id":"d2","isoDate":"2026-12-30","date":"12/30","weekday":"周三","title":"标点改错互动 + 蓝笔多音字 + 阅读防坑（≤1小时）","estMinutes":55,"tasks":[{"id":"d2-0","part":"热","label":"轻拼字热身","minutes":10,"desc":"拖拽偏旁拼字快刷 12/29 高危错词 20 词（替代重型听写，错词连对2遍清零）","action":{"type":"morning"}},{"id":"d2-a","part":"A","label":"标点与改病句","minutes":20,"desc":"提示语标点（前/中/后）+ 修改符号改病句互动闯关（P44 专项 + 2024.01 第 7 题 + 课文段落改错）","action":{"type":"grammar"}},{"id":"d2-b","part":"B","label":"多音字补洞","minutes":15,"desc":"多音字原卷蓝笔错题 14 题快刷过透（磨/中/系/应/臂/角，点选即时判分）","action":{"type":"garden","gardenTab":"poly-hot"}},{"id":"d2-c","part":"C","label":"阅读防坑解词","minutes":10,"desc":"审题防坑（只有/没有/跨页画线/近反义词要求/预测依据）+ 解词「兴高采烈/联系上下文」","action":{"type":"reading","readingTab":"trap"}}]},{"id":"d3","isoDate":"2026-12-31","date":"12/31","weekday":"周四","title":"遗漏前置①：司马光 + 重点古诗 + 查字典 + 21课","estMinutes":75,"tasks":[{"id":"d3-a","part":"A","label":"★司马光与重点古诗","minutes":25,"desc":"《司马光》全文默写+加点字义（庭/没/皆/弃/持/迸）+ 重点诗《山行》《望天门山》字义 + 《秋天的雨》第2段填空","action":{"type":"poems"}},{"id":"d3-b","part":"B","label":"查字典与园地","minutes":20,"desc":"音序/部首查字法、易错笔画笔顺（爽/耍/翠）+ 园地 5 类词句（身体/目字旁/数字/四季/口字旁）","action":{"type":"garden","gardenTab":"garden"}},{"id":"d3-c","part":"C","label":"21课背诵默写","minutes":30,"desc":"21课《大自然的声音》第 2、3 段（风与水）图文卡拉 OK 伴唱 → 留关键词 → 看图留首字","action":{"type":"href","url":"recite-l21.html"}}]},{"id":"d4","isoDate":"2027-01-01","date":"1/1","weekday":"周五","title":"遗漏前置②：10首古诗全扫 + 阅读补漏 + 作文①","estMinutes":80,"tasks":[{"id":"d4-a","part":"A","label":"10首古诗分类字义","minutes":20,"desc":"其余 8 首古诗作者配对、季节/题材分类及★加点字义（和/潋滟/空蒙/返景/萧萧/欲）全扫","action":{"type":"poems"}},{"id":"d4-b","part":"B","label":"阅读4项补漏","minutes":20,"desc":"4种修辞（比喻/拟人/夸张/排比）+ 文章中心（写人品质分点）+ 中心句提取 + 美景推荐卡 2 句升级","action":{"type":"reading","readingTab":"appreciate"}},{"id":"d4-c","part":"C","label":"40分钟作文①","minutes":40,"desc":"考场 40 分钟限时纸面作文①：《我们眼中的缤纷世界》/小兔子（硬目标 ≥320 字，350 字合适、开头 ≤2 句）","action":{"type":"href","url":"essay-upgrade.html?id=smart-rabbit"}}]},{"id":"d5","isoDate":"2027-01-02","date":"1/2","weekday":"周六","title":"4张纸错词①(七单元) + 多音字全扫 + 新西兰素材","estMinutes":80,"tasks":[{"id":"d5-a","part":"A","label":"错词复听①","minutes":30,"desc":"最后一轮听写纸错词 + 第七单元高危词置顶强化（适宜/乐器/刺激/井然有序/千姿百态/温柔/倒映/螃蟹 + 演奏）","action":{"type":"dictation","unitId":"u7","shapeFirst":false}},{"id":"d5-b","part":"B","label":"多音字全扫","minutes":25,"desc":"多音字全练 30 题全扫 + 园三/园四/园八名言会写会用（辩/泰/贰/仁者爱人）","action":{"type":"garden","gardenTab":"poly-all"}},{"id":"d5-c","part":"C","label":"作文寻宝听","minutes":25,"desc":"《美丽的新西兰》（这儿真美）寻宝听 + 3 张战利品词卡口头造句","action":{"type":"href","url":"essay-upgrade.html?id=nz-20261208"}}]},{"id":"d6","isoDate":"2027-01-03","date":"1/3","weekday":"周日","title":"4张纸错词②(三单元) + 备选稿过目 + 作文②","estMinutes":85,"tasks":[{"id":"d6-a","part":"A","label":"错词复听②","minutes":25,"desc":"第三单元错词置顶强化（因此[全空重点]/注意/漂亮/等待/钻洞/爬行/神圣/阁楼 + 5蓝字）","action":{"type":"dictation","unitId":"u3","shapeFirst":false}},{"id":"d6-b","part":"B","label":"备选与童话题","minutes":20,"desc":"过目《猜猜他是谁》完整稿（家长备好）+ 复习小册子童话故事题固定答案防错字","action":{"type":"essay"}},{"id":"d6-c","part":"C","label":"40分钟作文②","minutes":40,"desc":"考场 40 分钟限时纸面作文②：《那次经历真难忘》（骑车受伤），硬目标 ≥320 字、少涂改","action":{"type":"href","url":"essay-upgrade.html?id=bike-injury"}}]},{"id":"d7","isoDate":"2027-01-04","date":"1/4","weekday":"周一","title":"全真控时演练 + 三篇必考课文抽默 + 错词清零","estMinutes":80,"tasks":[{"id":"d7-a","part":"A","label":"模拟演练","minutes":35,"desc":"阅读中心句 + 审题防坑 + 标点改病句限时综合练（强制演练「答完逐题画 ✓ 不漏题」）","action":{"type":"reading","readingTab":"center"}},{"id":"d7-b","part":"B","label":"三篇课文抽默","minutes":25,"desc":"纸面填空抽默：《秋天的雨》第2段 + 《大自然的声音》第2-3段 + 《司马光》全文","action":{"type":"href","url":"recite-l21.html"}},{"id":"d7-c","part":"C","label":"拖拽复温错词","minutes":20,"desc":"二刷 20 个高危词拖拽拼字 + 12.30 听写最高危词复温（赶忙/争分夺秒/留守/胃口/尽管/错误/做梦/方式/坚持/另外）","action":{"type":"morning"}}]},{"id":"d8","isoDate":"2027-01-05","date":"1/5","weekday":"周二","title":"考前最后一日 · 轻量保温早睡蓄力","estMinutes":50,"tasks":[{"id":"d8-a","part":"A","label":"顽固错词快扫","minutes":15,"desc":"只看 4 张听写纸最后一轮顽固错词（含 12.30 空白/双字全错：赶忙/争分夺秒/留守/胃口/尽管/错误）+ 查字典口诀","action":{"type":"morning"}},{"id":"d8-b","part":"B","label":"字义与多音字","minutes":20,"desc":"速览 10 首古诗 + 《司马光》★加点字义 + 14 道蓝笔多音字","action":{"type":"poems"}},{"id":"d8-c","part":"C","label":"考场定心丸","minutes":15,"desc":"翻看 3 篇重点作文（320–350 字结构）+ 复述 5 条铁律（尤其逐题画✓、写完作文），21:00 前早睡迎接 1/6 上午考试！","action":{"type":"essay"}}]}]};
+const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8天期末语文冲刺打卡","subtitle":"12/29 → 1/5（1/6上午考试）· 每天按量完成任务，解锁 1 颗玛瑙石！","rules":["认真审题，答完逐题检查画 ✓，不漏题（尤其跨页画波浪线/横线题，当场翻页画完再打勾）。","大作文一定要写完！保底 300 字以上（350 字合适，40 分钟内写完），开头限 2 句直奔主题。","时间控速铁律：前 50 分钟完成基础+阅读（少涂改），最后 40 分钟留给大作文。","写景阅读先找段首中心句；写人文章中心题多写 2–3 个品质词 + 结合原文分点说理由。","时间充足再读一遍题思考一遍答案（尤其阅读理解）；改答案必须能在原文找到明确依据。"],"days":[{"id":"d1","isoDate":"2026-12-29","date":"12/29","weekday":"周二","title":"4+8单元听写专场（已完成）","estMinutes":60,"tasks":[{"id":"d1-a","part":"A","label":"基础听写","minutes":25,"desc":"第四单元全部 47 词（已完成，已筛出 11 个双字全错高危词）","action":{"type":"dictation","unitId":"u4","shapeFirst":true}},{"id":"d1-b","part":"B","label":"基础听写","minutes":28,"desc":"第八单元全部 63 词（含 25 卷错词与反犬旁犭加权）","action":{"type":"dictation","unitId":"u8","shapeFirst":true}},{"id":"d1-c","part":"C","label":"错词巩固","minutes":7,"desc":"4+8 单元今晚写错/字形偏差词快速复写清零","action":{"type":"dictation","unitId":"u4","shapeFirst":true,"wrongOnly":true}}]},{"id":"d2","isoDate":"2026-12-30","date":"12/30","weekday":"周三","title":"标点改错互动 + 蓝笔多音字 + 阅读防坑（≤1小时）","estMinutes":55,"tasks":[{"id":"d2-0","part":"热","label":"轻拼字热身","minutes":10,"desc":"拖拽偏旁拼字快刷 12/29 高危错词 20 词（替代重型听写，错词连对2遍清零）","action":{"type":"morning"}},{"id":"d2-a","part":"A","label":"标点与改病句","minutes":20,"desc":"提示语标点（前/中/后）+ 修改符号改病句互动闯关（P44 专项 + 2024.01 第 7 题 + 课文段落改错）","action":{"type":"grammar"}},{"id":"d2-b","part":"B","label":"多音字补洞","minutes":15,"desc":"多音字原卷蓝笔错题 14 题快刷过透（磨/中/系/应/臂/角，点选即时判分）","action":{"type":"garden","gardenTab":"poly-hot"}},{"id":"d2-c","part":"C","label":"阅读防坑解词","minutes":10,"desc":"审题防坑（只有/没有/跨页画线/近反义词要求/预测依据）+ 解词「兴高采烈/联系上下文」","action":{"type":"reading","readingTab":"trap"}}]},{"id":"d3","isoDate":"2026-12-31","date":"12/31","weekday":"周四","title":"作文①实战（小兔子）+ 阅读与21课巩固","estMinutes":75,"tasks":[{"id":"d3-a","part":"A","label":"40分钟作文①","minutes":40,"desc":"完成《我们眼中的缤纷世界——聪明的小兔子》首次默写实战（待上传草稿复盘升格）","action":{"type":"href","url":"essay-upgrade.html?id=smart-rabbit"}},{"id":"d3-b","part":"B","label":"阅读抓要点","minutes":20,"desc":"阅读「点出中心句 + 审题防坑」巩固练习","action":{"type":"reading","readingTab":"center"}},{"id":"d3-c","part":"C","label":"21课背诵","minutes":15,"desc":"21课《大自然的声音》第 2、3 段图文卡拉 OK 伴唱","action":{"type":"href","url":"recite-l21.html"}}]},{"id":"d4","isoDate":"2027-01-01","date":"1/1","weekday":"周五","title":"望洞庭/司马光 + 10首古诗查字典 + 阅读4项补漏","estMinutes":75,"tasks":[{"id":"d4-a","part":"A","label":"★望洞庭与司马光","minutes":25,"desc":"重点古诗《望洞庭》《山行》《望天门山》+ 《司马光》全文与★加点字义 + 《秋天的雨》第2段填空","action":{"type":"poems"}},{"id":"d4-b","part":"B","label":"查字典与古诗全扫","minutes":25,"desc":"音序/部首查字法、易错笔画笔顺（爽/耍/翠）+ 园地 5 类词句 + 其余古诗分类与作者","action":{"type":"garden","gardenTab":"garden"}},{"id":"d4-c","part":"C","label":"阅读4项补漏","minutes":25,"desc":"4种修辞（比喻/拟人/夸张/排比）+ 文章中心（写人品质分点）+ 近反义词与预测","action":{"type":"reading","readingTab":"appreciate"}}]},{"id":"d5","isoDate":"2027-01-02","date":"1/2","weekday":"周六","title":"4张纸错词①(七单元) + 多音字全扫 + 新西兰素材","estMinutes":80,"tasks":[{"id":"d5-a","part":"A","label":"错词复听①","minutes":30,"desc":"最后一轮听写纸错词 + 第七单元高危词置顶强化（适宜/乐器/刺激/井然有序/千姿百态/温柔/倒映/螃蟹 + 演奏）","action":{"type":"dictation","unitId":"u7","shapeFirst":false}},{"id":"d5-b","part":"B","label":"多音字全扫","minutes":25,"desc":"多音字全练 30 题全扫 + 园三/园四/园八名言会写会用（辩/泰/贰/仁者爱人）","action":{"type":"garden","gardenTab":"poly-all"}},{"id":"d5-c","part":"C","label":"作文寻宝听","minutes":25,"desc":"《美丽的新西兰》（这儿真美）寻宝听 + 3 张战利品词卡口头造句","action":{"type":"href","url":"essay-upgrade.html?id=nz-20261208"}}]},{"id":"d6","isoDate":"2027-01-03","date":"1/3","weekday":"周日","title":"4张纸错词②(三单元) + 备选稿过目 + 作文②","estMinutes":85,"tasks":[{"id":"d6-a","part":"A","label":"错词复听②","minutes":25,"desc":"第三单元错词置顶强化（因此[全空重点]/注意/漂亮/等待/钻洞/爬行/神圣/阁楼 + 5蓝字）","action":{"type":"dictation","unitId":"u3","shapeFirst":false}},{"id":"d6-b","part":"B","label":"备选与童话题","minutes":20,"desc":"过目《猜猜他是谁》完整稿（家长备好）+ 复习小册子童话故事题固定答案防错字","action":{"type":"essay"}},{"id":"d6-c","part":"C","label":"40分钟作文②","minutes":40,"desc":"考场 40 分钟限时纸面作文②：《那次经历真难忘》（骑车受伤），硬目标 ≥320 字、少涂改","action":{"type":"href","url":"essay-upgrade.html?id=bike-injury"}}]},{"id":"d7","isoDate":"2027-01-04","date":"1/4","weekday":"周一","title":"全真控时演练 + 三篇必考课文抽默 + 错词清零","estMinutes":80,"tasks":[{"id":"d7-a","part":"A","label":"模拟演练","minutes":35,"desc":"阅读中心句 + 审题防坑 + 标点改病句限时综合练（强制演练「答完逐题画 ✓ 不漏题」）","action":{"type":"reading","readingTab":"center"}},{"id":"d7-b","part":"B","label":"三篇课文抽默","minutes":25,"desc":"纸面填空抽默：《秋天的雨》第2段 + 《大自然的声音》第2-3段 + 《司马光》全文","action":{"type":"href","url":"recite-l21.html"}},{"id":"d7-c","part":"C","label":"拖拽复温错词","minutes":20,"desc":"二刷 20 个高危词拖拽拼字 + 12.30 听写最高危词复温（赶忙/争分夺秒/留守/胃口/尽管/错误/做梦/方式/坚持/另外）","action":{"type":"morning"}}]},{"id":"d8","isoDate":"2027-01-05","date":"1/5","weekday":"周二","title":"考前最后一日 · 轻量保温早睡蓄力","estMinutes":50,"tasks":[{"id":"d8-a","part":"A","label":"顽固错词快扫","minutes":15,"desc":"只看 4 张听写纸最后一轮顽固错词（含 12.30 空白/双字全错：赶忙/争分夺秒/留守/胃口/尽管/错误）+ 查字典口诀","action":{"type":"morning"}},{"id":"d8-b","part":"B","label":"字义与多音字","minutes":20,"desc":"速览 10 首古诗 + 《司马光》★加点字义 + 14 道蓝笔多音字","action":{"type":"poems"}},{"id":"d8-c","part":"C","label":"考场定心丸","minutes":15,"desc":"翻看 3 篇重点作文（320–350 字结构）+ 复述 5 条铁律（尤其逐题画✓、写完作文），21:00 前早睡迎接 1/6 上午考试！","action":{"type":"essay"}}]}]};
 </script>
 <script>
 (function () {
@@ -573,20 +611,20 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
     d3: {
       metrics: [
         { val: '75 分钟', lbl: '当日总时长' },
-        { val: '3 篇课文', lbl: '司马光 + 秋天的雨 + 21课' },
-        { val: '2 首重点诗', lbl: '山行 / 望天门山 + 字义' },
-        { val: '5 类园地词', lbl: '身体/口/目/数字/四季 + 查字典' }
+        { val: '1 篇作文①', lbl: '《聪明的小兔子》默写实战' },
+        { val: '2 项阅读', lbl: '中心句 + 审题防坑' },
+        { val: '1 篇课文', lbl: '21课第2–3段伴唱' }
       ],
-      refs: ['a3', 'a1', 'a2', 'a4', 'a5', 'w3', 'w4', 'a7']
+      refs: ['e1', 'r1', 'r3', 'a5']
     },
     d4: {
       metrics: [
-        { val: '80 分钟', lbl: '当日总时长' },
-        { val: '8 首古诗', lbl: '分类 / 作者 / ★字义全扫' },
-        { val: '4 项阅读', lbl: '修辞/中心/近反义词/预测' },
-        { val: '≥ 320 字', lbl: '40 分钟限时作文①实战' }
+        { val: '75 分钟', lbl: '当日总时长' },
+        { val: '3 首重点诗', lbl: '望洞庭 / 山行 / 望天门山 + 司马光' },
+        { val: '5 类园地词', lbl: '查字典 + 易错笔画 + 其余古诗' },
+        { val: '4 项阅读', lbl: '修辞 / 中心 / 近反义词 / 预测' }
       ],
-      refs: ['a1', 'a2', 'r3', 'r4', 'e1']
+      refs: ['a1', 'a2', 'a3', 'a4', 'w3', 'w4', 'a7', 'r3', 'r4']
     },
     d5: {
       metrics: [
@@ -849,21 +887,26 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
       if (!it || !it.pdfRef) return '';
       return '<button type="button" class="pdf-chip" data-pdf-oid="' + it.id + '">📄 ' + it.ref + '：' + it.name.slice(0, 10) + (it.name.length > 10 ? '…' : '') + ' ↗</button>';
     }).join('');
-    const tasksHtml = (cur.tasks || []).map(t => {
+    const curTasks = cur.tasks || [];
+    const firstUndone = curTasks.find(t => !dayChecks[t.id]) || null;
+    const ctaHtml = firstUndone
+      ? '<a class="linear-cta" href="' + resolveTaskHref(firstUndone.action, cur.id, firstUndone.id) + '">🚀 开始 ' + cur.date + ' 线性闯关（共 ' + curTasks.length + ' 步 · 下一步：' + firstUndone.label + '）→</a>'
+      : '<div class="linear-cta done">🎉 ' + cur.date + ' 全部 ' + curTasks.length + ' 步已完成！本城已攻克！</div>';
+    const tasksHtml = curTasks.map(t => {
       const isDone = !!dayChecks[t.id];
       return '<div class="dt-row ' + (isDone ? 'done' : '') + '">'
         + '<input type="checkbox" class="dt-chk" id="dt-' + t.id + '" data-dtchk="' + t.id + '" ' + (isDone ? 'checked' : '') + ' />'
         + '<label class="dt-body" for="dt-' + t.id + '"><span class="dt-part">' + t.part + ' · ' + t.label + '（' + t.minutes + '分钟）</span>' + t.desc + '</label>'
-        + '<a class="go-link" href="' + resolveTaskHref(t.action, cur.id, t.id) + '">去练习 →</a>'
         + '</div>';
     }).join('');
-    const curDone = (cur.tasks || []).filter(t => !!dayChecks[t.id]).length;
+    const curDone = curTasks.filter(t => !!dayChecks[t.id]).length;
 
     detail.innerHTML = '<div class="day-detail-head">'
       + '<span class="day-detail-title">' + tk.icon + ' ' + (tk.heroes ? tk.heroes + ' - ' : '') + tk.battle + '（' + tk.era + '）· ' + cur.date + ' ' + cur.weekday + '</span>'
-      + '<span class="badge b-ok">本城已完成 ' + curDone + ' / ' + (cur.tasks || []).length + ' 项</span>'
+      + '<span class="badge b-ok">本城已完成 ' + curDone + ' / ' + curTasks.length + ' 项</span>'
       + '</div>'
-      + '<div style="font-size:13px;font-weight:800;color:#475569;margin-bottom:10px">' + cur.title + '</div>'
+      + '<div style="font-size:13px;font-weight:800;color:#475569;margin-bottom:8px">' + cur.title + '</div>'
+      + ctaHtml
       + '<div class="metric-grid">' + metricsHtml + '</div>'
       + (refsHtml ? '<div class="ref-chips"><span>对应原版 PDF 考点（点击高亮）：</span>' + refsHtml + '</div>' : '')
       + '<div class="dt-list">' + tasksHtml + '</div>';
@@ -920,6 +963,8 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
 
     const pct = total ? Math.round((done / total) * 100) : 0;
     document.getElementById('outline-total-pill').textContent = '📋 过关提纲：' + done + ' / ' + total + ' 项（' + pct + '%）';
+    const dTitle = document.getElementById('outline-drawer-title');
+    if (dTitle) dTitle.textContent = '📋 展开查看老师原版 22 项清单与 PDF 定位（已过关 ' + done + ' / ' + total + ' 项）';
 
     host.querySelectorAll('[data-oid]').forEach(chk => {
       chk.onchange = () => {

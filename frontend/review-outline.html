@@ -42,6 +42,32 @@
   .hero h1 { margin: 0; font-size: 22px; font-weight: 900; color: #0c4a6e; }
   .hero-sub { margin: 6px 0 0; font-size: 13.5px; font-weight: 700; color: #334155; }
   .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .linear-cta {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 14px 18px; margin: 4px 0 12px;
+    border-radius: 16px; border: 2.5px solid #059669;
+    background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+    color: #fff; font-size: 16px; font-weight: 900; text-decoration: none;
+    box-shadow: 0 5px 0 #047857; cursor: pointer; font-family: inherit;
+    text-align: center;
+  }
+  .linear-cta:hover { filter: brightness(1.04); }
+  .linear-cta.done {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border-color: #f59e0b; color: #92400e; box-shadow: 0 4px 0 #d97706;
+  }
+
+  .outline-drawer {
+    margin-top: 18px; background: #fff; border: 2px solid #bae6fd;
+    border-radius: 18px; padding: 10px 14px; box-shadow: var(--shadow);
+  }
+  .outline-drawer > summary {
+    cursor: pointer; list-style: none; font-size: 15px; font-weight: 900;
+    color: #0c4a6e; display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 2px;
+  }
+  .outline-drawer > summary::-webkit-details-marker { display: none; }
   .btn {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 7px 13px; border-radius: 999px;
@@ -447,31 +473,43 @@
     </div>
   </section>
 
-  <!-- 22 项可量化过关提纲（直连原版 PDF） -->
-  <h2 class="sec-title">📋 22 项可量化过关提纲（点击「📄 编号 ↗」定位老师原版 PDF） <span class="sec-hint legend-tip">做完打勾 ✓</span></h2>
-  <div class="legend">
-    <span class="badge b-red">🔴 重点攻克（最容易丢分）</span>
-    <span class="badge b-warn">🟡 再巩固（已经会一半）</span>
-    <span class="badge b-ok">🟢 已稳住（保持就行）</span>
-  </div>
-  <div id="outline-host"></div>
+  <!-- 22 项可量化过关提纲（默认折叠，突出上方统一线性入口） -->
+  <details class="outline-drawer" id="outline-drawer">
+    <summary>
+      <span id="outline-drawer-title">📋 展开查看老师原版 22 项清单与 PDF 定位（已过关 0 / 22 项）</span>
+      <span style="font-size:12.5px;color:#0284c7;font-weight:800">点击展开 ▾</span>
+    </summary>
+    <div style="margin-top:10px">
+      <div class="legend">
+        <span class="badge b-red">🔴 重点攻克（最容易丢分）</span>
+        <span class="badge b-warn">🟡 再巩固（已经会一半）</span>
+        <span class="badge b-ok">🟢 已稳住（保持就行）</span>
+      </div>
+      <div id="outline-host"></div>
+    </div>
+  </details>
 
-  <!-- 独立增项：往年试卷原题错题对照复盘（不混入日常练习） -->
-  <section class="mod-card" style="border-color:#fbbf24;background:linear-gradient(180deg,#fffdf5 0%,#ffffff 100%)">
-    <div class="mod-head" style="border-bottom-color:#fde68a">
-      <h2>📎 复习增项：2024 & 2025 往年试卷错题对照复盘（不混入日常练习）</h2>
-      <a class="go-link" href="index.html#reading-paper" style="background:#fef3c7;border-color:#f59e0b;color:#92400e">打开试卷错题复盘 →</a>
+  <!-- 独立增项：往年试卷原题错题对照复盘（默认折叠） -->
+  <details class="outline-drawer" style="border-color:#fbbf24;background:linear-gradient(180deg,#fffdf5 0%,#ffffff 100%)">
+    <summary style="color:#92400e">
+      <span>📎 复习增项：2024 & 2025 往年试卷错题对照复盘（6 题 · 不混入日常练习）</span>
+      <span style="font-size:12.5px;color:#b45309;font-weight:800">点击展开 ▾</span>
+    </summary>
+    <div style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <span style="font-size:13px;font-weight:700;color:#64748b">以下 6 题需结合纸质往年卷原文复盘，已从日常练习移出：</span>
+        <a class="go-link" href="index.html#reading-paper" style="background:#fef3c7;border-color:#f59e0b;color:#92400e">打开试卷错题复盘 →</a>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;font-size:13.5px;font-weight:800;color:#334155">
+        <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2024.01 第 12 题</b> · 《若有所思》拆字解词</div>
+        <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2024.01 第 17(2) 题</b> · 《小镇》“躺”字拟人赏析</div>
+        <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2024.01 第 18 题</b> · 「从本篇短文摘录」范围限定</div>
+        <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2025.01 第 13 题</b> · 《兴高采烈》主观解词与「联系」</div>
+        <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2025.01 第 19 题</b> · 跨页画波浪线防漏题</div>
+        <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2025.01 第 21 题</b> · 《黄山》美景推荐卡升级</div>
+      </div>
     </div>
-    <div style="font-size:13px;font-weight:700;color:#64748b;margin-bottom:8px">以下 6 题需要结合纸质往年卷原文对照复盘，已从日常「①点出中心句 / ②审题防坑 / ③赏析与方法」中移出：</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;font-size:13.5px;font-weight:800;color:#334155">
-      <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2024.01 第 12 题</b> · 《若有所思》拆字解词</div>
-      <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2024.01 第 17(2) 题</b> · 《小镇》“躺”字拟人赏析</div>
-      <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2024.01 第 18 题</b> · 「从本篇短文摘录」范围限定</div>
-      <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2025.01 第 13 题</b> · 《兴高采烈》主观解词与「联系」</div>
-      <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2025.01 第 19 题</b> · 跨页画波浪线防漏题</div>
-      <div style="padding:8px 10px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px">📄 <b>2025.01 第 21 题</b> · 《黄山》美景推荐卡升级</div>
-    </div>
-  </section>
+  </details>
 
   <section class="rules-box">
     <h3>🏆 老师原版 PDF 叮嘱的 3 条考场终极铁律</h3>
@@ -570,20 +608,20 @@
     d3: {
       metrics: [
         { val: '75 分钟', lbl: '当日总时长' },
-        { val: '3 篇课文', lbl: '司马光 + 秋天的雨 + 21课' },
-        { val: '2 首重点诗', lbl: '山行 / 望天门山 + 字义' },
-        { val: '5 类园地词', lbl: '身体/口/目/数字/四季 + 查字典' }
+        { val: '1 篇作文①', lbl: '《聪明的小兔子》默写实战' },
+        { val: '2 项阅读', lbl: '中心句 + 审题防坑' },
+        { val: '1 篇课文', lbl: '21课第2–3段伴唱' }
       ],
-      refs: ['a3', 'a1', 'a2', 'a4', 'a5', 'w3', 'w4', 'a7']
+      refs: ['e1', 'r1', 'r3', 'a5']
     },
     d4: {
       metrics: [
-        { val: '80 分钟', lbl: '当日总时长' },
-        { val: '8 首古诗', lbl: '分类 / 作者 / ★字义全扫' },
-        { val: '4 项阅读', lbl: '修辞/中心/近反义词/预测' },
-        { val: '≥ 320 字', lbl: '40 分钟限时作文①实战' }
+        { val: '75 分钟', lbl: '当日总时长' },
+        { val: '3 首重点诗', lbl: '望洞庭 / 山行 / 望天门山 + 司马光' },
+        { val: '5 类园地词', lbl: '查字典 + 易错笔画 + 其余古诗' },
+        { val: '4 项阅读', lbl: '修辞 / 中心 / 近反义词 / 预测' }
       ],
-      refs: ['a1', 'a2', 'r3', 'r4', 'e1']
+      refs: ['a1', 'a2', 'a3', 'a4', 'w3', 'w4', 'a7', 'r3', 'r4']
     },
     d5: {
       metrics: [
@@ -846,21 +884,26 @@
       if (!it || !it.pdfRef) return '';
       return '<button type="button" class="pdf-chip" data-pdf-oid="' + it.id + '">📄 ' + it.ref + '：' + it.name.slice(0, 10) + (it.name.length > 10 ? '…' : '') + ' ↗</button>';
     }).join('');
-    const tasksHtml = (cur.tasks || []).map(t => {
+    const curTasks = cur.tasks || [];
+    const firstUndone = curTasks.find(t => !dayChecks[t.id]) || null;
+    const ctaHtml = firstUndone
+      ? '<a class="linear-cta" href="' + resolveTaskHref(firstUndone.action, cur.id, firstUndone.id) + '">🚀 开始 ' + cur.date + ' 线性闯关（共 ' + curTasks.length + ' 步 · 下一步：' + firstUndone.label + '）→</a>'
+      : '<div class="linear-cta done">🎉 ' + cur.date + ' 全部 ' + curTasks.length + ' 步已完成！本城已攻克！</div>';
+    const tasksHtml = curTasks.map(t => {
       const isDone = !!dayChecks[t.id];
       return '<div class="dt-row ' + (isDone ? 'done' : '') + '">'
         + '<input type="checkbox" class="dt-chk" id="dt-' + t.id + '" data-dtchk="' + t.id + '" ' + (isDone ? 'checked' : '') + ' />'
         + '<label class="dt-body" for="dt-' + t.id + '"><span class="dt-part">' + t.part + ' · ' + t.label + '（' + t.minutes + '分钟）</span>' + t.desc + '</label>'
-        + '<a class="go-link" href="' + resolveTaskHref(t.action, cur.id, t.id) + '">去练习 →</a>'
         + '</div>';
     }).join('');
-    const curDone = (cur.tasks || []).filter(t => !!dayChecks[t.id]).length;
+    const curDone = curTasks.filter(t => !!dayChecks[t.id]).length;
 
     detail.innerHTML = '<div class="day-detail-head">'
       + '<span class="day-detail-title">' + tk.icon + ' ' + (tk.heroes ? tk.heroes + ' - ' : '') + tk.battle + '（' + tk.era + '）· ' + cur.date + ' ' + cur.weekday + '</span>'
-      + '<span class="badge b-ok">本城已完成 ' + curDone + ' / ' + (cur.tasks || []).length + ' 项</span>'
+      + '<span class="badge b-ok">本城已完成 ' + curDone + ' / ' + curTasks.length + ' 项</span>'
       + '</div>'
-      + '<div style="font-size:13px;font-weight:800;color:#475569;margin-bottom:10px">' + cur.title + '</div>'
+      + '<div style="font-size:13px;font-weight:800;color:#475569;margin-bottom:8px">' + cur.title + '</div>'
+      + ctaHtml
       + '<div class="metric-grid">' + metricsHtml + '</div>'
       + (refsHtml ? '<div class="ref-chips"><span>对应原版 PDF 考点（点击高亮）：</span>' + refsHtml + '</div>' : '')
       + '<div class="dt-list">' + tasksHtml + '</div>';
@@ -917,6 +960,8 @@
 
     const pct = total ? Math.round((done / total) * 100) : 0;
     document.getElementById('outline-total-pill').textContent = '📋 过关提纲：' + done + ' / ' + total + ' 项（' + pct + '%）';
+    const dTitle = document.getElementById('outline-drawer-title');
+    if (dTitle) dTitle.textContent = '📋 展开查看老师原版 22 项清单与 PDF 定位（已过关 ' + done + ' / ' + total + ' 项）';
 
     host.querySelectorAll('[data-oid]').forEach(chk => {
       chk.onchange = () => {

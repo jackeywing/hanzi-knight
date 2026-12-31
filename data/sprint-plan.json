@@ -92,31 +92,31 @@
       "isoDate": "2026-12-31",
       "date": "12/31",
       "weekday": "周四",
-      "title": "遗漏前置①：司马光 + 重点古诗 + 查字典 + 21课",
+      "title": "作文①实战（小兔子）+ 阅读与21课巩固",
       "estMinutes": 75,
       "tasks": [
         {
           "id": "d3-a",
           "part": "A",
-          "label": "★司马光与重点古诗",
-          "minutes": 25,
-          "desc": "《司马光》全文默写+加点字义（庭/没/皆/弃/持/迸）+ 重点诗《山行》《望天门山》字义 + 《秋天的雨》第2段填空",
-          "action": { "type": "poems" }
+          "label": "40分钟作文①",
+          "minutes": 40,
+          "desc": "完成《我们眼中的缤纷世界——聪明的小兔子》首次默写实战（待上传草稿复盘升格）",
+          "action": { "type": "href", "url": "essay-upgrade.html?id=smart-rabbit" }
         },
         {
           "id": "d3-b",
           "part": "B",
-          "label": "查字典与园地",
+          "label": "阅读抓要点",
           "minutes": 20,
-          "desc": "音序/部首查字法、易错笔画笔顺（爽/耍/翠）+ 园地 5 类词句（身体/目字旁/数字/四季/口字旁）",
-          "action": { "type": "garden", "gardenTab": "garden" }
+          "desc": "阅读「点出中心句 + 审题防坑」巩固练习",
+          "action": { "type": "reading", "readingTab": "center" }
         },
         {
           "id": "d3-c",
           "part": "C",
-          "label": "21课背诵默写",
-          "minutes": 30,
-          "desc": "21课《大自然的声音》第 2、3 段（风与水）图文卡拉 OK 伴唱 → 留关键词 → 看图留首字",
+          "label": "21课背诵",
+          "minutes": 15,
+          "desc": "21课《大自然的声音》第 2、3 段图文卡拉 OK 伴唱",
           "action": { "type": "href", "url": "recite-l21.html" }
         }
       ]
@@ -126,32 +126,32 @@
       "isoDate": "2027-01-01",
       "date": "1/1",
       "weekday": "周五",
-      "title": "遗漏前置②：10首古诗全扫 + 阅读补漏 + 作文①",
-      "estMinutes": 80,
+      "title": "望洞庭/司马光 + 10首古诗查字典 + 阅读4项补漏",
+      "estMinutes": 75,
       "tasks": [
         {
           "id": "d4-a",
           "part": "A",
-          "label": "10首古诗分类字义",
-          "minutes": 20,
-          "desc": "其余 8 首古诗作者配对、季节/题材分类及★加点字义（和/潋滟/空蒙/返景/萧萧/欲）全扫",
+          "label": "★望洞庭与司马光",
+          "minutes": 25,
+          "desc": "重点古诗《望洞庭》《山行》《望天门山》+ 《司马光》全文与★加点字义 + 《秋天的雨》第2段填空",
           "action": { "type": "poems" }
         },
         {
           "id": "d4-b",
           "part": "B",
-          "label": "阅读4项补漏",
-          "minutes": 20,
-          "desc": "4种修辞（比喻/拟人/夸张/排比）+ 文章中心（写人品质分点）+ 中心句提取 + 美景推荐卡 2 句升级",
-          "action": { "type": "reading", "readingTab": "appreciate" }
+          "label": "查字典与古诗全扫",
+          "minutes": 25,
+          "desc": "音序/部首查字法、易错笔画笔顺（爽/耍/翠）+ 园地 5 类词句 + 其余古诗分类与作者",
+          "action": { "type": "garden", "gardenTab": "garden" }
         },
         {
           "id": "d4-c",
           "part": "C",
-          "label": "40分钟作文①",
-          "minutes": 40,
-          "desc": "考场 40 分钟限时纸面作文①：《我们眼中的缤纷世界》/小兔子（硬目标 ≥320 字，350 字合适、开头 ≤2 句）",
-          "action": { "type": "href", "url": "essay-upgrade.html?id=smart-rabbit" }
+          "label": "阅读4项补漏",
+          "minutes": 25,
+          "desc": "4种修辞（比喻/拟人/夸张/排比）+ 文章中心（写人品质分点）+ 近反义词与预测",
+          "action": { "type": "reading", "readingTab": "appreciate" }
         }
       ]
     },

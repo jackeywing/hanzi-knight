@@ -5087,11 +5087,16 @@ function renderSprintMode(stage) {
       <div class="sprint-card-head">
         <div>
           <div class="sprint-day-title">📅 ${curDay.date} ${curDay.weekday} · ${curDay.title}</div>
-          <div style="font-size:12.5px;font-weight:700;color:#64748b;margin-top:2px">完成 ${curDoneCnt}/${curDay.tasks.length} 项 · 预计 ${curDay.estMinutes} 分钟 · 当天 3 项全勾解锁 1 颗玛瑙石</div>
+          <div style="font-size:12.5px;font-weight:700;color:#64748b;margin-top:2px">完成 ${curDoneCnt}/${curDay.tasks.length} 项 · 预计 ${curDay.estMinutes} 分钟 · 当天任务全勾解锁 1 颗玛瑙石</div>
         </div>
         ${curWon ? `<span class="q-meta-pill" style="background:#ecfdf5;border-color:#34d399;color:#065f46">💎 今日玛瑙石已解锁</span>` : ''}
       </div>
-      ${curWon ? `<div class="gram-fb ok" style="text-align:center">🎉 恭喜完成 ${curDay.date} 全部任务，解锁本天玛瑙石！（已同步云端）</div>` : ''}
+      ${(() => {
+        const nextT = curDay.tasks.find(t => !tasksMap[t.id]);
+        return nextT
+          ? `<button type="button" id="btn-sprint-linear-start" style="width:100%;padding:14px 18px;margin:4px 0 12px;border-radius:16px;border:2.5px solid #059669;background:linear-gradient(135deg,#10b981 0%,#0284c7 100%);color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #047857;font-family:inherit">🚀 开始 ${curDay.date} 线性闯关（下一步：${nextT.label}）→</button>`
+          : `<div class="gram-fb ok" style="text-align:center">🎉 恭喜完成 ${curDay.date} 全部任务，解锁本天玛瑙石！（已同步云端）</div>`;
+      })()}
       <div class="sprint-task-list">${tasksHtml}</div>
     </section>
 
@@ -5104,6 +5109,13 @@ function renderSprintMode(stage) {
   stage.querySelectorAll('[data-sday]').forEach(btn => {
     btn.onclick = () => { sprintDayId = btn.dataset.sday; render(false); };
   });
+  const linearBtn = document.getElementById('btn-sprint-linear-start');
+  if (linearBtn) {
+    linearBtn.onclick = () => {
+      const nextT = curDay.tasks.find(t => !tasksMap[t.id]) || curDay.tasks[0];
+      if (nextT) launchSprintTask(curDay.id, nextT);
+    };
+  }
   stage.querySelectorAll('[data-task-chk]').forEach(chk => {
     chk.onchange = () => {
       const tid = chk.dataset.taskChk;
