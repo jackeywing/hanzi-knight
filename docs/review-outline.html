@@ -67,7 +67,7 @@
   }
   .pill.exam { border-color: #f59e0b; color: #92400e; background: #fffbeb; }
 
-  /* 按天节点交互式进度条 */
+  /* 大富翁 · 三国群雄传简化闯关地图 */
   .day-prog-card {
     background: var(--card); border: 2px solid #7dd3fc;
     border-radius: 20px; padding: 16px 18px; margin-bottom: 18px;
@@ -75,53 +75,135 @@
   }
   .day-prog-head {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
   }
   .day-prog-title { font-size: 16.5px; font-weight: 900; color: #0c4a6e; }
   .day-prog-sub { font-size: 12.5px; font-weight: 800; color: var(--muted); }
-  .nodes-scroll { overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
-  .nodes-track {
-    position: relative; display: flex; justify-content: space-between;
-    align-items: flex-start; min-width: 600px; padding: 4px 6px 2px;
+
+  .tk-unified-banner {
+    display: none; margin-bottom: 12px; padding: 11px 16px;
+    border-radius: 14px; border: 2.5px solid #f59e0b;
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 50%, #fef9c3 100%);
+    color: #7c2d12; font-size: 15px; font-weight: 900; text-align: center;
+    box-shadow: 0 6px 18px rgba(245, 158, 11, .22);
   }
-  .rail-bg, .rail-fill {
-    position: absolute; top: 24px; left: 38px; right: 38px; height: 6px;
-    border-radius: 999px; background: #e2e8f0; z-index: 0;
+  .tk-unified-banner.show { display: block; }
+
+  .tk-map-board {
+    position: relative;
+    background: linear-gradient(160deg, #fef7e0 0%, #eef7e8 48%, #e0f2fe 100%);
+    border: 2.5px solid #d6b97a;
+    border-radius: 20px;
+    padding: 20px 18px 22px;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.55);
   }
-  .rail-fill {
-    right: auto; width: 0%;
-    background: linear-gradient(90deg, #38bdf8, #10b981);
-    transition: width .3s ease;
+  .tk-map-deco {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; opacity: .75;
   }
-  .day-node {
+  .tk-map-tag {
     position: relative; z-index: 1;
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    background: transparent; border: none; padding: 0; cursor: pointer;
-    min-width: 78px; font-family: inherit;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; font-weight: 900; color: #78592a;
+    margin-bottom: 10px; letter-spacing: .5px;
   }
-  .node-dot {
-    width: 44px; height: 44px; border-radius: 50%;
-    display: grid; place-items: center;
-    background: #fff; border: 3px solid #cbd5e1;
-    font-size: 13px; font-weight: 900; color: #475569;
-    transition: transform .15s, border-color .15s, box-shadow .15s;
+  .tk-row {
+    position: relative; z-index: 1;
+    display: grid; gap: 12px; align-items: stretch;
   }
-  .day-node:hover .node-dot { transform: scale(1.06); border-color: #38bdf8; }
-  .day-node.done .node-dot { background: #10b981; border-color: #059669; color: #fff; }
-  .day-node.today .node-dot { border-color: #f59e0b; background: #fffbeb; color: #b45309; }
-  .day-node.active .node-dot {
-    border-color: #0284c7; box-shadow: 0 0 0 5px rgba(2, 132, 199, .2);
-    transform: scale(1.08);
+  .tk-row-top { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tk-row-bot { grid-template-columns: 1.45fr 1fr 1fr; }
+  .tk-connector-right {
+    position: relative; z-index: 1;
+    display: flex; justify-content: flex-end; align-items: center;
+    padding: 6px 12% 6px 0; height: 32px;
+    font-size: 12px; font-weight: 900; color: #92713a;
   }
-  .day-node.exam .node-dot {
-    background: linear-gradient(135deg, #fde68a, #fb923c);
-    border-color: #d97706; color: #7c2d12; font-size: 20px; cursor: default;
+  .tk-connector-right::before {
+    content: ""; position: absolute; right: 12.5%; top: 0; bottom: 0;
+    border-right: 4px dashed #c8a86b;
   }
-  .node-date { font-size: 12.5px; font-weight: 900; color: #0f172a; white-space: nowrap; }
-  .node-sub { font-size: 11px; font-weight: 800; color: var(--muted); white-space: nowrap; }
-  .node-today-pill {
-    padding: 1px 6px; border-radius: 999px; background: #f59e0b;
-    color: #fff; font-size: 10px; font-weight: 900;
+  .tk-connector-right.lit::before { border-right-color: #10b981; border-right-style: solid; }
+
+  .tk-tile {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; text-align: center;
+    padding: 12px 10px; min-height: 110px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .94);
+    border: 2.5px solid #cbd5e1;
+    box-shadow: 0 4px 0 #cbd5e1;
+    cursor: pointer; font-family: inherit;
+    transition: transform .14s, border-color .15s, box-shadow .15s;
+  }
+  .tk-tile:hover { transform: translateY(-2px); border-color: #38bdf8; }
+  .tk-tile.active {
+    border-color: #0284c7;
+    box-shadow: 0 4px 0 #0284c7, 0 0 0 4px rgba(2, 132, 199, .22);
+    transform: translateY(-2px);
+  }
+  .tk-tile.today {
+    border-color: #f59e0b;
+    background: linear-gradient(180deg, #fffdf2 0%, #fef9c3 100%);
+    box-shadow: 0 4px 0 #d97706;
+  }
+  .tk-tile.today.active {
+    border-color: #0284c7;
+    box-shadow: 0 4px 0 #0284c7, 0 0 0 4px rgba(245, 158, 11, .35);
+  }
+  .tk-tile.done {
+    border-color: #10b981;
+    background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+    box-shadow: 0 4px 0 #059669;
+  }
+  .tk-icon { font-size: 24px; line-height: 1.1; }
+  .tk-battle { font-size: 15px; font-weight: 900; color: #0f172a; line-height: 1.25; }
+  .tk-era { font-size: 11px; font-weight: 800; color: #78592a; }
+  .tk-date { font-size: 11.5px; font-weight: 900; color: #0369a1; }
+  .tk-status {
+    margin-top: 2px; padding: 1px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 900;
+    background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;
+  }
+  .tk-tile.done .tk-status { background: #10b981; color: #fff; border-color: #059669; }
+  .tk-tile.today .tk-status { background: #f59e0b; color: #fff; border-color: #d97706; }
+
+  /* 节点之间的横向棋盘箭头 */
+  .tk-arrow-h {
+    position: absolute; top: 50%; right: -12px; transform: translateY(-50%);
+    font-size: 15px; font-weight: 900; color: #b59454; z-index: 3; pointer-events: none;
+  }
+  .tk-arrow-h.left { right: auto; left: -12px; }
+  .tk-arrow-h.lit { color: #059669; }
+
+  /* 终点：晋朝统一天下 */
+  .tk-tile.jin-goal {
+    border: 3px dashed #b45309;
+    background: linear-gradient(135deg, #f5f0e1 0%, #ede3c9 100%);
+    box-shadow: 0 4px 0 #a18855;
+  }
+  .tk-tile.jin-goal .tk-battle { font-size: 16.5px; color: #78350f; }
+  .tk-tile.jin-goal.unified {
+    border: 3px solid #d97706;
+    background: linear-gradient(135deg, #fef08a 0%, #fcd34d 45%, #fde68a 100%);
+    box-shadow: 0 5px 0 #b45309, 0 0 24px rgba(245, 158, 11, .55);
+  }
+  .tk-tile.jin-goal.unified .tk-status {
+    background: #b91c1c; color: #fef08a; border-color: #991b1b;
+  }
+
+  /* 手机竖屏降级为整齐双列地图，零横向溢出 */
+  @media (max-width: 680px) {
+    .tk-row-top, .tk-row-bot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tk-arrow-h, .tk-connector-right { display: none; }
+    .tk-tile.jin-goal { grid-column: 1 / -1; }
+    .tk-row-bot { margin-top: 12px; }
+    /* 保持顺序可读：小屏按自然时间流排列 */
+    .tk-order-jin { order: 3; }
+    .tk-order-d8 { order: 2; }
+    .tk-order-d7 { order: 1; }
   }
 
   /* 选中日期量化汇总面板 */
@@ -319,17 +401,26 @@
     </div>
   </header>
 
-  <!-- 按天节点交互式进度条 + 当天量化汇总 -->
-  <section class="day-prog-card" aria-label="按天冲刺进度条">
+  <!-- 大富翁 · 三国群雄传按天闯关地图 + 当天量化汇总 -->
+  <section class="day-prog-card" aria-label="三国群雄逐鹿按天闯关地图">
     <div class="day-prog-head">
-      <span class="day-prog-title">🗓️ 考前 6 天按天进度条（点每一天看当天量化汇总）</span>
-      <span class="day-prog-sub" id="day-rail-pct">总体完成 0%</span>
+      <span class="day-prog-title">🗺️ 三国逐鹿 · 考前 6 天闯关地图（点城池看当天量化汇总）</span>
+      <span class="day-prog-sub" id="day-rail-pct">已攻克 0 / 6 城 · 0%</span>
     </div>
-    <div class="nodes-scroll">
-      <div class="nodes-track" id="nodes-track">
-        <div class="rail-bg"></div>
-        <div class="rail-fill" id="rail-fill"></div>
+    <div class="tk-unified-banner" id="tk-unified-banner">🎉 九州归晋！恭喜 Alan 攻克全部 6 大历史关隘，解锁「👑 晋朝统一天下」！1 月 6 日期末必胜！</div>
+    <div class="tk-map-board" id="tk-map-board">
+      <svg class="tk-map-deco" viewBox="0 0 900 320" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-10,235 Q160,180 340,210 T710,165 T920,205" fill="none" stroke="#93c5fd" stroke-width="18" stroke-linecap="round" opacity=".55"/>
+        <path d="M-10,235 Q160,180 340,210 T710,165 T920,205" fill="none" stroke="#dbeafe" stroke-width="6" stroke-dasharray="14 14" stroke-linecap="round"/>
+        <path d="M40,95 L72,42 L106,95 Z M86,95 L122,52 L154,95 Z" fill="#86efac" opacity=".45"/>
+        <path d="M745,88 L778,36 L812,88 Z M792,88 L828,46 L860,88 Z" fill="#86efac" opacity=".45"/>
+        <path d="M410,295 L446,245 L482,295 Z" fill="#fde68a" opacity=".5"/>
+      </svg>
+      <div class="tk-map-tag">
+        <span>🚩 起点：东汉末年（184年 · 涿郡）</span>
+        <span>🧭 终点：三家归晋 · 天下一统（280年 · 洛阳）</span>
       </div>
+      <div id="tk-map-grid"></div>
     </div>
     <div class="day-detail" id="day-detail"></div>
     <div class="prev-strip">
@@ -594,7 +685,16 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
   const daysLeft = Math.max(0, Math.ceil((examMs - Date.now()) / 86400000));
   document.getElementById('exam-countdown').textContent = '🎯 距 1 月 6 日上午考试还剩 ' + daysLeft + ' 天';
 
-  // ---------- 按天节点进度条 + 当天量化汇总 ----------
+  // ---------- 三国群雄传 · 大富翁式按天闯关地图 + 当天量化汇总 ----------
+  const TK_MAP_META = {
+    d3: { icon: '🍑', battle: '桃园结义', era: '184年 · 涿郡' },
+    d4: { icon: '⚔️', battle: '官渡之战', era: '200年 · 官渡' },
+    d5: { icon: '🔥', battle: '赤壁之战', era: '208年 · 赤壁' },
+    d6: { icon: '🏔️', battle: '汉中称王', era: '219年 · 汉中' },
+    d7: { icon: '🚩', battle: '六出祁山', era: '228年 · 祁山' },
+    d8: { icon: '🛡️', battle: '剑阁决胜', era: '263年 · 剑阁' }
+  };
+
   const allDays = (typeof SPRINT_PLAN_DATA !== 'undefined' && Array.isArray(SPRINT_PLAN_DATA.days))
     ? SPRINT_PLAN_DATA.days
     : [];
@@ -602,46 +702,105 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
   const todayIso = localIso();
   let selectedDayId = (sprintDays.find(d => d.isoDate === todayIso) || sprintDays[0] || {}).id || 'd3';
 
+  function buildDayTile(d, dayChecks, arrowHtml, extraCls) {
+    const ts = d.tasks || [];
+    const dDone = ts.filter(t => !!dayChecks[t.id]).length;
+    const isDone = ts.length > 0 && dDone === ts.length;
+    const isToday = d.isoDate === todayIso;
+    const isActive = d.id === selectedDayId;
+    const tk = TK_MAP_META[d.id] || { icon: '🏰', battle: d.title, era: d.weekday };
+    const statusText = isDone ? '🚩 已攻克' : (isToday ? '🐎 出征 ' + dDone + '/' + ts.length : dDone + '/' + ts.length);
+    return '<button type="button" class="tk-tile ' + (isDone ? 'done ' : '') + (isToday ? 'today ' : '') + (isActive ? 'active ' : '') + (extraCls || '') + '" data-day-node="' + d.id + '">'
+      + (arrowHtml || '')
+      + '<span class="tk-icon">' + tk.icon + '</span>'
+      + '<span class="tk-battle">' + tk.battle + '</span>'
+      + '<span class="tk-era">' + tk.era + '</span>'
+      + '<span class="tk-date">' + d.date + ' ' + d.weekday + ' · ' + d.estMinutes + 'm</span>'
+      + '<span class="tk-status">' + statusText + '</span>'
+      + '</button>';
+  }
+
   function renderDayProgress() {
     const dayChecks = readJson(DAY_CHECK_KEY);
-    const track = document.getElementById('nodes-track');
+    const grid = document.getElementById('tk-map-grid');
     let totalTasks = 0;
     let doneTasks = 0;
+    let conquered = 0;
+    const doneById = {};
 
-    const nodesHtml = sprintDays.map(d => {
+    sprintDays.forEach(d => {
       const ts = d.tasks || [];
       const dDone = ts.filter(t => !!dayChecks[t.id]).length;
       totalTasks += ts.length;
       doneTasks += dDone;
-      const isDone = ts.length > 0 && dDone === ts.length;
-      const isToday = d.isoDate === todayIso;
-      const isActive = d.id === selectedDayId;
-      return '<button type="button" class="day-node ' + (isDone ? 'done ' : '') + (isToday ? 'today ' : '') + (isActive ? 'active' : '') + '" data-day-node="' + d.id + '">'
-        + '<span class="node-dot">' + (isDone ? '✓' : (dDone + '/' + ts.length)) + '</span>'
-        + '<span class="node-date">' + d.date + (isToday ? ' <span class="node-today-tag">今</span>' : '') + '</span>'
-        + '<span class="node-sub">' + d.weekday + ' · ' + d.estMinutes + 'm</span>'
-        + '</button>';
-    }).join('')
-      + '<div class="day-node exam"><span class="node-dot">🏆</span><span class="node-date">1/6</span><span class="node-sub">上午考试</span></div>';
-
-    track.innerHTML = '<div class="rail-bg"></div><div class="rail-fill" id="rail-fill"></div>' + nodesHtml;
-
+      const ok = ts.length > 0 && dDone === ts.length;
+      doneById[d.id] = ok;
+      if (ok) conquered++;
+    });
+    const allUnified = sprintDays.length > 0 && conquered === sprintDays.length;
     const pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
-    document.getElementById('rail-fill').style.width = pct + '%';
-    document.getElementById('day-rail-pct').textContent = '已完成 ' + doneTasks + ' / ' + totalTasks + ' 项任务（' + pct + '%）';
+
+    const byId = {};
+    sprintDays.forEach(d => { byId[d.id] = d; });
+
+    const topRowHtml = ['d3', 'd4', 'd5', 'd6'].map((id, i) => {
+      const d = byId[id];
+      if (!d) return '';
+      const arr = i < 3 ? '<span class="tk-arrow-h ' + (doneById[id] ? 'lit' : '') + '">➜</span>' : '';
+      return buildDayTile(d, dayChecks, arr, '');
+    }).join('');
+
+    const jinTile = '<button type="button" class="tk-tile jin-goal tk-order-jin ' + (allUnified ? 'unified ' : '') + (selectedDayId === 'jin' ? 'active' : '') + '" data-day-node="jin">'
+      + '<span class="tk-icon">' + (allUnified ? '👑' : '🏯') + '</span>'
+      + '<span class="tk-battle">' + (allUnified ? '晋朝统一天下！' : '晋朝统一天下') + '</span>'
+      + '<span class="tk-era">280年 · 洛阳（1/6 上午考试）</span>'
+      + '<span class="tk-status">' + (allUnified ? '🏆 九州归晋 · 必胜' : '🔒 攻克 ' + conquered + '/' + sprintDays.length + ' 城解锁') + '</span>'
+      + '</button>';
+
+    const d8Tile = byId.d8 ? buildDayTile(byId.d8, dayChecks, '<span class="tk-arrow-h left ' + (doneById.d8 ? 'lit' : '') + '">⬅</span>', 'tk-order-d8') : '';
+    const d7Tile = byId.d7 ? buildDayTile(byId.d7, dayChecks, '<span class="tk-arrow-h left ' + (doneById.d7 ? 'lit' : '') + '">⬅</span>', 'tk-order-d7') : '';
+
+    grid.innerHTML = '<div class="tk-row tk-row-top">' + topRowHtml + '</div>'
+      + '<div class="tk-connector-right ' + (doneById.d6 ? 'lit' : '') + '">⬇ 南下决战</div>'
+      + '<div class="tk-row tk-row-bot">' + jinTile + d8Tile + d7Tile + '</div>';
+
+    document.getElementById('tk-unified-banner').classList.toggle('show', allUnified);
+    document.getElementById('day-rail-pct').textContent = allUnified
+      ? '👑 晋朝统一天下！6/6 城全克（100%）'
+      : '已攻克 ' + conquered + ' / ' + sprintDays.length + ' 城 · 任务 ' + doneTasks + '/' + totalTasks + '（' + pct + '%）';
     document.getElementById('day-total-pill').textContent = '🗓️ 6 天任务：' + doneTasks + ' / ' + totalTasks + ' 项';
 
-    track.querySelectorAll('[data-day-node]').forEach(btn => {
+    grid.querySelectorAll('[data-day-node]').forEach(btn => {
       btn.onclick = () => {
         selectedDayId = btn.dataset.dayNode;
         renderDayProgress();
       };
     });
 
-    // 渲染选中日期的量化汇总面板
-    const cur = sprintDays.find(d => d.id === selectedDayId) || sprintDays[0];
+    // 渲染选中历史节点（或终点晋朝统一天下）的量化汇总面板
     const detail = document.getElementById('day-detail');
+    if (selectedDayId === 'jin') {
+      detail.innerHTML = '<div class="day-detail-head">'
+        + '<span class="day-detail-title">👑 终极关隘 · 晋朝统一天下（280年 · 对应 1 月 6 日上午期末考试）</span>'
+        + '<span class="badge ' + (allUnified ? 'b-ok' : 'b-warn') + '">' + (allUnified ? '🏆 已解锁' : '🔒 已攻克 ' + conquered + '/' + sprintDays.length + ' 城') + '</span>'
+        + '</div>'
+        + '<div class="metric-grid">'
+        + '<div class="metric-card"><span class="metric-val">' + conquered + ' / ' + sprintDays.length + ' 城</span><span class="metric-lbl">历史关隘攻克进度</span></div>'
+        + '<div class="metric-card"><span class="metric-val">' + doneTasks + ' / ' + totalTasks + ' 项</span><span class="metric-lbl">6 天任务完成总数</span></div>'
+        + '<div class="metric-card"><span class="metric-val">' + pct + '%</span><span class="metric-lbl">统一大业进度</span></div>'
+        + '<div class="metric-card"><span class="metric-val">1/6 上午</span><span class="metric-lbl">正式期末决战</span></div>'
+        + '</div>'
+        + '<div style="font-size:13.5px;font-weight:800;color:#78350f;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:10px 12px">'
+        + (allUnified
+          ? '🎉 太厉害啦！Alan 已经打下全部 6 座历史名城，三家归晋、天下一统！带上自信和 3 条考场铁律，明天上午稳拿高分！'
+          : '⚔️ 把上面 6 座城池（桃园结义 → 官渡之战 → 赤壁之战 → 汉中称王 → 六出祁山 → 剑阁决胜）的任务全部打勾，这里就会点亮「👑 晋朝统一天下」金色勋章！')
+        + '</div>';
+      return;
+    }
+
+    const cur = sprintDays.find(d => d.id === selectedDayId) || sprintDays[0];
     if (!cur) { detail.innerHTML = ''; return; }
+    const tk = TK_MAP_META[cur.id] || { icon: '🏰', battle: '', era: '' };
     const dm = DAY_METRICS[cur.id] || { metrics: [{ val: cur.estMinutes + ' 分钟', lbl: '预计总时长' }], refs: [] };
     const metricsHtml = dm.metrics.map(m =>
       '<div class="metric-card"><span class="metric-val">' + m.val + '</span><span class="metric-lbl">' + m.lbl + '</span></div>'
@@ -662,9 +821,10 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
     const curDone = (cur.tasks || []).filter(t => !!dayChecks[t.id]).length;
 
     detail.innerHTML = '<div class="day-detail-head">'
-      + '<span class="day-detail-title">📌 ' + cur.date + ' ' + cur.weekday + ' · ' + cur.title + '</span>'
-      + '<span class="badge b-ok">当天已完成 ' + curDone + ' / ' + (cur.tasks || []).length + ' 项</span>'
+      + '<span class="day-detail-title">' + tk.icon + ' ' + tk.battle + '（' + tk.era + '）· ' + cur.date + ' ' + cur.weekday + '</span>'
+      + '<span class="badge b-ok">本城已完成 ' + curDone + ' / ' + (cur.tasks || []).length + ' 项</span>'
       + '</div>'
+      + '<div style="font-size:13px;font-weight:800;color:#475569;margin-bottom:10px">' + cur.title + '</div>'
       + '<div class="metric-grid">' + metricsHtml + '</div>'
       + (refsHtml ? '<div class="ref-chips"><span>对应原版 PDF 考点（点击高亮）：</span>' + refsHtml + '</div>' : '')
       + '<div class="dt-list">' + tasksHtml + '</div>';
