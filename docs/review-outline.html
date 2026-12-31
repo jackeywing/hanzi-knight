@@ -91,22 +91,23 @@
 
   .tk-map-board {
     position: relative;
-    background: linear-gradient(160deg, #fef7e0 0%, #eef7e8 48%, #e0f2fe 100%);
-    border: 2.5px solid #d6b97a;
+    background: linear-gradient(180deg, rgba(255,253,245,.16) 0%, rgba(255,253,245,.26) 100%),
+      url('assets/three-kingdoms-map.jpg') center center / cover no-repeat;
+    border: 2.5px solid #c8a86b;
     border-radius: 20px;
     padding: 20px 18px 22px;
     overflow: hidden;
-    box-shadow: inset 0 0 0 2px rgba(255,255,255,.55);
-  }
-  .tk-map-deco {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    pointer-events: none; z-index: 0; opacity: .75;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.5);
   }
   .tk-map-tag {
     position: relative; z-index: 1;
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 11.5px; font-weight: 900; color: #78592a;
-    margin-bottom: 10px; letter-spacing: .5px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 11.5px; font-weight: 900; color: #78350f;
+    background: rgba(255, 251, 235, .86);
+    border: 1px solid #e5d1a3;
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin-bottom: 12px; letter-spacing: .4px;
   }
   .tk-row {
     position: relative; z-index: 1;
@@ -129,12 +130,14 @@
   .tk-tile {
     position: relative;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 3px; text-align: center;
-    padding: 12px 10px; min-height: 110px;
+    gap: 4px; text-align: center;
+    padding: 13px 10px; min-height: 146px;
     border-radius: 16px;
-    background: rgba(255, 255, 255, .94);
+    background: rgba(255, 255, 255, .86);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     border: 2.5px solid #cbd5e1;
-    box-shadow: 0 4px 0 #cbd5e1;
+    box-shadow: 0 4px 0 rgba(148, 163, 184, .85);
     cursor: pointer; font-family: inherit;
     transition: transform .14s, border-color .15s, box-shadow .15s;
   }
@@ -158,7 +161,24 @@
     background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
     box-shadow: 0 4px 0 #059669;
   }
-  .tk-icon { font-size: 24px; line-height: 1.1; }
+  .tk-icon {
+    width: 58px; height: 58px; font-size: 36px; line-height: 1;
+    border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+    border: 2px solid #f59e0b;
+    box-shadow: 0 3px 8px rgba(180, 83, 9, .18);
+    margin-bottom: 2px;
+  }
+  .tk-tile.done .tk-icon {
+    background: linear-gradient(180deg, #ecfdf5 0%, #a7f3d0 100%);
+    border-color: #059669;
+  }
+  .tk-heroes {
+    font-size: 12px; font-weight: 900; color: #9a3412;
+    background: #ffedd5; border: 1px solid #fdba74;
+    padding: 1px 8px; border-radius: 999px;
+    white-space: nowrap;
+  }
   .tk-battle { font-size: 15px; font-weight: 900; color: #0f172a; line-height: 1.25; }
   .tk-era { font-size: 11px; font-weight: 800; color: #78592a; }
   .tk-date { font-size: 11.5px; font-weight: 900; color: #0369a1; }
@@ -181,8 +201,13 @@
   /* 终点：晋朝统一天下 */
   .tk-tile.jin-goal {
     border: 3px dashed #b45309;
-    background: linear-gradient(135deg, #f5f0e1 0%, #ede3c9 100%);
+    background: linear-gradient(135deg, rgba(245, 240, 225, .92) 0%, rgba(237, 227, 201, .92) 100%);
     box-shadow: 0 4px 0 #a18855;
+  }
+  .tk-tile.jin-goal .tk-icon {
+    width: 66px; height: 66px; font-size: 42px;
+    background: linear-gradient(180deg, #fef9c3 0%, #fcd34d 100%);
+    border: 2.5px solid #d97706;
   }
   .tk-tile.jin-goal .tk-battle { font-size: 16.5px; color: #78350f; }
   .tk-tile.jin-goal.unified {
@@ -409,13 +434,6 @@
     </div>
     <div class="tk-unified-banner" id="tk-unified-banner">🎉 九州归晋！恭喜 Alan 攻克全部 6 大历史关隘，解锁「👑 晋朝统一天下」！1 月 6 日期末必胜！</div>
     <div class="tk-map-board" id="tk-map-board">
-      <svg class="tk-map-deco" viewBox="0 0 900 320" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M-10,235 Q160,180 340,210 T710,165 T920,205" fill="none" stroke="#93c5fd" stroke-width="18" stroke-linecap="round" opacity=".55"/>
-        <path d="M-10,235 Q160,180 340,210 T710,165 T920,205" fill="none" stroke="#dbeafe" stroke-width="6" stroke-dasharray="14 14" stroke-linecap="round"/>
-        <path d="M40,95 L72,42 L106,95 Z M86,95 L122,52 L154,95 Z" fill="#86efac" opacity=".45"/>
-        <path d="M745,88 L778,36 L812,88 Z M792,88 L828,46 L860,88 Z" fill="#86efac" opacity=".45"/>
-        <path d="M410,295 L446,245 L482,295 Z" fill="#fde68a" opacity=".5"/>
-      </svg>
       <div class="tk-map-tag">
         <span>🚩 起点：东汉末年（184年 · 涿郡）</span>
         <span>🧭 终点：三家归晋 · 天下一统（280年 · 洛阳）</span>
@@ -687,12 +705,12 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
 
   // ---------- 三国群雄传 · 大富翁式按天闯关地图 + 当天量化汇总 ----------
   const TK_MAP_META = {
-    d3: { icon: '🍑', battle: '桃园结义', era: '184年 · 涿郡' },
-    d4: { icon: '⚔️', battle: '官渡之战', era: '200年 · 官渡' },
-    d5: { icon: '🔥', battle: '赤壁之战', era: '208年 · 赤壁' },
-    d6: { icon: '🏔️', battle: '汉中称王', era: '219年 · 汉中' },
-    d7: { icon: '🚩', battle: '六出祁山', era: '228年 · 祁山' },
-    d8: { icon: '🛡️', battle: '剑阁决胜', era: '263年 · 剑阁' }
+    d3: { icon: '🍑', heroes: '刘、关、张', battle: '桃园三结义', era: '184年 · 涿郡' },
+    d4: { icon: '⚔️', heroes: '曹操、袁绍', battle: '官渡之战', era: '200年 · 官渡' },
+    d5: { icon: '🔥', heroes: '周瑜、诸葛亮', battle: '赤壁之战', era: '208年 · 赤壁' },
+    d6: { icon: '🏔️', heroes: '刘备、黄忠', battle: '汉中称王', era: '219年 · 汉中' },
+    d7: { icon: '🚩', heroes: '诸葛亮、司马懿', battle: '六出祁山', era: '228年 · 祁山' },
+    d8: { icon: '🛡️', heroes: '姜维、邓艾', battle: '剑阁决胜', era: '263年 · 剑阁' }
   };
 
   const allDays = (typeof SPRINT_PLAN_DATA !== 'undefined' && Array.isArray(SPRINT_PLAN_DATA.days))
@@ -708,11 +726,12 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
     const isDone = ts.length > 0 && dDone === ts.length;
     const isToday = d.isoDate === todayIso;
     const isActive = d.id === selectedDayId;
-    const tk = TK_MAP_META[d.id] || { icon: '🏰', battle: d.title, era: d.weekday };
+    const tk = TK_MAP_META[d.id] || { icon: '🏰', heroes: '', battle: d.title, era: d.weekday };
     const statusText = isDone ? '🚩 已攻克' : (isToday ? '🐎 出征 ' + dDone + '/' + ts.length : dDone + '/' + ts.length);
     return '<button type="button" class="tk-tile ' + (isDone ? 'done ' : '') + (isToday ? 'today ' : '') + (isActive ? 'active ' : '') + (extraCls || '') + '" data-day-node="' + d.id + '">'
       + (arrowHtml || '')
       + '<span class="tk-icon">' + tk.icon + '</span>'
+      + (tk.heroes ? '<span class="tk-heroes">' + tk.heroes + '</span>' : '')
       + '<span class="tk-battle">' + tk.battle + '</span>'
       + '<span class="tk-era">' + tk.era + '</span>'
       + '<span class="tk-date">' + d.date + ' ' + d.weekday + ' · ' + d.estMinutes + 'm</span>'
@@ -752,6 +771,7 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
 
     const jinTile = '<button type="button" class="tk-tile jin-goal tk-order-jin ' + (allUnified ? 'unified ' : '') + (selectedDayId === 'jin' ? 'active' : '') + '" data-day-node="jin">'
       + '<span class="tk-icon">' + (allUnified ? '👑' : '🏯') + '</span>'
+      + '<span class="tk-heroes">司马炎</span>'
       + '<span class="tk-battle">' + (allUnified ? '晋朝统一天下！' : '晋朝统一天下') + '</span>'
       + '<span class="tk-era">280年 · 洛阳（1/6 上午考试）</span>'
       + '<span class="tk-status">' + (allUnified ? '🏆 九州归晋 · 必胜' : '🔒 攻克 ' + conquered + '/' + sprintDays.length + ' 城解锁') + '</span>'
@@ -821,7 +841,7 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
     const curDone = (cur.tasks || []).filter(t => !!dayChecks[t.id]).length;
 
     detail.innerHTML = '<div class="day-detail-head">'
-      + '<span class="day-detail-title">' + tk.icon + ' ' + tk.battle + '（' + tk.era + '）· ' + cur.date + ' ' + cur.weekday + '</span>'
+      + '<span class="day-detail-title">' + tk.icon + ' ' + (tk.heroes ? tk.heroes + ' - ' : '') + tk.battle + '（' + tk.era + '）· ' + cur.date + ' ' + cur.weekday + '</span>'
       + '<span class="badge b-ok">本城已完成 ' + curDone + ' / ' + (cur.tasks || []).length + ' 项</span>'
       + '</div>'
       + '<div style="font-size:13px;font-weight:800;color:#475569;margin-bottom:10px">' + cur.title + '</div>'
