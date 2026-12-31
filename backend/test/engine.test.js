@@ -635,4 +635,31 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
   assert.ok(summary.rows.every((r) => r.manualWeight === null && !r.pinned && !r.muted && !r.reviewed), 'xuxu 初始词库必须零覆写、零置顶、零屏蔽、零进度');
 }
 
+// 17. 专项练习进度(examDone/grammarDone/morningDrill/outlineProgress)跨设备无损并集合并
+{
+  const sA = engine.defaultState();
+  sA.examDone = ['rd-c1', 'gd-poem-1'];
+  sA.grammarDone = ['punct-1'];
+  sA.morningDrill = { mastered: { 卷曲: true }, errWords: { 猛烈: true }, streak: { 猛烈: 1 }, elapsedSec: 120 };
+  sA.outlineProgress = { checks: { w1: true }, dayChecks: { 'd3-a': true } };
+
+  const sB = engine.defaultState();
+  sB.examDone = ['gd-poem-1', 'rd-t1'];
+  sB.grammarDone = ['sent-2'];
+  sB.morningDrill = { mastered: { 肯定: true }, errWords: { 猛烈: true }, streak: { 猛烈: 2 }, elapsedSec: 185 };
+  sB.outlineProgress = { checks: { a1: true }, dayChecks: { 'd3-b': true } };
+
+  const merged = HK.mergeStates(sA, sB, daysPlanData.prizes);
+  assert.deepStrictEqual(merged.examDone.sort(), ['gd-poem-1', 'rd-c1', 'rd-t1']);
+  assert.deepStrictEqual(merged.grammarDone.sort(), ['punct-1', 'sent-2']);
+  assert.strictEqual(merged.morningDrill.mastered['卷曲'], true);
+  assert.strictEqual(merged.morningDrill.mastered['肯定'], true);
+  assert.strictEqual(merged.morningDrill.streak['猛烈'], 2);
+  assert.strictEqual(merged.morningDrill.elapsedSec, 185);
+  assert.strictEqual(merged.outlineProgress.checks.w1, true);
+  assert.strictEqual(merged.outlineProgress.checks.a1, true);
+  assert.strictEqual(merged.outlineProgress.dayChecks['d3-a'], true);
+  assert.strictEqual(merged.outlineProgress.dayChecks['d3-b'], true);
+}
+
 console.log('engine.test: ALL PASS');

@@ -404,6 +404,7 @@
     .dt-row .go-link { margin-left: 30px; }
   }
 </style>
+<script>window.HK_SYNC_BASE="https://hk-sync.triggerspoint.cc";window.HK_SYNC_OFF=false;</script>
 </head>
 <body>
 <div class="wrap">
@@ -873,6 +874,7 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
         else delete next[chk.dataset.dtchk];
         saveJson(DAY_CHECK_KEY, next);
         renderDayProgress();
+        pushOutlineCloud();
       };
     });
     detail.querySelectorAll('[data-pdf-oid]').forEach(btn => {
@@ -925,6 +927,7 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
         else delete next[chk.dataset.oid];
         saveJson(CHECK_KEY, next);
         renderOutline();
+        pushOutlineCloud();
       };
     });
     host.querySelectorAll('[data-pdf-oid]').forEach(btn => {
@@ -943,8 +946,53 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
     renderOutline();
   };
 
+  // ---------- 云端同步（outlineProgress 跨设备无损并集） ----------
+  const IS_SANDBOX = new URLSearchParams(location.search).get('sandbox') === '1';
+  function canSyncOutline() {
+    return !IS_SANDBOX && !window.HK_SYNC_OFF && typeof window.HK_SYNC_BASE === 'string' && window.HK_SYNC_BASE.length > 0;
+  }
+  async function pullOutlineCloud() {
+    if (!canSyncOutline()) return;
+    try {
+      const r = await fetch(window.HK_SYNC_BASE + '/api/state/ALAN', { cache: 'no-store' });
+      if (!r.ok) return;
+      const d = await r.json();
+      const rem = d && d.payload && d.payload.outlineProgress;
+      if (!rem) return;
+      const localC = readJson(CHECK_KEY);
+      const localD = readJson(DAY_CHECK_KEY);
+      const mergedC = Object.assign({}, localC, rem.checks || {});
+      const mergedD = Object.assign({}, localD, rem.dayChecks || {});
+      saveJson(CHECK_KEY, mergedC);
+      saveJson(DAY_CHECK_KEY, mergedD);
+      renderDayProgress();
+      renderOutline();
+    } catch {}
+  }
+  async function pushOutlineCloud() {
+    if (!canSyncOutline()) return;
+    try {
+      const r = await fetch(window.HK_SYNC_BASE + '/api/state/ALAN', { cache: 'no-store' });
+      if (!r.ok) return;
+      const d = await r.json();
+      const payload = (d && d.payload) ? Object.assign({}, d.payload) : {};
+      const rem = payload.outlineProgress || {};
+      payload.outlineProgress = {
+        checks: Object.assign({}, rem.checks || {}, readJson(CHECK_KEY)),
+        dayChecks: Object.assign({}, rem.dayChecks || {}, readJson(DAY_CHECK_KEY))
+      };
+      await fetch(window.HK_SYNC_BASE + '/api/state/ALAN', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({ payload })
+      });
+    } catch {}
+  }
+
   renderDayProgress();
   renderOutline();
+  pullOutlineCloud();
 })();
 </script>
 </body>

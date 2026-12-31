@@ -487,6 +487,70 @@
     return { tasks: tasks, agates: agates };
   }
 
+  function normalizeMorningDrill(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {};
+    const mastered = {};
+    const errWords = {};
+    const streak = {};
+    if (r.mastered && typeof r.mastered === 'object') {
+      Object.keys(r.mastered).forEach(function (k) { if (r.mastered[k]) mastered[k] = true; });
+    }
+    if (r.errWords && typeof r.errWords === 'object') {
+      Object.keys(r.errWords).forEach(function (k) { if (r.errWords[k]) errWords[k] = true; });
+    }
+    if (r.streak && typeof r.streak === 'object') {
+      Object.keys(r.streak).forEach(function (k) {
+        const n = Math.max(0, Number(r.streak[k]) || 0);
+        if (n > 0) streak[k] = n;
+      });
+    }
+    return {
+      mastered: mastered,
+      errWords: errWords,
+      streak: streak,
+      elapsedSec: Math.max(0, Number(r.elapsedSec) || 0)
+    };
+  }
+
+  function mergeMorningDrill(aRaw, bRaw) {
+    const a = normalizeMorningDrill(aRaw);
+    const b = normalizeMorningDrill(bRaw);
+    const mastered = Object.assign({}, a.mastered, b.mastered);
+    const errWords = Object.assign({}, a.errWords, b.errWords);
+    const streak = {};
+    Object.keys(a.streak).concat(Object.keys(b.streak)).forEach(function (k) {
+      streak[k] = Math.max(a.streak[k] || 0, b.streak[k] || 0);
+    });
+    return {
+      mastered: mastered,
+      errWords: errWords,
+      streak: streak,
+      elapsedSec: Math.max(a.elapsedSec, b.elapsedSec)
+    };
+  }
+
+  function normalizeOutlineProgress(raw) {
+    const r = raw && typeof raw === 'object' ? raw : {};
+    const checks = {};
+    const dayChecks = {};
+    if (r.checks && typeof r.checks === 'object') {
+      Object.keys(r.checks).forEach(function (k) { if (r.checks[k]) checks[k] = true; });
+    }
+    if (r.dayChecks && typeof r.dayChecks === 'object') {
+      Object.keys(r.dayChecks).forEach(function (k) { if (r.dayChecks[k]) dayChecks[k] = true; });
+    }
+    return { checks: checks, dayChecks: dayChecks };
+  }
+
+  function mergeOutlineProgress(aRaw, bRaw) {
+    const a = normalizeOutlineProgress(aRaw);
+    const b = normalizeOutlineProgress(bRaw);
+    return {
+      checks: Object.assign({}, a.checks, b.checks),
+      dayChecks: Object.assign({}, a.dayChecks, b.dayChecks)
+    };
+  }
+
   function defaultState(prizes) {
     return {
       currentDay: 1,
@@ -504,6 +568,10 @@
       dailyProgress: {},
       finalDictation: { units: {} },
       sprint7: { tasks: {}, agates: {} },
+      examDone: [],
+      grammarDone: [],
+      morningDrill: { mastered: {}, errWords: {}, streak: {}, elapsedSec: 0 },
+      outlineProgress: { checks: {}, dayChecks: {} },
       userOverrides: { updatedAt: 0, wordOverrides: [], extraWords: [] }
     };
   }
@@ -599,6 +667,10 @@
     const dailyProgress = normalizeDailyProgress(raw.dailyProgress);
     const finalDictation = normalizeFinalDictation(raw.finalDictation);
     const sprint7 = normalizeSprint7(raw.sprint7);
+    const examDone = uniqueInOrder((Array.isArray(raw.examDone) ? raw.examDone : []).map(String).filter(Boolean));
+    const grammarDone = uniqueInOrder((Array.isArray(raw.grammarDone) ? raw.grammarDone : []).map(String).filter(Boolean));
+    const morningDrill = normalizeMorningDrill(raw.morningDrill);
+    const outlineProgress = normalizeOutlineProgress(raw.outlineProgress);
     const userOverrides = normalizeUserOverrides(raw.userOverrides);
 
     return {
@@ -617,6 +689,10 @@
       dailyProgress: dailyProgress,
       finalDictation: finalDictation,
       sprint7: sprint7,
+      examDone: examDone,
+      grammarDone: grammarDone,
+      morningDrill: morningDrill,
+      outlineProgress: outlineProgress,
       userOverrides: userOverrides
     };
   }
@@ -643,6 +719,10 @@
     const dailyProgress = mergeDailyProgress(a.dailyProgress, b.dailyProgress);
     const finalDictation = mergeFinalDictation(a.finalDictation, b.finalDictation);
     const sprint7 = mergeSprint7(a.sprint7, b.sprint7);
+    const examDone = uniqueInOrder(a.examDone.concat(b.examDone));
+    const grammarDone = uniqueInOrder(a.grammarDone.concat(b.grammarDone));
+    const morningDrill = mergeMorningDrill(a.morningDrill, b.morningDrill);
+    const outlineProgress = mergeOutlineProgress(a.outlineProgress, b.outlineProgress);
     const userOverrides = mergeUserOverrides(a.userOverrides, b.userOverrides);
 
     return {
@@ -661,6 +741,10 @@
       dailyProgress: dailyProgress,
       finalDictation: finalDictation,
       sprint7: sprint7,
+      examDone: examDone,
+      grammarDone: grammarDone,
+      morningDrill: morningDrill,
+      outlineProgress: outlineProgress,
       userOverrides: userOverrides
     };
   }
@@ -1559,6 +1643,10 @@
     mergeUserOverrides: mergeUserOverrides,
     normalizeSprint7: normalizeSprint7,
     mergeSprint7: mergeSprint7,
+    normalizeMorningDrill: normalizeMorningDrill,
+    mergeMorningDrill: mergeMorningDrill,
+    normalizeOutlineProgress: normalizeOutlineProgress,
+    mergeOutlineProgress: mergeOutlineProgress,
     mergeFeedbackData: mergeFeedbackData,
     STORAGE_KEY: STORAGE_KEY,
     FINAL_DICTATION_UNITS: FINAL_DICTATION_UNITS,

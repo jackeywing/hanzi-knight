@@ -2353,6 +2353,18 @@ async function syncInit() {
         if (!anyDrawn) rebuildDictQueue(finalUnitId);
       }
     }
+    // 将合并后的专项进度回写本机缓存，保证多端实时一致
+    try {
+      localStorage.setItem(EXAM_DONE_KEY, JSON.stringify(state.examDone || []));
+      localStorage.setItem(GRAMMAR_DONE_KEY, JSON.stringify(state.grammarDone || []));
+      if (state.morningDrill) {
+        morningState = HK.mergeMorningDrill(morningState, state.morningDrill);
+        localStorage.setItem(MORNING_KEY, JSON.stringify(morningState));
+      }
+    } catch {}
+    if (appMode === 'garden' || appMode === 'poems' || appMode === 'reading' || appMode === 'grammar' || appMode === 'morning') {
+      render(false);
+    }
     updateHud();
     syncNextBtn();
     if (JSON.stringify(state) !== JSON.stringify(HK.normalizeState(remote, PRIZES))) {
@@ -4575,15 +4587,20 @@ let gramHintOpen = false;
 let gramInlineMsg = '';
 
 function readGrammarDone() {
+  const s = new Set(Array.isArray(state && state.grammarDone) ? state.grammarDone : []);
   try {
     const raw = localStorage.getItem(GRAMMAR_DONE_KEY);
-    return new Set(raw ? JSON.parse(raw) : []);
-  } catch { return new Set(); }
+    if (raw) JSON.parse(raw).forEach(id => s.add(String(id)));
+  } catch {}
+  return s;
 }
 function markGrammarDone(id) {
   const s = readGrammarDone();
-  s.add(id);
-  try { localStorage.setItem(GRAMMAR_DONE_KEY, JSON.stringify(Array.from(s))); } catch {}
+  s.add(String(id));
+  const arr = Array.from(s);
+  try { localStorage.setItem(GRAMMAR_DONE_KEY, JSON.stringify(arr)); } catch {}
+  state.grammarDone = arr;
+  saveState();
 }
 function resetGramQuestionState(item) {
   gramGraded = false;
@@ -5130,15 +5147,20 @@ let examIdx = 0;
 let examPicked = null;
 
 function readExamDone() {
+  const s = new Set(Array.isArray(state && state.examDone) ? state.examDone : []);
   try {
     const raw = localStorage.getItem(EXAM_DONE_KEY);
-    return new Set(raw ? JSON.parse(raw) : []);
-  } catch { return new Set(); }
+    if (raw) JSON.parse(raw).forEach(id => s.add(String(id)));
+  } catch {}
+  return s;
 }
 function markExamDone(id) {
   const s = readExamDone();
-  s.add(id);
-  try { localStorage.setItem(EXAM_DONE_KEY, JSON.stringify(Array.from(s))); } catch {}
+  s.add(String(id));
+  const arr = Array.from(s);
+  try { localStorage.setItem(EXAM_DONE_KEY, JSON.stringify(arr)); } catch {}
+  state.examDone = arr;
+  saveState();
 }
 function getExamData() {
   return (typeof EXAM_PRACTICE_DATA !== 'undefined' && EXAM_PRACTICE_DATA)
@@ -5336,22 +5358,17 @@ let morningAnswered = false;
 let morningTimer = null;
 
 function loadMorningState() {
+  let local = { mastered: {}, errWords: {}, streak: {}, elapsedSec: 0 };
   try {
     const raw = localStorage.getItem(MORNING_KEY);
-    if (raw) {
-      const p = JSON.parse(raw);
-      return {
-        mastered: (p && p.mastered) || {},
-        errWords: (p && p.errWords) || {},
-        streak: (p && p.streak) || {},
-        elapsedSec: (p && Number(p.elapsedSec)) || 0
-      };
-    }
+    if (raw) local = JSON.parse(raw) || local;
   } catch {}
-  return { mastered: {}, errWords: {}, streak: {}, elapsedSec: 0 };
+  return HK.mergeMorningDrill(local, state && state.morningDrill);
 }
 function saveMorningState() {
   try { localStorage.setItem(MORNING_KEY, JSON.stringify(morningState)); } catch {}
+  state.morningDrill = HK.normalizeMorningDrill(morningState);
+  saveState();
 }
 function stopMorningTimer() {
   if (morningTimer) { clearInterval(morningTimer); morningTimer = null; }
@@ -6837,6 +6854,27 @@ if (h === 'draw-ready') {
 }
 if (h === 'login' || (!IS_SANDBOX && !isPreviewHash && !isLoggedIn())) {
   openLoginModal();
+}
+if (!IS_SANDBOX && !previewMode) {
+  // 自动将本机历史 localStorage 专项进度并入 state，确保 iPad 刷新即刻补传上云
+  (function migrateLocalExtrasToState() {
+    let dirty = false;
+    const exAll = Array.from(readExamDone());
+    if (exAll.length > (Array.isArray(state.examDone) ? state.examDone.length : 0)) {
+      state.examDone = exAll; dirty = true;
+    }
+    const grAll = Array.from(readGrammarDone());
+    if (grAll.length > (Array.isArray(state.grammarDone) ? state.grammarDone.length : 0)) {
+      state.grammarDone = grAll; dirty = true;
+    }
+    const mergedMorn = HK.mergeMorningDrill(morningState, state.morningDrill);
+    if (JSON.stringify(mergedMorn) !== JSON.stringify(HK.normalizeMorningDrill(state.morningDrill))) {
+      morningState = mergedMorn;
+      state.morningDrill = mergedMorn;
+      dirty = true;
+    }
+    if (dirty) saveState();
+  })();
 }
 syncInit();
 if (!IS_SANDBOX && !previewMode) {

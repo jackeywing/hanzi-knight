@@ -201,6 +201,9 @@ buildOne('lexicon.html', 'lexicon.html', [
   if (!html.includes('<!-- HK_SPRINT_INJECT -->')) throw new Error('review-outline.html 缺少 <!-- HK_SPRINT_INJECT -->');
   const inject = '<script>\nconst SPRINT_PLAN_DATA = ' + safeJson(sprintPlanData) + ';\n</script>';
   html = html.replace('<!-- HK_SPRINT_INJECT -->', function () { return inject; });
+  const outlineSync = '<script>window.HK_SYNC_BASE=' + JSON.stringify(SYNC_URL)
+    + ';window.HK_SYNC_OFF=' + (SYNC_URL ? 'false' : 'true') + ';</script>';
+  html = html.replace('</head>', function () { return outlineSync + '\n</head>'; });
 
   const scriptRe = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
   let match;
