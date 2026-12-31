@@ -5231,7 +5231,8 @@ function renderReading(stage) {
   const tabsHtml = `
     <button type="button" class="sub-nav-btn ${readingTab === 'center' ? 'active' : ''}" data-rtab="center">① 点出中心句（${cntOf('center').filter(x => doneSet.has(x.id)).length}/${cntOf('center').length}）</button>
     <button type="button" class="sub-nav-btn ${readingTab === 'trap' ? 'active' : ''}" data-rtab="trap">② 审题防坑（${cntOf('trap').filter(x => doneSet.has(x.id)).length}/${cntOf('trap').length}）</button>
-    <button type="button" class="sub-nav-btn ${readingTab === 'appreciate' ? 'active' : ''}" data-rtab="appreciate">③ 拟人赏析（${cntOf('appreciate').filter(x => doneSet.has(x.id)).length}/${cntOf('appreciate').length}）</button>`;
+    <button type="button" class="sub-nav-btn ${readingTab === 'appreciate' ? 'active' : ''}" data-rtab="appreciate">③ 赏析与方法（${cntOf('appreciate').filter(x => doneSet.has(x.id)).length}/${cntOf('appreciate').length}）</button>
+    <button type="button" class="sub-nav-btn ${readingTab === 'paper-review' ? 'active' : ''}" data-rtab="paper-review">📎 试卷错题复盘（${cntOf('paper-review').filter(x => doneSet.has(x.id)).length}/${cntOf('paper-review').length}）</button>`;
 
   if (!pool.length) {
     stage.innerHTML = '<div class="exam-wrap"><div class="exam-card">暂无阅读题目。</div></div>';
@@ -6560,7 +6561,7 @@ document.getElementById('login-modal').onsubmit = (e) => {
 };
 
 const h = location.hash.replace('#', '');
-const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct' || h === 'essay' || h.startsWith('essay/') || h === 'grammar' || h === 'grammar-punct' || h === 'grammar-fix' || h === 'garden' || h === 'reading' || h === 'poems' || h === 'sprint' || h === 'morning';
+const isPreviewHash = h === 'draw-ready' || h === 'draw-mid' || /^day([1-9]|10)$/.test(h) || h === 'morph-oracle' || h === 'phonetic-oracle' || h === 'reveal-shuang' || h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct' || h === 'essay' || h.startsWith('essay/') || h === 'grammar' || h === 'grammar-punct' || h === 'grammar-fix' || h === 'garden' || h === 'reading' || h === 'reading-paper' || h === 'poems' || h === 'sprint' || h === 'morning';
 if (h === 'reset') {
   previewMode = false;
   appMode = 'sprint';
@@ -6574,6 +6575,9 @@ if (h === 'reset') {
   appMode = 'garden';
   gardenTab = 'poly-hot';
   examIdx = 0; examPicked = null;
+} else if (h === 'reading-paper') {
+  appMode = 'reading';
+  readingTab = 'paper-review';
 } else if (h === 'reading') {
   appMode = 'reading';
   readingTab = 'center';
