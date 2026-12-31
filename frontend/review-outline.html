@@ -649,17 +649,18 @@
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
-  function resolveTaskHref(act) {
+  function resolveTaskHref(act, dayId, taskId) {
     if (!act) return 'index.html#sprint';
     if (act.type === 'href' && act.url) return act.url;
-    if (act.type === 'morning') return 'index.html#morning';
-    if (act.type === 'poems') return 'index.html#poems';
-    if (act.type === 'garden') return 'index.html#garden';
-    if (act.type === 'grammar') return 'index.html#grammar';
-    if (act.type === 'reading') return 'index.html#reading';
-    if (act.type === 'essay') return 'index.html#essay';
-    if (act.type === 'dictation') return 'index.html#sprint';
-    return 'index.html#sprint';
+    const qs = (dayId && taskId) ? ('?sday=' + encodeURIComponent(dayId) + '&stask=' + encodeURIComponent(taskId)) : '';
+    if (act.type === 'morning') return 'index.html' + qs + '#morning';
+    if (act.type === 'poems') return 'index.html' + qs + '#poems';
+    if (act.type === 'garden') return 'index.html' + qs + '#garden';
+    if (act.type === 'grammar') return 'index.html' + qs + '#grammar';
+    if (act.type === 'reading') return 'index.html' + qs + '#reading';
+    if (act.type === 'essay') return 'index.html' + qs + '#essay';
+    if (act.type === 'dictation') return 'index.html' + qs + '#sprint';
+    return 'index.html' + qs + '#sprint';
   }
 
   // ---------- 老师原版 PDF 预览弹窗 ----------
@@ -850,7 +851,7 @@
       return '<div class="dt-row ' + (isDone ? 'done' : '') + '">'
         + '<input type="checkbox" class="dt-chk" id="dt-' + t.id + '" data-dtchk="' + t.id + '" ' + (isDone ? 'checked' : '') + ' />'
         + '<label class="dt-body" for="dt-' + t.id + '"><span class="dt-part">' + t.part + ' · ' + t.label + '（' + t.minutes + '分钟）</span>' + t.desc + '</label>'
-        + '<a class="go-link" href="' + resolveTaskHref(t.action) + '">去练习 →</a>'
+        + '<a class="go-link" href="' + resolveTaskHref(t.action, cur.id, t.id) + '">去练习 →</a>'
         + '</div>';
     }).join('');
     const curDone = (cur.tasks || []).filter(t => !!dayChecks[t.id]).length;
@@ -954,12 +955,14 @@
       const r = await fetch(window.HK_SYNC_BASE + '/api/state/ALAN', { cache: 'no-store' });
       if (!r.ok) return;
       const d = await r.json();
-      const rem = d && d.payload && d.payload.outlineProgress;
-      if (!rem) return;
+      const payload = d && d.payload;
+      if (!payload) return;
+      const rem = payload.outlineProgress || {};
+      const sprintTasks = (payload.sprint7 && payload.sprint7.tasks) || {};
       const localC = readJson(CHECK_KEY);
       const localD = readJson(DAY_CHECK_KEY);
       const mergedC = Object.assign({}, localC, rem.checks || {});
-      const mergedD = Object.assign({}, localD, rem.dayChecks || {});
+      const mergedD = Object.assign({}, localD, rem.dayChecks || {}, sprintTasks);
       saveJson(CHECK_KEY, mergedC);
       saveJson(DAY_CHECK_KEY, mergedD);
       renderDayProgress();
@@ -974,9 +977,18 @@
       const d = await r.json();
       const payload = (d && d.payload) ? Object.assign({}, d.payload) : {};
       const rem = payload.outlineProgress || {};
+      const prevS7 = payload.sprint7 || { tasks: {}, agates: {} };
+      const mergedTasks = Object.assign({}, prevS7.tasks || {}, rem.dayChecks || {}, readJson(DAY_CHECK_KEY));
+      const mergedAgates = Object.assign({}, prevS7.agates || {});
+      allDays.forEach(day => {
+        if ((day.tasks || []).length > 0 && day.tasks.every(t => !!mergedTasks[t.id]) && !mergedAgates[day.id]) {
+          mergedAgates[day.id] = Date.now();
+        }
+      });
+      payload.sprint7 = { tasks: mergedTasks, agates: mergedAgates };
       payload.outlineProgress = {
         checks: Object.assign({}, rem.checks || {}, readJson(CHECK_KEY)),
-        dayChecks: Object.assign({}, rem.dayChecks || {}, readJson(DAY_CHECK_KEY))
+        dayChecks: mergedTasks
       };
       await fetch(window.HK_SYNC_BASE + '/api/state/ALAN', {
         method: 'POST',

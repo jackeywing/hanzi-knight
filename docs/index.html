@@ -1733,6 +1733,49 @@
   body.dictation-only-mode #draw-hud,
   body.dictation-only-mode .hw-offline-drawer { display: none !important; }
 
+  /* 全站统一当日串行闯关条 */
+  .daily-serial-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: linear-gradient(135deg, #fffdf5 0%, #f0f9ff 100%);
+    border: 2px solid #7dd3fc; border-radius: 16px;
+    padding: 8px 12px; margin: 0 0 10px;
+    box-shadow: 0 3px 10px rgba(2, 132, 199, .08);
+  }
+  body.dictation-only-mode #daily-serial-bar { display: none !important; }
+  .dsb-label {
+    font-size: 12.5px; font-weight: 900; color: #0c4a6e;
+    white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .dsb-steps {
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap; flex: 1; min-width: 180px;
+  }
+  .dsb-step {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 10px; border-radius: 999px;
+    border: 1.5px solid #cbd5e1; background: #fff; color: #334155;
+    font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit;
+    transition: all .14s; white-space: nowrap;
+  }
+  .dsb-step:hover { border-color: #38bdf8; background: #f0f9ff; }
+  .dsb-step.done { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+  .dsb-step.active {
+    background: #e0f2fe; border-color: #0284c7; color: #0c4a6e; font-weight: 900;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, .18);
+  }
+  .dsb-arrow { color: #94a3b8; font-size: 11px; font-weight: 900; }
+  .dsb-next-btn {
+    padding: 6px 12px; border-radius: 999px;
+    border: 2px solid #059669; background: #10b981; color: #fff;
+    font-size: 12.5px; font-weight: 900; cursor: pointer; font-family: inherit;
+    white-space: nowrap; box-shadow: 0 2px 0 #047857;
+  }
+  .dsb-next-btn:hover { background: #059669; }
+  .dsb-done-tag {
+    padding: 4px 10px; border-radius: 999px;
+    background: #fef3c7; border: 1.5px solid #fbbf24; color: #92400e;
+    font-size: 12px; font-weight: 900; white-space: nowrap;
+  }
+
   /* 7天期末冲刺打卡 & 每日玛瑙石宝库 */
   .sprint-wrap {
     width: 100%; max-width: 820px; margin: 0 auto;
@@ -1836,6 +1879,9 @@
   </nav>
   <!-- 二级子导航（按大类自动切换） -->
   <div class="sub-nav-bar" id="sub-nav-bar" aria-label="子模块切换"></div>
+
+  <!-- 全站统一当日串行闯关条 -->
+  <div class="daily-serial-bar" id="daily-serial-bar" aria-label="今日串行闯关进度"></div>
 
   <!-- Adventure Round Progress (shown in adventure mode) -->
   <div class="adv-strip" id="adv-strip" style="display:none" aria-label="本轮闯关进度"></div>
@@ -5309,6 +5355,7 @@ async function syncInit() {
       render(false);
     }
     updateHud();
+    if (typeof renderDailySerialBar === 'function') renderDailySerialBar();
     syncNextBtn();
     if (JSON.stringify(state) !== JSON.stringify(HK.normalizeState(remote, PRIZES))) {
       await syncPush();
@@ -5832,6 +5879,7 @@ function updateHud() {
   }
 
   const scope = ENGINE.getScopeInfo();
+  if (typeof renderDailySerialBar === 'function') renderDailySerialBar();
   const tabSprint = document.getElementById('tab-sprint');
   const tabBase = document.getElementById('tab-base');
   const tabReciteHub = document.getElementById('tab-recite-hub');
@@ -6214,6 +6262,7 @@ function saveHwProfile(p) {
 
 function getDictationPool() {
   const scope = ENGINE.getScopeInfo();
+  if (typeof renderDailySerialBar === 'function') renderDailySerialBar();
   const activeSet = scope.activeLessons ? new Set(scope.activeLessons.map(String)) : null;
   const list = LEXICON.filter(e => {
     if (!activeSet) return true;
@@ -8026,60 +8075,151 @@ function renderSprintMode(stage) {
   stage.querySelectorAll('[data-go-task]').forEach(btn => {
     btn.onclick = () => {
       const task = curDay.tasks.find(t => t.id === btn.dataset.goTask);
-      const act = task && task.action;
-      if (!act) return;
-      if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
-      _overrideItem = null;
-      if (act.type === 'morning') {
-        appMode = 'morning';
-        render(true);
-      } else if (act.type === 'dictation') {
-        appMode = 'dictation';
-        if (typeof act.shapeFirst === 'boolean') dictShapeFirst = act.shapeFirst;
-        if (act.wrongOnly) {
-          const u4Wrong = ENGINE.getFinalUnitSummary(state, 'u4').wrongWords.length;
-          const u8Wrong = ENGINE.getFinalUnitSummary(state, 'u8').wrongWords.length;
-          if (u4Wrong > 0) {
-            _finalWrongOnly = true;
-            rebuildDictQueue('u4');
-          } else if (u8Wrong > 0) {
-            _finalWrongOnly = true;
-            rebuildDictQueue('u8');
-          } else {
-            _finalWrongOnly = false;
-            rebuildDictQueue(act.unitId || 'u4');
-          }
-        } else {
-          _finalWrongOnly = false;
-          rebuildDictQueue(act.unitId || finalUnitId);
-        }
-        render(true);
-      } else if (act.type === 'garden') {
-        appMode = 'garden';
-        gardenTab = act.gardenTab || 'poly-hot';
-        examIdx = 0; examPicked = null;
-        render(false);
-      } else if (act.type === 'reading') {
-        appMode = 'reading';
-        readingTab = act.readingTab || 'center';
-        examIdx = 0; examPicked = null;
-        render(false);
-      } else if (act.type === 'grammar') {
-        appMode = 'grammar';
-        const np = getGrammarPool();
-        resetGramQuestionState(np[gramIdx] || np[0]);
-        render(false);
-      } else if (act.type === 'poems') {
-        appMode = 'poems';
-        examIdx = 0; examPicked = null;
-        render(false);
-      } else if (act.type === 'essay') {
-        appMode = 'essay';
-        essaySelectedId = null;
-        render(false);
-      }
+      if (task) launchSprintTask(curDay.id, task);
     };
   });
+}
+
+let activeSerialTaskId = null;
+(function initSerialFromQuery() {
+  try {
+    const sp = new URLSearchParams(location.search);
+    const sd = sp.get('sday');
+    const st = sp.get('stask');
+    if (sd) sprintDayId = sd;
+    if (st) activeSerialTaskId = st;
+  } catch {}
+})();
+
+function getActiveSerialDay() {
+  const plan = getSprintPlan();
+  const days = plan.days || [];
+  if (!days.length) return null;
+  const iso = getLocalIsoDate();
+  return days.find(d => d.id === sprintDayId) || days.find(d => d.isoDate === iso) || days[0];
+}
+
+function launchSprintTask(dayId, task) {
+  if (!task || !task.action) return;
+  sprintDayId = dayId;
+  activeSerialTaskId = task.id;
+  const act = task.action;
+  if (act.type === 'href' && act.url) {
+    location.href = act.url;
+    return;
+  }
+  if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
+  _overrideItem = null;
+  if (act.type === 'morning') {
+    appMode = 'morning';
+    render(true);
+  } else if (act.type === 'dictation') {
+    appMode = 'dictation';
+    if (typeof act.shapeFirst === 'boolean') dictShapeFirst = act.shapeFirst;
+    if (act.wrongOnly) {
+      const u4Wrong = ENGINE.getFinalUnitSummary(state, 'u4').wrongWords.length;
+      const u8Wrong = ENGINE.getFinalUnitSummary(state, 'u8').wrongWords.length;
+      if (u4Wrong > 0) { _finalWrongOnly = true; rebuildDictQueue('u4'); }
+      else if (u8Wrong > 0) { _finalWrongOnly = true; rebuildDictQueue('u8'); }
+      else { _finalWrongOnly = false; rebuildDictQueue(act.unitId || 'u4'); }
+    } else {
+      _finalWrongOnly = false;
+      rebuildDictQueue(act.unitId || finalUnitId);
+    }
+    render(true);
+  } else if (act.type === 'garden') {
+    appMode = 'garden';
+    gardenTab = act.gardenTab || 'poly-hot';
+    examIdx = 0; examPicked = null;
+    render(false);
+  } else if (act.type === 'reading') {
+    appMode = 'reading';
+    readingTab = act.readingTab || 'center';
+    examIdx = 0; examPicked = null;
+    render(false);
+  } else if (act.type === 'grammar') {
+    appMode = 'grammar';
+    const np = getGrammarPool();
+    resetGramQuestionState(np[gramIdx] || np[0]);
+    render(false);
+  } else if (act.type === 'poems') {
+    appMode = 'poems';
+    examIdx = 0; examPicked = null;
+    render(false);
+  } else if (act.type === 'essay') {
+    appMode = 'essay';
+    essaySelectedId = null;
+    render(false);
+  }
+}
+
+function renderDailySerialBar() {
+  const host = document.getElementById('daily-serial-bar');
+  if (!host) return;
+  if (IS_DICTATION_ONLY) { host.style.display = 'none'; return; }
+  const curDay = getActiveSerialDay();
+  if (!curDay || !Array.isArray(curDay.tasks) || !curDay.tasks.length) { host.style.display = 'none'; return; }
+  host.style.display = '';
+  const tasksMap = (state.sprint7 && state.sprint7.tasks) || {};
+  const doneCnt = curDay.tasks.filter(t => !!tasksMap[t.id]).length;
+  const totalCnt = curDay.tasks.length;
+  const leftCnt = totalCnt - doneCnt;
+  if (!activeSerialTaskId || !curDay.tasks.some(t => t.id === activeSerialTaskId)) {
+    const firstUndone = curDay.tasks.find(t => !tasksMap[t.id]) || curDay.tasks[0];
+    activeSerialTaskId = firstUndone.id;
+  }
+  const curTask = curDay.tasks.find(t => t.id === activeSerialTaskId) || curDay.tasks[0];
+  const nums = ['①', '②', '③', '④', '⑤'];
+
+  const stepsHtml = curDay.tasks.map((t, idx) => {
+    const done = !!tasksMap[t.id];
+    const act = t.id === activeSerialTaskId;
+    return (idx > 0 ? '<span class="dsb-arrow">➜</span>' : '')
+      + `<button type="button" class="dsb-step ${done ? 'done' : ''} ${act ? 'active' : ''}" data-serial-step="${t.id}" title="${t.desc}">${nums[idx] || (idx + 1)} ${t.label}${done ? ' ✓' : ''}</button>`;
+  }).join('');
+
+  const rightHtml = leftCnt === 0
+    ? `<span class="dsb-done-tag">🎉 今日 ${doneCnt}/${totalCnt} 全部通关！</span>`
+    : `<button type="button" class="dsb-next-btn" id="btn-serial-complete">✅ 完成「${curTask.label}」→ 下一关</button>`;
+
+  host.innerHTML = `<span class="dsb-label">📅 ${curDay.date} · ${leftCnt === 0 ? '已完成' : '还剩 ' + leftCnt + ' 项'}</span>
+    <div class="dsb-steps">${stepsHtml}</div>
+    ${rightHtml}`;
+
+  host.querySelectorAll('[data-serial-step]').forEach(btn => {
+    btn.onclick = () => {
+      const t = curDay.tasks.find(x => x.id === btn.dataset.serialStep);
+      if (t) launchSprintTask(curDay.id, t);
+    };
+  });
+  const doneBtn = document.getElementById('btn-serial-complete');
+  if (doneBtn) {
+    doneBtn.onclick = () => {
+      if (!state.sprint7) state.sprint7 = { tasks: {}, agates: {} };
+      if (!state.sprint7.tasks) state.sprint7.tasks = {};
+      if (!state.sprint7.agates) state.sprint7.agates = {};
+      state.sprint7.tasks[curTask.id] = true;
+      const allDone = curDay.tasks.every(t => !!state.sprint7.tasks[t.id]);
+      let justWon = false;
+      if (allDone && !state.sprint7.agates[curDay.id]) {
+        state.sprint7.agates[curDay.id] = Date.now();
+        state.stars = (state.stars || 0) + 10;
+        justWon = true;
+      }
+      saveState();
+      if (justWon) {
+        chime('ok');
+        boomConfetti();
+        speak('太棒啦！完成今天全部复习任务，解锁一颗玛瑙石！');
+        render(false);
+        return;
+      }
+      chime('ok');
+      const nextUndone = curDay.tasks.find(t => !state.sprint7.tasks[t.id]);
+      if (nextUndone) launchSprintTask(curDay.id, nextUndone);
+      else render(false);
+    };
+  }
 }
 
 // ===================== 多音字 / 园地词句 / 古诗名言 / 阅读抓要点 =====================
