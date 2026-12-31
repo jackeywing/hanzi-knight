@@ -296,14 +296,6 @@
     .go-link { margin-left: 32px; }
     .dt-row .go-link { margin-left: 30px; }
   }
-  @media print {
-    body { background: #fff; }
-    .hero-actions, .go-link, .legend-tip, .pdf-backdrop, .ref-chips { display: none !important; }
-    .wrap { max-width: 100%; padding: 0; }
-    .mod-card, .day-prog-card, .hero, .rules-box {
-      box-shadow: none; break-inside: avoid; border-color: #94a3b8;
-    }
-  }
 </style>
 </head>
 <body>
@@ -317,7 +309,6 @@
       <div class="hero-actions">
         <button class="btn primary" type="button" id="btn-open-pdf">📄 查看老师原版 PDF</button>
         <a class="btn" href="index.html#sprint">← 返回汉字骑士</a>
-        <button class="btn amber" type="button" id="btn-print">🖨️ 打印提纲</button>
         <button class="btn danger" type="button" id="btn-reset">♻️ 重置勾选</button>
       </div>
     </div>
@@ -745,7 +736,6 @@
     });
   }
 
-  document.getElementById('btn-print').onclick = () => window.print();
   document.getElementById('btn-reset').onclick = () => {
     if (!confirm('确定清空本页所有勾选记录吗？（不影响听写进度和玛瑙石）')) return;
     saveJson(CHECK_KEY, {});
