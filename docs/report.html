@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>📊 汉字骑士 · 6日闯关进度与错题报表</title>
+<title>📊 汉字骑士 · 期末复习进度与错题报表</title>
 <style>
   :root {
     --bg: #f0f9ff;
@@ -57,6 +57,11 @@
     background: #ecfdf5; border: 2px solid #6ee7b7; color: #065f46;
     font-size: 13px; font-weight: 700; line-height: 1.5;
   }
+  .out-banner {
+    margin-bottom: 10px; padding: 9px 12px; border-radius: 12px;
+    background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e;
+    font-size: 12.5px; font-weight: 800; line-height: 1.5;
+  }
   h2 { margin: 16px 0 8px; font-size: 15px; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 8px; }
   .panel {
     background: var(--panel); border: 2.5px solid var(--line); border-radius: 18px;
@@ -72,47 +77,13 @@
   .kpi-card .v.mint { color: var(--mint-d); }
   .kpi-card .v.amber { color: var(--amber-d); }
   .kpi-card .v.red { color: var(--coral); }
-  .kpi-card .sub { font-size: 12px; font-weight: 700; color: #475569; line-height: 1.4; }
+  .kpi-card .sub { font-size: 12px; font-weight: 700; color: #475569; line-height: 1.45; }
   .pbar { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 6px; }
   .pbar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #34d399, #10b981, #38bdf8); }
   .pbar.red > i { background: linear-gradient(90deg, #fb7185, #e11d48); }
   .pbar.amber > i { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
 
-  /* 6-Day Three Kingdoms Sprint Grid */
-  .sprint-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; }
-  .sp-card {
-    border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 14px; padding: 10px 12px;
-  }
-  .sp-card.weekend { border-color: #fcd34d; background: #fffbeb; }
-  .sp-card.done { border-color: #34d399; background: #ecfdf5; }
-  .sp-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 900; color: #0f172a; }
-  .sp-battle { font-size: 12px; font-weight: 800; color: #475569; margin-top: 3px; }
-  .wk-pill {
-    display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px;
-    background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; font-size: 10px; font-weight: 900;
-  }
-  .sp-tasks { display: flex; flex-direction: column; gap: 4px; margin-top: 7px; }
-  .sp-tag {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 3px 7px; border-radius: 8px; font-size: 11.5px; font-weight: 800;
-    background: #e2e8f0; color: #475569;
-  }
-  .sp-tag.ok { background: #10b981; color: #fff; }
-  .sp-agate { margin-top: 7px; font-size: 11.5px; font-weight: 900; color: #b45309; }
-
-  /* Outline 4 Modules (22 items) */
-  .out-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  @media (max-width: 780px) { .out-grid { grid-template-columns: 1fr; } }
-  .out-card { border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 14px; padding: 10px 12px; }
-  .out-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 900; color: #0f172a; }
-  .out-head em { font-style: normal; color: var(--mint-d); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .out-card details { margin-top: 6px; }
-  .out-card summary { cursor: pointer; font-size: 12px; font-weight: 800; color: var(--blue-d); }
-  .out-list { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
-  .out-list li { font-size: 12px; font-weight: 700; color: #334155; display: flex; gap: 6px; align-items: flex-start; }
-  .out-list li.ok { color: #047857; }
-
-  /* Module Summary Cards */
+  /* 5 Core Category Cards */
   .mod-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   @media (max-width: 960px) { .mod-grid { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 620px) { .mod-grid { grid-template-columns: 1fr; } }
@@ -127,6 +98,32 @@
   .mod-card .msub { margin-top: 6px; font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.45; }
   .mod-card .mmeta { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11.5px; font-weight: 800; color: #64748b; }
   .mod-card .mmeta .err { color: var(--coral); }
+
+  /* Outline 4 Modules (22 items) */
+  .out-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (max-width: 820px) { .out-grid { grid-template-columns: 1fr; } }
+  .out-card { border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 14px; padding: 12px 14px; }
+  .out-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 900; color: #0f172a; }
+  .out-head em { font-style: normal; color: var(--mint-d); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .out-list { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .out-item {
+    display: flex; align-items: flex-start; gap: 8px; padding: 7px 9px;
+    border-radius: 10px; background: #ffffff; border: 1.5px solid #e2e8f0;
+  }
+  .out-item.auto { background: #ecfdf5; border-color: #6ee7b7; }
+  .out-item.manual { background: #eff6ff; border-color: #93c5fd; }
+  .out-item.confirm { background: #fffbeb; border-color: #fcd34d; }
+  .out-chk { width: 17px; height: 17px; margin-top: 2px; accent-color: #0284c7; cursor: pointer; flex-shrink: 0; }
+  .out-body { flex: 1; min-width: 0; }
+  .out-title { font-size: 12.5px; font-weight: 800; color: #1e293b; line-height: 1.4; }
+  .out-note { font-size: 11.5px; font-weight: 700; color: #64748b; margin-top: 2px; }
+  .o-badge {
+    display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 900; white-space: nowrap; flex-shrink: 0;
+  }
+  .o-badge.auto { background: #d1fae5; color: #065f46; }
+  .o-badge.manual { background: #dbeafe; color: #1e40af; }
+  .o-badge.confirm { background: #fef3c7; color: #92400e; }
+  .o-badge.todo { background: #f1f5f9; color: #64748b; }
 
   /* Controls */
   .ctl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
@@ -210,22 +207,22 @@
     <div class="brand">
       <div class="brand-badge">📊</div>
       <div>
-        <h1>汉字骑士 · 6日闯关进度与错题报表</h1>
-        <span>统一对齐 review-outline 6日三国打卡（含周末闯关）与 22 项复习提纲</span>
+        <h1>汉字骑士 · 期末复习进度与错题报表</h1>
+        <span>聚焦核心专项完成度 · 动态全库生词掌握度（~368词） · 提纲自动判定</span>
       </div>
     </div>
     <div class="top-actions">
       <span class="nav-pill" id="cloud-sync-badge" style="cursor:default;background:#f8fafc;color:#475569;border-color:#cbd5e1">☁️ 检查同步中…</span>
       <button class="nav-pill" type="button" id="btn-refresh">🔄 刷新云端</button>
-      <a class="nav-pill" href="./review-outline.html">🗺️ 6日地图提纲</a>
-      <a class="nav-pill" href="./lexicon.html">🗂️ 词库后台（含听写）</a>
+      <a class="nav-pill" href="./review-outline.html">🗺️ 复习提纲</a>
+      <a class="nav-pill" href="./lexicon.html">🗂️ 词库后台（听写明细）</a>
       <a class="nav-pill" href="./index.html">🎮 返回闯关</a>
       <button class="nav-pill danger" type="button" id="btn-logout">🚪 退出登录</button>
     </div>
   </header>
 
   <div class="banner" id="report-banner">
-    ☁️ <b>进度结构已统一以 `review-outline` 6 日打卡（含 1/2–1/3 周末闯关）及教师 22 项复习提纲为准</b>；<b>田字格听写进度与词库调权仍保留在 <a href="./lexicon.html" style="color:#0369a1">🗂️ 词库后台</a> 单独查看</b>。
+    ☁️ <b>统计口径说明</b>：已移除三国地图进度，聚焦 <b>核心专项大类 + 全库动态生词掌握度</b>（听写已掌握的词自动同步标记拖拽拼字完成）；<b>田字格听写明细与手动调权仍保留在 <a href="./lexicon.html" style="color:#0369a1">🗂️ 词库后台</a></b>。
   </div>
 
   <h2>📈 总体进度 KPI</h2>
@@ -233,44 +230,39 @@
     <div class="kpi-grid" id="kpi-grid"></div>
   </div>
 
-  <h2>🗺️ 6 日三国闯关进度（含周末闯关 `1/2–1/3`）</h2>
-  <div class="panel">
-    <div class="sprint-grid" id="sprint-grid"></div>
-  </div>
-
-  <h2>📋 教师复习提纲四大关完成度（22 项）</h2>
-  <div class="panel">
-    <div class="out-grid" id="out-grid"></div>
-  </div>
-
-  <h2>🧩 按大类练习进度与错题汇总（点击卡片筛选下方明细）</h2>
+  <h2>🧩 核心专项大类完成度与错题汇总（点击卡片筛选明细）</h2>
   <div class="panel">
     <div class="mod-grid" id="mod-grid"></div>
   </div>
 
-  <h2>📋 专项闯关错题与进度明细表</h2>
+  <h2>📋 教师复习提纲自动判定（22 项 · 不确定项请勾选人工确认）</h2>
+  <div class="panel">
+    <div class="out-banner" id="out-summary-banner"></div>
+    <div class="out-grid" id="out-grid"></div>
+  </div>
+
+  <h2>🔎 专项错题与进度明细表</h2>
   <div class="panel">
     <div class="ctl">
       <select id="f-mod">
-        <option value="all">全部专项模块</option>
-        <optgroup label="按大类汇总">
+        <option value="all">全部专项</option>
+        <optgroup label="按核心大类筛选">
+          <option value="big:vocab-garden">📝 字词生词与园地（园地+拼字）</option>
           <option value="big:poly">🔤 多音字（蓝笔+全练）</option>
           <option value="big:classical">📜 古诗与古文（含司马光）</option>
-          <option value="big:garden">🌿 园地词句与查字典</option>
           <option value="big:reading">📖 阅读理解（全部）</option>
           <option value="big:grammar">💬 标点与改病句</option>
-          <option value="big:morning">☀️ 拖拽拼字晨练</option>
         </optgroup>
         <optgroup label="按子模块筛选">
           <option value="poly-hot">🔥 多音字 · 蓝笔错题</option>
           <option value="poly-all">🔤 多音字 · 全练</option>
           <option value="garden">🌿 语文园地 · 归类词义</option>
+          <option value="morning">☀️ 拖拽拼字联动听写</option>
           <option value="poems">📜 古诗与课文积累</option>
           <option value="reading-daily">📖 阅读理解 · 日常训练</option>
           <option value="paper-review">📎 阅读 · 试卷错题复盘</option>
           <option value="punctuation">💬 提示语加标点</option>
           <option value="sentences">✏️ 修改病句 · 三大符号</option>
-          <option value="morning">☀️ 晨练拖拽拼字</option>
         </optgroup>
       </select>
       <select id="f-status">
@@ -3408,10 +3400,15 @@ const MORNING_KEY = 'hk_morning_drill_20261230' + ACTIVE_PROFILE.storageSuffix +
 const EXAM_DONE_KEY = IS_SANDBOX ? 'hk_sandbox_exam_done_v1' : 'hk_exam_done_v1';
 const GRAMMAR_DONE_KEY = IS_SANDBOX ? 'hk_sandbox_grammar_done_v1' : 'hk_grammar_done_v1';
 const OUTLINE_CHECK_KEY = 'hk_review_outline_2026_v1';
-const OUTLINE_DAY_KEY = 'hk_review_outline_days_2026_v1';
 const BASE_FEEDBACK = ACTIVE_PROFILE.useBaseFeedback
   ? FEEDBACK_DATA
   : { version: 1, activeLessons: null, wordOverrides: [], extraWords: [], rules: [] };
+
+// 晨练 20 个高危词（与 index.html MORNING_DRILL_LIST 一致，联动听写 wordStats 自动标完成）
+const MORNING_WORDS = [
+  '卷曲','肯定','尽管','介绍','普通','冒险','做梦','来得及','消化','主旨',
+  '宗旨','皆大欢喜','满分','猛烈','勇敢','独特','翅膀','野狼','联系','狐狸'
+];
 
 const ENGINE = HK.createEngine({
   items: ITEMS,
@@ -3454,7 +3451,6 @@ function getLocalMergedState() {
   const localGr = readJson(GRAMMAR_DONE_KEY, []);
   const localMorn = readJson(MORNING_KEY, null);
   const localOutC = readJson(OUTLINE_CHECK_KEY, null);
-  const localOutD = readJson(OUTLINE_DAY_KEY, null);
   const exSet = new Set(st.examDone || []);
   (Array.isArray(localEx) ? localEx : []).forEach(id => exSet.add(String(id)));
   const grSet = new Set(st.grammarDone || []);
@@ -3468,12 +3464,18 @@ function getLocalMergedState() {
     return !(es && es.err > 0 && es.streak < 2);
   });
   if (localMorn) st.morningDrill = HK.mergeMorningDrill(st.morningDrill, localMorn);
-  st.outlineProgress = HK.mergeOutlineProgress(st.outlineProgress, { checks: localOutC || {}, dayChecks: localOutD || {} });
+  st.outlineProgress = HK.mergeOutlineProgress(st.outlineProgress, { checks: localOutC || {}, dayChecks: {} });
   return st;
 }
 
 let state = getLocalMergedState();
 let userPickedStatus = false;
+
+function isWordMasteredInDictation(st, w) {
+  const ws = st.wordStats && st.wordStats[w];
+  const missSet = new Set(st.missWords || []);
+  return !!(ws && (Number(ws.ok) || 0) > 0 && !missSet.has(w));
+}
 
 function buildAllRows(st) {
   const rows = [];
@@ -3518,7 +3520,7 @@ function buildAllRows(st) {
       const isClassical = /司马光|文言文/.test(String(q.badge || ''));
       pushExamItem(q, 'poems', isClassical ? '📜 古文·司马光' : '📜 古诗课文', './index.html#poems', false, 'classical', isClassical ? 'wenyan' : 'poem');
     } else {
-      pushExamItem(q, 'garden', '🌿 语文园地', './index.html#garden', false, 'garden', 'garden');
+      pushExamItem(q, 'garden', '🌿 语文园地', './index.html#garden', false, 'vocab-garden', 'garden');
     }
   });
   (ex.reading || []).forEach(q => {
@@ -3534,27 +3536,29 @@ function buildAllRows(st) {
     pushExamItem(Object.assign({}, q, { prompt: label || q.corrected || q.id }), 'sentences', '✏️ 修改病句', './index.html#grammar-fix', true, 'grammar', 'sent');
   });
 
-  // 晨练拖拽拼字（20词）
+  // 晨练 20 个高危词：自动联动听写 wordStats（如「胃口」听写已掌握则同步标已完成）
   const md = st.morningDrill || { mastered: {}, errWords: {}, streak: {} };
-  const mdWords = new Set(Object.keys(md.mastered || {}).concat(Object.keys(md.errWords || {})).concat(Object.keys(md.streak || {})));
-  mdWords.forEach(w => {
-    const mastered = !!md.mastered[w];
-    const hasErr = !!md.errWords[w];
-    const streak = Number(md.streak && md.streak[w]) || 0;
+  MORNING_WORDS.forEach(w => {
+    const dictDone = isWordMasteredInDictation(st, w);
+    const mdDone = !!md.mastered[w];
+    const mastered = mdDone || dictDone;
+    const hasErr = !!md.errWords[w] || (Array.isArray(st.missWords) && st.missWords.includes(w));
+    const ws = (st.wordStats && st.wordStats[w]) || { ok: 0, err: 0, lastAt: 0 };
+    const streak = Number(md.streak && md.streak[w]) || (dictDone ? 2 : 0);
     rows.push({
       id: 'morn:' + w,
       modKey: 'morning',
-      bigCat: 'morning',
+      bigCat: 'vocab-garden',
       subKind: 'morning',
-      modLabel: '☀️ 晨练拼字',
-      prompt: '拖拽拼字：' + w,
-      sub: hasErr ? '错词回炉记录' : '一次拼对',
+      modLabel: '☀️ 拼字联动听写',
+      prompt: '高危词拼字：' + w,
+      sub: dictDone && !mdDone ? '听写词库已掌握 → 自动标完成' : (hasErr ? '待巩固错词' : (mdDone ? '拖拽拼字已完成' : '未开始')),
       status: mastered ? 'mastered' : (hasErr ? 'pending' : 'new'),
-      err: hasErr ? 1 : 0,
-      ok: mastered ? (hasErr ? 2 : 1) : streak,
-      streak: mastered ? (hasErr ? 2 : 1) : streak,
+      err: Math.max(md.errWords[w] ? 1 : 0, ws.err || 0),
+      ok: Math.max(mdDone ? 1 : 0, ws.ok || 0),
+      streak: mastered ? Math.max(streak, 2) : streak,
       weight: (hasErr && !mastered) ? 3.5 : 1,
-      lastAt: 0,
+      lastAt: ws.lastAt || 0,
       href: './index.html#morning',
       isHotPoly: false,
       order: rows.length
@@ -3562,6 +3566,116 @@ function buildAllRows(st) {
   });
 
   return rows;
+}
+
+function evaluateOutlineItem(id, ctx) {
+  if (ctx.manualChecks[id]) {
+    return { state: 'manual', badge: '✋ 已人工确认', note: '已由家长勾选确认' };
+  }
+  const isMastered = (qid) => ctx.examDone.has(qid) || ctx.grammarDone.has(qid);
+  const allMastered = (ids) => ids.every(isMastered);
+  const cntMastered = (ids) => ids.filter(isMastered).length;
+  const lexPct = ctx.lexSum.totalWords ? Math.round((ctx.lexSum.masteredCount / ctx.lexSum.totalWords) * 100) : 0;
+
+  switch (id) {
+    case 'w1':
+      return (lexPct >= 90 && ctx.lexSum.missCount <= 5)
+        ? { state: 'auto', badge: '🤖 自动达标', note: `生词掌握 ${ctx.lexSum.masteredCount}/${ctx.lexSum.totalWords}（${lexPct}%）` }
+        : { state: 'todo', badge: '⏳ 待推进', note: `生词已掌握 ${ctx.lexSum.masteredCount}/${ctx.lexSum.totalWords}（${lexPct}%），待巩固错词 ${ctx.lexSum.missCount} 词` };
+    case 'w2':
+      return (ctx.polyDone === ctx.polyTotal && ctx.polyPend === 0)
+        ? { state: 'auto', badge: '🤖 自动达标', note: `多音字 ${ctx.polyDone}/${ctx.polyTotal} 全过` }
+        : { state: 'todo', badge: '⏳ 待推进', note: `蓝笔 ${ctx.polyHotDone}/${ctx.polyHotTotal} · 全练 ${ctx.polyDone}/${ctx.polyTotal}` };
+    case 'w3': {
+      const ok = isMastered('gd-dict-3') && !ctx.missSet.has('玩耍') && !ctx.missSet.has('翠绿');
+      return ok
+        ? { state: 'auto', badge: '🤖 自动达标', note: '笔顺题已过且「玩耍/翠绿」无错词残留' }
+        : { state: 'todo', badge: '⏳ 待推进', note: '待过「gd-dict-3」易错笔顺并确认「玩耍/翠绿」' };
+    }
+    case 'w4': {
+      const c = cntMastered(['gd-dict-1', 'gd-dict-2']);
+      return c === 2
+        ? { state: 'auto', badge: '🤖 自动达标', note: '音序/部首查字法 2/2 已过' }
+        : { state: 'todo', badge: '⏳ 待推进', note: `音序/部首查字法 ${c}/2` };
+    }
+    case 'a1': {
+      const ids = ['gd-poem-1', 'gd-poem-4', 'gd-poem-5', 'gd-poem-8', 'gd-poem-11'];
+      const c = cntMastered(ids);
+      return c === ids.length
+        ? { state: 'confirm', badge: '⚠️ 待人工确认', note: '线上 10 首古诗全过，纸面默写（山行/望天门山）请确认' }
+        : { state: 'todo', badge: '⏳ 待推进', note: `线上古诗题 ${c}/${ids.length}` };
+    }
+    case 'a2': {
+      const ids = ['gd-smg-2', 'gd-smg-3', 'gd-poem-6', 'gd-poem-7', 'gd-poem-9', 'gd-poem-10'];
+      const c = cntMastered(ids);
+      return c === ids.length
+        ? { state: 'auto', badge: '🤖 自动达标', note: `古诗/文言文加点字义 ${c}/${ids.length} 全过` }
+        : { state: 'todo', badge: '⏳ 待推进', note: `加点字义 ${c}/${ids.length}` };
+    }
+    case 'a3': {
+      const ids = ['gd-smg-1', 'gd-smg-2', 'gd-smg-3'];
+      const c = cntMastered(ids);
+      return c === ids.length
+        ? { state: 'confirm', badge: '⚠️ 待人工确认', note: '线上《司马光》3/3 全过，纸面全文默写请确认' }
+        : { state: 'todo', badge: '⏳ 待推进', note: `线上《司马光》${c}/${ids.length}` };
+    }
+    case 'a4':
+      return isMastered('gd-text-1')
+        ? { state: 'confirm', badge: '⚠️ 待人工确认', note: '线上《秋天的雨》填空已过，纸面默写请确认' }
+        : { state: 'todo', badge: '⏳ 待推进', note: '线上《秋天的雨》第 2 段填空未完成' };
+    case 'a5':
+      return { state: 'confirm', badge: '⚠️ 待人工确认', note: '线下/卡拉OK背诵项，请确认《大自然的声音》2–3 段抽默' };
+    case 'a6': {
+      const ids = ['gd-poem-2', 'gd-poem-3', 'gd-quote-1'];
+      const c = cntMastered(ids);
+      return c === ids.length
+        ? { state: 'confirm', badge: '⚠️ 待人工确认', note: '线上名言 3/3 全过，纸面会写请确认' }
+        : { state: 'todo', badge: '⏳ 待推进', note: `线上名言题 ${c}/${ids.length}` };
+    }
+    case 'a7': {
+      const ids = ['gd-kou-1', 'gd-kou-2', 'gd-poly-1', 'gd-poly-2', 'gd-poly-3', 'gd-idiom-1', 'gd-idiom-2', 'gd-word-body', 'gd-word-eye'];
+      const c = cntMastered(ids);
+      return c === ids.length
+        ? { state: 'auto', badge: '🤖 自动达标', note: `园地词句归类 ${c}/${ids.length} 全过` }
+        : { state: 'todo', badge: '⏳ 待推进', note: `园地词句归类 ${c}/${ids.length}` };
+    }
+    case 'a8':
+      return (ctx.punctDone >= 10 && ctx.punctPend === 0)
+        ? { state: 'auto', badge: '🤖 自动达标', note: `提示语标点已过 ${ctx.punctDone}/${ctx.punctTotal}` }
+        : { state: 'todo', badge: '⏳ 待推进', note: `提示语标点 ${ctx.punctDone}/${ctx.punctTotal}（满 10 题且无待回炉自动达标）` };
+    case 'a9':
+      return (ctx.sentDone >= 10 && ctx.sentPend === 0)
+        ? { state: 'auto', badge: '🤖 自动达标', note: `修改病句已过 ${ctx.sentDone}/${ctx.sentTotal}` }
+        : { state: 'todo', badge: '⏳ 待推进', note: `修改病句 ${ctx.sentDone}/${ctx.sentTotal}（满 10 题且无待回炉自动达标）` };
+    case 'a10':
+      return { state: 'confirm', badge: '⚠️ 待人工确认', note: '线下复习小册子童话故事题，请家长确认' };
+    case 'r1':
+      return (ctx.rdTrapDone === ctx.rdTrapTotal && ctx.rdTrapTotal > 0)
+        ? { state: 'confirm', badge: '⚠️ 待人工确认', note: '线上防坑题全过，纸面跨页画线习惯请复核' }
+        : { state: 'todo', badge: '⏳ 待推进', note: `审题防坑 ${ctx.rdTrapDone}/${ctx.rdTrapTotal}` };
+    case 'r2':
+      return (ctx.rdTrapDone === ctx.rdTrapTotal && ctx.rdAppDone === ctx.rdAppTotal)
+        ? { state: 'auto', badge: '🤖 自动达标', note: '审题防坑 + 赏析方法全过' }
+        : { state: 'todo', badge: '⏳ 待推进', note: `防坑 ${ctx.rdTrapDone}/${ctx.rdTrapTotal} · 赏析 ${ctx.rdAppDone}/${ctx.rdAppTotal}` };
+    case 'r3':
+      return (ctx.rdCenterDone === ctx.rdCenterTotal && ctx.rdAppDone === ctx.rdAppTotal)
+        ? { state: 'auto', badge: '🤖 自动达标', note: '中心句 + 修辞/预测全过' }
+        : { state: 'todo', badge: '⏳ 待推进', note: `中心句 ${ctx.rdCenterDone}/${ctx.rdCenterTotal} · 赏析 ${ctx.rdAppDone}/${ctx.rdAppTotal}` };
+    case 'r4':
+      return (ctx.rdDone === ctx.rdTotal && ctx.rdTotal > 0)
+        ? { state: 'auto', badge: '🤖 自动达标', note: `阅读理解 ${ctx.rdDone}/${ctx.rdTotal} 全过` }
+        : { state: 'todo', badge: '⏳ 待推进', note: `阅读理解 ${ctx.rdDone}/${ctx.rdTotal}` };
+    case 'e1':
+      return { state: 'confirm', badge: '⚠️ 待人工确认', note: '12/31 实战 ~180 字（未完篇），待二稿提速达 ≥320 字' };
+    case 'e2':
+      return { state: 'confirm', badge: '⚠️ 待人工确认', note: '线上寻宝听素材已备，待口头/纸面成文确认' };
+    case 'e3':
+      return { state: 'confirm', badge: '⚠️ 待人工确认', note: '1/1 实战 ~185 字（未完篇），待订正错字并补写结尾段' };
+    case 'e4':
+      return { state: 'confirm', badge: '⚠️ 待人工确认', note: '备选稿《猜猜他是谁》，家长过目即可' };
+    default:
+      return { state: 'confirm', badge: '⚠️ 待人工确认', note: '请结合线下练习确认' };
+  }
 }
 
 function renderReport() {
@@ -3574,159 +3688,138 @@ function renderReport() {
   const pendingErrRows = examRows.filter(r => r.status === 'pending');
   const totalExamErr = examRows.reduce((a, r) => a + r.err, 0);
 
-  // 统一以 review-outline 6 日（d3-d8）为准
-  const startIso = (SPRINT_PLAN_DATA && SPRINT_PLAN_DATA.sprintStartIso) || '2026-12-31';
-  const spDays = ((SPRINT_PLAN_DATA && Array.isArray(SPRINT_PLAN_DATA.days)) ? SPRINT_PLAN_DATA.days : [])
-    .filter(d => !d.isoDate || d.isoDate >= startIso);
-  const spTasksMap = Object.assign({}, (state.outlineProgress && state.outlineProgress.dayChecks) || {}, (state.sprint7 && state.sprint7.tasks) || {});
-  const spAgatesMap = (state.sprint7 && state.sprint7.agates) || {};
+  // 动态全库生词掌握度（~368词，随新词自动增长）
+  const lexSum = ENGINE.getLexiconSummary(state);
+  const lexPct = lexSum.totalWords ? Math.round((lexSum.masteredCount / lexSum.totalWords) * 100) : 0;
 
-  let spTaskTotal = 0, spTaskDone = 0, spAgates = 0, wkTaskTotal = 0, wkTaskDone = 0;
-  spDays.forEach(d => {
-    const ts = Array.isArray(d.tasks) ? d.tasks : [];
-    const dDone = ts.filter(t => !!spTasksMap[t.id]).length;
-    spTaskTotal += ts.length;
-    spTaskDone += dDone;
-    if (d.isWeekend) { wkTaskTotal += ts.length; wkTaskDone += dDone; }
-    if ((ts.length > 0 && dDone === ts.length) || !!spAgatesMap[d.id]) spAgates++;
-  });
-  const spPct = spTaskTotal ? Math.round((spTaskDone / spTaskTotal) * 100) : 0;
+  const cnt = (arr) => arr.filter(r => r.status === 'mastered').length + '/' + arr.length;
+  const polyRows = rows.filter(r => r.bigCat === 'poly');
+  const polyHotRows = polyRows.filter(r => r.isHotPoly);
+  const clsRows = rows.filter(r => r.bigCat === 'classical');
+  const gdRows = rows.filter(r => r.modKey === 'garden');
+  const mnRows = rows.filter(r => r.modKey === 'morning');
+  const vgRows = rows.filter(r => r.bigCat === 'vocab-garden');
+  const rdRows = rows.filter(r => r.bigCat === 'reading');
+  const grRows = rows.filter(r => r.bigCat === 'grammar');
+  const punctRows = grRows.filter(r => r.subKind === 'punct');
+  const sentRows = grRows.filter(r => r.subKind === 'sent');
 
-  // 教师 22 项复习提纲
+  // 教师 22 项提纲自动判定
   const outMods = (SPRINT_PLAN_DATA && Array.isArray(SPRINT_PLAN_DATA.outlineModules)) ? SPRINT_PLAN_DATA.outlineModules : [];
-  const outChecks = (state.outlineProgress && state.outlineProgress.checks) || {};
-  let outTotal = 0, outDone = 0;
+  const manualChecks = (state.outlineProgress && state.outlineProgress.checks) || {};
+  const ctx = {
+    manualChecks,
+    examDone: new Set(state.examDone || []),
+    grammarDone: new Set(state.grammarDone || []),
+    missSet: new Set(state.missWords || []),
+    lexSum,
+    polyTotal: polyRows.length,
+    polyDone: polyRows.filter(r => r.status === 'mastered').length,
+    polyPend: polyRows.filter(r => r.status === 'pending').length,
+    polyHotTotal: polyHotRows.length,
+    polyHotDone: polyHotRows.filter(r => r.status === 'mastered').length,
+    punctTotal: punctRows.length,
+    punctDone: punctRows.filter(r => r.status === 'mastered').length,
+    punctPend: punctRows.filter(r => r.status === 'pending').length,
+    sentTotal: sentRows.length,
+    sentDone: sentRows.filter(r => r.status === 'mastered').length,
+    sentPend: sentRows.filter(r => r.status === 'pending').length,
+    rdTotal: rdRows.length,
+    rdDone: rdRows.filter(r => r.status === 'mastered').length,
+    rdCenterTotal: rdRows.filter(r => r.subKind === 'center').length,
+    rdCenterDone: rdRows.filter(r => r.subKind === 'center' && r.status === 'mastered').length,
+    rdTrapTotal: rdRows.filter(r => r.subKind === 'trap').length,
+    rdTrapDone: rdRows.filter(r => r.subKind === 'trap' && r.status === 'mastered').length,
+    rdAppTotal: rdRows.filter(r => r.subKind === 'appreciate').length,
+    rdAppDone: rdRows.filter(r => r.subKind === 'appreciate' && r.status === 'mastered').length
+  };
+  let outTotal = 0, outAuto = 0, outManual = 0, outConfirm = 0;
+  const evalById = {};
   outMods.forEach(m => {
-    (m.items || []).forEach(it => { outTotal++; if (outChecks[it.id]) outDone++; });
+    (m.items || []).forEach(it => {
+      outTotal++;
+      const ev = evaluateOutlineItem(it.id, ctx);
+      evalById[it.id] = ev;
+      if (ev.state === 'auto') outAuto++;
+      else if (ev.state === 'manual') outManual++;
+      else if (ev.state === 'confirm') outConfirm++;
+    });
   });
-  const outPct = outTotal ? Math.round((outDone / outTotal) * 100) : 0;
-
-  const md = state.morningDrill || { mastered: {}, errWords: {} };
-  const mornMastered = Object.keys(md.mastered || {}).length;
-  const mornErr = Object.keys(md.errWords || {}).length;
+  const outPass = outAuto + outManual;
+  const outPct = outTotal ? Math.round((outPass / outTotal) * 100) : 0;
 
   // KPI
   document.getElementById('kpi-grid').innerHTML = `
     <div class="kpi-card">
-      <div class="k">6 日三国闯关进度</div>
-      <div class="v">${spTaskDone} / ${spTaskTotal}</div>
-      <div class="sub">已攻克 <b>${spAgates}/${spDays.length}</b> 关 · 🌟 周末闯关(1/2–1/3)：<b>${wkTaskDone}/${wkTaskTotal}</b> 项</div>
-      <div class="pbar"><i style="width:${spPct}%"></i></div>
+      <div class="k">全库生词掌握度（动态）</div>
+      <div class="v mint">${lexSum.masteredCount} / ${lexSum.totalWords}</div>
+      <div class="sub">掌握 <b>${lexPct}%</b> · 已覆盖 <b>${lexSum.reviewedCount}</b> 词 · 待巩固错词 <b>${lexSum.missCount}</b> 词</div>
+      <div class="pbar"><i style="width:${lexPct}%"></i></div>
     </div>
     <div class="kpi-card">
-      <div class="k">教师复习提纲完成度</div>
-      <div class="v mint">${outDone} / ${outTotal}</div>
-      <div class="sub">四大关清单已过关 <b>${outPct}%</b></div>
-      <div class="pbar"><i style="width:${outPct}%"></i></div>
-    </div>
-    <div class="kpi-card">
-      <div class="k">期末专项答题进度</div>
+      <div class="k">专项答题总进度</div>
       <div class="v">${exMastered} / ${exTotal}</div>
-      <div class="sub">已掌握 <b>${exPct}%</b>（含多音字/园地/古诗/阅读/标点/病句）</div>
+      <div class="sub">已掌握 <b>${exPct}%</b>（多音字/古诗古文/园地/阅读/标点病句）</div>
       <div class="pbar"><i style="width:${exPct}%"></i></div>
     </div>
     <div class="kpi-card">
       <div class="k">专项待回炉错题</div>
       <div class="v red">${pendingErrRows.length}</div>
-      <div class="sub">累计出错 <b>${totalExamErr}</b> 次 · 晨练拼字 <b>${mornMastered}/20</b>（曾错 ${mornErr}）</div>
+      <div class="sub">累计出错 <b>${totalExamErr}</b> 次 · 需连续答对 2 遍清零</div>
       <div class="pbar red"><i style="width:${exTotal ? Math.min(100, Math.round((pendingErrRows.length / exTotal) * 100)) : 0}%"></i></div>
+    </div>
+    <div class="kpi-card">
+      <div class="k">教师 22 项提纲达标</div>
+      <div class="v amber">${outPass} / ${outTotal}</div>
+      <div class="sub">🤖 自动 <b>${outAuto}</b> · ✋ 人工 <b>${outManual}</b> · ⚠️ 待确认 <b>${outConfirm}</b></div>
+      <div class="pbar amber"><i style="width:${outPct}%"></i></div>
     </div>`;
 
-  // 6-Day Three Kingdoms Sprint Grid
-  document.getElementById('sprint-grid').innerHTML = spDays.map(d => {
-    const ts = Array.isArray(d.tasks) ? d.tasks : [];
-    const doneCount = ts.filter(t => !!spTasksMap[t.id]).length;
-    const isAllDone = ts.length > 0 && doneCount === ts.length;
-    const agate = isAllDone || !!(spAgatesMap[d.id]);
-    const tk = d.tk || { icon: '🏰', battle: d.title, heroes: '' };
-    const tags = ts.map(t => `<span class="sp-tag ${spTasksMap[t.id] ? 'ok' : ''}"><span>${esc(t.part)} · ${esc(t.label)}</span><span>${spTasksMap[t.id] ? '✓' : '○'}</span></span>`).join('');
-    return `<div class="sp-card ${d.isWeekend ? 'weekend ' : ''}${isAllDone ? 'done' : ''}">
-      <div class="sp-head"><span>${tk.icon} ${esc(d.date)} ${esc(d.weekday)}${d.isWeekend ? '<span class="wk-pill">🌟 周末闯关</span>' : ''}</span><span>${doneCount}/${ts.length}</span></div>
-      <div class="sp-battle">${esc(tk.heroes ? tk.heroes + ' · ' : '')}${esc(tk.battle)}</div>
-      <div class="sp-tasks">${tags}</div>
-      <div class="sp-agate">${agate ? '💎 已攻克并解锁玛瑙石' : '○ 待攻克'}</div>
-    </div>`;
-  }).join('');
-
-  // Outline 4 Modules (22 items)
-  document.getElementById('out-grid').innerHTML = outMods.map(m => {
-    const items = m.items || [];
-    const done = items.filter(it => !!outChecks[it.id]).length;
-    const pct = items.length ? Math.round((done / items.length) * 100) : 0;
-    const listHtml = items.map(it => {
-      const ok = !!outChecks[it.id];
-      return `<li class="${ok ? 'ok' : ''}"><span>${ok ? '✅' : '⬜'}</span><span>[${esc(it.ref)}] ${esc(it.name)}</span></li>`;
-    }).join('');
-    return `<div class="out-card">
-      <div class="out-head"><span>${esc(m.title)}</span><em>${done} / ${items.length}</em></div>
-      <div class="pbar amber"><i style="width:${pct}%"></i></div>
-      <details>
-        <summary>展开查看 ${items.length} 项明细（已完成 ${done} 项）</summary>
-        <ul class="out-list">${listHtml}</ul>
-      </details>
-    </div>`;
-  }).join('');
-
-  // 6 大练习类别汇总卡片
-  const cnt = (arr) => arr.filter(r => r.status === 'mastered').length + '/' + arr.length;
-  const polyRows = rows.filter(r => r.bigCat === 'poly');
-  const clsRows = rows.filter(r => r.bigCat === 'classical');
-  const gdRows = rows.filter(r => r.bigCat === 'garden');
-  const rdRows = rows.filter(r => r.bigCat === 'reading');
-  const grRows = rows.filter(r => r.bigCat === 'grammar');
-  const mnRows = rows.filter(r => r.bigCat === 'morning');
-
+  // 5 大核心专项卡片（园地词句 + 拖拽拼词合并，以全库生词掌握度为主进度）
   const modDefs = [
+    {
+      key: 'big:vocab-garden',
+      label: '📝 字词生词与园地',
+      items: vgRows,
+      headline: `${lexSum.masteredCount}/${lexSum.totalWords}（${lexPct}%）`,
+      pct: lexPct,
+      sub: `以全库生词为准 · 园地查字典 ${cnt(gdRows)} · 高危词联动听写 ${cnt(mnRows)} · 待巩固 ${lexSum.missCount} 词`
+    },
     {
       key: 'big:poly',
       label: '🔤 多音字',
       items: polyRows,
-      sub: '蓝笔错题 ' + cnt(polyRows.filter(r => r.isHotPoly)) + ' · 全练 ' + cnt(polyRows)
+      sub: `蓝笔错题 ${cnt(polyHotRows)} · 全练 ${cnt(polyRows)}`
     },
     {
       key: 'big:classical',
       label: '📜 古诗与古文',
       items: clsRows,
-      sub: '古文司马光 ' + cnt(clsRows.filter(r => r.subKind === 'wenyan')) + ' · 古诗与课文 ' + cnt(clsRows.filter(r => r.subKind !== 'wenyan'))
-    },
-    {
-      key: 'big:garden',
-      label: '🌿 园地词句与查字典',
-      items: gdRows,
-      sub: '查字典 / 易错笔顺 / 园地词句归类'
+      sub: `古文司马光 ${cnt(clsRows.filter(r => r.subKind === 'wenyan'))} · 古诗与课文 ${cnt(clsRows.filter(r => r.subKind !== 'wenyan'))}`
     },
     {
       key: 'big:reading',
       label: '📖 阅读理解',
       items: rdRows,
-      sub: '中心句 ' + cnt(rdRows.filter(r => r.subKind === 'center'))
-        + ' · 防坑 ' + cnt(rdRows.filter(r => r.subKind === 'trap'))
-        + ' · 赏析 ' + cnt(rdRows.filter(r => r.subKind === 'appreciate'))
-        + ' · 复盘 ' + cnt(rdRows.filter(r => r.subKind === 'paper-review'))
+      sub: `中心句 ${cnt(rdRows.filter(r => r.subKind === 'center'))} · 防坑 ${cnt(rdRows.filter(r => r.subKind === 'trap'))} · 赏析 ${cnt(rdRows.filter(r => r.subKind === 'appreciate'))} · 复盘 ${cnt(rdRows.filter(r => r.subKind === 'paper-review'))}`
     },
     {
       key: 'big:grammar',
       label: '💬 标点与改病句',
       items: grRows,
-      sub: '提示语标点 ' + cnt(grRows.filter(r => r.subKind === 'punct')) + ' · 修改病句 ' + cnt(grRows.filter(r => r.subKind === 'sent'))
-    },
-    {
-      key: 'big:morning',
-      label: '☀️ 拖拽拼字晨练',
-      items: mnRows,
-      fixedTotal: 20,
-      sub: '20 个高危词四向磁吸拼字'
+      sub: `提示语标点 ${cnt(punctRows)} · 修改病句 ${cnt(sentRows)}`
     }
   ];
   const curMod = document.getElementById('f-mod').value;
   document.getElementById('mod-grid').innerHTML = modDefs.map(m => {
-    const total = m.fixedTotal !== undefined && m.fixedTotal !== null ? m.fixedTotal : m.items.length;
+    const total = m.items.length;
     const done = m.items.filter(r => r.status === 'mastered').length;
     const pend = m.items.filter(r => r.status === 'pending').length;
     const errSum = m.items.reduce((a, r) => a + r.err, 0);
-    const pct = total ? Math.round((done / total) * 100) : 0;
+    const pct = m.pct !== undefined ? m.pct : (total ? Math.round((done / total) * 100) : 0);
+    const headline = m.headline || `${done}/${total}（${pct}%）`;
     return `<button type="button" class="mod-card ${curMod === m.key ? 'active' : ''}" data-mkey="${m.key}">
-      <div class="mh"><span>${m.label}</span><em>${done}/${total}（${pct}%）</em></div>
+      <div class="mh"><span>${m.label}</span><em>${headline}</em></div>
       <div class="pbar"><i style="width:${pct}%"></i></div>
       <div class="msub">${m.sub}</div>
       <div class="mmeta">
@@ -3742,6 +3835,48 @@ function renderReport() {
       sel.value = sel.value === k ? 'all' : k;
       renderTable(rows);
       document.querySelectorAll('[data-mkey]').forEach(el => el.classList.toggle('active', el.dataset.mkey === sel.value));
+    };
+  });
+
+  // 22 项提纲自动判定 + 人工确认
+  document.getElementById('out-summary-banner').innerHTML =
+    `🤖 系统已自动判定达标 <b>${outAuto}</b> 项 · ✋ 家长人工确认 <b>${outManual}</b> 项 · ⚠️ <b>${outConfirm}</b> 项需人工核对（多为纸面默写/作文完篇） · ⏳ 待推进 <b>${outTotal - outPass - outConfirm}</b> 项。勾选后自动同步云端！`;
+
+  document.getElementById('out-grid').innerHTML = outMods.map(m => {
+    const items = m.items || [];
+    const done = items.filter(it => evalById[it.id].state === 'auto' || evalById[it.id].state === 'manual').length;
+    const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+    const listHtml = items.map(it => {
+      const ev = evalById[it.id];
+      const checked = ev.state === 'manual' ? 'checked' : '';
+      return `<li class="out-item ${ev.state}">
+        <input type="checkbox" class="out-chk" data-out-chk="${esc(it.id)}" ${checked} title="勾选人工确认此项已过关" />
+        <div class="out-body">
+          <div class="out-title">[${esc(it.ref)}] ${esc(it.name)}</div>
+          <div class="out-note">${esc(ev.note)}</div>
+        </div>
+        <span class="o-badge ${ev.state}">${esc(ev.badge)}</span>
+      </li>`;
+    }).join('');
+    return `<div class="out-card">
+      <div class="out-head"><span>${esc(m.title)}</span><em>${done} / ${items.length}</em></div>
+      <div class="pbar amber"><i style="width:${pct}%"></i></div>
+      <ul class="out-list">${listHtml}</ul>
+    </div>`;
+  }).join('');
+
+  document.querySelectorAll('[data-out-chk]').forEach(chk => {
+    chk.onchange = async () => {
+      const oid = chk.dataset.outChk;
+      if (!state.outlineProgress) state.outlineProgress = { checks: {}, dayChecks: {} };
+      if (!state.outlineProgress.checks) state.outlineProgress.checks = {};
+      if (chk.checked) state.outlineProgress.checks[oid] = true;
+      else delete state.outlineProgress.checks[oid];
+      state.updatedAt = Math.max(state.updatedAt || 0, Date.now());
+      writeJson(OUTLINE_CHECK_KEY, state.outlineProgress.checks);
+      writeJson(STORAGE_KEY, state);
+      renderReport();
+      await pushOutlineToCloud();
     };
   });
 
@@ -3819,6 +3954,21 @@ function setCloudBadge(kind, text) {
   else if (kind === 'err') { el.style.background = '#fff1f2'; el.style.borderColor = '#fda4af'; el.style.color = '#be123c'; }
   else { el.style.background = '#f8fafc'; el.style.borderColor = '#cbd5e1'; el.style.color = '#475569'; }
 }
+async function pushOutlineToCloud() {
+  if (!syncEnabled()) return;
+  try {
+    await fetch(window.HK_SYNC_BASE + '/api/state/' + ACTIVE_PROFILE.syncCode, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({ payload: state })
+    });
+    const hhmm = new Date().toTimeString().slice(0, 5);
+    setCloudBadge('ok', '☁️ 已同步人工确认 ' + hhmm);
+  } catch {
+    setCloudBadge('err', '⚠️ 同步失败（已存本机）');
+  }
+}
 async function syncFromCloudAndRefresh() {
   state = getLocalMergedState();
   renderReport();
@@ -3843,7 +3993,6 @@ async function syncFromCloudAndRefresh() {
       writeJson(GRAMMAR_DONE_KEY, state.grammarDone || []);
       if (state.outlineProgress) {
         writeJson(OUTLINE_CHECK_KEY, state.outlineProgress.checks || {});
-        writeJson(OUTLINE_DAY_KEY, Object.assign({}, state.outlineProgress.dayChecks || {}, (state.sprint7 && state.sprint7.tasks) || {}));
       }
       const hhmm = new Date().toTimeString().slice(0, 5);
       setCloudBadge('ok', '☁️ 云端已同步 ' + hhmm);

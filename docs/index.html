@@ -8683,7 +8683,21 @@ function startMorningTimer() {
     updateMorningTimerDom();
   }, 1000);
 }
+function isWordMasteredInDictation(w) {
+  if (!state || !state.wordStats || !state.wordStats[w]) return false;
+  const st = state.wordStats[w];
+  const inMiss = Array.isArray(state.missWords) && state.missWords.includes(w);
+  return (Number(st.ok) || 0) > 0 && !inMiss;
+}
 function ensureMorningQueue() {
+  let syncedAny = false;
+  MORNING_DRILL_LIST.forEach(x => {
+    if (!morningState.mastered[x.word] && isWordMasteredInDictation(x.word)) {
+      morningState.mastered[x.word] = true;
+      syncedAny = true;
+    }
+  });
+  if (syncedAny) saveMorningState();
   const pending = MORNING_DRILL_LIST.map(x => x.word).filter(w => !morningState.mastered[w]);
   morningQueue = morningQueue.filter(w => !morningState.mastered[w]);
   pending.forEach(w => { if (!morningQueue.includes(w)) morningQueue.push(w); });
