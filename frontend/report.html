@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>📊 汉字骑士 · 期末闯关进度与错题报表</title>
+<style>
+  :root {
+    --bg: #f0f9ff;
+    --panel: #ffffff;
+    --line: #bae6fd;
+    --line-soft: #e2e8f0;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --blue: #0ea5e9;
+    --blue-d: #0284c7;
+    --mint: #10b981;
+    --mint-d: #047857;
+    --amber: #f59e0b;
+    --amber-d: #b45309;
+    --coral: #e11d48;
+    --ui-font: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh;
+    font-family: var(--ui-font); color: var(--ink);
+    background: linear-gradient(160deg, #e0f2fe 0%, #fefce8 55%, #ffedd5 100%);
+  }
+  button, input, select { font-family: inherit; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 14px 16px 40px; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--panel); border: 3px solid var(--line); border-radius: 20px;
+    padding: 10px 18px; box-shadow: 0 5px 0 #e0f2fe;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 20px;
+    background: linear-gradient(135deg, #fb7185, #e11d48); color: #fff; box-shadow: 0 3px 0 #9f1239;
+  }
+  .brand h1 { margin: 0; font-size: 18px; font-weight: 900; }
+  .brand span { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .nav-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 13px; border-radius: 999px; border: 2px solid var(--line);
+    background: #f0f9ff; color: var(--blue-d); text-decoration: none;
+    font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .nav-pill:hover { background: #e0f2fe; border-color: #38bdf8; }
+  .nav-pill.danger { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+
+  .banner {
+    margin: 12px 0; padding: 10px 14px; border-radius: 14px;
+    background: #ecfdf5; border: 2px solid #6ee7b7; color: #065f46;
+    font-size: 13px; font-weight: 700; line-height: 1.5;
+  }
+  h2 { margin: 16px 0 8px; font-size: 15px; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+  .panel {
+    background: var(--panel); border: 2.5px solid var(--line); border-radius: 18px;
+    padding: 14px 16px; box-shadow: 0 4px 0 #e0f2fe;
+  }
+
+  /* KPI Grid */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi-card { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 15px; padding: 12px 14px; }
+  .kpi-card .k { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+  .kpi-card .v { font-size: 28px; font-weight: 900; color: var(--blue-d); margin: 4px 0 2px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .kpi-card .v.mint { color: var(--mint-d); }
+  .kpi-card .v.amber { color: var(--amber-d); }
+  .kpi-card .v.red { color: var(--coral); }
+  .kpi-card .sub { font-size: 12px; font-weight: 700; color: #475569; }
+  .pbar { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 6px; }
+  .pbar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #34d399, #10b981, #38bdf8); }
+  .pbar.red > i { background: linear-gradient(90deg, #fb7185, #e11d48); }
+
+  /* Module Summary Cards */
+  .mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; }
+  .mod-card {
+    text-align: left; border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 14px;
+    padding: 10px 12px; cursor: pointer; transition: all .12s;
+  }
+  .mod-card:hover { border-color: #38bdf8; background: #f0f9ff; }
+  .mod-card.active { border-color: #0284c7; background: #e0f2fe; box-shadow: 0 3px 0 #7dd3fc; }
+  .mod-card .mh { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; font-weight: 900; color: #0f172a; }
+  .mod-card .mh em { font-style: normal; font-size: 12.5px; color: var(--mint-d); font-variant-numeric: tabular-nums; }
+  .mod-card .mmeta { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11.5px; font-weight: 800; color: #64748b; }
+  .mod-card .mmeta .err { color: var(--coral); }
+
+  /* Sprint 8-day Grid */
+  .sprint-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px; }
+  .sp-card {
+    border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 13px; padding: 8px 10px;
+  }
+  .sp-card.done { border-color: #6ee7b7; background: #ecfdf5; }
+  .sp-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 900; color: #0f172a; }
+  .sp-tasks { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+  .sp-tag {
+    display: inline-block; padding: 2px 6px; border-radius: 7px; font-size: 11px; font-weight: 800;
+    background: #e2e8f0; color: #475569;
+  }
+  .sp-tag.ok { background: #10b981; color: #fff; }
+  .sp-agate { margin-top: 5px; font-size: 11px; font-weight: 800; color: #b45309; }
+
+  /* Controls */
+  .ctl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .ctl input, .ctl select {
+    padding: 7px 10px; border-radius: 10px; border: 2px solid #cbd5e1;
+    background: #f8fafc; font-size: 13px; font-weight: 700; color: var(--ink);
+  }
+  .ctl input:focus, .ctl select:focus { outline: none; border-color: var(--blue); background: #fff; }
+  .ctl .count-info { font-size: 12.5px; font-weight: 800; color: #475569; margin-left: auto; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; border: 1.5px solid #e2e8f0; border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
+  th {
+    position: sticky; top: 0; z-index: 2; background: #f0f9ff;
+    color: #0369a1; font-size: 12px; font-weight: 900; border-bottom: 2px solid var(--line);
+    white-space: nowrap;
+  }
+  tr:hover td { background: #f8fafc; }
+  .c { text-align: center; }
+  .num { font-variant-numeric: tabular-nums; font-weight: 900; }
+  .num.bad { color: var(--coral); }
+  .num.ok { color: var(--mint-d); }
+  .num.dim { color: #94a3b8; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; white-space: nowrap;
+  }
+  .badge.pending { background: #ffe4e6; color: #be123c; border: 1px solid #fda4af; }
+  .badge.mastered { background: #d1fae5; color: #065f46; }
+  .badge.new { background: #f1f5f9; color: #64748b; }
+  .badge.mod { background: #e0f2fe; color: #0369a1; }
+  .q-text { max-width: 410px; line-height: 1.45; font-weight: 700; color: #1e293b; }
+  .q-sub { font-size: 11.5px; color: #64748b; font-weight: 700; margin-top: 2px; }
+  .go-link {
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    border: 1.5px solid var(--line); background: #f0f9ff; color: var(--blue-d);
+    text-decoration: none; font-size: 12px; font-weight: 800; white-space: nowrap;
+  }
+  .go-link:hover { background: #e0f2fe; }
+  .empty-row { text-align: center; padding: 26px 12px; color: #64748b; font-weight: 800; }
+
+  /* Login Modal */
+  .login-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.52); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; z-index: 300; padding: 16px;
+  }
+  .login-backdrop.open { display: flex; }
+  .login-modal {
+    width: min(400px, 94vw); background: #ffffff; border: 4px solid #38bdf8;
+    border-radius: 26px; padding: 26px; box-shadow: 0 10px 0 #bae6fd, 0 24px 56px rgba(15,23,42,0.28);
+    text-align: center;
+  }
+  .login-badge {
+    width: 58px; height: 58px; margin: 0 auto 10px; border-radius: 18px;
+    display: grid; place-items: center; font-size: 30px;
+    background: linear-gradient(135deg, #fbbf24, #fb923c); box-shadow: 0 4px 0 #d97706;
+  }
+  .login-modal h2 { display: block; margin: 0 0 4px; font-size: 22px; text-align: center; }
+  .login-sub { margin: 0 0 16px; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .login-field { text-align: left; margin-bottom: 12px; }
+  .login-field label { display: block; font-size: 12.5px; font-weight: 800; color: #334155; margin-bottom: 4px; }
+  .login-field input {
+    width: 100%; padding: 11px 14px; border-radius: 14px; border: 2.5px solid #cbd5e1;
+    background: #f8fafc; font-size: 15px; font-weight: 700; outline: none;
+  }
+  .login-field input:focus { border-color: var(--blue); background: #fff; }
+  .login-err { min-height: 20px; margin: 4px 0 10px; font-size: 13px; font-weight: 800; color: var(--coral); }
+  .btn-login {
+    width: 100%; padding: 12px; border-radius: 999px; border: 2.5px solid var(--blue-d);
+    background: linear-gradient(180deg, #38bdf8, #0ea5e9); color: #fff;
+    font-size: 16px; font-weight: 900; box-shadow: 0 4px 0 #0369a1; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">📊</div>
+      <div>
+        <h1>汉字骑士 · 期末闯关进度与错题报表</h1>
+        <span>全模块进度 / 错题次数 / 动态权重 / 8天冲刺打卡监控</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="nav-pill" id="cloud-sync-badge" style="cursor:default;background:#f8fafc;color:#475569;border-color:#cbd5e1">☁️ 检查同步中…</span>
+      <button class="nav-pill" type="button" id="btn-refresh">🔄 刷新云端</button>
+      <a class="nav-pill" href="./lexicon.html">🗂️ 词库后台</a>
+      <a class="nav-pill" href="./index.html">🎮 返回闯关</a>
+      <button class="nav-pill danger" type="button" id="btn-logout">🚪 退出登录</button>
+    </div>
+  </header>
+
+  <div class="banner" id="report-banner">
+    ☁️ <b>本报表直接读取云端 `examStats`、`examDone`、`grammarDone`、`sprint7`、`morningDrill` 与听写 `wordStats`</b>（自动与本机合并）。答错题目会自动提升权重并要求连续答对 2 遍才会清零移出错题队列。
+  </div>
+
+  <h2>📈 总体进度 KPI</h2>
+  <div class="panel">
+    <div class="kpi-grid" id="kpi-grid"></div>
+  </div>
+
+  <h2>🧩 分模块进度与错题总览（点击卡片筛选明细表）</h2>
+  <div class="panel">
+    <div class="mod-grid" id="mod-grid"></div>
+  </div>
+
+  <h2>📅 考前 8 天冲刺打卡进度</h2>
+  <div class="panel">
+    <div class="sprint-grid" id="sprint-grid"></div>
+  </div>
+
+  <h2>📋 期末闯关错题与进度明细表</h2>
+  <div class="panel">
+    <div class="ctl">
+      <select id="f-mod">
+        <option value="all">全部模块</option>
+        <option value="poly-hot">🔥 多音字 · 蓝笔错题</option>
+        <option value="poly-all">🔤 多音字 · 全练</option>
+        <option value="garden">🌿 语文园地 · 归类词义</option>
+        <option value="poems">📜 古诗与课文积累</option>
+        <option value="reading-daily">📖 阅读理解 · 日常训练</option>
+        <option value="paper-review">📎 阅读 · 试卷错题复盘</option>
+        <option value="punctuation">💬 提示语加标点</option>
+        <option value="sentences">✏️ 修改病句 · 三大符号</option>
+        <option value="morning">☀️ 晨练拖拽拼字</option>
+        <option value="dictation">📝 期末田字格听写</option>
+      </select>
+      <select id="f-status">
+        <option value="has-err">🔥 仅看有错题记录</option>
+        <option value="pending">🚨 待回炉错题（连对&lt;2）</option>
+        <option value="mastered">✅ 已掌握</option>
+        <option value="new">⬜ 未做</option>
+        <option value="all">🌟 全部题目</option>
+      </select>
+      <select id="f-sort">
+        <option value="err-desc">错题次数 ↓ / 权重 ↓</option>
+        <option value="recent-desc">最近作答 ↓</option>
+        <option value="default">默认顺序</option>
+      </select>
+      <input id="f-search" type="search" placeholder="🔍 搜索题干、考点、字词…" style="min-width:200px" />
+      <span class="count-info" id="row-count"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="c" style="width:42px">#</th>
+            <th style="width:140px">模块</th>
+            <th>题目 / 考点</th>
+            <th class="c" style="width:130px">状态</th>
+            <th class="c" style="width:76px">错题次数</th>
+            <th class="c" style="width:76px">答对次数</th>
+            <th class="c" style="width:78px">当前权重</th>
+            <th class="c" style="width:118px">最近作答</th>
+            <th class="c" style="width:82px">快捷入口</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Shared Login Popup -->
+<div class="login-backdrop" id="login-backdrop" role="dialog" aria-modal="true">
+  <form class="login-modal" id="login-modal">
+    <div class="login-badge">🛡️</div>
+    <h2>汉字骑士 · 后台登录</h2>
+    <p class="login-sub">请输入骑士账号和密码查看进度报表</p>
+    <div class="login-field">
+      <label for="login-account">账号</label>
+      <input id="login-account" type="text" autocomplete="username" required />
+    </div>
+    <div class="login-field">
+      <label for="login-password">密码</label>
+      <input id="login-password" type="password" autocomplete="current-password" required />
+    </div>
+    <div class="login-err" id="login-err"></div>
+    <button class="btn-login" type="submit">🚀 登录后台</button>
+  </form>
+</div>
+
+<!-- HK_DATA_INJECT -->
+<!-- HK_ENGINE_INJECT -->
+<script>
+const PRIZES = DAYS_PLAN_DATA.prizes;
+const IS_SANDBOX = new URLSearchParams(location.search).get('sandbox') === '1' || location.hash === '#sandbox';
+const _INIT_SESSION = (function () {
+  try { const r = localStorage.getItem(HK.AUTH_SESSION_KEY); return r ? JSON.parse(r) : null; } catch { return null; }
+})();
+const ACTIVE_PROFILE = HK.isSessionValid(_INIT_SESSION)
+  ? HK.getAccountProfile(_INIT_SESSION)
+  : HK.getAccountProfile('Alan');
+const STORAGE_KEY = HK.STORAGE_KEY + ACTIVE_PROFILE.storageSuffix + (IS_SANDBOX ? '_sandbox' : '');
+const MORNING_KEY = 'hk_morning_drill_20261230' + ACTIVE_PROFILE.storageSuffix + (IS_SANDBOX ? '_sandbox' : '');
+const EXAM_DONE_KEY = IS_SANDBOX ? 'hk_sandbox_exam_done_v1' : 'hk_exam_done_v1';
+const GRAMMAR_DONE_KEY = IS_SANDBOX ? 'hk_sandbox_grammar_done_v1' : 'hk_grammar_done_v1';
+const BASE_FEEDBACK = ACTIVE_PROFILE.useBaseFeedback
+  ? FEEDBACK_DATA
+  : { version: 1, activeLessons: null, wordOverrides: [], extraWords: [], rules: [] };
+
+const ENGINE = HK.createEngine({
+  items: ITEMS,
+  daysPlan: DAYS_PLAN_DATA.days,
+  scopedDays: DAYS_PLAN_DATA.scopedDays,
+  drawMilestones: DAYS_PLAN_DATA.drawMilestones,
+  prizes: PRIZES,
+  lexicon: LEXICON,
+  feedback: BASE_FEEDBACK
+});
+
+function readJson(key, fallback) {
+  try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch { return fallback; }
+}
+function writeJson(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+  });
+}
+function stripTags(s) {
+  return String(s == null ? '' : s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function fmtTime(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  if (isNaN(d.getTime())) return '—';
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  return mm + '-' + dd + ' ' + hh + ':' + mi;
+}
+
+function getLocalMergedState() {
+  const st = HK.normalizeState(readJson(STORAGE_KEY, null), PRIZES);
+  const localEx = readJson(EXAM_DONE_KEY, []);
+  const localGr = readJson(GRAMMAR_DONE_KEY, []);
+  const localMorn = readJson(MORNING_KEY, null);
+  const exSet = new Set(st.examDone || []);
+  (Array.isArray(localEx) ? localEx : []).forEach(id => exSet.add(String(id)));
+  const grSet = new Set(st.grammarDone || []);
+  (Array.isArray(localGr) ? localGr : []).forEach(id => grSet.add(String(id)));
+  st.examDone = Array.from(exSet).filter(id => {
+    const es = st.examStats && st.examStats[id];
+    return !(es && es.err > 0 && es.streak < 2);
+  });
+  st.grammarDone = Array.from(grSet).filter(id => {
+    const es = st.examStats && st.examStats[id];
+    return !(es && es.err > 0 && es.streak < 2);
+  });
+  if (localMorn) st.morningDrill = HK.mergeMorningDrill(st.morningDrill, localMorn);
+  return st;
+}
+
+let state = getLocalMergedState();
+let userPickedStatus = false;
+
+function buildAllRows(st) {
+  const rows = [];
+  const esMap = st.examStats || {};
+  const exDone = new Set(st.examDone || []);
+  const grDone = new Set(st.grammarDone || []);
+  const ex = EXAM_PRACTICE_DATA || { polyphones: [], garden: [], reading: [] };
+  const gr = GRAMMAR_DATA || { punctuation: [], sentences: [] };
+
+  const pushExamItem = (q, modKey, modLabel, href, isGrammar) => {
+    const stat = esMap[q.id] || { ok: 0, err: 0, streak: 0, weight: 1, lastAt: 0 };
+    const pending = stat.err > 0 && stat.streak < 2;
+    const mastered = !pending && (isGrammar ? grDone.has(q.id) : exDone.has(q.id));
+    const status = pending ? 'pending' : (mastered ? 'mastered' : 'new');
+    const promptTxt = stripTags(q.prompt || q.title || q.corrected || '');
+    const subTxt = q.char
+      ? ('字：「' + q.char + '」' + (q.priority === 'high' ? ' · 原卷蓝笔错题' : ''))
+      : (q.title || q.badge || q.ruleLabel || q.sourceLabel || '');
+    rows.push({
+      id: q.id,
+      modKey,
+      modLabel,
+      prompt: promptTxt.length > 76 ? promptTxt.slice(0, 76) + '…' : promptTxt,
+      sub: stripTags(subTxt),
+      status,
+      err: stat.err || 0,
+      ok: stat.ok || 0,
+      streak: stat.streak || 0,
+      weight: stat.weight || 1,
+      lastAt: stat.lastAt || 0,
+      href,
+      isHotPoly: modKey === 'poly-all' && q.priority === 'high',
+      order: rows.length
+    });
+  };
+
+  (ex.polyphones || []).forEach(q => pushExamItem(q, 'poly-all', '🔤 多音字', './index.html#garden', false));
+  (ex.garden || []).forEach(q => {
+    if (q.cat === 'poem') pushExamItem(q, 'poems', '📜 古诗课文', './index.html#poems', false);
+    else pushExamItem(q, 'garden', '🌿 语文园地', './index.html#garden', false);
+  });
+  (ex.reading || []).forEach(q => {
+    if (q.kind === 'paper-review') pushExamItem(q, 'paper-review', '📎 试卷复盘', './index.html#reading-paper', false);
+    else pushExamItem(q, 'reading-daily', '📖 阅读理解', './index.html#reading', false);
+  });
+  (gr.punctuation || []).forEach(q => {
+    const label = stripTags((q.parts || []).join(' □ '));
+    pushExamItem(Object.assign({}, q, { prompt: label || q.id }), 'punctuation', '💬 标点符号', './index.html#grammar-punct', true);
+  });
+  (gr.sentences || []).forEach(q => {
+    const label = stripTags((q.tokens || []).join(''));
+    pushExamItem(Object.assign({}, q, { prompt: label || q.corrected || q.id }), 'sentences', '✏️ 修改病句', './index.html#grammar-fix', true);
+  });
+
+  // 晨练拖拽拼字（20词）
+  const md = st.morningDrill || { mastered: {}, errWords: {}, streak: {} };
+  const mdWords = new Set(Object.keys(md.mastered || {}).concat(Object.keys(md.errWords || {})).concat(Object.keys(md.streak || {})));
+  mdWords.forEach(w => {
+    const mastered = !!md.mastered[w];
+    const hasErr = !!md.errWords[w];
+    const streak = Number(md.streak && md.streak[w]) || 0;
+    rows.push({
+      id: 'morn:' + w,
+      modKey: 'morning',
+      modLabel: '☀️ 晨练拼字',
+      prompt: '拖拽拼字：' + w,
+      sub: hasErr ? '错词回炉记录' : '一次拼对',
+      status: mastered ? 'mastered' : (hasErr ? 'pending' : 'new'),
+      err: hasErr ? 1 : 0,
+      ok: mastered ? (hasErr ? 2 : 1) : streak,
+      streak: mastered ? (hasErr ? 2 : 1) : streak,
+      weight: (hasErr && !mastered) ? 3.5 : 1,
+      lastAt: 0,
+      href: './index.html#morning',
+      isHotPoly: false,
+      order: rows.length
+    });
+  });
+
+  // 期末田字格听写（有错词或练习记录的词语）
+  const ws = st.wordStats || {};
+  const missSet = new Set(st.missWords || []);
+  Object.keys(ws).forEach(w => {
+    const s = ws[w] || { ok: 0, err: 0, lastAt: 0 };
+    if ((s.err || 0) <= 0 && !missSet.has(w)) return;
+    const pending = missSet.has(w);
+    rows.push({
+      id: 'dict:' + w,
+      modKey: 'dictation',
+      modLabel: '📝 听写词库',
+      prompt: '田字格听写：' + w,
+      sub: pending ? '仍在错词池（需巩固）' : '已巩固清零',
+      status: pending ? 'pending' : 'mastered',
+      err: s.err || 0,
+      ok: s.ok || 0,
+      streak: pending ? 0 : 2,
+      weight: pending ? 3.5 : 1,
+      lastAt: s.lastAt || 0,
+      href: './index.html#dictation',
+      isHotPoly: false,
+      order: rows.length
+    });
+  });
+
+  return rows;
+}
+
+function renderReport() {
+  const rows = buildAllRows(state);
+  const examRows = rows.filter(r => r.modKey !== 'morning' && r.modKey !== 'dictation');
+  const exMastered = examRows.filter(r => r.status === 'mastered').length;
+  const exTotal = examRows.length;
+  const exPct = exTotal ? Math.round((exMastered / exTotal) * 100) : 0;
+
+  const pendingErrRows = examRows.filter(r => r.status === 'pending');
+  const totalExamErr = examRows.reduce((a, r) => a + r.err, 0);
+
+  const sp = state.sprint7 || { tasks: {}, agates: {} };
+  const spDays = (SPRINT_PLAN_DATA && Array.isArray(SPRINT_PLAN_DATA.days)) ? SPRINT_PLAN_DATA.days : [];
+  let spTaskTotal = 0, spTaskDone = 0, spAgates = 0;
+  spDays.forEach(d => {
+    const ts = Array.isArray(d.tasks) ? d.tasks : [];
+    spTaskTotal += ts.length;
+    ts.forEach(t => { if (sp.tasks && sp.tasks[t.id]) spTaskDone++; });
+    if (sp.agates && sp.agates[d.id]) spAgates++;
+  });
+
+  const md = state.morningDrill || { mastered: {}, errWords: {} };
+  const mornMastered = Object.keys(md.mastered || {}).length;
+  const mornErr = Object.keys(md.errWords || {}).length;
+  const dictMissCount = (state.missWords || []).length;
+  const dictErrSum = Object.keys(state.wordStats || {}).reduce((a, k) => a + ((state.wordStats[k] && state.wordStats[k].err) || 0), 0);
+
+  // KPI
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi-card">
+      <div class="k">期末专项总进度</div>
+      <div class="v mint">${exMastered} / ${exTotal}</div>
+      <div class="sub">已掌握 ${exPct}%（含多音字/园地/古诗/阅读/标点/病句）</div>
+      <div class="pbar"><i style="width:${exPct}%"></i></div>
+    </div>
+    <div class="kpi-card">
+      <div class="k">专项待回炉错题</div>
+      <div class="v red">${pendingErrRows.length}</div>
+      <div class="sub">累计出错 <b>${totalExamErr}</b> 次 · 需连对 2 遍清零</div>
+      <div class="pbar red"><i style="width:${exTotal ? Math.min(100, Math.round((pendingErrRows.length / exTotal) * 100)) : 0}%"></i></div>
+    </div>
+    <div class="kpi-card">
+      <div class="k">考前 8 天冲刺任务</div>
+      <div class="v">${spTaskDone} / ${spTaskTotal}</div>
+      <div class="sub">已解锁玛瑙石 <b>${spAgates}</b> / ${spDays.length} 颗</div>
+      <div class="pbar"><i style="width:${spTaskTotal ? Math.round((spTaskDone / spTaskTotal) * 100) : 0}%"></i></div>
+    </div>
+    <div class="kpi-card">
+      <div class="k">听写与晨练拼字</div>
+      <div class="v amber">${dictMissCount}</div>
+      <div class="sub">听写待巩固词（累计错 ${dictErrSum} 次）· 晨练已过 <b>${mornMastered}/20</b>（曾错 ${mornErr}）</div>
+    </div>`;
+
+  // Module Summary Cards
+  const modDefs = [
+    { key: 'poly-hot', label: '🔥 多音字 · 蓝笔错题', items: rows.filter(r => r.isHotPoly) },
+    { key: 'poly-all', label: '🔤 多音字 · 全练', items: rows.filter(r => r.modKey === 'poly-all') },
+    { key: 'garden', label: '🌿 语文园地 · 词义归类', items: rows.filter(r => r.modKey === 'garden') },
+    { key: 'poems', label: '📜 古诗与课文积累', items: rows.filter(r => r.modKey === 'poems') },
+    { key: 'reading-daily', label: '📖 阅读理解 · 日常', items: rows.filter(r => r.modKey === 'reading-daily') },
+    { key: 'paper-review', label: '📎 阅读 · 试卷复盘', items: rows.filter(r => r.modKey === 'paper-review') },
+    { key: 'punctuation', label: '💬 提示语加标点', items: rows.filter(r => r.modKey === 'punctuation') },
+    { key: 'sentences', label: '✏️ 修改病句 · 符号', items: rows.filter(r => r.modKey === 'sentences') },
+    { key: 'morning', label: '☀️ 晨练拖拽拼字', items: rows.filter(r => r.modKey === 'morning'), fixedTotal: 20 },
+    { key: 'dictation', label: '📝 期末听写错词', items: rows.filter(r => r.modKey === 'dictation'), fixedTotal: null }
+  ];
+  const curMod = document.getElementById('f-mod').value;
+  document.getElementById('mod-grid').innerHTML = modDefs.map(m => {
+    const total = m.fixedTotal !== undefined && m.fixedTotal !== null ? m.fixedTotal : m.items.length;
+    const done = m.items.filter(r => r.status === 'mastered').length;
+    const pend = m.items.filter(r => r.status === 'pending').length;
+    const errSum = m.items.reduce((a, r) => a + r.err, 0);
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    const rightTxt = m.key === 'dictation' ? `待巩固 ${pend} 词` : `${done}/${total}`;
+    return `<button type="button" class="mod-card ${curMod === m.key ? 'active' : ''}" data-mkey="${m.key}">
+      <div class="mh"><span>${m.label}</span><em>${rightTxt}</em></div>
+      <div class="pbar"><i style="width:${m.key === 'dictation' ? 0 : pct}%"></i></div>
+      <div class="mmeta">
+        <span>待回炉 <b>${pend}</b></span>
+        <span class="${errSum > 0 ? 'err' : ''}">累计错 <b>${errSum}</b> 次</span>
+      </div>
+    </button>`;
+  }).join('');
+  document.querySelectorAll('[data-mkey]').forEach(btn => {
+    btn.onclick = () => {
+      const k = btn.dataset.mkey;
+      const sel = document.getElementById('f-mod');
+      sel.value = sel.value === k ? 'all' : k;
+      renderTable(rows);
+      document.querySelectorAll('[data-mkey]').forEach(el => el.classList.toggle('active', el.dataset.mkey === sel.value));
+    };
+  });
+
+  // Sprint 8-day Grid
+  document.getElementById('sprint-grid').innerHTML = spDays.map(d => {
+    const ts = Array.isArray(d.tasks) ? d.tasks : [];
+    const doneCount = ts.filter(t => sp.tasks && sp.tasks[t.id]).length;
+    const agate = !!(sp.agates && sp.agates[d.id]);
+    const tags = ts.map(t => `<span class="sp-tag ${sp.tasks && sp.tasks[t.id] ? 'ok' : ''}">${esc(t.part || t.label)}</span>`).join('');
+    return `<div class="sp-card ${doneCount === ts.length && ts.length ? 'done' : ''}">
+      <div class="sp-head"><span>${esc(d.date)} ${esc(d.weekday)}</span><span>${doneCount}/${ts.length}</span></div>
+      <div class="sp-tasks">${tags}</div>
+      <div class="sp-agate">${agate ? '💎 已解锁玛瑙石' : '○ 待解锁'}</div>
+    </div>`;
+  }).join('');
+
+  if (!userPickedStatus) {
+    const anyErr = rows.some(r => r.err > 0);
+    document.getElementById('f-status').value = anyErr ? 'has-err' : 'all';
+  }
+  renderTable(rows);
+}
+
+function renderTable(allRows) {
+  const mod = document.getElementById('f-mod').value;
+  const stFilter = document.getElementById('f-status').value;
+  const sortMode = document.getElementById('f-sort').value;
+  const kw = document.getElementById('f-search').value.trim().toLowerCase();
+
+  let list = allRows.filter(r => {
+    if (mod === 'poly-hot' && !r.isHotPoly) return false;
+    else if (mod !== 'all' && mod !== 'poly-hot' && r.modKey !== mod) return false;
+    if (stFilter === 'has-err' && r.err <= 0) return false;
+    if (stFilter === 'pending' && r.status !== 'pending') return false;
+    if (stFilter === 'mastered' && r.status !== 'mastered') return false;
+    if (stFilter === 'new' && r.status !== 'new') return false;
+    if (kw && !(r.prompt + ' ' + r.sub + ' ' + r.modLabel + ' ' + r.id).toLowerCase().includes(kw)) return false;
+    return true;
+  });
+
+  if (sortMode === 'err-desc') {
+    list.sort((a, b) => (b.err - a.err) || (b.weight - a.weight) || (b.lastAt - a.lastAt) || (a.order - b.order));
+  } else if (sortMode === 'recent-desc') {
+    list.sort((a, b) => (b.lastAt - a.lastAt) || (b.err - a.err) || (a.order - b.order));
+  }
+
+  document.getElementById('row-count').textContent = `显示 ${list.length} / ${allRows.length} 条记录`;
+  const tbody = document.getElementById('rows');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="9" class="empty-row">当前筛选条件下暂无记录。可以切换上方状态筛选为「🌟 全部题目」查看全量进度。</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map((r, i) => {
+    const statusBadge = r.status === 'pending'
+      ? `<span class="badge pending">🔥 待回炉 ${r.streak}/2</span>`
+      : (r.status === 'mastered' ? `<span class="badge mastered">✅ 已掌握</span>` : `<span class="badge new">⬜ 未做</span>`);
+    return `<tr>
+      <td class="c num dim">${i + 1}</td>
+      <td><span class="badge mod">${esc(r.modLabel)}</span></td>
+      <td>
+        <div class="q-text">${esc(r.prompt)}</div>
+        ${r.sub ? `<div class="q-sub">${esc(r.sub)}</div>` : ''}
+      </td>
+      <td class="c">${statusBadge}</td>
+      <td class="c num ${r.err > 0 ? 'bad' : 'dim'}">${r.err}</td>
+      <td class="c num ${r.ok > 0 ? 'ok' : 'dim'}">${r.ok}</td>
+      <td class="c num ${r.weight > 1 ? 'bad' : 'dim'}">×${Number(r.weight || 1).toFixed(r.weight % 1 === 0 ? 0 : 1)}</td>
+      <td class="c" style="font-size:12px;color:#64748b;font-weight:700">${fmtTime(r.lastAt)}</td>
+      <td class="c"><a class="go-link" href="${esc(r.href)}">去重练</a></td>
+    </tr>`;
+  }).join('');
+}
+
+// Cloud Sync
+function syncEnabled() {
+  return !IS_SANDBOX && typeof window !== 'undefined' && !window.HK_SYNC_OFF && !!window.HK_SYNC_BASE;
+}
+function setCloudBadge(kind, text) {
+  const el = document.getElementById('cloud-sync-badge');
+  if (!el) return;
+  el.textContent = text;
+  if (kind === 'ok') { el.style.background = '#ecfdf5'; el.style.borderColor = '#6ee7b7'; el.style.color = '#065f46'; }
+  else if (kind === 'err') { el.style.background = '#fff1f2'; el.style.borderColor = '#fda4af'; el.style.color = '#be123c'; }
+  else { el.style.background = '#f8fafc'; el.style.borderColor = '#cbd5e1'; el.style.color = '#475569'; }
+}
+async function syncFromCloudAndRefresh() {
+  state = getLocalMergedState();
+  renderReport();
+  if (!syncEnabled()) {
+    setCloudBadge('idle', IS_SANDBOX ? '🧪 沙盒独立数据' : '📱 仅本机模式');
+    return;
+  }
+  setCloudBadge('idle', '☁️ 拉取最新数据…');
+  try {
+    const res = await fetch(window.HK_SYNC_BASE + '/api/state/' + ACTIVE_PROFILE.syncCode, { cache: 'no-store' });
+    if (res.status === 200) {
+      const json = await res.json();
+      const remote = json && json.state ? json.state : json;
+      const merged = HK.mergeStates(state, HK.normalizeState(remote, PRIZES), PRIZES);
+      state = merged;
+      writeJson(STORAGE_KEY, state);
+      writeJson(EXAM_DONE_KEY, state.examDone || []);
+      writeJson(GRAMMAR_DONE_KEY, state.grammarDone || []);
+      const hhmm = new Date().toTimeString().slice(0, 5);
+      setCloudBadge('ok', '☁️ 云端已同步 ' + hhmm);
+      renderReport();
+      return;
+    }
+    setCloudBadge('err', '⚠️ 云端状态 ' + res.status);
+  } catch (e) {
+    setCloudBadge('err', '⚠️ 云端连接失败（显示本机）');
+  }
+}
+
+document.getElementById('f-mod').onchange = () => {
+  const v = document.getElementById('f-mod').value;
+  document.querySelectorAll('[data-mkey]').forEach(el => el.classList.toggle('active', el.dataset.mkey === v));
+  renderTable(buildAllRows(state));
+};
+document.getElementById('f-status').onchange = () => { userPickedStatus = true; renderTable(buildAllRows(state)); };
+document.getElementById('f-sort').onchange = () => renderTable(buildAllRows(state));
+document.getElementById('f-search').oninput = () => renderTable(buildAllRows(state));
+document.getElementById('btn-refresh').onclick = syncFromCloudAndRefresh;
+
+if (!IS_SANDBOX) {
+  window.addEventListener('online', syncFromCloudAndRefresh);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromCloudAndRefresh(); });
+}
+
+// Login Gate
+function openLogin() { document.getElementById('login-backdrop').classList.add('open'); }
+function closeLogin() { document.getElementById('login-backdrop').classList.remove('open'); }
+document.getElementById('btn-logout').onclick = () => {
+  try { localStorage.removeItem(HK.AUTH_SESSION_KEY); } catch {}
+  openLogin();
+};
+document.getElementById('login-modal').onsubmit = (e) => {
+  e.preventDefault();
+  const res = HK.verifyLogin(document.getElementById('login-account').value, document.getElementById('login-password').value);
+  if (!res.ok) { document.getElementById('login-err').textContent = '❌ ' + res.error; return; }
+  writeJson(HK.AUTH_SESSION_KEY, { account: res.account, token: res.token, at: Date.now() });
+  document.getElementById('login-password').value = '';
+  document.getElementById('login-err').textContent = '';
+  closeLogin();
+  location.reload();
+};
+
+const logoutBtnEl = document.getElementById('btn-logout');
+if (logoutBtnEl && HK.isSessionValid(_INIT_SESSION)) {
+  logoutBtnEl.textContent = '🚪 退出（' + ACTIVE_PROFILE.account + '）';
+}
+if (IS_SANDBOX) {
+  document.querySelectorAll('a[href^="./index.html"]').forEach(a => {
+    a.setAttribute('href', a.getAttribute('href').replace('./index.html', './index.html?sandbox=1'));
+  });
+  const bn = document.getElementById('report-banner');
+  if (bn) bn.insertAdjacentHTML('afterbegin', '<div style="margin-bottom:6px;font-weight:900;color:#92400e;background:#fef3c7;border:1.5px dashed #f59e0b;border-radius:10px;padding:5px 10px">🧪 沙盒走查模式：当前读写独立沙盒键（_sandbox），不污染线上数据。</div>');
+}
+syncFromCloudAndRefresh();
+if (!IS_SANDBOX && location.hash !== '#preview' && !HK.isSessionValid(readJson(HK.AUTH_SESSION_KEY, null))) {
+  openLogin();
+}
+</script>
+</body>
+</html>

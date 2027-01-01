@@ -145,6 +145,11 @@ buildOne('lexicon.html', 'lexicon.html', [
   'getLexiconSummary', 'LEXICON', 'FEEDBACK_DATA', 'window.HK_SYNC_OFF='
 ]);
 
+buildOne('report.html', 'report.html', [
+  'HK.createEngine', 'shared/engine.js', 'HK.verifyLogin',
+  'EXAM_PRACTICE_DATA', 'GRAMMAR_DATA', 'SPRINT_PLAN_DATA', 'window.HK_SYNC_OFF='
+]);
+
 // 独立构建无干扰「作文升格全文与提升要点」专注页 docs/essay-upgrade.html
 (function buildEssayUpgradePage() {
   const srcPath = path.join(ROOT, 'frontend', 'essay-upgrade.html');
