@@ -113,15 +113,18 @@
   .out-list li.ok { color: #047857; }
 
   /* Module Summary Cards */
-  .mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .mod-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 960px) { .mod-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 620px) { .mod-grid { grid-template-columns: 1fr; } }
   .mod-card {
     text-align: left; border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 14px;
-    padding: 10px 12px; cursor: pointer; transition: all .12s;
+    padding: 12px 14px; cursor: pointer; transition: all .12s;
   }
   .mod-card:hover { border-color: #38bdf8; background: #f0f9ff; }
   .mod-card.active { border-color: #0284c7; background: #e0f2fe; box-shadow: 0 3px 0 #7dd3fc; }
-  .mod-card .mh { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; font-weight: 900; color: #0f172a; }
-  .mod-card .mh em { font-style: normal; font-size: 12.5px; color: var(--mint-d); font-variant-numeric: tabular-nums; }
+  .mod-card .mh { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 14px; font-weight: 900; color: #0f172a; }
+  .mod-card .mh em { font-style: normal; font-size: 13px; color: var(--mint-d); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mod-card .msub { margin-top: 6px; font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.45; }
   .mod-card .mmeta { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11.5px; font-weight: 800; color: #64748b; }
   .mod-card .mmeta .err { color: var(--coral); }
 
@@ -239,7 +242,7 @@
     <div class="out-grid" id="out-grid"></div>
   </div>
 
-  <h2>🧩 期末专项模块进度与错题总览（点击卡片筛选明细表）</h2>
+  <h2>🧩 按大类练习进度与错题汇总（点击卡片筛选下方明细）</h2>
   <div class="panel">
     <div class="mod-grid" id="mod-grid"></div>
   </div>
@@ -249,15 +252,25 @@
     <div class="ctl">
       <select id="f-mod">
         <option value="all">全部专项模块</option>
-        <option value="poly-hot">🔥 多音字 · 蓝笔错题</option>
-        <option value="poly-all">🔤 多音字 · 全练</option>
-        <option value="garden">🌿 语文园地 · 归类词义</option>
-        <option value="poems">📜 古诗与课文积累</option>
-        <option value="reading-daily">📖 阅读理解 · 日常训练</option>
-        <option value="paper-review">📎 阅读 · 试卷错题复盘</option>
-        <option value="punctuation">💬 提示语加标点</option>
-        <option value="sentences">✏️ 修改病句 · 三大符号</option>
-        <option value="morning">☀️ 晨练拖拽拼字</option>
+        <optgroup label="按大类汇总">
+          <option value="big:poly">🔤 多音字（蓝笔+全练）</option>
+          <option value="big:classical">📜 古诗与古文（含司马光）</option>
+          <option value="big:garden">🌿 园地词句与查字典</option>
+          <option value="big:reading">📖 阅读理解（全部）</option>
+          <option value="big:grammar">💬 标点与改病句</option>
+          <option value="big:morning">☀️ 拖拽拼字晨练</option>
+        </optgroup>
+        <optgroup label="按子模块筛选">
+          <option value="poly-hot">🔥 多音字 · 蓝笔错题</option>
+          <option value="poly-all">🔤 多音字 · 全练</option>
+          <option value="garden">🌿 语文园地 · 归类词义</option>
+          <option value="poems">📜 古诗与课文积累</option>
+          <option value="reading-daily">📖 阅读理解 · 日常训练</option>
+          <option value="paper-review">📎 阅读 · 试卷错题复盘</option>
+          <option value="punctuation">💬 提示语加标点</option>
+          <option value="sentences">✏️ 修改病句 · 三大符号</option>
+          <option value="morning">☀️ 晨练拖拽拼字</option>
+        </optgroup>
       </select>
       <select id="f-status">
         <option value="has-err">🔥 仅看有错题记录</option>
@@ -405,7 +418,7 @@ function buildAllRows(st) {
   const ex = EXAM_PRACTICE_DATA || { polyphones: [], garden: [], reading: [] };
   const gr = GRAMMAR_DATA || { punctuation: [], sentences: [] };
 
-  const pushExamItem = (q, modKey, modLabel, href, isGrammar) => {
+  const pushExamItem = (q, modKey, modLabel, href, isGrammar, bigCat, subKind) => {
     const stat = esMap[q.id] || { ok: 0, err: 0, streak: 0, weight: 1, lastAt: 0 };
     const pending = stat.err > 0 && stat.streak < 2;
     const mastered = !pending && (isGrammar ? grDone.has(q.id) : exDone.has(q.id));
@@ -417,6 +430,8 @@ function buildAllRows(st) {
     rows.push({
       id: q.id,
       modKey,
+      bigCat,
+      subKind: subKind || '',
       modLabel,
       prompt: promptTxt.length > 76 ? promptTxt.slice(0, 76) + '…' : promptTxt,
       sub: stripTags(subTxt),
@@ -432,22 +447,26 @@ function buildAllRows(st) {
     });
   };
 
-  (ex.polyphones || []).forEach(q => pushExamItem(q, 'poly-all', '🔤 多音字', './index.html#garden', false));
+  (ex.polyphones || []).forEach(q => pushExamItem(q, 'poly-all', '🔤 多音字', './index.html#garden', false, 'poly', q.priority === 'high' ? 'hot' : 'normal'));
   (ex.garden || []).forEach(q => {
-    if (q.cat === 'poem') pushExamItem(q, 'poems', '📜 古诗课文', './index.html#poems', false);
-    else pushExamItem(q, 'garden', '🌿 语文园地', './index.html#garden', false);
+    if (q.cat === 'poem') {
+      const isClassical = /司马光|文言文/.test(String(q.badge || ''));
+      pushExamItem(q, 'poems', isClassical ? '📜 古文·司马光' : '📜 古诗课文', './index.html#poems', false, 'classical', isClassical ? 'wenyan' : 'poem');
+    } else {
+      pushExamItem(q, 'garden', '🌿 语文园地', './index.html#garden', false, 'garden', 'garden');
+    }
   });
   (ex.reading || []).forEach(q => {
-    if (q.kind === 'paper-review') pushExamItem(q, 'paper-review', '📎 试卷复盘', './index.html#reading-paper', false);
-    else pushExamItem(q, 'reading-daily', '📖 阅读理解', './index.html#reading', false);
+    if (q.kind === 'paper-review') pushExamItem(q, 'paper-review', '📎 试卷复盘', './index.html#reading-paper', false, 'reading', 'paper-review');
+    else pushExamItem(q, 'reading-daily', '📖 阅读理解', './index.html#reading', false, 'reading', q.kind || 'center');
   });
   (gr.punctuation || []).forEach(q => {
     const label = stripTags((q.parts || []).join(' □ '));
-    pushExamItem(Object.assign({}, q, { prompt: label || q.id }), 'punctuation', '💬 标点符号', './index.html#grammar-punct', true);
+    pushExamItem(Object.assign({}, q, { prompt: label || q.id }), 'punctuation', '💬 标点符号', './index.html#grammar-punct', true, 'grammar', 'punct');
   });
   (gr.sentences || []).forEach(q => {
     const label = stripTags((q.tokens || []).join(''));
-    pushExamItem(Object.assign({}, q, { prompt: label || q.corrected || q.id }), 'sentences', '✏️ 修改病句', './index.html#grammar-fix', true);
+    pushExamItem(Object.assign({}, q, { prompt: label || q.corrected || q.id }), 'sentences', '✏️ 修改病句', './index.html#grammar-fix', true, 'grammar', 'sent');
   });
 
   // 晨练拖拽拼字（20词）
@@ -460,6 +479,8 @@ function buildAllRows(st) {
     rows.push({
       id: 'morn:' + w,
       modKey: 'morning',
+      bigCat: 'morning',
+      subKind: 'morning',
       modLabel: '☀️ 晨练拼字',
       prompt: '拖拽拼字：' + w,
       sub: hasErr ? '错词回炉记录' : '一次拼对',
@@ -581,17 +602,56 @@ function renderReport() {
     </div>`;
   }).join('');
 
-  // Module Summary Cards (9 non-dictation modules)
+  // 6 大练习类别汇总卡片
+  const cnt = (arr) => arr.filter(r => r.status === 'mastered').length + '/' + arr.length;
+  const polyRows = rows.filter(r => r.bigCat === 'poly');
+  const clsRows = rows.filter(r => r.bigCat === 'classical');
+  const gdRows = rows.filter(r => r.bigCat === 'garden');
+  const rdRows = rows.filter(r => r.bigCat === 'reading');
+  const grRows = rows.filter(r => r.bigCat === 'grammar');
+  const mnRows = rows.filter(r => r.bigCat === 'morning');
+
   const modDefs = [
-    { key: 'poly-hot', label: '🔥 多音字 · 蓝笔错题', items: rows.filter(r => r.isHotPoly) },
-    { key: 'poly-all', label: '🔤 多音字 · 全练', items: rows.filter(r => r.modKey === 'poly-all') },
-    { key: 'garden', label: '🌿 语文园地 · 词义归类', items: rows.filter(r => r.modKey === 'garden') },
-    { key: 'poems', label: '📜 古诗与课文积累', items: rows.filter(r => r.modKey === 'poems') },
-    { key: 'reading-daily', label: '📖 阅读理解 · 日常', items: rows.filter(r => r.modKey === 'reading-daily') },
-    { key: 'paper-review', label: '📎 阅读 · 试卷复盘', items: rows.filter(r => r.modKey === 'paper-review') },
-    { key: 'punctuation', label: '💬 提示语加标点', items: rows.filter(r => r.modKey === 'punctuation') },
-    { key: 'sentences', label: '✏️ 修改病句 · 符号', items: rows.filter(r => r.modKey === 'sentences') },
-    { key: 'morning', label: '☀️ 晨练拖拽拼字', items: rows.filter(r => r.modKey === 'morning'), fixedTotal: 20 }
+    {
+      key: 'big:poly',
+      label: '🔤 多音字',
+      items: polyRows,
+      sub: '蓝笔错题 ' + cnt(polyRows.filter(r => r.isHotPoly)) + ' · 全练 ' + cnt(polyRows)
+    },
+    {
+      key: 'big:classical',
+      label: '📜 古诗与古文',
+      items: clsRows,
+      sub: '古文司马光 ' + cnt(clsRows.filter(r => r.subKind === 'wenyan')) + ' · 古诗与课文 ' + cnt(clsRows.filter(r => r.subKind !== 'wenyan'))
+    },
+    {
+      key: 'big:garden',
+      label: '🌿 园地词句与查字典',
+      items: gdRows,
+      sub: '查字典 / 易错笔顺 / 园地词句归类'
+    },
+    {
+      key: 'big:reading',
+      label: '📖 阅读理解',
+      items: rdRows,
+      sub: '中心句 ' + cnt(rdRows.filter(r => r.subKind === 'center'))
+        + ' · 防坑 ' + cnt(rdRows.filter(r => r.subKind === 'trap'))
+        + ' · 赏析 ' + cnt(rdRows.filter(r => r.subKind === 'appreciate'))
+        + ' · 复盘 ' + cnt(rdRows.filter(r => r.subKind === 'paper-review'))
+    },
+    {
+      key: 'big:grammar',
+      label: '💬 标点与改病句',
+      items: grRows,
+      sub: '提示语标点 ' + cnt(grRows.filter(r => r.subKind === 'punct')) + ' · 修改病句 ' + cnt(grRows.filter(r => r.subKind === 'sent'))
+    },
+    {
+      key: 'big:morning',
+      label: '☀️ 拖拽拼字晨练',
+      items: mnRows,
+      fixedTotal: 20,
+      sub: '20 个高危词四向磁吸拼字'
+    }
   ];
   const curMod = document.getElementById('f-mod').value;
   document.getElementById('mod-grid').innerHTML = modDefs.map(m => {
@@ -601,8 +661,9 @@ function renderReport() {
     const errSum = m.items.reduce((a, r) => a + r.err, 0);
     const pct = total ? Math.round((done / total) * 100) : 0;
     return `<button type="button" class="mod-card ${curMod === m.key ? 'active' : ''}" data-mkey="${m.key}">
-      <div class="mh"><span>${m.label}</span><em>${done}/${total}</em></div>
+      <div class="mh"><span>${m.label}</span><em>${done}/${total}（${pct}%）</em></div>
       <div class="pbar"><i style="width:${pct}%"></i></div>
+      <div class="msub">${m.sub}</div>
       <div class="mmeta">
         <span>待回炉 <b>${pend}</b></span>
         <span class="${errSum > 0 ? 'err' : ''}">累计错 <b>${errSum}</b> 次</span>
@@ -633,8 +694,13 @@ function renderTable(allRows) {
   const kw = document.getElementById('f-search').value.trim().toLowerCase();
 
   let list = allRows.filter(r => {
-    if (mod === 'poly-hot' && !r.isHotPoly) return false;
-    else if (mod !== 'all' && mod !== 'poly-hot' && r.modKey !== mod) return false;
+    if (mod.startsWith('big:')) {
+      if (r.bigCat !== mod.slice(4)) return false;
+    } else if (mod === 'poly-hot') {
+      if (!r.isHotPoly) return false;
+    } else if (mod !== 'all' && r.modKey !== mod) {
+      return false;
+    }
     if (stFilter === 'has-err' && r.err <= 0) return false;
     if (stFilter === 'pending' && r.status !== 'pending') return false;
     if (stFilter === 'mastered' && r.status !== 'mastered') return false;

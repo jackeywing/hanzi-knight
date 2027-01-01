@@ -165,24 +165,32 @@
       "weekday": "周六",
       "isWeekend": true,
       "tk": { "icon": "🔥", "heroes": "周瑜、诸葛亮", "battle": "赤壁之战", "era": "208年 · 赤壁" },
-      "title": "七单元错词+多音字名言 → 阅读二刷 → 新西兰寻宝听",
+      "title": "多音字专练 → 七单元听写 → 阅读理解 → 新西兰寻宝听",
       "estMinutes": 80,
       "tasks": [
         {
+          "id": "d5-a1",
+          "part": "A1",
+          "label": "多音字专练",
+          "minutes": 15,
+          "desc": "原卷蓝笔多音字 14 题 + 全练 30 题全扫 + 园地名言会写",
+          "action": { "type": "garden", "gardenTab": "poly-hot" }
+        },
+        {
           "id": "d5-a",
-          "part": "A",
-          "label": "基础运用",
-          "minutes": 30,
-          "desc": "最后听写纸错词①（第七单元高危词置顶）+ 多音字全练 30 题 + 园地名言会写",
+          "part": "A2",
+          "label": "七单元听写",
+          "minutes": 20,
+          "desc": "第七单元高危词置顶听写（含骑马/夜晚/忘却等 62 词）",
           "action": { "type": "dictation", "unitId": "u7", "shapeFirst": false }
         },
         {
           "id": "d5-b",
           "part": "B",
           "label": "阅读理解",
-          "minutes": 25,
+          "minutes": 20,
           "desc": "阅读中心句与审题防坑二刷 + 其余古诗作者/分类全扫",
-          "action": { "type": "garden", "gardenTab": "poly-all" }
+          "action": { "type": "reading", "readingTab": "center" }
         },
         {
           "id": "d5-c",
