@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>📊 汉字骑士 · 期末闯关进度与错题报表</title>
+<title>📊 汉字骑士 · 6日闯关进度与错题报表</title>
 <style>
   :root {
     --bg: #f0f9ff;
@@ -72,13 +72,48 @@
   .kpi-card .v.mint { color: var(--mint-d); }
   .kpi-card .v.amber { color: var(--amber-d); }
   .kpi-card .v.red { color: var(--coral); }
-  .kpi-card .sub { font-size: 12px; font-weight: 700; color: #475569; }
+  .kpi-card .sub { font-size: 12px; font-weight: 700; color: #475569; line-height: 1.4; }
   .pbar { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 6px; }
   .pbar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #34d399, #10b981, #38bdf8); }
   .pbar.red > i { background: linear-gradient(90deg, #fb7185, #e11d48); }
+  .pbar.amber > i { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+
+  /* 6-Day Three Kingdoms Sprint Grid */
+  .sprint-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; }
+  .sp-card {
+    border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 14px; padding: 10px 12px;
+  }
+  .sp-card.weekend { border-color: #fcd34d; background: #fffbeb; }
+  .sp-card.done { border-color: #34d399; background: #ecfdf5; }
+  .sp-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 900; color: #0f172a; }
+  .sp-battle { font-size: 12px; font-weight: 800; color: #475569; margin-top: 3px; }
+  .wk-pill {
+    display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px;
+    background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; font-size: 10px; font-weight: 900;
+  }
+  .sp-tasks { display: flex; flex-direction: column; gap: 4px; margin-top: 7px; }
+  .sp-tag {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 3px 7px; border-radius: 8px; font-size: 11.5px; font-weight: 800;
+    background: #e2e8f0; color: #475569;
+  }
+  .sp-tag.ok { background: #10b981; color: #fff; }
+  .sp-agate { margin-top: 7px; font-size: 11.5px; font-weight: 900; color: #b45309; }
+
+  /* Outline 4 Modules (22 items) */
+  .out-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (max-width: 780px) { .out-grid { grid-template-columns: 1fr; } }
+  .out-card { border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 14px; padding: 10px 12px; }
+  .out-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 900; color: #0f172a; }
+  .out-head em { font-style: normal; color: var(--mint-d); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .out-card details { margin-top: 6px; }
+  .out-card summary { cursor: pointer; font-size: 12px; font-weight: 800; color: var(--blue-d); }
+  .out-list { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .out-list li { font-size: 12px; font-weight: 700; color: #334155; display: flex; gap: 6px; align-items: flex-start; }
+  .out-list li.ok { color: #047857; }
 
   /* Module Summary Cards */
-  .mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; }
+  .mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
   .mod-card {
     text-align: left; border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 14px;
     padding: 10px 12px; cursor: pointer; transition: all .12s;
@@ -89,21 +124,6 @@
   .mod-card .mh em { font-style: normal; font-size: 12.5px; color: var(--mint-d); font-variant-numeric: tabular-nums; }
   .mod-card .mmeta { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11.5px; font-weight: 800; color: #64748b; }
   .mod-card .mmeta .err { color: var(--coral); }
-
-  /* Sprint 8-day Grid */
-  .sprint-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px; }
-  .sp-card {
-    border: 2px solid #e2e8f0; background: #f8fafc; border-radius: 13px; padding: 8px 10px;
-  }
-  .sp-card.done { border-color: #6ee7b7; background: #ecfdf5; }
-  .sp-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 900; color: #0f172a; }
-  .sp-tasks { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
-  .sp-tag {
-    display: inline-block; padding: 2px 6px; border-radius: 7px; font-size: 11px; font-weight: 800;
-    background: #e2e8f0; color: #475569;
-  }
-  .sp-tag.ok { background: #10b981; color: #fff; }
-  .sp-agate { margin-top: 5px; font-size: 11px; font-weight: 800; color: #b45309; }
 
   /* Controls */
   .ctl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
@@ -186,21 +206,22 @@
     <div class="brand">
       <div class="brand-badge">📊</div>
       <div>
-        <h1>汉字骑士 · 期末闯关进度与错题报表</h1>
-        <span>全模块进度 / 错题次数 / 动态权重 / 8天冲刺打卡监控</span>
+        <h1>汉字骑士 · 6日闯关进度与错题报表</h1>
+        <span>统一对齐 review-outline 6日三国打卡（含周末闯关）与 22 项复习提纲</span>
       </div>
     </div>
     <div class="top-actions">
       <span class="nav-pill" id="cloud-sync-badge" style="cursor:default;background:#f8fafc;color:#475569;border-color:#cbd5e1">☁️ 检查同步中…</span>
       <button class="nav-pill" type="button" id="btn-refresh">🔄 刷新云端</button>
-      <a class="nav-pill" href="./lexicon.html">🗂️ 词库后台</a>
+      <a class="nav-pill" href="./review-outline.html">🗺️ 6日地图提纲</a>
+      <a class="nav-pill" href="./lexicon.html">🗂️ 词库后台（含听写）</a>
       <a class="nav-pill" href="./index.html">🎮 返回闯关</a>
       <button class="nav-pill danger" type="button" id="btn-logout">🚪 退出登录</button>
     </div>
   </header>
 
   <div class="banner" id="report-banner">
-    ☁️ <b>本报表直接读取云端 `examStats`、`examDone`、`grammarDone`、`sprint7`、`morningDrill` 与听写 `wordStats`</b>（自动与本机合并）。答错题目会自动提升权重并要求连续答对 2 遍才会清零移出错题队列。
+    ☁️ <b>进度结构已统一以 `review-outline` 6 日打卡（含 1/2–1/3 周末闯关）及教师 22 项复习提纲为准</b>；<b>田字格听写进度与词库调权仍保留在 <a href="./lexicon.html" style="color:#0369a1">🗂️ 词库后台</a> 单独查看</b>。
   </div>
 
   <h2>📈 总体进度 KPI</h2>
@@ -208,21 +229,26 @@
     <div class="kpi-grid" id="kpi-grid"></div>
   </div>
 
-  <h2>🧩 分模块进度与错题总览（点击卡片筛选明细表）</h2>
-  <div class="panel">
-    <div class="mod-grid" id="mod-grid"></div>
-  </div>
-
-  <h2>📅 考前 8 天冲刺打卡进度</h2>
+  <h2>🗺️ 6 日三国闯关进度（含周末闯关 `1/2–1/3`）</h2>
   <div class="panel">
     <div class="sprint-grid" id="sprint-grid"></div>
   </div>
 
-  <h2>📋 期末闯关错题与进度明细表</h2>
+  <h2>📋 教师复习提纲四大关完成度（22 项）</h2>
+  <div class="panel">
+    <div class="out-grid" id="out-grid"></div>
+  </div>
+
+  <h2>🧩 期末专项模块进度与错题总览（点击卡片筛选明细表）</h2>
+  <div class="panel">
+    <div class="mod-grid" id="mod-grid"></div>
+  </div>
+
+  <h2>📋 专项闯关错题与进度明细表</h2>
   <div class="panel">
     <div class="ctl">
       <select id="f-mod">
-        <option value="all">全部模块</option>
+        <option value="all">全部专项模块</option>
         <option value="poly-hot">🔥 多音字 · 蓝笔错题</option>
         <option value="poly-all">🔤 多音字 · 全练</option>
         <option value="garden">🌿 语文园地 · 归类词义</option>
@@ -232,7 +258,6 @@
         <option value="punctuation">💬 提示语加标点</option>
         <option value="sentences">✏️ 修改病句 · 三大符号</option>
         <option value="morning">☀️ 晨练拖拽拼字</option>
-        <option value="dictation">📝 期末田字格听写</option>
       </select>
       <select id="f-status">
         <option value="has-err">🔥 仅看有错题记录</option>
@@ -304,6 +329,8 @@ const STORAGE_KEY = HK.STORAGE_KEY + ACTIVE_PROFILE.storageSuffix + (IS_SANDBOX 
 const MORNING_KEY = 'hk_morning_drill_20261230' + ACTIVE_PROFILE.storageSuffix + (IS_SANDBOX ? '_sandbox' : '');
 const EXAM_DONE_KEY = IS_SANDBOX ? 'hk_sandbox_exam_done_v1' : 'hk_exam_done_v1';
 const GRAMMAR_DONE_KEY = IS_SANDBOX ? 'hk_sandbox_grammar_done_v1' : 'hk_grammar_done_v1';
+const OUTLINE_CHECK_KEY = 'hk_review_outline_2026_v1';
+const OUTLINE_DAY_KEY = 'hk_review_outline_days_2026_v1';
 const BASE_FEEDBACK = ACTIVE_PROFILE.useBaseFeedback
   ? FEEDBACK_DATA
   : { version: 1, activeLessons: null, wordOverrides: [], extraWords: [], rules: [] };
@@ -348,6 +375,8 @@ function getLocalMergedState() {
   const localEx = readJson(EXAM_DONE_KEY, []);
   const localGr = readJson(GRAMMAR_DONE_KEY, []);
   const localMorn = readJson(MORNING_KEY, null);
+  const localOutC = readJson(OUTLINE_CHECK_KEY, null);
+  const localOutD = readJson(OUTLINE_DAY_KEY, null);
   const exSet = new Set(st.examDone || []);
   (Array.isArray(localEx) ? localEx : []).forEach(id => exSet.add(String(id)));
   const grSet = new Set(st.grammarDone || []);
@@ -361,6 +390,7 @@ function getLocalMergedState() {
     return !(es && es.err > 0 && es.streak < 2);
   });
   if (localMorn) st.morningDrill = HK.mergeMorningDrill(st.morningDrill, localMorn);
+  st.outlineProgress = HK.mergeOutlineProgress(st.outlineProgress, { checks: localOutC || {}, dayChecks: localOutD || {} });
   return st;
 }
 
@@ -445,37 +475,12 @@ function buildAllRows(st) {
     });
   });
 
-  // 期末田字格听写（有错词或练习记录的词语）
-  const ws = st.wordStats || {};
-  const missSet = new Set(st.missWords || []);
-  Object.keys(ws).forEach(w => {
-    const s = ws[w] || { ok: 0, err: 0, lastAt: 0 };
-    if ((s.err || 0) <= 0 && !missSet.has(w)) return;
-    const pending = missSet.has(w);
-    rows.push({
-      id: 'dict:' + w,
-      modKey: 'dictation',
-      modLabel: '📝 听写词库',
-      prompt: '田字格听写：' + w,
-      sub: pending ? '仍在错词池（需巩固）' : '已巩固清零',
-      status: pending ? 'pending' : 'mastered',
-      err: s.err || 0,
-      ok: s.ok || 0,
-      streak: pending ? 0 : 2,
-      weight: pending ? 3.5 : 1,
-      lastAt: s.lastAt || 0,
-      href: './index.html#dictation',
-      isHotPoly: false,
-      order: rows.length
-    });
-  });
-
   return rows;
 }
 
 function renderReport() {
   const rows = buildAllRows(state);
-  const examRows = rows.filter(r => r.modKey !== 'morning' && r.modKey !== 'dictation');
+  const examRows = rows.filter(r => r.modKey !== 'morning');
   const exMastered = examRows.filter(r => r.status === 'mastered').length;
   const exTotal = examRows.length;
   const exPct = exTotal ? Math.round((exMastered / exTotal) * 100) : 0;
@@ -483,49 +488,100 @@ function renderReport() {
   const pendingErrRows = examRows.filter(r => r.status === 'pending');
   const totalExamErr = examRows.reduce((a, r) => a + r.err, 0);
 
-  const sp = state.sprint7 || { tasks: {}, agates: {} };
-  const spDays = (SPRINT_PLAN_DATA && Array.isArray(SPRINT_PLAN_DATA.days)) ? SPRINT_PLAN_DATA.days : [];
-  let spTaskTotal = 0, spTaskDone = 0, spAgates = 0;
+  // 统一以 review-outline 6 日（d3-d8）为准
+  const startIso = (SPRINT_PLAN_DATA && SPRINT_PLAN_DATA.sprintStartIso) || '2026-12-31';
+  const spDays = ((SPRINT_PLAN_DATA && Array.isArray(SPRINT_PLAN_DATA.days)) ? SPRINT_PLAN_DATA.days : [])
+    .filter(d => !d.isoDate || d.isoDate >= startIso);
+  const spTasksMap = Object.assign({}, (state.outlineProgress && state.outlineProgress.dayChecks) || {}, (state.sprint7 && state.sprint7.tasks) || {});
+  const spAgatesMap = (state.sprint7 && state.sprint7.agates) || {};
+
+  let spTaskTotal = 0, spTaskDone = 0, spAgates = 0, wkTaskTotal = 0, wkTaskDone = 0;
   spDays.forEach(d => {
     const ts = Array.isArray(d.tasks) ? d.tasks : [];
+    const dDone = ts.filter(t => !!spTasksMap[t.id]).length;
     spTaskTotal += ts.length;
-    ts.forEach(t => { if (sp.tasks && sp.tasks[t.id]) spTaskDone++; });
-    if (sp.agates && sp.agates[d.id]) spAgates++;
+    spTaskDone += dDone;
+    if (d.isWeekend) { wkTaskTotal += ts.length; wkTaskDone += dDone; }
+    if ((ts.length > 0 && dDone === ts.length) || !!spAgatesMap[d.id]) spAgates++;
   });
+  const spPct = spTaskTotal ? Math.round((spTaskDone / spTaskTotal) * 100) : 0;
+
+  // 教师 22 项复习提纲
+  const outMods = (SPRINT_PLAN_DATA && Array.isArray(SPRINT_PLAN_DATA.outlineModules)) ? SPRINT_PLAN_DATA.outlineModules : [];
+  const outChecks = (state.outlineProgress && state.outlineProgress.checks) || {};
+  let outTotal = 0, outDone = 0;
+  outMods.forEach(m => {
+    (m.items || []).forEach(it => { outTotal++; if (outChecks[it.id]) outDone++; });
+  });
+  const outPct = outTotal ? Math.round((outDone / outTotal) * 100) : 0;
 
   const md = state.morningDrill || { mastered: {}, errWords: {} };
   const mornMastered = Object.keys(md.mastered || {}).length;
   const mornErr = Object.keys(md.errWords || {}).length;
-  const dictMissCount = (state.missWords || []).length;
-  const dictErrSum = Object.keys(state.wordStats || {}).reduce((a, k) => a + ((state.wordStats[k] && state.wordStats[k].err) || 0), 0);
 
   // KPI
   document.getElementById('kpi-grid').innerHTML = `
     <div class="kpi-card">
-      <div class="k">期末专项总进度</div>
-      <div class="v mint">${exMastered} / ${exTotal}</div>
-      <div class="sub">已掌握 ${exPct}%（含多音字/园地/古诗/阅读/标点/病句）</div>
+      <div class="k">6 日三国闯关进度</div>
+      <div class="v">${spTaskDone} / ${spTaskTotal}</div>
+      <div class="sub">已攻克 <b>${spAgates}/${spDays.length}</b> 关 · 🌟 周末闯关(1/2–1/3)：<b>${wkTaskDone}/${wkTaskTotal}</b> 项</div>
+      <div class="pbar"><i style="width:${spPct}%"></i></div>
+    </div>
+    <div class="kpi-card">
+      <div class="k">教师复习提纲完成度</div>
+      <div class="v mint">${outDone} / ${outTotal}</div>
+      <div class="sub">四大关清单已过关 <b>${outPct}%</b></div>
+      <div class="pbar"><i style="width:${outPct}%"></i></div>
+    </div>
+    <div class="kpi-card">
+      <div class="k">期末专项答题进度</div>
+      <div class="v">${exMastered} / ${exTotal}</div>
+      <div class="sub">已掌握 <b>${exPct}%</b>（含多音字/园地/古诗/阅读/标点/病句）</div>
       <div class="pbar"><i style="width:${exPct}%"></i></div>
     </div>
     <div class="kpi-card">
       <div class="k">专项待回炉错题</div>
       <div class="v red">${pendingErrRows.length}</div>
-      <div class="sub">累计出错 <b>${totalExamErr}</b> 次 · 需连对 2 遍清零</div>
+      <div class="sub">累计出错 <b>${totalExamErr}</b> 次 · 晨练拼字 <b>${mornMastered}/20</b>（曾错 ${mornErr}）</div>
       <div class="pbar red"><i style="width:${exTotal ? Math.min(100, Math.round((pendingErrRows.length / exTotal) * 100)) : 0}%"></i></div>
-    </div>
-    <div class="kpi-card">
-      <div class="k">考前 8 天冲刺任务</div>
-      <div class="v">${spTaskDone} / ${spTaskTotal}</div>
-      <div class="sub">已解锁玛瑙石 <b>${spAgates}</b> / ${spDays.length} 颗</div>
-      <div class="pbar"><i style="width:${spTaskTotal ? Math.round((spTaskDone / spTaskTotal) * 100) : 0}%"></i></div>
-    </div>
-    <div class="kpi-card">
-      <div class="k">听写与晨练拼字</div>
-      <div class="v amber">${dictMissCount}</div>
-      <div class="sub">听写待巩固词（累计错 ${dictErrSum} 次）· 晨练已过 <b>${mornMastered}/20</b>（曾错 ${mornErr}）</div>
     </div>`;
 
-  // Module Summary Cards
+  // 6-Day Three Kingdoms Sprint Grid
+  document.getElementById('sprint-grid').innerHTML = spDays.map(d => {
+    const ts = Array.isArray(d.tasks) ? d.tasks : [];
+    const doneCount = ts.filter(t => !!spTasksMap[t.id]).length;
+    const isAllDone = ts.length > 0 && doneCount === ts.length;
+    const agate = isAllDone || !!(spAgatesMap[d.id]);
+    const tk = d.tk || { icon: '🏰', battle: d.title, heroes: '' };
+    const tags = ts.map(t => `<span class="sp-tag ${spTasksMap[t.id] ? 'ok' : ''}"><span>${esc(t.part)} · ${esc(t.label)}</span><span>${spTasksMap[t.id] ? '✓' : '○'}</span></span>`).join('');
+    return `<div class="sp-card ${d.isWeekend ? 'weekend ' : ''}${isAllDone ? 'done' : ''}">
+      <div class="sp-head"><span>${tk.icon} ${esc(d.date)} ${esc(d.weekday)}${d.isWeekend ? '<span class="wk-pill">🌟 周末闯关</span>' : ''}</span><span>${doneCount}/${ts.length}</span></div>
+      <div class="sp-battle">${esc(tk.heroes ? tk.heroes + ' · ' : '')}${esc(tk.battle)}</div>
+      <div class="sp-tasks">${tags}</div>
+      <div class="sp-agate">${agate ? '💎 已攻克并解锁玛瑙石' : '○ 待攻克'}</div>
+    </div>`;
+  }).join('');
+
+  // Outline 4 Modules (22 items)
+  document.getElementById('out-grid').innerHTML = outMods.map(m => {
+    const items = m.items || [];
+    const done = items.filter(it => !!outChecks[it.id]).length;
+    const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+    const listHtml = items.map(it => {
+      const ok = !!outChecks[it.id];
+      return `<li class="${ok ? 'ok' : ''}"><span>${ok ? '✅' : '⬜'}</span><span>[${esc(it.ref)}] ${esc(it.name)}</span></li>`;
+    }).join('');
+    return `<div class="out-card">
+      <div class="out-head"><span>${esc(m.title)}</span><em>${done} / ${items.length}</em></div>
+      <div class="pbar amber"><i style="width:${pct}%"></i></div>
+      <details>
+        <summary>展开查看 ${items.length} 项明细（已完成 ${done} 项）</summary>
+        <ul class="out-list">${listHtml}</ul>
+      </details>
+    </div>`;
+  }).join('');
+
+  // Module Summary Cards (9 non-dictation modules)
   const modDefs = [
     { key: 'poly-hot', label: '🔥 多音字 · 蓝笔错题', items: rows.filter(r => r.isHotPoly) },
     { key: 'poly-all', label: '🔤 多音字 · 全练', items: rows.filter(r => r.modKey === 'poly-all') },
@@ -535,8 +591,7 @@ function renderReport() {
     { key: 'paper-review', label: '📎 阅读 · 试卷复盘', items: rows.filter(r => r.modKey === 'paper-review') },
     { key: 'punctuation', label: '💬 提示语加标点', items: rows.filter(r => r.modKey === 'punctuation') },
     { key: 'sentences', label: '✏️ 修改病句 · 符号', items: rows.filter(r => r.modKey === 'sentences') },
-    { key: 'morning', label: '☀️ 晨练拖拽拼字', items: rows.filter(r => r.modKey === 'morning'), fixedTotal: 20 },
-    { key: 'dictation', label: '📝 期末听写错词', items: rows.filter(r => r.modKey === 'dictation'), fixedTotal: null }
+    { key: 'morning', label: '☀️ 晨练拖拽拼字', items: rows.filter(r => r.modKey === 'morning'), fixedTotal: 20 }
   ];
   const curMod = document.getElementById('f-mod').value;
   document.getElementById('mod-grid').innerHTML = modDefs.map(m => {
@@ -545,10 +600,9 @@ function renderReport() {
     const pend = m.items.filter(r => r.status === 'pending').length;
     const errSum = m.items.reduce((a, r) => a + r.err, 0);
     const pct = total ? Math.round((done / total) * 100) : 0;
-    const rightTxt = m.key === 'dictation' ? `待巩固 ${pend} 词` : `${done}/${total}`;
     return `<button type="button" class="mod-card ${curMod === m.key ? 'active' : ''}" data-mkey="${m.key}">
-      <div class="mh"><span>${m.label}</span><em>${rightTxt}</em></div>
-      <div class="pbar"><i style="width:${m.key === 'dictation' ? 0 : pct}%"></i></div>
+      <div class="mh"><span>${m.label}</span><em>${done}/${total}</em></div>
+      <div class="pbar"><i style="width:${pct}%"></i></div>
       <div class="mmeta">
         <span>待回炉 <b>${pend}</b></span>
         <span class="${errSum > 0 ? 'err' : ''}">累计错 <b>${errSum}</b> 次</span>
@@ -564,19 +618,6 @@ function renderReport() {
       document.querySelectorAll('[data-mkey]').forEach(el => el.classList.toggle('active', el.dataset.mkey === sel.value));
     };
   });
-
-  // Sprint 8-day Grid
-  document.getElementById('sprint-grid').innerHTML = spDays.map(d => {
-    const ts = Array.isArray(d.tasks) ? d.tasks : [];
-    const doneCount = ts.filter(t => sp.tasks && sp.tasks[t.id]).length;
-    const agate = !!(sp.agates && sp.agates[d.id]);
-    const tags = ts.map(t => `<span class="sp-tag ${sp.tasks && sp.tasks[t.id] ? 'ok' : ''}">${esc(t.part || t.label)}</span>`).join('');
-    return `<div class="sp-card ${doneCount === ts.length && ts.length ? 'done' : ''}">
-      <div class="sp-head"><span>${esc(d.date)} ${esc(d.weekday)}</span><span>${doneCount}/${ts.length}</span></div>
-      <div class="sp-tasks">${tags}</div>
-      <div class="sp-agate">${agate ? '💎 已解锁玛瑙石' : '○ 待解锁'}</div>
-    </div>`;
-  }).join('');
 
   if (!userPickedStatus) {
     const anyErr = rows.some(r => r.err > 0);
@@ -669,6 +710,10 @@ async function syncFromCloudAndRefresh() {
       writeJson(STORAGE_KEY, state);
       writeJson(EXAM_DONE_KEY, state.examDone || []);
       writeJson(GRAMMAR_DONE_KEY, state.grammarDone || []);
+      if (state.outlineProgress) {
+        writeJson(OUTLINE_CHECK_KEY, state.outlineProgress.checks || {});
+        writeJson(OUTLINE_DAY_KEY, Object.assign({}, state.outlineProgress.dayChecks || {}, (state.sprint7 && state.sprint7.tasks) || {}));
+      }
       const hhmm = new Date().toTimeString().slice(0, 5);
       setCloudBadge('ok', '☁️ 云端已同步 ' + hhmm);
       renderReport();

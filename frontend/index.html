@@ -1877,7 +1877,7 @@
 
   <!-- 4 大考场一级模块 + 7天冲刺打卡 -->
   <nav class="mode-bar" aria-label="期末四大考场模块">
-    <button type="button" class="mode-tab" id="tab-sprint">📅 考前冲刺</button>
+    <button type="button" class="mode-tab" id="tab-sprint">🗺️ 6日冲刺</button>
     <button type="button" class="mode-tab" id="tab-base">✍️ 基础·字词园地</button>
     <button type="button" class="mode-tab" id="tab-recite-hub">🎵 积累·背诵古诗</button>
     <button type="button" class="mode-tab" id="tab-reading">📖 阅读·抓要点</button>
@@ -5045,17 +5045,23 @@ function getLocalIsoDate() {
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
-function getDefaultSprintDayId() {
+function getCanonicalSprintDays() {
   const plan = getSprintPlan();
+  const startIso = plan.sprintStartIso || '2026-12-31';
+  const days = (plan.days || []).filter(d => !d.isoDate || d.isoDate >= startIso);
+  return days.length ? days : (plan.days || []);
+}
+function getDefaultSprintDayId() {
+  const days = getCanonicalSprintDays();
   const iso = getLocalIsoDate();
-  const hit = plan.days.find(x => x.isoDate === iso);
-  return hit ? hit.id : (plan.days[0] ? plan.days[0].id : 'd1');
+  const hit = days.find(x => x.isoDate === iso);
+  return hit ? hit.id : (days[0] ? days[0].id : 'd3');
 }
 let sprintDayId = getDefaultSprintDayId();
 
 function renderSprintMode(stage) {
   const plan = getSprintPlan();
-  const days = plan.days || [];
+  const days = getCanonicalSprintDays();
   if (!days.length) {
     stage.innerHTML = '<div class="sprint-wrap"><div class="sprint-card">暂无冲刺计划数据。</div></div>';
     return;
@@ -5065,135 +5071,55 @@ function renderSprintMode(stage) {
   const agatesMap = s7.agates || {};
   const curDay = days.find(d => d.id === sprintDayId) || days[0];
   sprintDayId = curDay.id;
-
   const wonCount = days.filter(d => !!agatesMap[d.id]).length;
+  const curDoneCnt = curDay.tasks.filter(t => !!tasksMap[t.id]).length;
+  const nextT = curDay.tasks.find(t => !tasksMap[t.id]);
+  const outlineUrl = IS_SANDBOX ? 'review-outline.html?sandbox=1' : 'review-outline.html';
   const examMs = new Date(plan.examDate + 'T00:00:00+08:00').getTime();
   const daysLeft = Math.max(0, Math.ceil((examMs - Date.now()) / 86400000));
-  const curDoneCnt = curDay.tasks.filter(t => !!tasksMap[t.id]).length;
-  const curWon = !!agatesMap[curDay.id];
-
-  const slotsHtml = days.map(d => {
-    const won = !!agatesMap[d.id];
-    const act = d.id === curDay.id;
-    const dDone = d.tasks.filter(t => !!tasksMap[t.id]).length;
-    return `<button type="button" class="agate-slot ${won ? 'won' : ''} ${act ? 'active' : ''}" data-sday="${d.id}" title="${d.date} ${d.weekday} · ${d.title}">
-      <span class="agate-slot-icon">${won ? prizeSvg('agate', 32) : '💎'}</span>
-      <span class="agate-slot-date">${d.date}</span>
-      <span style="font-size:10.5px;font-weight:800;color:${won ? '#059669' : '#64748b'}">${won ? '✓ 已得' : dDone + '/' + d.tasks.length}</span>
-    </button>`;
-  }).join('');
-
-  const tasksHtml = curDay.tasks.map(t => {
-    const done = !!tasksMap[t.id];
-    const act = t.action || {};
-    const goHtml = act.type === 'href'
-      ? `<a class="sprint-go-btn" href="${act.url}">去练习 →</a>`
-      : `<button type="button" class="sprint-go-btn" data-go-task="${t.id}">去练习 →</button>`;
-    return `<div class="sprint-task ${done ? 'done' : ''}">
-      <input type="checkbox" class="sprint-check" id="chk-${t.id}" data-task-chk="${t.id}" ${done ? 'checked' : ''} />
-      <label class="sprint-task-body" for="chk-${t.id}" style="cursor:pointer">
-        <div class="sprint-task-meta">
-          <span class="sprint-part-badge">模块 ${t.part} · ${t.label}</span>
-          <span style="font-size:11.5px;font-weight:800;color:#64748b">约 ${t.minutes} 分钟</span>
-        </div>
-        <div class="sprint-task-desc">${t.desc}</div>
-      </label>
-      ${goHtml}
-    </div>`;
-  }).join('');
 
   stage.innerHTML = `<div class="sprint-wrap">
-    <section class="agate-vault">
-      <div class="agate-vault-head">
-        <span class="agate-vault-title">💎 玛瑙石宝库 · 已解锁 ${wonCount} / ${days.length} 颗</span>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <a class="sprint-go-btn" href="review-outline.html" style="text-decoration:none;padding:6px 12px;font-size:12.5px">🗺️ 复习提纲 & 6天时间线</a>
-          <span class="q-meta-pill" style="background:#ffffff;border-color:#fbbf24;color:#92400e">🎯 距 1月6日考试还剩 ${daysLeft} 天</span>
-        </div>
+    <section class="sprint-card" style="text-align:center;padding:24px 20px">
+      <div style="font-size:20px;font-weight:900;color:#0f172a">🗺️ 考前 6 日冲刺打卡已统一整合到复习提纲地图</div>
+      <div style="font-size:13.5px;font-weight:700;color:#64748b;margin:8px 0 14px">
+        已攻克玛瑙石 <b>${wonCount}/${days.length}</b> 颗 · 今日 ${curDay.date}${curDay.isWeekend ? '（🌟 周末闯关）' : ''} 完成 <b>${curDoneCnt}/${curDay.tasks.length}</b> 项 · 距 1 月 6 日考试还剩 <b>${daysLeft}</b> 天
       </div>
-      <div class="agate-slots">${slotsHtml}</div>
-    </section>
-
-    <section class="sprint-card">
-      <div class="sprint-card-head">
-        <div>
-          <div class="sprint-day-title">📅 ${curDay.date} ${curDay.weekday} · ${curDay.title}</div>
-          <div style="font-size:12.5px;font-weight:700;color:#64748b;margin-top:2px">完成 ${curDoneCnt}/${curDay.tasks.length} 项 · 预计 ${curDay.estMinutes} 分钟 · 当天任务全勾解锁 1 颗玛瑙石</div>
-        </div>
-        ${curWon ? `<span class="q-meta-pill" style="background:#ecfdf5;border-color:#34d399;color:#065f46">💎 今日玛瑙石已解锁</span>` : ''}
+      <div style="display:flex;flex-direction:column;gap:10px;max-width:460px;margin:0 auto">
+        <a href="${outlineUrl}" style="display:block;width:100%;padding:14px 18px;border-radius:16px;border:2.5px solid #0284c7;background:linear-gradient(135deg,#0ea5e9 0%,#2563eb 100%);color:#fff;font-size:16px;font-weight:900;text-decoration:none;box-shadow:0 5px 0 #0369a1">🗺️ 打开 6 日三国冲刺地图 &amp; 复习提纲 →</a>
+        ${nextT
+          ? `<button type="button" id="btn-sprint-linear-start" style="width:100%;padding:13px 18px;border-radius:16px;border:2.5px solid #059669;background:linear-gradient(135deg,#10b981 0%,#0ea5e9 100%);color:#fff;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #047857;font-family:inherit">🚀 直接开始 ${curDay.date} 线性闯关（${nextT.label}）→</button>`
+          : `<div class="gram-fb ok" style="text-align:center">🎉 恭喜完成 ${curDay.date} 全部任务，解锁本天玛瑙石！</div>`}
       </div>
-      ${(() => {
-        const nextT = curDay.tasks.find(t => !tasksMap[t.id]);
-        return nextT
-          ? `<button type="button" id="btn-sprint-linear-start" style="width:100%;padding:14px 18px;margin:4px 0 12px;border-radius:16px;border:2.5px solid #059669;background:linear-gradient(135deg,#10b981 0%,#0284c7 100%);color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #047857;font-family:inherit">🚀 开始 ${curDay.date} 线性闯关（下一步：${nextT.label}）→</button>`
-          : `<div class="gram-fb ok" style="text-align:center">🎉 恭喜完成 ${curDay.date} 全部任务，解锁本天玛瑙石！（已同步云端）</div>`;
-      })()}
-      <div class="sprint-task-list">${tasksHtml}</div>
     </section>
-
-    <details class="sprint-rules" open>
-      <summary style="cursor:pointer;font-weight:900">🛡️ 考场 4 条防白丢分铁律（直击 2024.01 真题）</summary>
-      <ol>${(plan.rules || []).map(r => `<li>${r}</li>`).join('')}</ol>
-    </details>
   </div>`;
 
-  stage.querySelectorAll('[data-sday]').forEach(btn => {
-    btn.onclick = () => { sprintDayId = btn.dataset.sday; render(false); };
-  });
   const linearBtn = document.getElementById('btn-sprint-linear-start');
   if (linearBtn) {
     linearBtn.onclick = () => {
-      const nextT = curDay.tasks.find(t => !tasksMap[t.id]) || curDay.tasks[0];
       if (nextT) launchSprintTask(curDay.id, nextT);
     };
   }
-  stage.querySelectorAll('[data-task-chk]').forEach(chk => {
-    chk.onchange = () => {
-      const tid = chk.dataset.taskChk;
-      if (!state.sprint7) state.sprint7 = { tasks: {}, agates: {} };
-      if (!state.sprint7.tasks) state.sprint7.tasks = {};
-      if (!state.sprint7.agates) state.sprint7.agates = {};
-      if (chk.checked) state.sprint7.tasks[tid] = true;
-      else delete state.sprint7.tasks[tid];
-
-      const allDone = curDay.tasks.every(t => !!state.sprint7.tasks[t.id]);
-      let justWon = false;
-      if (allDone && !state.sprint7.agates[curDay.id]) {
-        state.sprint7.agates[curDay.id] = Date.now();
-        state.stars = (state.stars || 0) + 10;
-        justWon = true;
-      }
-      saveState();
-      if (justWon) {
-        chime('ok');
-        boomConfetti();
-        speak('太棒啦！完成今天全部复习任务，解锁一颗玛瑙石！');
-      }
-      render(false);
-    };
-  });
-  stage.querySelectorAll('[data-go-task]').forEach(btn => {
-    btn.onclick = () => {
-      const task = curDay.tasks.find(t => t.id === btn.dataset.goTask);
-      if (task) launchSprintTask(curDay.id, task);
-    };
-  });
 }
 
 let activeSerialTaskId = null;
+let _queryDictUnitId = null;
 (function initSerialFromQuery() {
   try {
     const sp = new URLSearchParams(location.search);
     const sd = sp.get('sday');
     const st = sp.get('stask');
+    const u = sp.get('unit');
     if (sd) sprintDayId = sd;
     if (st) activeSerialTaskId = st;
+    if (u && HK.FINAL_DICTATION_UNITS.some(x => x.id === u)) {
+      _queryDictUnitId = u;
+      finalUnitId = u;
+    }
   } catch {}
 })();
 
 function getActiveSerialDay() {
-  const plan = getSprintPlan();
-  const days = plan.days || [];
+  const days = getCanonicalSprintDays();
   if (!days.length) return null;
   const iso = getLocalIsoDate();
   return days.find(d => d.id === sprintDayId) || days.find(d => d.isoDate === iso) || days[0];
@@ -6800,19 +6726,13 @@ document.getElementById('evo-close').onclick = () => document.getElementById('ev
 document.getElementById('evo-backdrop').onclick = (e) => { if (e.target.id === 'evo-backdrop') e.target.classList.remove('open'); };
 
 document.getElementById('tab-sprint').onclick = () => {
-  if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
-  _overrideItem = null;
-  appMode = 'sprint';
-  render(false);
+  location.href = IS_SANDBOX ? 'review-outline.html?sandbox=1' : 'review-outline.html';
 };
 const dayPillHdr = document.getElementById('day-progress-pill');
 if (dayPillHdr) {
   dayPillHdr.style.cursor = 'pointer';
   dayPillHdr.onclick = () => {
-    if (autoDrawTimer) { clearTimeout(autoDrawTimer); autoDrawTimer = null; }
-    _overrideItem = null;
-    appMode = 'sprint';
-    render(false);
+    location.href = IS_SANDBOX ? 'review-outline.html?sandbox=1' : 'review-outline.html';
   };
 }
 document.getElementById('tab-base').onclick = () => {
@@ -6974,7 +6894,8 @@ if (h === 'reset') {
 } else if (h === 'dictation' || h === 'dictation-demo' || h === 'final-dictation' || h === 'final-shua' || h === 'final-cui' || h === 'final-struct') {
   previewMode = true;
   appMode = 'dictation';
-  if (h === 'final-shua' || h === 'final-cui' || h === 'final-struct') finalUnitId = 'u5';
+  if (_queryDictUnitId) finalUnitId = _queryDictUnitId;
+  else if (h === 'final-shua' || h === 'final-cui' || h === 'final-struct') finalUnitId = 'u5';
   dictPool = getDictationPool();
   if (h === 'final-struct') {
     const idx = dictPool.findIndex(e => e.word === '玩耍');

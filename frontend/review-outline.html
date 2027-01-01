@@ -626,7 +626,7 @@
     d5: {
       metrics: [
         { val: '80 分钟', lbl: '当日总时长' },
-        { val: '59 词', lbl: '七单元与最后听写纸错词①' },
+        { val: '62 词', lbl: '七单元与最后听写纸错词①' },
         { val: '30 题多音字', lbl: '全库扫雷 + 4 句名言会写' },
         { val: '3 张词卡', lbl: '《美丽的新西兰》寻宝听' }
       ],
@@ -697,7 +697,10 @@
     if (act.type === 'grammar') return 'index.html' + qs + '#grammar';
     if (act.type === 'reading') return 'index.html' + qs + '#reading';
     if (act.type === 'essay') return 'index.html' + qs + '#essay';
-    if (act.type === 'dictation') return 'index.html' + qs + '#sprint';
+    if (act.type === 'dictation') {
+      const uQs = act.unitId ? ((qs ? qs + '&' : '?') + 'unit=' + encodeURIComponent(act.unitId)) : qs;
+      return 'index.html' + uQs + '#dictation';
+    }
     return 'index.html' + qs + '#sprint';
   }
 
@@ -782,6 +785,7 @@
     const isActive = d.id === selectedDayId;
     const tk = TK_MAP_META[d.id] || { icon: '🏰', heroes: '', battle: d.title, era: d.weekday };
     const statusText = isDone ? '🚩 已攻克' : (isToday ? '🐎 出征 ' + dDone + '/' + ts.length : dDone + '/' + ts.length);
+    const wkBadge = d.isWeekend ? '<span style="display:inline-block;padding:1px 6px;border-radius:999px;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;font-size:10px;font-weight:900;margin-top:2px">🌟 周末闯关</span>' : '';
     return '<button type="button" class="tk-tile ' + (isDone ? 'done ' : '') + (isToday ? 'today ' : '') + (isActive ? 'active ' : '') + (extraCls || '') + '" data-day-node="' + d.id + '">'
       + (arrowHtml || '')
       + '<span class="tk-icon">' + tk.icon + '</span>'
@@ -789,6 +793,7 @@
       + '<span class="tk-battle">' + tk.battle + '</span>'
       + '<span class="tk-era">' + tk.era + '</span>'
       + '<span class="tk-date">' + d.date + ' ' + d.weekday + ' · ' + d.estMinutes + 'm</span>'
+      + wkBadge
       + '<span class="tk-status">' + statusText + '</span>'
       + '</button>';
   }
@@ -1035,6 +1040,7 @@
         checks: Object.assign({}, rem.checks || {}, readJson(CHECK_KEY)),
         dayChecks: mergedTasks
       };
+      payload.updatedAt = Math.max(Number(payload.updatedAt) || 0, Date.now());
       await fetch(window.HK_SYNC_BASE + '/api/state/ALAN', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
