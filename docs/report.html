@@ -225,7 +225,7 @@
     ☁️ <b>统计口径说明</b>：已移除三国地图进度，聚焦 <b>核心专项大类 + 全库动态生词掌握度</b>（听写已掌握的词自动同步标记拖拽拼字完成）；<b>田字格听写明细与手动调权仍保留在 <a href="./lexicon.html" style="color:#0369a1">🗂️ 词库后台</a></b>。
   </div>
 
-  <h2>📈 总体进度 KPI</h2>
+  <h2>📈 总体进度总览</h2>
   <div class="panel">
     <div class="kpi-grid" id="kpi-grid"></div>
   </div>
@@ -3590,7 +3590,7 @@ function evaluateOutlineItem(id, ctx) {
       const ok = isMastered('gd-dict-3') && !ctx.missSet.has('玩耍') && !ctx.missSet.has('翠绿');
       return ok
         ? { state: 'auto', badge: '🤖 自动达标', note: '笔顺题已过且「玩耍/翠绿」无错词残留' }
-        : { state: 'todo', badge: '⏳ 待推进', note: '待过「gd-dict-3」易错笔顺并确认「玩耍/翠绿」' };
+        : { state: 'todo', badge: '⏳ 待推进', note: '待过「易错笔画笔顺」专项题并确认「玩耍/翠绿」' };
     }
     case 'w4': {
       const c = cntMastered(['gd-dict-1', 'gd-dict-2']);
