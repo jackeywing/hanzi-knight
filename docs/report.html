@@ -3724,7 +3724,11 @@ async function syncFromCloudAndRefresh() {
     const res = await fetch(window.HK_SYNC_BASE + '/api/state/' + ACTIVE_PROFILE.syncCode, { cache: 'no-store' });
     if (res.status === 200) {
       const json = await res.json();
-      const remote = json && json.state ? json.state : json;
+      const remote = json && (json.payload || json.state) ? (json.payload || json.state) : null;
+      if (!remote) {
+        setCloudBadge('err', '⚠️ 云端数据为空');
+        return;
+      }
       const merged = HK.mergeStates(state, HK.normalizeState(remote, PRIZES), PRIZES);
       state = merged;
       writeJson(STORAGE_KEY, state);
