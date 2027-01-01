@@ -662,4 +662,63 @@ assert.ok(merged.wordStats['学校'] && merged.wordStats['飘扬']);
   assert.strictEqual(merged.outlineProgress.dayChecks['d3-b'], true);
 }
 
+// 18. 期末闯关专项错题记录(examStats)、动态加权与连对 2 遍清零合并
+{
+  let s = engine.defaultState();
+  // 首次答错：err=1, streak=0, weight=3.0，不进入 examDone
+  let r1 = HK.recordExamAttempt(s, 'pp-mo-1', false, 'exam', 1000, daysPlanData.prizes);
+  s = r1.state;
+  assert.strictEqual(r1.stat.err, 1);
+  assert.strictEqual(r1.stat.streak, 0);
+  assert.strictEqual(r1.stat.weight, 3);
+  assert.strictEqual(r1.mastered, false);
+  assert.strictEqual(s.examDone.includes('pp-mo-1'), false);
+
+  // 再次答错：权重进一步提高至 6.6
+  let r2 = HK.recordExamAttempt(s, 'pp-mo-1', false, 'exam', 2000, daysPlanData.prizes);
+  s = r2.state;
+  assert.strictEqual(r2.stat.err, 2);
+  assert.strictEqual(r2.stat.streak, 0);
+  assert.strictEqual(r2.stat.weight, 6.6);
+
+  // 错题首次答对：needsMoreStreak=true，仍在错题队列中
+  let r3 = HK.recordExamAttempt(s, 'pp-mo-1', true, 'exam', 3000, daysPlanData.prizes);
+  s = r3.state;
+  assert.strictEqual(r3.stat.streak, 1);
+  assert.strictEqual(r3.needsMoreStreak, true);
+  assert.strictEqual(r3.mastered, false);
+  assert.strictEqual(s.examDone.includes('pp-mo-1'), false);
+
+  // 权重比较：未清零错题 > 未做题 > 已掌握题
+  const doneSet = new Set(['rd-c1']);
+  const wErr = HK.getExamQuestionWeight({ id: 'pp-mo-1' }, s, doneSet);
+  const wNew = HK.getExamQuestionWeight({ id: 'rd-c2' }, s, doneSet);
+  const wDone = HK.getExamQuestionWeight({ id: 'rd-c1' }, s, doneSet);
+  assert.ok(wErr > wNew && wNew > wDone, `weight order invalid: ${wErr} > ${wNew} > ${wDone}`);
+
+  // 跨设备合并：旧设备 examDone 不得掩盖未清零错题
+  const oldDev = engine.defaultState();
+  oldDev.examDone = ['pp-mo-1', 'rd-c1'];
+  const m = HK.mergeStates(s, oldDev, daysPlanData.prizes);
+  assert.strictEqual(m.examDone.includes('pp-mo-1'), false, '未清零错题不可被旧设备 examDone 掩盖');
+  assert.strictEqual(m.examDone.includes('rd-c1'), true);
+  assert.strictEqual(m.examStats['pp-mo-1'].err, 2);
+
+  // 错题连续答对第 2 遍：清零权重并标记掌握
+  let r4 = HK.recordExamAttempt(s, 'pp-mo-1', true, 'exam', 4000, daysPlanData.prizes);
+  s = r4.state;
+  assert.strictEqual(r4.stat.streak, 2);
+  assert.strictEqual(r4.mastered, true);
+  assert.strictEqual(r4.stat.weight, 1);
+  assert.strictEqual(s.examDone.includes('pp-mo-1'), true);
+
+  // 标点/改病句(grammar)同样支持从已掌握打回错题
+  let g1 = HK.recordExamAttempt(s, 'punct-1', true, 'grammar', 5000, daysPlanData.prizes);
+  assert.strictEqual(g1.state.grammarDone.includes('punct-1'), true);
+  let g2 = HK.recordExamAttempt(g1.state, 'punct-1', false, 'grammar', 6000, daysPlanData.prizes);
+  assert.strictEqual(g2.state.grammarDone.includes('punct-1'), false);
+  assert.strictEqual(g2.stat.err, 1);
+  assert.strictEqual(g2.stat.weight, 3);
+}
+
 console.log('engine.test: ALL PASS');

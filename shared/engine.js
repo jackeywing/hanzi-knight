@@ -551,6 +551,115 @@
     };
   }
 
+  function normalizeExamStats(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    Object.keys(raw).forEach(function (qid) {
+      const e = raw[qid];
+      if (!qid || !e || typeof e !== 'object') return;
+      const wRaw = Number(e.weight);
+      const weight = Number.isFinite(wRaw) ? Number(Math.max(1, Math.min(12, wRaw)).toFixed(2)) : 1;
+      out[String(qid)] = {
+        ok: Math.max(0, Number(e.ok) || 0),
+        err: Math.max(0, Number(e.err) || 0),
+        streak: Math.max(0, Number(e.streak) || 0),
+        weight: weight,
+        lastAt: Math.max(0, Number(e.lastAt) || 0)
+      };
+    });
+    return out;
+  }
+
+  function mergeExamStats(aRaw, bRaw) {
+    const a = normalizeExamStats(aRaw);
+    const b = normalizeExamStats(bRaw);
+    const out = {};
+    const ids = uniqueInOrder(Object.keys(a).concat(Object.keys(b)));
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i];
+      const ea = a[id];
+      const eb = b[id];
+      if (ea && !eb) { out[id] = ea; continue; }
+      if (!ea && eb) { out[id] = eb; continue; }
+      const err = Math.max(ea.err, eb.err);
+      const ok = Math.max(ea.ok, eb.ok);
+      const newer = eb.lastAt >= ea.lastAt ? eb : ea;
+      const streak = newer.streak;
+      const lastAt = Math.max(ea.lastAt, eb.lastAt);
+      const rawW = (err > 0 && streak < 2) ? Math.max(ea.weight, eb.weight) : newer.weight;
+      out[id] = {
+        ok: ok,
+        err: err,
+        streak: streak,
+        weight: Number(Math.max(1, Math.min(12, rawW)).toFixed(2)),
+        lastAt: lastAt
+      };
+    }
+    return out;
+  }
+
+  function getExamQuestionWeight(q, rawState, doneSet) {
+    const id = q && q.id ? String(q.id) : '';
+    const stat = id && rawState && rawState.examStats ? rawState.examStats[id] : null;
+    if (stat && stat.err > 0 && stat.streak < 2) {
+      return Number((Math.max(3, stat.weight || 3) * 4).toFixed(2));
+    }
+    if (doneSet && id && !doneSet.has(id)) {
+      return (q && q.priority === 'high') ? 4 : 2.5;
+    }
+    return 0.3;
+  }
+
+  function recordExamAttempt(rawState, qid, ok, kind, nowMs, prizes) {
+    const st = normalizeState(rawState, prizes);
+    const id = String(qid || '');
+    if (!id) {
+      return { state: st, stat: null, mastered: false, needsMoreStreak: false, weight: 1 };
+    }
+    const ts = typeof nowMs === 'number' ? nowMs : Date.now();
+    const doneKey = kind === 'grammar' ? 'grammarDone' : 'examDone';
+    const prev = st.examStats[id] || { ok: 0, err: 0, streak: 0, weight: 1, lastAt: 0 };
+    const next = {
+      ok: prev.ok,
+      err: prev.err,
+      streak: prev.streak,
+      weight: prev.weight,
+      lastAt: ts
+    };
+    let mastered = false;
+    let needsMoreStreak = false;
+    if (!ok) {
+      next.err = prev.err + 1;
+      next.streak = 0;
+      next.weight = Number(Math.min(12, Math.max(2.5, (prev.weight || 1) * 1.8 + 1.2)).toFixed(2));
+      st[doneKey] = (st[doneKey] || []).filter(function (x) { return x !== id; });
+    } else {
+      next.ok = prev.ok + 1;
+      next.streak = prev.streak + 1;
+      needsMoreStreak = prev.err > 0 && next.streak < 2;
+      if (needsMoreStreak) {
+        next.weight = Number(Math.max(1.8, (prev.weight || 2.5) * 0.65).toFixed(2));
+        st[doneKey] = (st[doneKey] || []).filter(function (x) { return x !== id; });
+      } else {
+        next.weight = 1;
+        mastered = true;
+        if ((st[doneKey] || []).indexOf(id) < 0) {
+          st[doneKey] = (st[doneKey] || []).concat([id]);
+          st.stars = (st.stars || 0) + 2;
+        }
+      }
+    }
+    st.examStats[id] = next;
+    st.updatedAt = Math.max(st.updatedAt || 0, ts);
+    return {
+      state: st,
+      stat: next,
+      mastered: mastered,
+      needsMoreStreak: needsMoreStreak,
+      weight: next.weight
+    };
+  }
+
   function defaultState(prizes) {
     return {
       currentDay: 1,
@@ -570,6 +679,7 @@
       sprint7: { tasks: {}, agates: {} },
       examDone: [],
       grammarDone: [],
+      examStats: {},
       morningDrill: { mastered: {}, errWords: {}, streak: {}, elapsedSec: 0 },
       outlineProgress: { checks: {}, dayChecks: {} },
       userOverrides: { updatedAt: 0, wordOverrides: [], extraWords: [] }
@@ -669,6 +779,7 @@
     const sprint7 = normalizeSprint7(raw.sprint7);
     const examDone = uniqueInOrder((Array.isArray(raw.examDone) ? raw.examDone : []).map(String).filter(Boolean));
     const grammarDone = uniqueInOrder((Array.isArray(raw.grammarDone) ? raw.grammarDone : []).map(String).filter(Boolean));
+    const examStats = normalizeExamStats(raw.examStats);
     const morningDrill = normalizeMorningDrill(raw.morningDrill);
     const outlineProgress = normalizeOutlineProgress(raw.outlineProgress);
     const userOverrides = normalizeUserOverrides(raw.userOverrides);
@@ -691,6 +802,7 @@
       sprint7: sprint7,
       examDone: examDone,
       grammarDone: grammarDone,
+      examStats: examStats,
       morningDrill: morningDrill,
       outlineProgress: outlineProgress,
       userOverrides: userOverrides
@@ -719,8 +831,13 @@
     const dailyProgress = mergeDailyProgress(a.dailyProgress, b.dailyProgress);
     const finalDictation = mergeFinalDictation(a.finalDictation, b.finalDictation);
     const sprint7 = mergeSprint7(a.sprint7, b.sprint7);
-    const examDone = uniqueInOrder(a.examDone.concat(b.examDone));
-    const grammarDone = uniqueInOrder(a.grammarDone.concat(b.grammarDone));
+    const examStats = mergeExamStats(a.examStats, b.examStats);
+    const isErrPending = function (id) {
+      const es = examStats[id];
+      return !!(es && es.err > 0 && es.streak < 2);
+    };
+    const examDone = uniqueInOrder(a.examDone.concat(b.examDone)).filter(function (id) { return !isErrPending(id); });
+    const grammarDone = uniqueInOrder(a.grammarDone.concat(b.grammarDone)).filter(function (id) { return !isErrPending(id); });
     const morningDrill = mergeMorningDrill(a.morningDrill, b.morningDrill);
     const outlineProgress = mergeOutlineProgress(a.outlineProgress, b.outlineProgress);
     const userOverrides = mergeUserOverrides(a.userOverrides, b.userOverrides);
@@ -743,6 +860,7 @@
       sprint7: sprint7,
       examDone: examDone,
       grammarDone: grammarDone,
+      examStats: examStats,
       morningDrill: morningDrill,
       outlineProgress: outlineProgress,
       userOverrides: userOverrides
@@ -1647,6 +1765,10 @@
     mergeMorningDrill: mergeMorningDrill,
     normalizeOutlineProgress: normalizeOutlineProgress,
     mergeOutlineProgress: mergeOutlineProgress,
+    normalizeExamStats: normalizeExamStats,
+    mergeExamStats: mergeExamStats,
+    recordExamAttempt: recordExamAttempt,
+    getExamQuestionWeight: getExamQuestionWeight,
     mergeFeedbackData: mergeFeedbackData,
     STORAGE_KEY: STORAGE_KEY,
     FINAL_DICTATION_UNITS: FINAL_DICTATION_UNITS,

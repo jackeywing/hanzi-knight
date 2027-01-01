@@ -2506,6 +2506,115 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
     };
   }
 
+  function normalizeExamStats(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    Object.keys(raw).forEach(function (qid) {
+      const e = raw[qid];
+      if (!qid || !e || typeof e !== 'object') return;
+      const wRaw = Number(e.weight);
+      const weight = Number.isFinite(wRaw) ? Number(Math.max(1, Math.min(12, wRaw)).toFixed(2)) : 1;
+      out[String(qid)] = {
+        ok: Math.max(0, Number(e.ok) || 0),
+        err: Math.max(0, Number(e.err) || 0),
+        streak: Math.max(0, Number(e.streak) || 0),
+        weight: weight,
+        lastAt: Math.max(0, Number(e.lastAt) || 0)
+      };
+    });
+    return out;
+  }
+
+  function mergeExamStats(aRaw, bRaw) {
+    const a = normalizeExamStats(aRaw);
+    const b = normalizeExamStats(bRaw);
+    const out = {};
+    const ids = uniqueInOrder(Object.keys(a).concat(Object.keys(b)));
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i];
+      const ea = a[id];
+      const eb = b[id];
+      if (ea && !eb) { out[id] = ea; continue; }
+      if (!ea && eb) { out[id] = eb; continue; }
+      const err = Math.max(ea.err, eb.err);
+      const ok = Math.max(ea.ok, eb.ok);
+      const newer = eb.lastAt >= ea.lastAt ? eb : ea;
+      const streak = newer.streak;
+      const lastAt = Math.max(ea.lastAt, eb.lastAt);
+      const rawW = (err > 0 && streak < 2) ? Math.max(ea.weight, eb.weight) : newer.weight;
+      out[id] = {
+        ok: ok,
+        err: err,
+        streak: streak,
+        weight: Number(Math.max(1, Math.min(12, rawW)).toFixed(2)),
+        lastAt: lastAt
+      };
+    }
+    return out;
+  }
+
+  function getExamQuestionWeight(q, rawState, doneSet) {
+    const id = q && q.id ? String(q.id) : '';
+    const stat = id && rawState && rawState.examStats ? rawState.examStats[id] : null;
+    if (stat && stat.err > 0 && stat.streak < 2) {
+      return Number((Math.max(3, stat.weight || 3) * 4).toFixed(2));
+    }
+    if (doneSet && id && !doneSet.has(id)) {
+      return (q && q.priority === 'high') ? 4 : 2.5;
+    }
+    return 0.3;
+  }
+
+  function recordExamAttempt(rawState, qid, ok, kind, nowMs, prizes) {
+    const st = normalizeState(rawState, prizes);
+    const id = String(qid || '');
+    if (!id) {
+      return { state: st, stat: null, mastered: false, needsMoreStreak: false, weight: 1 };
+    }
+    const ts = typeof nowMs === 'number' ? nowMs : Date.now();
+    const doneKey = kind === 'grammar' ? 'grammarDone' : 'examDone';
+    const prev = st.examStats[id] || { ok: 0, err: 0, streak: 0, weight: 1, lastAt: 0 };
+    const next = {
+      ok: prev.ok,
+      err: prev.err,
+      streak: prev.streak,
+      weight: prev.weight,
+      lastAt: ts
+    };
+    let mastered = false;
+    let needsMoreStreak = false;
+    if (!ok) {
+      next.err = prev.err + 1;
+      next.streak = 0;
+      next.weight = Number(Math.min(12, Math.max(2.5, (prev.weight || 1) * 1.8 + 1.2)).toFixed(2));
+      st[doneKey] = (st[doneKey] || []).filter(function (x) { return x !== id; });
+    } else {
+      next.ok = prev.ok + 1;
+      next.streak = prev.streak + 1;
+      needsMoreStreak = prev.err > 0 && next.streak < 2;
+      if (needsMoreStreak) {
+        next.weight = Number(Math.max(1.8, (prev.weight || 2.5) * 0.65).toFixed(2));
+        st[doneKey] = (st[doneKey] || []).filter(function (x) { return x !== id; });
+      } else {
+        next.weight = 1;
+        mastered = true;
+        if ((st[doneKey] || []).indexOf(id) < 0) {
+          st[doneKey] = (st[doneKey] || []).concat([id]);
+          st.stars = (st.stars || 0) + 2;
+        }
+      }
+    }
+    st.examStats[id] = next;
+    st.updatedAt = Math.max(st.updatedAt || 0, ts);
+    return {
+      state: st,
+      stat: next,
+      mastered: mastered,
+      needsMoreStreak: needsMoreStreak,
+      weight: next.weight
+    };
+  }
+
   function defaultState(prizes) {
     return {
       currentDay: 1,
@@ -2525,6 +2634,7 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
       sprint7: { tasks: {}, agates: {} },
       examDone: [],
       grammarDone: [],
+      examStats: {},
       morningDrill: { mastered: {}, errWords: {}, streak: {}, elapsedSec: 0 },
       outlineProgress: { checks: {}, dayChecks: {} },
       userOverrides: { updatedAt: 0, wordOverrides: [], extraWords: [] }
@@ -2624,6 +2734,7 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
     const sprint7 = normalizeSprint7(raw.sprint7);
     const examDone = uniqueInOrder((Array.isArray(raw.examDone) ? raw.examDone : []).map(String).filter(Boolean));
     const grammarDone = uniqueInOrder((Array.isArray(raw.grammarDone) ? raw.grammarDone : []).map(String).filter(Boolean));
+    const examStats = normalizeExamStats(raw.examStats);
     const morningDrill = normalizeMorningDrill(raw.morningDrill);
     const outlineProgress = normalizeOutlineProgress(raw.outlineProgress);
     const userOverrides = normalizeUserOverrides(raw.userOverrides);
@@ -2646,6 +2757,7 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
       sprint7: sprint7,
       examDone: examDone,
       grammarDone: grammarDone,
+      examStats: examStats,
       morningDrill: morningDrill,
       outlineProgress: outlineProgress,
       userOverrides: userOverrides
@@ -2674,8 +2786,13 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
     const dailyProgress = mergeDailyProgress(a.dailyProgress, b.dailyProgress);
     const finalDictation = mergeFinalDictation(a.finalDictation, b.finalDictation);
     const sprint7 = mergeSprint7(a.sprint7, b.sprint7);
-    const examDone = uniqueInOrder(a.examDone.concat(b.examDone));
-    const grammarDone = uniqueInOrder(a.grammarDone.concat(b.grammarDone));
+    const examStats = mergeExamStats(a.examStats, b.examStats);
+    const isErrPending = function (id) {
+      const es = examStats[id];
+      return !!(es && es.err > 0 && es.streak < 2);
+    };
+    const examDone = uniqueInOrder(a.examDone.concat(b.examDone)).filter(function (id) { return !isErrPending(id); });
+    const grammarDone = uniqueInOrder(a.grammarDone.concat(b.grammarDone)).filter(function (id) { return !isErrPending(id); });
     const morningDrill = mergeMorningDrill(a.morningDrill, b.morningDrill);
     const outlineProgress = mergeOutlineProgress(a.outlineProgress, b.outlineProgress);
     const userOverrides = mergeUserOverrides(a.userOverrides, b.userOverrides);
@@ -2698,6 +2815,7 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
       sprint7: sprint7,
       examDone: examDone,
       grammarDone: grammarDone,
+      examStats: examStats,
       morningDrill: morningDrill,
       outlineProgress: outlineProgress,
       userOverrides: userOverrides
@@ -3602,6 +3720,10 @@ const SPRINT_PLAN_DATA = {"version":2,"examDate":"2027-01-06","title":"考前8�
     mergeMorningDrill: mergeMorningDrill,
     normalizeOutlineProgress: normalizeOutlineProgress,
     mergeOutlineProgress: mergeOutlineProgress,
+    normalizeExamStats: normalizeExamStats,
+    mergeExamStats: mergeExamStats,
+    recordExamAttempt: recordExamAttempt,
+    getExamQuestionWeight: getExamQuestionWeight,
     mergeFeedbackData: mergeFeedbackData,
     STORAGE_KEY: STORAGE_KEY,
     FINAL_DICTATION_UNITS: FINAL_DICTATION_UNITS,
@@ -7577,6 +7699,7 @@ let gramUserEdits = {};           // tokenIdx -> { op, val }
 let gramPickingTok = null;
 let gramHintOpen = false;
 let gramInlineMsg = '';
+let gramLastResult = null;
 
 function readGrammarDone() {
   const s = new Set(Array.isArray(state && state.grammarDone) ? state.grammarDone : []);
@@ -7584,6 +7707,12 @@ function readGrammarDone() {
     const raw = localStorage.getItem(GRAMMAR_DONE_KEY);
     if (raw) JSON.parse(raw).forEach(id => s.add(String(id)));
   } catch {}
+  if (state && state.examStats) {
+    Array.from(s).forEach(id => {
+      const es = state.examStats[id];
+      if (es && es.err > 0 && es.streak < 2) s.delete(id);
+    });
+  }
   return s;
 }
 function markGrammarDone(id) {
@@ -7602,16 +7731,21 @@ function resetGramQuestionState(item) {
   gramPickingTok = null;
   gramHintOpen = false;
   gramInlineMsg = '';
+  gramLastResult = null;
 }
 function getGrammarPool() {
   const gd = (typeof GRAMMAR_DATA !== 'undefined' && GRAMMAR_DATA) ? GRAMMAR_DATA : { punctuation: [], sentences: [] };
   const base = gramSubTab === 'sentences' ? (gd.sentences || []) : (gd.punctuation || []);
+  if (gramSource === 'wrong') return base.filter(x => isExamWrongPending(x.id));
   return gramSource === 'all' ? base : base.filter(x => x.source === gramSource);
 }
 
 function renderGrammarMode(stage) {
   clearFinalAnimTimers();
   const gd = (typeof GRAMMAR_DATA !== 'undefined' && GRAMMAR_DATA) ? GRAMMAR_DATA : { punctuation: [], sentences: [] };
+  const subBase = gramSubTab === 'sentences' ? (gd.sentences || []) : (gd.punctuation || []);
+  const subWrongCount = subBase.filter(x => isExamWrongPending(x.id)).length;
+  if (gramSource === 'wrong' && subWrongCount === 0) gramSource = 'all';
   const pool = getGrammarPool();
   if (!pool.length) {
     stage.innerHTML = `<div style="padding:24px;text-align:center;color:#64748b;font-weight:800">当前筛选下暂无题目。</div>`;
@@ -7621,6 +7755,8 @@ function renderGrammarMode(stage) {
   const item = pool[gramIdx];
   const doneSet = readGrammarDone();
   const isDone = doneSet.has(item.id);
+  const itemStat = getExamStat(item.id);
+  const itemWrongPending = isExamWrongPending(item.id);
   if (gramSubTab === 'punctuation' && gramBlankValues.length !== (item.blanks || []).length) {
     resetGramQuestionState(item);
   }
@@ -7637,6 +7773,7 @@ function renderGrammarMode(stage) {
       <button type="button" class="gram-filter-btn ${gramSource === 'all' ? 'active' : ''}" data-gsrc="all">🌟 全部</button>
       <button type="button" class="gram-filter-btn ${gramSource === 'scan' ? 'active' : ''}" data-gsrc="scan">📄 原卷真题</button>
       <button type="button" class="gram-filter-btn ${gramSource === 'textbook' ? 'active' : ''}" data-gsrc="textbook">📚 北京三上课本替换</button>
+      ${subWrongCount > 0 ? `<button type="button" class="gram-filter-btn ${gramSource === 'wrong' ? 'active' : ''}" data-gsrc="wrong" style="${gramSource === 'wrong' ? 'background:#dc2626;color:#fff;border-color:#dc2626' : 'color:#b91c1c;border-color:#fca5a5'}">🔥 只刷错题（${subWrongCount}）</button>` : ''}
     </div>
   </div>`;
 
@@ -7678,6 +7815,7 @@ function renderGrammarMode(stage) {
         <div><b>标准整句：</b>${fullAns}</div>
         <div><b>规律解析：</b>${item.tip}</div>
         ${item.scanNote ? `<div style="color:#b91c1c;margin-top:4px">⚠️ <b>${item.scanNote}</b></div>` : ''}
+        ${formatExamWeightMsg(allOk, gramLastResult)}
       </div>`;
     }
 
@@ -7756,6 +7894,7 @@ function renderGrammarMode(stage) {
         <div><b>改后正确整句：</b><span style="color:#065f46;font-size:15px">${item.corrected}</span></div>
         <ul style="margin:6px 0 0 18px;padding:0">${reasonsHtml}</ul>
         ${item.scanNote ? `<div style="color:#b91c1c;margin-top:5px">⚠️ <b>${item.scanNote}</b></div>` : ''}
+        ${formatExamWeightMsg(allOk, gramLastResult)}
       </div>`;
     }
 
@@ -7788,6 +7927,7 @@ function renderGrammarMode(stage) {
           <span class="q-meta-pill" style="background:${item.source === 'textbook' ? '#ecfdf5;color:#047857;border:1.5px solid #6ee7b7' : '#fffbeb;color:#92400e;border:1.5px solid #fbbf24'}">${item.sourceLabel}</span>
           ${item.ruleLabel ? `<span class="q-meta-pill" style="background:#f0f9ff;color:#0369a1">${item.ruleLabel}</span>` : ''}
         </div>
+        ${itemWrongPending ? `<span class="q-meta-pill" style="background:#fee2e2;border:1.5px solid #f87171;color:#b91c1c">🔥 错 ${itemStat.err} 次 · 权重 ×${itemStat.weight} · 连对 ${itemStat.streak}/2</span>` : ''}
         ${isDone ? `<span style="font-size:12px;font-weight:900;color:#059669;background:#d1fae5;padding:3px 10px;border-radius:999px">✅ 已掌握</span>` : ''}
       </div>
       ${cardBodyHtml}
@@ -7911,10 +8051,16 @@ function renderGrammarMode(stage) {
         return acc.includes(ue.val);
       }) && Object.keys(gramUserEdits).length === edits.length;
     }
-    if (allOk) {
-      markGrammarDone(item.id);
+    const res = recordExamResult(item.id, allOk, 'grammar');
+    gramLastResult = res;
+    if (allOk && !res.needsMoreStreak) {
+      clearExamRetry(item.id);
       chime('ok'); boomConfetti();
+    } else if (allOk && res.needsMoreStreak) {
+      scheduleExamRetry(item.id, 2);
+      chime('ok');
     } else {
+      scheduleExamRetry(item.id, 2);
       chime('err');
     }
     render(false);
@@ -7929,15 +8075,15 @@ function renderGrammarMode(stage) {
     render(false);
   };
   document.getElementById('btn-gram-next').onclick = () => {
-    gramIdx = (gramIdx + 1) % pool.length;
+    gramIdx = pickNextPoolIndex(pool, gramIdx, doneSet);
     resetGramQuestionState(pool[gramIdx]);
     render(false);
   };
   document.getElementById('btn-gram-rand').onclick = () => {
     if (pool.length > 1) {
-      let next = gramIdx;
-      while (next === gramIdx) next = Math.floor(Math.random() * pool.length);
-      gramIdx = next;
+      const cands = pool.map((x, idx) => ({ x, idx })).filter(o => o.idx !== gramIdx);
+      const picked = HK.weightedPick(cands, o => HK.getExamQuestionWeight(o.x, state, doneSet));
+      gramIdx = picked ? picked.idx : (gramIdx + 1) % pool.length;
     }
     resetGramQuestionState(pool[gramIdx]);
     render(false);
@@ -8236,10 +8382,78 @@ function renderDailySerialBar() {
 
 // ===================== 多音字 / 园地词句 / 古诗名言 / 阅读抓要点 =====================
 const EXAM_DONE_KEY = IS_SANDBOX ? 'hk_sandbox_exam_done_v1' : 'hk_exam_done_v1';
-let gardenTab = 'poly-hot';   // 'poly-hot' | 'poly-all' | 'garden'
-let readingTab = 'center';    // 'center' | 'trap' | 'appreciate'
+let gardenTab = 'poly-hot';   // 'poly-hot' | 'poly-all' | 'garden' | 'wrong'
+let poemsWrongOnly = false;
+let readingTab = 'center';    // 'center' | 'trap' | 'appreciate' | 'paper-review' | 'wrong'
 let examIdx = 0;
 let examPicked = null;
+let examLastResult = null;
+let examRetryQueue = [];      // [{ id, wait }]
+
+function getExamStat(qid) {
+  return (state && state.examStats && state.examStats[String(qid)]) || null;
+}
+function isExamWrongPending(qid) {
+  const st = getExamStat(qid);
+  return !!(st && st.err > 0 && st.streak < 2);
+}
+function recordExamResult(qid, ok, kind) {
+  const res = HK.recordExamAttempt(state, qid, !!ok, kind, Date.now(), PRIZES);
+  state = res.state;
+  try {
+    localStorage.setItem(EXAM_DONE_KEY, JSON.stringify(state.examDone || []));
+    localStorage.setItem(GRAMMAR_DONE_KEY, JSON.stringify(state.grammarDone || []));
+  } catch {}
+  saveState();
+  return res;
+}
+function scheduleExamRetry(qid, waitSteps = 2) {
+  const id = String(qid);
+  const existing = examRetryQueue.find(r => r.id === id);
+  if (existing) existing.wait = waitSteps;
+  else examRetryQueue.push({ id, wait: waitSteps });
+}
+function clearExamRetry(qid) {
+  const id = String(qid);
+  examRetryQueue = examRetryQueue.filter(r => r.id !== id);
+}
+function pickNextPoolIndex(pool, curIdx, doneSet) {
+  if (!pool || !pool.length) return 0;
+  if (pool.length === 1) return 0;
+  const idSet = new Set(pool.map(x => String(x.id)));
+  examRetryQueue.forEach(r => { if (idSet.has(r.id)) r.wait -= 1; });
+  for (let i = 0; i < examRetryQueue.length; i++) {
+    const r = examRetryQueue[i];
+    if (r.wait <= 0 && idSet.has(r.id) && isExamWrongPending(r.id)) {
+      const targetIdx = pool.findIndex(x => String(x.id) === r.id);
+      if (targetIdx >= 0 && targetIdx !== curIdx) {
+        examRetryQueue.splice(i, 1);
+        return targetIdx;
+      }
+    }
+  }
+  const seqIdx = (curIdx + 1) % pool.length;
+  const hasOtherWrong = pool.some((x, idx) => idx !== curIdx && isExamWrongPending(x.id));
+  if (hasOtherWrong && doneSet && doneSet.has(String(pool[seqIdx].id))) {
+    const cands = pool.map((x, idx) => ({ x, idx })).filter(o => o.idx !== curIdx);
+    const picked = HK.weightedPick(cands, o => HK.getExamQuestionWeight(o.x, state, doneSet));
+    if (picked) return picked.idx;
+  }
+  return seqIdx;
+}
+function formatExamWeightMsg(isOk, res) {
+  if (!res || !res.stat) return '';
+  if (!isOk) {
+    return `<div style="color:#b91c1c;margin-top:6px;font-weight:800">📌 已记入错题本（错 ${res.stat.err} 次 · 权重 ×${res.stat.weight}），2 题后自动加权重复，连对 2 遍清零！</div>`;
+  }
+  if (res.needsMoreStreak) {
+    return `<div style="color:#b45309;margin-top:6px;font-weight:800">✅ 答对 ${res.stat.streak}/2 遍！再答对 1 遍就彻底消灭这道错题啦！</div>`;
+  }
+  if (res.stat.err > 0 && res.mastered) {
+    return `<div style="color:#047857;margin-top:6px;font-weight:800">🎉 连对 2 遍！这道错题已彻底掌握并恢复默认权重！</div>`;
+  }
+  return '';
+}
 
 function readExamDone() {
   const s = new Set(Array.isArray(state && state.examDone) ? state.examDone : []);
@@ -8247,6 +8461,12 @@ function readExamDone() {
     const raw = localStorage.getItem(EXAM_DONE_KEY);
     if (raw) JSON.parse(raw).forEach(id => s.add(String(id)));
   } catch {}
+  if (state && state.examStats) {
+    Array.from(s).forEach(id => {
+      const es = state.examStats[id];
+      if (es && es.err > 0 && es.streak < 2) s.delete(id);
+    });
+  }
   return s;
 }
 function markExamDone(id) {
@@ -8269,17 +8489,25 @@ function renderGarden(stage, poemsOnly) {
   let pool = [];
   let pillsHtml = '';
   if (poemsOnly) {
-    pool = (ex.garden || []).filter(q => q.cat === 'poem');
-    pillsHtml = `<a class="sub-nav-btn" href="recite-l21.html">🎵 跳去 21 课卡拉 OK 背诵馆</a>`;
+    const allPoems = (ex.garden || []).filter(q => q.cat === 'poem');
+    const wrongPoems = allPoems.filter(q => isExamWrongPending(q.id));
+    if (poemsWrongOnly && !wrongPoems.length) poemsWrongOnly = false;
+    pool = poemsWrongOnly ? wrongPoems : allPoems;
+    pillsHtml = `
+      ${wrongPoems.length ? `<button type="button" class="sub-nav-btn ${poemsWrongOnly ? 'active' : ''}" id="btn-poems-wrong" style="${poemsWrongOnly ? 'background:#dc2626;color:#fff;border-color:#dc2626' : 'color:#b91c1c;border-color:#fca5a5'}">🔥 错题回炉（${wrongPoems.length}）</button>` : ''}
+      <a class="sub-nav-btn" href="recite-l21.html">🎵 跳去 21 课卡拉 OK 背诵馆</a>`;
   } else {
     const hot = (ex.polyphones || []).filter(q => q.priority === 'high');
     const allPp = ex.polyphones || [];
     const gd = (ex.garden || []).filter(q => q.cat === 'garden');
+    const wrongG = allPp.concat(gd).filter(q => isExamWrongPending(q.id));
+    if (gardenTab === 'wrong' && !wrongG.length) gardenTab = 'poly-hot';
     pillsHtml = `
+      ${wrongG.length ? `<button type="button" class="sub-nav-btn ${gardenTab === 'wrong' ? 'active' : ''}" data-gtab="wrong" style="${gardenTab === 'wrong' ? 'background:#dc2626;color:#fff;border-color:#dc2626' : 'color:#b91c1c;border-color:#fca5a5'}">🔥 错题回炉（${wrongG.length}）</button>` : ''}
       <button type="button" class="sub-nav-btn ${gardenTab === 'poly-hot' ? 'active' : ''}" data-gtab="poly-hot">🔥 蓝笔错题（${hot.filter(x => doneSet.has(x.id)).length}/${hot.length}）</button>
       <button type="button" class="sub-nav-btn ${gardenTab === 'poly-all' ? 'active' : ''}" data-gtab="poly-all">🔤 多音字全练（${allPp.filter(x => doneSet.has(x.id)).length}/${allPp.length}）</button>
       <button type="button" class="sub-nav-btn ${gardenTab === 'garden' ? 'active' : ''}" data-gtab="garden">🌿 园地归类与词义（${gd.filter(x => doneSet.has(x.id)).length}/${gd.length}）</button>`;
-    pool = gardenTab === 'poly-hot' ? hot : (gardenTab === 'poly-all' ? allPp : gd);
+    pool = gardenTab === 'wrong' ? wrongG : (gardenTab === 'poly-hot' ? hot : (gardenTab === 'poly-all' ? allPp : gd));
   }
   if (!pool.length) {
     stage.innerHTML = '<div class="exam-wrap"><div class="exam-card">暂无题目数据。</div></div>';
@@ -8288,6 +8516,8 @@ function renderGarden(stage, poemsOnly) {
   examIdx = Math.max(0, Math.min(pool.length - 1, examIdx));
   const q = pool[examIdx];
   const isOk = examPicked !== null && examPicked === q.answer;
+  const qStat = getExamStat(q.id);
+  const qWrongPending = isExamWrongPending(q.id);
   const tagText = q.char
     ? (q.priority === 'high' ? `🔥 原卷蓝笔错题 · 「${q.char}」` : `多音字 · 「${q.char}」`)
     : (q.badge || '园地真题');
@@ -8298,6 +8528,7 @@ function renderGarden(stage, poemsOnly) {
       <div class="exam-badge-row">
         <span class="q-meta-pill">${examIdx + 1} / ${pool.length}</span>
         <span class="q-meta-pill" style="${q.priority === 'high' ? 'background:#fff1f2;border-color:#fda4af;color:#be123c' : 'background:#f0f9ff;border-color:#7dd3fc;color:#0369a1'}">${tagText}</span>
+        ${qWrongPending ? `<span class="q-meta-pill" style="background:#fee2e2;border-color:#f87171;color:#b91c1c">🔥 错 ${qStat.err} 次 · 权重 ×${qStat.weight} · 连对 ${qStat.streak}/2</span>` : ''}
         ${doneSet.has(q.id) ? '<span class="q-meta-pill" style="background:#ecfdf5;border-color:#6ee7b7;color:#047857">✓ 已掌握</span>' : ''}
       </div>
       <div class="exam-prompt">${q.prompt}</div>
@@ -8311,7 +8542,7 @@ function renderGarden(stage, poemsOnly) {
           return `<button type="button" class="${cls}" data-opt="${String(opt).replace(/"/g, '&quot;')}">${opt}</button>`;
         }).join('')}
       </div>
-      ${examPicked !== null ? `<div class="gram-fb ${isOk ? 'ok' : 'warn'}">${isOk ? '✅ 答对啦！' : '💡 再记一下：正确答案是「<b>' + q.answer + '</b>」。'}<br>${q.tip || ''}</div>` : ''}
+      ${examPicked !== null ? `<div class="gram-fb ${isOk ? 'ok' : 'warn'}">${isOk ? '✅ 答对啦！' : '💡 再记一下：正确答案是「<b>' + q.answer + '</b>」。'}<br>${q.tip || ''}${formatExamWeightMsg(isOk, examLastResult)}</div>` : ''}
     </div>
     <div class="nav-bar">
       <button class="nav-btn" id="ex-prev" type="button">← 上一题</button>
@@ -8319,33 +8550,45 @@ function renderGarden(stage, poemsOnly) {
     </div>
   </div>`;
 
+  const pwBtn = document.getElementById('btn-poems-wrong');
+  if (pwBtn) pwBtn.onclick = () => { poemsWrongOnly = !poemsWrongOnly; examIdx = 0; examPicked = null; examLastResult = null; render(false); };
   stage.querySelectorAll('[data-gtab]').forEach(btn => {
-    btn.onclick = () => { gardenTab = btn.dataset.gtab; examIdx = 0; examPicked = null; render(false); };
+    btn.onclick = () => { gardenTab = btn.dataset.gtab; examIdx = 0; examPicked = null; examLastResult = null; render(false); };
   });
   stage.querySelectorAll('[data-opt]').forEach(btn => {
     btn.onclick = () => {
       if (examPicked !== null) return;
       examPicked = btn.dataset.opt;
-      if (examPicked === q.answer) {
-        markExamDone(q.id);
+      const ok = examPicked === q.answer;
+      const res = recordExamResult(q.id, ok, 'exam');
+      examLastResult = res;
+      if (ok && !res.needsMoreStreak) {
+        clearExamRetry(q.id);
+        chime('ok');
+      } else if (ok && res.needsMoreStreak) {
+        scheduleExamRetry(q.id, 2);
         chime('ok');
       } else {
+        scheduleExamRetry(q.id, 2);
         chime('err');
       }
       render(false);
     };
   });
-  document.getElementById('ex-prev').onclick = () => { examIdx = examIdx > 0 ? examIdx - 1 : pool.length - 1; examPicked = null; render(false); };
-  document.getElementById('ex-next').onclick = () => { examIdx = (examIdx + 1) % pool.length; examPicked = null; render(false); };
+  document.getElementById('ex-prev').onclick = () => { examIdx = examIdx > 0 ? examIdx - 1 : pool.length - 1; examPicked = null; examLastResult = null; render(false); };
+  document.getElementById('ex-next').onclick = () => { examIdx = pickNextPoolIndex(pool, examIdx, doneSet); examPicked = null; examLastResult = null; render(false); };
 }
 
 function renderReading(stage) {
   const ex = getExamData();
   const doneSet = readExamDone();
   const allR = ex.reading || [];
+  const wrongR = allR.filter(q => isExamWrongPending(q.id));
+  if (readingTab === 'wrong' && !wrongR.length) readingTab = 'center';
   const cntOf = (k) => allR.filter(q => q.kind === k);
-  const pool = cntOf(readingTab);
+  const pool = readingTab === 'wrong' ? wrongR : cntOf(readingTab);
   const tabsHtml = `
+    ${wrongR.length ? `<button type="button" class="sub-nav-btn ${readingTab === 'wrong' ? 'active' : ''}" data-rtab="wrong" style="${readingTab === 'wrong' ? 'background:#dc2626;color:#fff;border-color:#dc2626' : 'color:#b91c1c;border-color:#fca5a5'}">🔥 错题回炉（${wrongR.length}）</button>` : ''}
     <button type="button" class="sub-nav-btn ${readingTab === 'center' ? 'active' : ''}" data-rtab="center">① 点出中心句（${cntOf('center').filter(x => doneSet.has(x.id)).length}/${cntOf('center').length}）</button>
     <button type="button" class="sub-nav-btn ${readingTab === 'trap' ? 'active' : ''}" data-rtab="trap">② 审题防坑（${cntOf('trap').filter(x => doneSet.has(x.id)).length}/${cntOf('trap').length}）</button>
     <button type="button" class="sub-nav-btn ${readingTab === 'appreciate' ? 'active' : ''}" data-rtab="appreciate">③ 赏析与方法（${cntOf('appreciate').filter(x => doneSet.has(x.id)).length}/${cntOf('appreciate').length}）</button>
@@ -8357,6 +8600,8 @@ function renderReading(stage) {
   }
   examIdx = Math.max(0, Math.min(pool.length - 1, examIdx));
   const q = pool[examIdx];
+  const qStat = getExamStat(q.id);
+  const qWrongPending = isExamWrongPending(q.id);
   let bodyHtml = '';
   let isOk = false;
 
@@ -8388,11 +8633,12 @@ function renderReading(stage) {
       <div class="exam-badge-row">
         <span class="q-meta-pill">${examIdx + 1} / ${pool.length}</span>
         <span class="q-meta-pill" style="background:#f5f3ff;border-color:#c4b5fd;color:#6d28d9">${q.title}</span>
+        ${qWrongPending ? `<span class="q-meta-pill" style="background:#fee2e2;border-color:#f87171;color:#b91c1c">🔥 错 ${qStat.err} 次 · 权重 ×${qStat.weight} · 连对 ${qStat.streak}/2</span>` : ''}
         ${doneSet.has(q.id) ? '<span class="q-meta-pill" style="background:#ecfdf5;border-color:#6ee7b7;color:#047857">✓ 已掌握</span>' : ''}
       </div>
       <div class="exam-prompt">${q.prompt}</div>
       ${bodyHtml}
-      ${examPicked !== null ? `<div class="gram-fb ${isOk ? 'ok' : 'warn'}">${isOk ? '✅ 抓得真准！' : '💡 再看看解析：'}<br>${q.tip || ''}</div>` : ''}
+      ${examPicked !== null ? `<div class="gram-fb ${isOk ? 'ok' : 'warn'}">${isOk ? '✅ 抓得真准！' : '💡 再看看解析：'}<br>${q.tip || ''}${formatExamWeightMsg(isOk, examLastResult)}</div>` : ''}
     </div>
     <div class="nav-bar">
       <button class="nav-btn" id="rd-prev" type="button">← 上一题</button>
@@ -8401,13 +8647,18 @@ function renderReading(stage) {
   </div>`;
 
   stage.querySelectorAll('[data-rtab]').forEach(btn => {
-    btn.onclick = () => { readingTab = btn.dataset.rtab; examIdx = 0; examPicked = null; render(false); };
+    btn.onclick = () => { readingTab = btn.dataset.rtab; examIdx = 0; examPicked = null; examLastResult = null; render(false); };
   });
   stage.querySelectorAll('[data-sidx]').forEach(btn => {
     btn.onclick = () => {
       if (examPicked !== null) return;
       examPicked = Number(btn.dataset.sidx);
-      if (examPicked === q.answerIdx) { markExamDone(q.id); chime('ok'); } else chime('err');
+      const ok = examPicked === q.answerIdx;
+      const res = recordExamResult(q.id, ok, 'exam');
+      examLastResult = res;
+      if (ok && !res.needsMoreStreak) { clearExamRetry(q.id); chime('ok'); }
+      else if (ok && res.needsMoreStreak) { scheduleExamRetry(q.id, 2); chime('ok'); }
+      else { scheduleExamRetry(q.id, 2); chime('err'); }
       render(false);
     };
   });
@@ -8415,12 +8666,17 @@ function renderReading(stage) {
     btn.onclick = () => {
       if (examPicked !== null) return;
       examPicked = btn.dataset.ropt;
-      if (examPicked === q.answer) { markExamDone(q.id); chime('ok'); } else chime('err');
+      const ok = examPicked === q.answer;
+      const res = recordExamResult(q.id, ok, 'exam');
+      examLastResult = res;
+      if (ok && !res.needsMoreStreak) { clearExamRetry(q.id); chime('ok'); }
+      else if (ok && res.needsMoreStreak) { scheduleExamRetry(q.id, 2); chime('ok'); }
+      else { scheduleExamRetry(q.id, 2); chime('err'); }
       render(false);
     };
   });
-  document.getElementById('rd-prev').onclick = () => { examIdx = examIdx > 0 ? examIdx - 1 : pool.length - 1; examPicked = null; render(false); };
-  document.getElementById('rd-next').onclick = () => { examIdx = (examIdx + 1) % pool.length; examPicked = null; render(false); };
+  document.getElementById('rd-prev').onclick = () => { examIdx = examIdx > 0 ? examIdx - 1 : pool.length - 1; examPicked = null; examLastResult = null; render(false); };
+  document.getElementById('rd-next').onclick = () => { examIdx = pickNextPoolIndex(pool, examIdx, doneSet); examPicked = null; examLastResult = null; render(false); };
 }
 
 // ===================== ☀️ 晨练 10 分钟 · 20 个高危错词四向拖拽拼字 =====================
