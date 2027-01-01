@@ -129,16 +129,32 @@
       "date": "1/1",
       "weekday": "周五",
       "tk": { "icon": "⚔️", "heroes": "曹操、袁绍", "battle": "官渡之战", "era": "200年 · 官渡" },
-      "title": "望洞庭/司马光查字典 → 阅读4项补漏 → 小兔子复盘升格",
-      "estMinutes": 75,
+      "title": "古诗司马光 + 下午补多音字标点 → 阅读4项 → 作文复盘",
+      "estMinutes": 105,
       "tasks": [
         {
           "id": "d4-a",
-          "part": "A",
-          "label": "基础运用",
+          "part": "A1",
+          "label": "基础·古诗古文",
           "minutes": 25,
           "desc": "重点古诗《望洞庭》《山行》《望天门山》+《司马光》全文与★加点字义 + 音序/部首查字法与易错笔画",
           "action": { "type": "poems" }
+        },
+        {
+          "id": "d4-a2",
+          "part": "A2",
+          "label": "下午补·多音字",
+          "minutes": 15,
+          "desc": "补做前两日遗漏：原卷蓝笔多音字 14 题 + 全练 30 题",
+          "action": { "type": "garden", "gardenTab": "poly-hot" }
+        },
+        {
+          "id": "d4-a3",
+          "part": "A3",
+          "label": "下午补·标点园地",
+          "minutes": 15,
+          "desc": "提示语标点专项（直击两篇作文连续漏后引号「”」）+ 园地 5 类词句",
+          "action": { "type": "grammar" }
         },
         {
           "id": "d4-b",
@@ -153,8 +169,8 @@
           "part": "C",
           "label": "表达作文",
           "minutes": 25,
-          "desc": "《聪明的小兔子》草稿复盘升格 + 园地 5 类词句表达运用",
-          "action": { "type": "href", "url": "essay-upgrade.html?id=smart-rabbit" }
+          "desc": "《那次骑车经历真难忘》错字订正（飞驰/电瓶车/大拇指/被压/地/包扎）+ 补写结尾段",
+          "action": { "type": "href", "url": "essay-upgrade.html?id=bike-injury" }
         }
       ]
     },
