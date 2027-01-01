@@ -1700,6 +1700,13 @@
   .exam-opt:hover { border-color: #38bdf8; background: #f0f9ff; }
   .exam-opt.correct { background: #ecfdf5; border-color: #10b981; color: #065f46; }
   .exam-opt.wrong { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+  .opt-letter { display: inline-block; min-width: 24px; font-weight: 900; color: #0284c7; margin-right: 4px; }
+  .exam-opt.correct .opt-letter { color: #047857; }
+  .exam-opt.wrong .opt-letter { color: #b91c1c; }
+  .tile-letter {
+    position: absolute; top: 5px; left: 8px;
+    font-size: 13px; font-weight: 900; color: #0284c7; line-height: 1; pointer-events: none;
+  }
   .sent-box {
     display: flex; flex-direction: column; gap: 8px;
     background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 14px;
@@ -4796,7 +4803,7 @@ function renderGrammarMode(stage) {
           : `➕ 在「${tokens[gramPickingTok]}」前面增补 ∧：`;
         trayHtml = `<div class="s-choice-tray">
           <span style="font-size:13.5px;font-weight:900;color:#1d4ed8">${promptTxt}</span>
-          ${matchEdit.options.map(opt => `<button type="button" class="soft-btn" data-sopt="${opt}" style="font-size:14px;padding:6px 14px">${opt}</button>`).join('')}
+          ${matchEdit.options.map((opt, idx) => `<button type="button" class="soft-btn" data-sopt="${opt}" style="font-size:14px;padding:6px 14px"><span style="color:#0284c7;font-weight:900;margin-right:3px">${String.fromCharCode(65 + idx)}.</span>${opt}</button>`).join('')}
         </div>`;
       }
     }
@@ -5418,6 +5425,11 @@ function getExamData() {
     : { polyphones: [], garden: [], reading: [] };
 }
 
+function formatOptLabel(opt, idx) {
+  const txt = String(opt == null ? '' : opt);
+  if (/^[A-Z][\.\、]/.test(txt.trim())) return txt;
+  return `<span class="opt-letter">${String.fromCharCode(65 + idx)}.</span>${txt}`;
+}
 function renderGarden(stage, poemsOnly) {
   const ex = getExamData();
   const doneSet = readExamDone();
@@ -5468,16 +5480,20 @@ function renderGarden(stage, poemsOnly) {
       </div>
       <div class="exam-prompt">${q.prompt}</div>
       <div class="exam-opts">
-        ${(q.options || []).map(opt => {
+        ${(q.options || []).map((opt, idx) => {
           let cls = 'exam-opt';
           if (examPicked !== null) {
             if (opt === q.answer) cls += ' correct';
             else if (opt === examPicked) cls += ' wrong';
           }
-          return `<button type="button" class="${cls}" data-opt="${String(opt).replace(/"/g, '&quot;')}">${opt}</button>`;
+          return `<button type="button" class="${cls}" data-opt="${String(opt).replace(/"/g, '&quot;')}">${formatOptLabel(opt, idx)}</button>`;
         }).join('')}
       </div>
-      ${examPicked !== null ? `<div class="gram-fb ${isOk ? 'ok' : 'warn'}">${isOk ? '✅ 答对啦！' : '💡 再记一下：正确答案是「<b>' + q.answer + '</b>」。'}<br>${q.tip || ''}${formatExamWeightMsg(isOk, examLastResult)}</div>` : ''}
+      ${examPicked !== null ? (() => {
+        const ansIdx = (q.options || []).indexOf(q.answer);
+        const ansPrefix = ansIdx >= 0 ? String.fromCharCode(65 + ansIdx) + '. ' : '';
+        return `<div class="gram-fb ${isOk ? 'ok' : 'warn'}">${isOk ? '✅ 答对啦！' : '💡 再记一下：正确答案是「<b>' + ansPrefix + q.answer + '</b>」。'}<br>${q.tip || ''}${formatExamWeightMsg(isOk, examLastResult)}</div>`;
+      })() : ''}
     </div>
     <div class="nav-bar">
       <button class="nav-btn" id="ex-prev" type="button">← 上一题</button>
@@ -5552,13 +5568,13 @@ function renderReading(stage) {
     }).join('')}</div>`;
   } else {
     isOk = examPicked !== null && examPicked === q.answer;
-    bodyHtml = `<div class="exam-opts">${(q.options || []).map(opt => {
+    bodyHtml = `<div class="exam-opts">${(q.options || []).map((opt, idx) => {
       let cls = 'exam-opt';
       if (examPicked !== null) {
         if (opt === q.answer) cls += ' correct';
         else if (opt === examPicked) cls += ' wrong';
       }
-      return `<button type="button" class="${cls}" data-ropt="${String(opt).replace(/"/g, '&quot;')}">${opt}</button>`;
+      return `<button type="button" class="${cls}" data-ropt="${String(opt).replace(/"/g, '&quot;')}">${formatOptLabel(opt, idx)}</button>`;
     }).join('')}</div>`;
   }
 
@@ -6025,8 +6041,9 @@ function renderCloze(stage, w, autoSpeak) {
       <div class="monster-row">
         <div class="mascot-box" id="mascot">${mascotSvg(mascotMood)}</div>
         <div class="choice-row" id="choices">
-          ${w.choices.map(ch => `
+          ${w.choices.map((ch, idx) => `
             <button class="tile-btn" data-g="${ch.g}" type="button">
+              <span class="tile-letter">${String.fromCharCode(65 + idx)}.</span>
               <span class="glyph">${glyphHtml(ch.g)}</span>
             </button>`).join('')}
         </div>
@@ -6114,8 +6131,9 @@ function renderTrap(stage, w, autoSpeak) {
       <div class="monster-row">
         <div class="mascot-box" id="mascot">${mascotSvg(mascotMood)}</div>
         <div class="choice-row" id="choices">
-          ${w.choices.map(ch => `
+          ${w.choices.map((ch, idx) => `
             <button class="tile-btn" data-g="${ch.g}" data-ok="${ch.ok}">
+              <span class="tile-letter">${String.fromCharCode(65 + idx)}.</span>
               <span class="glyph">${ch.g}</span>
             </button>`).join('')}
         </div>
