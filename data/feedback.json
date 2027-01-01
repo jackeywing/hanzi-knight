@@ -1201,6 +1201,30 @@
       "errorCount": 2,
       "source": "dictation_2026_12_30",
       "note": "12.30四八听写两字全错为流手(同音替代)"
+    },
+    {
+      "word": "骑马",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "parent_manual_2027_01_01",
+      "note": "家长指定纳入生词表并重点加权（目标字：骑）"
+    },
+    {
+      "word": "夜晚",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "parent_manual_2027_01_01",
+      "note": "家长指定纳入生词表并重点加权（目标字：夜）"
+    },
+    {
+      "word": "忘却",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "parent_manual_2027_01_01",
+      "note": "家长指定纳入生词表并重点加权（目标字：忘）"
     }
   ],
   "radicalConfusionRules": [
@@ -1491,6 +1515,75 @@
       "tags": [
         "l25",
         "dict1230",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_qima",
+      "word": "骑马",
+      "lesson": "语文园地七",
+      "lessons": [
+        "语文园地七"
+      ],
+      "isBlue": true,
+      "targetChar": "骑",
+      "targetIndex": 0,
+      "targetPinyin": "qí",
+      "distractors": [
+        "奇",
+        "崎",
+        "椅"
+      ],
+      "tags": [
+        "u7",
+        "essay_vocab",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_yewan",
+      "word": "夜晚",
+      "lesson": "语文园地七",
+      "lessons": [
+        "语文园地七"
+      ],
+      "isBlue": true,
+      "targetChar": "夜",
+      "targetIndex": 0,
+      "targetPinyin": "yè",
+      "distractors": [
+        "液",
+        "衣",
+        "页"
+      ],
+      "tags": [
+        "u7",
+        "essay_vocab",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_wangque",
+      "word": "忘却",
+      "lesson": "语文园地七",
+      "lessons": [
+        "语文园地七"
+      ],
+      "isBlue": true,
+      "targetChar": "忘",
+      "targetIndex": 0,
+      "targetPinyin": "wàng",
+      "distractors": [
+        "望",
+        "忙",
+        "亡"
+      ],
+      "tags": [
+        "u7",
+        "essay_vocab",
         "extra"
       ],
       "curatedItemIds": []
