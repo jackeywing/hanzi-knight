@@ -5145,17 +5145,22 @@ function renderSprintMode(stage) {
 
 let activeSerialTaskId = null;
 let _queryDictUnitId = null;
+let _queryPoemsTab = null;
 (function initSerialFromQuery() {
   try {
     const sp = new URLSearchParams(location.search);
     const sd = sp.get('sday');
     const st = sp.get('stask');
     const u = sp.get('unit');
+    const pt = sp.get('ptab');
     if (sd) sprintDayId = sd;
     if (st) activeSerialTaskId = st;
     if (u && HK.FINAL_DICTATION_UNITS.some(x => x.id === u)) {
       _queryDictUnitId = u;
       finalUnitId = u;
+    }
+    if (pt && ['all', 'anno', 'fill', 'audio', 'wrong'].includes(pt)) {
+      _queryPoemsTab = pt;
     }
   } catch {}
 })();
@@ -5403,7 +5408,7 @@ function getExamData() {
   };
 }
 
-let poemsFillTab = 'all'; // 'all' | 'anno' | 'fill' | 'audio' | 'wrong'
+let poemsFillTab = _queryPoemsTab || 'all'; // 'all' | 'anno' | 'fill' | 'audio' | 'wrong'
 let selectedPoemAudioId = 'shan-xing';
 let poemAudioLoopMode = 'all'; // 'all' (6首连续循环) | 'one' (单首循环) | 'off'
 let poemAudioRate = 1;
