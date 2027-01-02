@@ -5435,7 +5435,7 @@ function renderGarden(stage, poemsOnly) {
           <div style="background:linear-gradient(135deg,#fffbeb,#f0f9ff);border:2px solid #bae6fd;border-radius:18px;padding:16px">
             <div style="text-align:center;margin-bottom:8px">
               <div style="font-size:24px;font-weight:900;color:#0f172a">${pa.featured ? '★ ' : ''}《${pa.title}》</div>
-              <div style="font-size:13.5px;font-weight:800;color:#64748b">[${pa.dynasty}] ${pa.author} · 完整朗读 + 逐句注释精讲</div>
+              <div style="font-size:13.5px;font-weight:800;color:#64748b">[${pa.dynasty}] ${pa.author} · 完整朗读 + 逐句注释精讲${pa.bgmLabel ? ' · 🎵 配乐：' + pa.bgmLabel : ''}</div>
             </div>
             ${linesHtml}
             <div style="margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:8px">
