@@ -429,7 +429,7 @@ function speak(text) {
 
 let SUMMARY = null;
 let selectedLesson = '';
-let scopeOnly = true;
+let scopeOnly = false;
 
 let _ovSyncTimer = null;
 function persistOverridesAndSync() {
@@ -471,7 +471,7 @@ function renderKpi(s) {
       banner.insertAdjacentHTML('afterbegin', `<div id="scope-badge-line" style="margin-bottom:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:900;color:#0369a1"></div>`);
       line = document.getElementById('scope-badge-line');
     }
-    line.innerHTML = `<span>🎯 当前测试范围：${label}（${s.scope.activeCount} / ${s.scope.totalCount} 词）</span>
+    line.innerHTML = `<span>${scopeOnly ? `🎯 当前仅看：${label}（${s.scope.activeCount} / ${s.scope.totalCount} 词）` : `📚 当前显示：全部 ${s.scope.totalCount} 词`}</span>
       <button type="button" class="btn soft" id="btn-toggle-scope" style="padding:3px 10px;font-size:12px">
         ${scopeOnly ? `显示全部 ${s.scope.totalCount} 词` : `仅看 ${label}（${s.scope.activeCount}词）`}
       </button>`;
