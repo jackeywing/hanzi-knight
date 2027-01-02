@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "data" / "poem-audio.json"
 OUT_DIR = ROOT / "docs" / "audio" / "poems"
 VOICE = "zh-CN-XiaoxiaoNeural"
-RATE = "-8%"
+RATE = "-15%"
 PITCH = "+0Hz"
 
 

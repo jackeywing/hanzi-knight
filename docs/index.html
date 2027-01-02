@@ -8441,6 +8441,9 @@ function getExamData() {
 
 let poemsFillTab = 'all'; // 'all' | 'anno' | 'fill' | 'audio' | 'wrong'
 let selectedPoemAudioId = 'shan-xing';
+let poemAudioLoopMode = 'all'; // 'all' (6首连续循环) | 'one' (单首循环) | 'off'
+let poemAudioRate = 1;
+let _autoPlayPoemAudio = false;
 let examFillDraft = '';
 let examFillHintOpen = false;
 
@@ -8485,7 +8488,8 @@ function renderGarden(stage, poemsOnly) {
       <a class="sub-nav-btn" href="recite-l21.html">🎵 跳去 21 课卡拉 OK 背诵馆</a>`;
 
     if (poemsFillTab === 'audio' && poemAudios.length) {
-      const pa = poemAudios.find(x => x.id === selectedPoemAudioId) || poemAudios[0];
+      const paIdx = Math.max(0, poemAudios.findIndex(x => x.id === selectedPoemAudioId));
+      const pa = poemAudios[paIdx] || poemAudios[0];
       selectedPoemAudioId = pa.id;
       const selectorHtml = poemAudios.map(x => `<button type="button" class="sub-nav-btn ${x.id === pa.id ? 'active' : ''}" data-pa-id="${x.id}">${x.featured ? '★ ' : ''}《${x.title}》</button>`).join('');
       const linesHtml = (pa.lines || []).map(ln => `<div style="font-family:var(--hanzi-font);font-size:24px;font-weight:700;color:#0f172a;line-height:1.85;text-align:center">${ln}</div>`).join('');
@@ -8496,6 +8500,9 @@ function renderGarden(stage, poemsOnly) {
           <div style="font-size:13.5px;font-weight:700;color:#b91c1c;margin-top:4px">📌 注释：${le.notes}</div>
           <div style="font-size:14px;font-weight:700;color:#1e293b;margin-top:3px">💬 句意：${le.meaning}</div>
         </div>`).join('');
+      const loopLabel = poemAudioLoopMode === 'all' ? '🔁 6首连续循环' : (poemAudioLoopMode === 'one' ? '🔂 单首循环' : '⏹ 不循环');
+      const loopStyle = poemAudioLoopMode === 'off' ? '' : 'background:#ecfdf5;border-color:#10b981;color:#047857;';
+      const rateBtn = (r, lbl) => `<button type="button" class="soft-btn" data-pa-rate="${r}" style="${Math.abs(poemAudioRate - r) < 0.01 ? 'background:#e0f2fe;border-color:#0284c7;color:#0369a1' : ''}">${lbl}</button>`;
       stage.innerHTML = `<div class="exam-wrap">
         <div class="sub-nav-bar" style="margin:0">${pillsHtml}</div>
         <div class="exam-card" style="display:flex;flex-direction:column;gap:14px">
@@ -8506,12 +8513,17 @@ function renderGarden(stage, poemsOnly) {
               <div style="font-size:13.5px;font-weight:800;color:#64748b">[${pa.dynasty}] ${pa.author} · 完整朗读 + 逐句注释精讲${pa.bgmLabel ? ' · 🎵 配乐：' + pa.bgmLabel : ''}</div>
             </div>
             ${linesHtml}
-            <div style="margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:8px">
+            <div style="margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:10px">
               <audio id="poem-audio-player" controls preload="metadata" src="${pa.audio}" style="width:min(540px,100%)"></audio>
-              <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button type="button" class="soft-btn" data-pa-rate="0.85">0.85× 慢读</button>
-                <button type="button" class="soft-btn" data-pa-rate="1">1.0× 标准</button>
-                <button type="button" class="soft-btn" data-pa-rate="1.15">1.15× 稍快</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+                <button type="button" class="soft-btn" id="btn-pa-prev">⏮ 上一首</button>
+                <button type="button" class="soft-btn" id="btn-pa-loop" style="${loopStyle}">${loopLabel}</button>
+                <button type="button" class="soft-btn" id="btn-pa-next">⏭ 下一首</button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+                ${rateBtn(0.85, '0.85× 慢读')}
+                ${rateBtn(1, '1.0× 标准')}
+                ${rateBtn(1.15, '1.15× 稍快')}
               </div>
             </div>
           </div>
@@ -8525,16 +8537,48 @@ function renderGarden(stage, poemsOnly) {
           </div>
         </div>
       </div>`;
+      const ap = document.getElementById('poem-audio-player');
+      if (ap) {
+        ap.playbackRate = poemAudioRate;
+        ap.loop = (poemAudioLoopMode === 'one');
+        ap.onended = () => {
+          if (poemAudioLoopMode === 'all' && poemAudios.length > 1) {
+            const nextIdx = (paIdx + 1) % poemAudios.length;
+            selectedPoemAudioId = poemAudios[nextIdx].id;
+            _autoPlayPoemAudio = true;
+            render(false);
+          }
+        };
+        if (_autoPlayPoemAudio) {
+          _autoPlayPoemAudio = false;
+          ap.play().catch(() => {});
+        }
+      }
       stage.querySelectorAll('[data-ptab]').forEach(btn => {
-        btn.onclick = () => { poemsFillTab = btn.dataset.ptab; examIdx = 0; examPicked = null; examLastResult = null; examFillDraft = ''; examFillHintOpen = false; render(false); };
+        btn.onclick = () => { poemsFillTab = btn.dataset.ptab; examIdx = 0; examPicked = null; examLastResult = null; examFillDraft = ''; examFillHintOpen = false; _autoPlayPoemAudio = false; render(false); };
       });
       stage.querySelectorAll('[data-pa-id]').forEach(btn => {
-        btn.onclick = () => { selectedPoemAudioId = btn.dataset.paId; render(false); };
+        btn.onclick = () => { selectedPoemAudioId = btn.dataset.paId; _autoPlayPoemAudio = true; render(false); };
       });
+      const paPrev = document.getElementById('btn-pa-prev');
+      if (paPrev) paPrev.onclick = () => {
+        selectedPoemAudioId = poemAudios[(paIdx - 1 + poemAudios.length) % poemAudios.length].id;
+        _autoPlayPoemAudio = true; render(false);
+      };
+      const paNext = document.getElementById('btn-pa-next');
+      if (paNext) paNext.onclick = () => {
+        selectedPoemAudioId = poemAudios[(paIdx + 1) % poemAudios.length].id;
+        _autoPlayPoemAudio = true; render(false);
+      };
+      const paLoop = document.getElementById('btn-pa-loop');
+      if (paLoop) paLoop.onclick = () => {
+        poemAudioLoopMode = poemAudioLoopMode === 'all' ? 'one' : (poemAudioLoopMode === 'one' ? 'off' : 'all');
+        render(false);
+      };
       stage.querySelectorAll('[data-pa-rate]').forEach(btn => {
         btn.onclick = () => {
-          const ap = document.getElementById('poem-audio-player');
-          if (ap) ap.playbackRate = Number(btn.dataset.paRate) || 1;
+          poemAudioRate = Number(btn.dataset.paRate) || 1;
+          render(false);
         };
       });
       return;
