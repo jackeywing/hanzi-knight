@@ -1731,11 +1731,11 @@
   .para-blank:focus { background: #fef9c3; border-bottom-color: #d97706; }
   .para-blank.ok { background: #ecfdf5; border-bottom-color: #059669; color: #047857; }
   .para-blank.wrong { background: #fef2f2; border-bottom-color: #dc2626; color: #b91c1c; }
-  .para-blank-ans {
-    display: inline-block; font-family: var(--font-ui); font-size: 13px;
-    font-weight: 900; color: #b91c1c; background: #fee2e2;
-    border: 1px solid #fca5a5; border-radius: 999px; padding: 0 7px;
-    margin: 0 4px 0 1px; line-height: 1.5; vertical-align: middle;
+  .para-blank-line {
+    display: inline-block; vertical-align: baseline; margin: 0 4px;
+    padding: 0 4px; border-bottom: 2.5px solid #0284c7;
+    color: #0369a1; font-family: var(--font-ui); font-size: 13px;
+    font-weight: 900; text-align: center; line-height: 1.5;
   }
   .exam-fill-input {
     width: 100%; padding: 13px 15px; border-radius: 14px; border: 2.5px solid #93c5fd;
@@ -5623,23 +5623,11 @@ function renderGarden(stage, poemsOnly) {
         const rendered = String(q.template || '').replace(/\{\{(\d+)\}\}/g, (_, idxStr) => {
           const i = Number(idxStr);
           const expected = String(blanks[i] || '');
-          const curVal = Array.isArray(examPicked) ? String(examPicked[i] || '') : String(examParaDrafts[i] || '');
-          const checked = Array.isArray(examPicked);
-          const bOk = checked && normalizeFillAnswer(curVal) === normalizeFillAnswer(expected);
-          const cls = 'para-blank' + (checked ? (bOk ? ' ok' : ' wrong') : '');
           const w = Math.max(4.4, expected.length * 1.18 + 1.2);
-          const ansTag = (checked && !bOk) ? `<span class="para-blank-ans">→ ${expected}</span>` : '';
-          return `<input type="text" class="${cls}" data-bidx="${i}" value="${curVal.replace(/"/g, '&quot;')}" style="width:${w}em" autocomplete="off" autocorrect="off" spellcheck="false" />${ansTag}`;
+          return `<span class="para-blank-line" style="min-width:${w}em">(${i + 1})</span>`;
         });
-        const fullRef = String(q.template || '').replace(/\{\{(\d+)\}\}/g, (_, idxStr) => `<b>${blanks[Number(idxStr)] || ''}</b>`);
         return `<div class="para-fill-box">
           <div class="para-fill-text">${rendered}</div>
-          <div class="exam-fill-actions">
-            <button type="button" class="soft-btn green" id="btn-para-submit" style="padding:9px 20px;font-size:15px">✅ 提交逐空判分</button>
-            <button type="button" class="soft-btn" id="btn-fill-hint">👀 ${examFillHintOpen ? '收起提示' : '看全文原句提示'}</button>
-            <button type="button" class="soft-btn" id="btn-fill-clear">↺ 清空重写</button>
-          </div>
-          ${examFillHintOpen && examPicked === null ? `<div class="gram-fb info">💡 <b>原文对照：</b>${fullRef}<br>${q.tip || ''}</div>` : ''}
         </div>`;
       })()
     : isFill
