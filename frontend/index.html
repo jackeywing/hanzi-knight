@@ -5371,7 +5371,8 @@ function getExamData() {
     : { polyphones: [], garden: [], reading: [] };
 }
 
-let poemsFillTab = 'all'; // 'all' | 'fill' | 'wrong'
+let poemsFillTab = 'all'; // 'all' | 'anno' | 'fill' | 'audio' | 'wrong'
+let selectedPoemAudioId = 'shan-xing';
 let examFillDraft = '';
 let examFillHintOpen = false;
 
@@ -5405,14 +5406,73 @@ function renderGarden(stage, poemsOnly) {
     const annoPoems = allPoems.filter(q => /^gd-anno-|^gd-smg-[23]$|^gd-poem-(6|7|9|10)$/.test(q.id));
     const fillPoems = allPoems.filter(q => q.inputType === 'fill');
     const wrongPoems = allPoems.filter(q => isExamWrongPending(q.id));
+    const poemAudios = (typeof POEM_AUDIO_DATA !== 'undefined' && Array.isArray(POEM_AUDIO_DATA)) ? POEM_AUDIO_DATA : [];
     if (poemsFillTab === 'wrong' && !wrongPoems.length) poemsFillTab = 'all';
-    pool = poemsFillTab === 'wrong' ? wrongPoems : (poemsFillTab === 'fill' ? fillPoems : (poemsFillTab === 'anno' ? annoPoems : allPoems));
     pillsHtml = `
+      <button type="button" class="sub-nav-btn ${poemsFillTab === 'audio' ? 'active' : ''}" data-ptab="audio">🎧 朗读与逐句精讲（${poemAudios.length}首）</button>
       <button type="button" class="sub-nav-btn ${poemsFillTab === 'all' ? 'active' : ''}" data-ptab="all">🌟 全部古诗与名言（${allPoems.filter(x => doneSet.has(x.id)).length}/${allPoems.length}）</button>
       <button type="button" class="sub-nav-btn ${poemsFillTab === 'anno' ? 'active' : ''}" data-ptab="anno">📌 注释释义专项（${annoPoems.filter(x => doneSet.has(x.id)).length}/${annoPoems.length}）</button>
       <button type="button" class="sub-nav-btn ${poemsFillTab === 'fill' ? 'active' : ''}" data-ptab="fill">✍️ 填空默写·名言+21课（${fillPoems.filter(x => doneSet.has(x.id)).length}/${fillPoems.length}）</button>
       ${wrongPoems.length ? `<button type="button" class="sub-nav-btn ${poemsFillTab === 'wrong' ? 'active' : ''}" data-ptab="wrong" style="${poemsFillTab === 'wrong' ? 'background:#dc2626;color:#fff;border-color:#dc2626' : 'color:#b91c1c;border-color:#fca5a5'}">🔥 错题回炉（${wrongPoems.length}）</button>` : ''}
       <a class="sub-nav-btn" href="recite-l21.html">🎵 跳去 21 课卡拉 OK 背诵馆</a>`;
+
+    if (poemsFillTab === 'audio' && poemAudios.length) {
+      const pa = poemAudios.find(x => x.id === selectedPoemAudioId) || poemAudios[0];
+      selectedPoemAudioId = pa.id;
+      const selectorHtml = poemAudios.map(x => `<button type="button" class="sub-nav-btn ${x.id === pa.id ? 'active' : ''}" data-pa-id="${x.id}">${x.featured ? '★ ' : ''}《${x.title}》</button>`).join('');
+      const linesHtml = (pa.lines || []).map(ln => `<div style="font-family:var(--hanzi-font);font-size:24px;font-weight:700;color:#0f172a;line-height:1.85;text-align:center">${ln}</div>`).join('');
+      const annoHtml = (pa.annotations || []).map(a => `<span class="q-meta-pill" style="background:#fff1f2;border-color:#fda4af;color:#9f1239;font-size:13px"><b>${a.term}</b>：${a.meaning}</span>`).join('');
+      const explainHtml = (pa.lineExplain || []).map((le, i) => `
+        <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;padding:10px 14px">
+          <div style="font-size:15px;font-weight:900;color:#0369a1">第 ${i + 1} 句：${le.line}</div>
+          <div style="font-size:13.5px;font-weight:700;color:#b91c1c;margin-top:4px">📌 注释：${le.notes}</div>
+          <div style="font-size:14px;font-weight:700;color:#1e293b;margin-top:3px">💬 句意：${le.meaning}</div>
+        </div>`).join('');
+      stage.innerHTML = `<div class="exam-wrap">
+        <div class="sub-nav-bar" style="margin:0">${pillsHtml}</div>
+        <div class="exam-card" style="display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">${selectorHtml}</div>
+          <div style="background:linear-gradient(135deg,#fffbeb,#f0f9ff);border:2px solid #bae6fd;border-radius:18px;padding:16px">
+            <div style="text-align:center;margin-bottom:8px">
+              <div style="font-size:24px;font-weight:900;color:#0f172a">${pa.featured ? '★ ' : ''}《${pa.title}》</div>
+              <div style="font-size:13.5px;font-weight:800;color:#64748b">[${pa.dynasty}] ${pa.author} · 完整朗读 + 逐句注释精讲</div>
+            </div>
+            ${linesHtml}
+            <div style="margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:8px">
+              <audio id="poem-audio-player" controls preload="metadata" src="${pa.audio}" style="width:min(540px,100%)"></audio>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="soft-btn" data-pa-rate="0.85">0.85× 慢读</button>
+                <button type="button" class="soft-btn" data-pa-rate="1">1.0× 标准</button>
+                <button type="button" class="soft-btn" data-pa-rate="1.15">1.15× 稍快</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:14px;font-weight:900;color:#0f172a;margin-bottom:8px">📌 课本原文注释（共 ${(pa.annotations || []).length} 条）</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">${annoHtml}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:14px;font-weight:900;color:#0f172a">🎧 逐句精讲（对照音频听讲）</div>
+            ${explainHtml}
+          </div>
+        </div>
+      </div>`;
+      stage.querySelectorAll('[data-ptab]').forEach(btn => {
+        btn.onclick = () => { poemsFillTab = btn.dataset.ptab; examIdx = 0; examPicked = null; examLastResult = null; examFillDraft = ''; examFillHintOpen = false; render(false); };
+      });
+      stage.querySelectorAll('[data-pa-id]').forEach(btn => {
+        btn.onclick = () => { selectedPoemAudioId = btn.dataset.paId; render(false); };
+      });
+      stage.querySelectorAll('[data-pa-rate]').forEach(btn => {
+        btn.onclick = () => {
+          const ap = document.getElementById('poem-audio-player');
+          if (ap) ap.playbackRate = Number(btn.dataset.paRate) || 1;
+        };
+      });
+      return;
+    }
+
+    pool = poemsFillTab === 'wrong' ? wrongPoems : (poemsFillTab === 'fill' ? fillPoems : (poemsFillTab === 'anno' ? annoPoems : allPoems));
   } else {
     const hot = (ex.polyphones || []).filter(q => q.priority === 'high');
     const allPp = ex.polyphones || [];

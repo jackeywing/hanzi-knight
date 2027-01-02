@@ -29,6 +29,8 @@ const sprintPlanPath = path.join(ROOT, 'data', 'sprint-plan.json');
 const sprintPlanData = fs.existsSync(sprintPlanPath) ? JSON.parse(fs.readFileSync(sprintPlanPath, 'utf8')) : { days: [], rules: [] };
 const reciteL21Path = path.join(ROOT, 'data', 'recite-l21.json');
 const reciteL21Data = fs.existsSync(reciteL21Path) ? JSON.parse(fs.readFileSync(reciteL21Path, 'utf8')) : null;
+const poemAudioPath = path.join(ROOT, 'data', 'poem-audio.json');
+const poemAudioData = fs.existsSync(poemAudioPath) ? JSON.parse(fs.readFileSync(poemAudioPath, 'utf8')) : [];
 
 const engineSrc = fs.readFileSync(path.join(ROOT, 'shared', 'engine.js'), 'utf8')
   .replace(/^#![^\n]*\n/, '');
@@ -50,6 +52,7 @@ const dataScript = [
   'const GRAMMAR_DATA = ' + safeJson(grammarData) + ';',
   'const EXAM_PRACTICE_DATA = ' + safeJson(examPracticeData) + ';',
   'const SPRINT_PLAN_DATA = ' + safeJson(sprintPlanData) + ';',
+  'const POEM_AUDIO_DATA = ' + safeJson(poemAudioData) + ';',
   '</script>'
 ].join('\n');
 
