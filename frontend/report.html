@@ -582,8 +582,13 @@ function evaluateOutlineItem(id, ctx) {
       return (ctx.sentDone >= 10 && ctx.sentPend === 0)
         ? { state: 'auto', badge: '🤖 自动达标', note: `修改病句已过 ${ctx.sentDone}/${ctx.sentTotal}` }
         : { state: 'todo', badge: '⏳ 待推进', note: `修改病句 ${ctx.sentDone}/${ctx.sentTotal}（满 10 题且无待回炉自动达标）` };
-    case 'a10':
-      return { state: 'confirm', badge: '⚠️ 待人工确认', note: '线下复习小册子童话故事题，请家长确认' };
+    case 'a10': {
+      const ids = ['gd-ft-1', 'gd-ft-2', 'gd-ft-3', 'gd-ft-4', 'gd-ft-5'];
+      const c = ids.filter(id => ctx.doneSet.has(id)).length;
+      return c === ids.length
+        ? { state: 'auto', badge: '🤖 自动达标', note: `《灰姑娘》标准答案 ${c}/${ids.length} 全过` }
+        : { state: 'todo', badge: '⏳ 待推进', note: `《灰姑娘》标准答案 ${c}/${ids.length}` };
+    }
     case 'r1':
       return (ctx.rdTrapDone === ctx.rdTrapTotal && ctx.rdTrapTotal > 0)
         ? { state: 'confirm', badge: '⚠️ 待人工确认', note: '线上防坑题全过，纸面跨页画线习惯请复核' }

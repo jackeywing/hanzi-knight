@@ -5393,6 +5393,13 @@ function hasDotMarker(q) {
 function normalizeFillAnswer(s) {
   return String(s == null ? '' : s).replace(/[，。；！？、,\.;!?\s“”"‘’'（）()《》]/g, '').trim();
 }
+function normalizeFillAnswerKeepBook(s) {
+  return String(s == null ? '' : s).replace(/[，。；！？、,\.;!?\s“”"‘’'（）()]/g, '').trim();
+}
+function checkFillAnswer(q, val) {
+  const norm = q && q.strictBookMarks ? normalizeFillAnswerKeepBook : normalizeFillAnswer;
+  return (q.accept || [q.answer]).map(norm).includes(norm(val));
+}
 function formatOptLabel(opt, idx) {
   const txt = String(opt == null ? '' : opt);
   const rendered = renderDotHtml(txt);
@@ -5538,7 +5545,7 @@ function renderGarden(stage, poemsOnly) {
   const q = pool[examIdx];
   const isFill = q.inputType === 'fill';
   const isOk = isFill
-    ? (examPicked !== null && (q.accept || [q.answer]).map(normalizeFillAnswer).includes(normalizeFillAnswer(examPicked)))
+    ? (examPicked !== null && checkFillAnswer(q, examPicked))
     : (examPicked !== null && examPicked === q.answer);
   const qStat = getExamStat(q.id);
   const qWrongPending = isExamWrongPending(q.id);
@@ -5607,7 +5614,7 @@ function renderGarden(stage, poemsOnly) {
       const val = (inp ? inp.value : examFillDraft).trim();
       if (!val) return;
       examPicked = val;
-      const ok = (q.accept || [q.answer]).map(normalizeFillAnswer).includes(normalizeFillAnswer(val));
+      const ok = checkFillAnswer(q, val);
       const res = recordExamResult(q.id, ok, 'exam');
       examLastResult = res;
       if (ok && !res.needsMoreStreak) { clearExamRetry(q.id); chime('ok'); }
