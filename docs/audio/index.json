@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-01T04:38:09.386Z",
-  "count": 585,
+  "generatedAt": "2027-01-02T03:58:28.332Z",
+  "count": 594,
   "map": {
     "一本正经": "clips/24cc3701124b.mp3",
     "一根绳子串起三块美玉——所以「理」「珍」「珠」都带王字旁！": "clips/e3eb89daa17b.mp3",
@@ -586,6 +586,15 @@
     "留守": "clips/7e8f01252d5c.mp3",
     "夜晚": "clips/640265ca584f.mp3",
     "骑马": "clips/5d3bfb725817.mp3",
-    "忘却": "clips/1d0909b81a4d.mp3"
+    "忘却": "clips/1d0909b81a4d.mp3",
+    "斜坡": "clips/2ca7a4ee62a4.mp3",
+    "台阶": "clips/47d286f1a79a.mp3",
+    "包扎": "clips/ee6ca2406768.mp3",
+    "压力": "clips/aef4cb9d00f4.mp3",
+    "拇指": "clips/0668b1d0f42a.mp3",
+    "瞬间": "clips/fdf285b7986d.mp3",
+    "难忘": "clips/8ab2acf2cc7f.mp3",
+    "电瓶": "clips/b6016fb58e2f.mp3",
+    "飞驰": "clips/b8bd3f9ac26c.mp3"
   }
 }

@@ -1225,6 +1225,78 @@
       "errorCount": 1,
       "source": "parent_manual_2027_01_01",
       "note": "家长指定纳入生词表并重点加权（目标字：忘）"
+    },
+    {
+      "word": "难忘",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "essay_2027_01_01",
+      "note": "1.1作文《那次骑车经历真难忘》标题错写为望再改拼音"
+    },
+    {
+      "word": "斜坡",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "essay_2027_01_01",
+      "note": "1.1作文拼音替代（xié坡）"
+    },
+    {
+      "word": "飞驰",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "essay_2027_01_01",
+      "note": "1.1作文错写为飞持"
+    },
+    {
+      "word": "台阶",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "essay_2027_01_01",
+      "note": "1.1作文拼音替代（tái jiē）"
+    },
+    {
+      "word": "瞬间",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "essay_2027_01_01",
+      "note": "1.1作文拼音替代（shùn间）"
+    },
+    {
+      "word": "电瓶",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "essay_2027_01_01",
+      "note": "1.1作文错写为电平并涂改"
+    },
+    {
+      "word": "拇指",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "essay_2027_01_01",
+      "note": "1.1作文错写为大母指（漏提手旁）"
+    },
+    {
+      "word": "压力",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "essay_2027_01_01",
+      "note": "1.1作文拼音替代（yā在地上）"
+    },
+    {
+      "word": "包扎",
+      "weight": 4.5,
+      "pinned": true,
+      "errorCount": 1,
+      "source": "essay_2027_01_01",
+      "note": "1.1作文拼音替代（包zhā）"
     }
   ],
   "radicalConfusionRules": [
@@ -1580,6 +1652,213 @@
         "望",
         "忙",
         "亡"
+      ],
+      "tags": [
+        "u7",
+        "essay_vocab",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_nanwang",
+      "word": "难忘",
+      "lesson": "语文园地七",
+      "lessons": [
+        "语文园地七"
+      ],
+      "isBlue": true,
+      "targetChar": "忘",
+      "targetIndex": 1,
+      "targetPinyin": "wàng",
+      "distractors": [
+        "望",
+        "忙",
+        "亡"
+      ],
+      "tags": [
+        "u7",
+        "essay_vocab",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_xiepo",
+      "word": "斜坡",
+      "lesson": "语文园地七",
+      "lessons": [
+        "语文园地七"
+      ],
+      "isBlue": true,
+      "targetChar": "斜",
+      "targetIndex": 0,
+      "targetPinyin": "xié",
+      "distractors": [
+        "叙",
+        "余",
+        "除"
+      ],
+      "tags": [
+        "u7",
+        "essay_vocab",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_feichi",
+      "word": "飞驰",
+      "lesson": "语文园地七",
+      "lessons": [
+        "语文园地七"
+      ],
+      "isBlue": true,
+      "targetChar": "驰",
+      "targetIndex": 1,
+      "targetPinyin": "chí",
+      "distractors": [
+        "持",
+        "池",
+        "地"
+      ],
+      "tags": [
+        "u7",
+        "essay_vocab",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_taijie",
+      "word": "台阶",
+      "lesson": "语文园地七",
+      "lessons": [
+        "语文园地七"
+      ],
+      "isBlue": true,
+      "targetChar": "阶",
+      "targetIndex": 1,
+      "targetPinyin": "jiē",
+      "distractors": [
+        "价",
+        "介",
+        "界"
+      ],
+      "tags": [
+        "u7",
+        "essay_vocab",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_shunjian",
+      "word": "瞬间",
+      "lesson": "语文园地七",
+      "lessons": [
+        "语文园地七"
+      ],
+      "isBlue": true,
+      "targetChar": "瞬",
+      "targetIndex": 0,
+      "targetPinyin": "shùn",
+      "distractors": [
+        "顺",
+        "眨",
+        "睁"
+      ],
+      "tags": [
+        "u7",
+        "essay_vocab",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_dianping",
+      "word": "电瓶",
+      "lesson": "语文园地七",
+      "lessons": [
+        "语文园地七"
+      ],
+      "isBlue": true,
+      "targetChar": "瓶",
+      "targetIndex": 1,
+      "targetPinyin": "píng",
+      "distractors": [
+        "平",
+        "评",
+        "屏"
+      ],
+      "tags": [
+        "u7",
+        "essay_vocab",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_muzhi",
+      "word": "拇指",
+      "lesson": "语文园地七",
+      "lessons": [
+        "语文园地七"
+      ],
+      "isBlue": true,
+      "targetChar": "拇",
+      "targetIndex": 0,
+      "targetPinyin": "mǔ",
+      "distractors": [
+        "母",
+        "每",
+        "姆"
+      ],
+      "tags": [
+        "u7",
+        "essay_vocab",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_yali",
+      "word": "压力",
+      "lesson": "语文园地七",
+      "lessons": [
+        "语文园地七"
+      ],
+      "isBlue": true,
+      "targetChar": "压",
+      "targetIndex": 0,
+      "targetPinyin": "yā",
+      "distractors": [
+        "庄",
+        "厌",
+        "庆"
+      ],
+      "tags": [
+        "u7",
+        "essay_vocab",
+        "extra"
+      ],
+      "curatedItemIds": []
+    },
+    {
+      "id": "ext_baozha",
+      "word": "包扎",
+      "lesson": "语文园地七",
+      "lessons": [
+        "语文园地七"
+      ],
+      "isBlue": true,
+      "targetChar": "扎",
+      "targetIndex": 1,
+      "targetPinyin": "zā",
+      "distractors": [
+        "礼",
+        "乱",
+        "打"
       ],
       "tags": [
         "u7",
