@@ -189,7 +189,7 @@
           "part": "A1",
           "label": "多音字专练",
           "minutes": 15,
-          "desc": "原卷蓝笔多音字 14 题 + 全练 30 题全扫 + 园地名言会写",
+          "desc": "原卷蓝笔多音字 14 题 + 全练 30 题全扫 + 古诗与文言文注释释义选择题 + 园地名言默写",
           "action": { "type": "garden", "gardenTab": "poly-hot" }
         },
         {
@@ -233,7 +233,7 @@
           "part": "A",
           "label": "基础运用",
           "minutes": 25,
-          "desc": "最后听写纸错词②（第三单元「因此」最高优）+ 园地 5 类词句",
+          "desc": "最后听写纸错词②（第三单元「因此」最高优）+ 古诗与文言文注释释义二刷 + 园地 5 类词句",
           "action": { "type": "dictation", "unitId": "u3", "shapeFirst": false }
         },
         {

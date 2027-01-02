@@ -5402,12 +5402,14 @@ function renderGarden(stage, poemsOnly) {
   let pillsHtml = '';
   if (poemsOnly) {
     const allPoems = (ex.garden || []).filter(q => q.cat === 'poem');
+    const annoPoems = allPoems.filter(q => /^gd-anno-|^gd-smg-[23]$|^gd-poem-(6|7|9|10)$/.test(q.id));
     const fillPoems = allPoems.filter(q => q.inputType === 'fill');
     const wrongPoems = allPoems.filter(q => isExamWrongPending(q.id));
     if (poemsFillTab === 'wrong' && !wrongPoems.length) poemsFillTab = 'all';
-    pool = poemsFillTab === 'wrong' ? wrongPoems : (poemsFillTab === 'fill' ? fillPoems : allPoems);
+    pool = poemsFillTab === 'wrong' ? wrongPoems : (poemsFillTab === 'fill' ? fillPoems : (poemsFillTab === 'anno' ? annoPoems : allPoems));
     pillsHtml = `
       <button type="button" class="sub-nav-btn ${poemsFillTab === 'all' ? 'active' : ''}" data-ptab="all">🌟 全部古诗与名言（${allPoems.filter(x => doneSet.has(x.id)).length}/${allPoems.length}）</button>
+      <button type="button" class="sub-nav-btn ${poemsFillTab === 'anno' ? 'active' : ''}" data-ptab="anno">📌 注释释义专项（${annoPoems.filter(x => doneSet.has(x.id)).length}/${annoPoems.length}）</button>
       <button type="button" class="sub-nav-btn ${poemsFillTab === 'fill' ? 'active' : ''}" data-ptab="fill">✍️ 填空默写·名言+21课（${fillPoems.filter(x => doneSet.has(x.id)).length}/${fillPoems.length}）</button>
       ${wrongPoems.length ? `<button type="button" class="sub-nav-btn ${poemsFillTab === 'wrong' ? 'active' : ''}" data-ptab="wrong" style="${poemsFillTab === 'wrong' ? 'background:#dc2626;color:#fff;border-color:#dc2626' : 'color:#b91c1c;border-color:#fca5a5'}">🔥 错题回炉（${wrongPoems.length}）</button>` : ''}
       <a class="sub-nav-btn" href="recite-l21.html">🎵 跳去 21 课卡拉 OK 背诵馆</a>`;
