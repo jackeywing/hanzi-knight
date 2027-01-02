@@ -1707,6 +1707,26 @@
     position: absolute; top: 5px; left: 8px;
     font-size: 13px; font-weight: 900; color: #0284c7; line-height: 1; pointer-events: none;
   }
+  .dot-char {
+    display: inline-block; padding: 0 3px; margin: 0 1px;
+    border-radius: 5px; background: #fee2e2; color: #b91c1c;
+    font-weight: 900; border-bottom: 2.5px dotted #dc2626;
+    -webkit-text-emphasis: dot #dc2626; -webkit-text-emphasis-position: under;
+    text-emphasis: dot #dc2626; text-emphasis-position: under;
+  }
+  .exam-fill-box { display: flex; flex-direction: column; gap: 10px; }
+  .exam-fill-input {
+    width: 100%; padding: 13px 15px; border-radius: 14px; border: 2.5px solid #93c5fd;
+    background: #f8fafc; color: #0f172a; font-size: 18px; font-weight: 800; line-height: 1.5;
+    font-family: inherit; outline: none; resize: vertical;
+  }
+  .exam-fill-input:focus { border-color: #0284c7; background: #ffffff; }
+  .exam-fill-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .dot-legend {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    background: #fff1f2; border: 1.5px solid #fda4af; color: #be123c;
+  }
   .sent-box {
     display: flex; flex-direction: column; gap: 8px;
     background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 14px;
@@ -5351,10 +5371,29 @@ function getExamData() {
     : { polyphones: [], garden: [], reading: [] };
 }
 
+let poemsFillTab = 'all'; // 'all' | 'fill' | 'wrong'
+let examFillDraft = '';
+let examFillHintOpen = false;
+
+function renderDotHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/\n/g, '<br>')
+    .replace(/·([^·]+)·/g, '<span class="dot-char">$1</span>');
+}
+function hasDotMarker(q) {
+  if (!q) return false;
+  if (String(q.prompt || '').includes('·')) return true;
+  if (Array.isArray(q.options) && q.options.some(o => String(o || '').includes('·'))) return true;
+  return false;
+}
+function normalizeFillAnswer(s) {
+  return String(s == null ? '' : s).replace(/[，。；！？、,\.;!?\s“”"‘’'（）()《》]/g, '').trim();
+}
 function formatOptLabel(opt, idx) {
   const txt = String(opt == null ? '' : opt);
-  if (/^[A-Z][\.\、]/.test(txt.trim())) return txt;
-  return `<span class="opt-letter">${String.fromCharCode(65 + idx)}.</span>${txt}`;
+  const rendered = renderDotHtml(txt);
+  if (/^[A-Z][\.\、]/.test(txt.trim())) return rendered;
+  return `<span class="opt-letter">${String.fromCharCode(65 + idx)}.</span>${rendered}`;
 }
 function renderGarden(stage, poemsOnly) {
   const ex = getExamData();
@@ -5363,11 +5402,14 @@ function renderGarden(stage, poemsOnly) {
   let pillsHtml = '';
   if (poemsOnly) {
     const allPoems = (ex.garden || []).filter(q => q.cat === 'poem');
+    const fillPoems = allPoems.filter(q => q.inputType === 'fill');
     const wrongPoems = allPoems.filter(q => isExamWrongPending(q.id));
-    if (poemsWrongOnly && !wrongPoems.length) poemsWrongOnly = false;
-    pool = poemsWrongOnly ? wrongPoems : allPoems;
+    if (poemsFillTab === 'wrong' && !wrongPoems.length) poemsFillTab = 'all';
+    pool = poemsFillTab === 'wrong' ? wrongPoems : (poemsFillTab === 'fill' ? fillPoems : allPoems);
     pillsHtml = `
-      ${wrongPoems.length ? `<button type="button" class="sub-nav-btn ${poemsWrongOnly ? 'active' : ''}" id="btn-poems-wrong" style="${poemsWrongOnly ? 'background:#dc2626;color:#fff;border-color:#dc2626' : 'color:#b91c1c;border-color:#fca5a5'}">🔥 错题回炉（${wrongPoems.length}）</button>` : ''}
+      <button type="button" class="sub-nav-btn ${poemsFillTab === 'all' ? 'active' : ''}" data-ptab="all">🌟 全部古诗与名言（${allPoems.filter(x => doneSet.has(x.id)).length}/${allPoems.length}）</button>
+      <button type="button" class="sub-nav-btn ${poemsFillTab === 'fill' ? 'active' : ''}" data-ptab="fill">✍️ 填空默写·名言+21课（${fillPoems.filter(x => doneSet.has(x.id)).length}/${fillPoems.length}）</button>
+      ${wrongPoems.length ? `<button type="button" class="sub-nav-btn ${poemsFillTab === 'wrong' ? 'active' : ''}" data-ptab="wrong" style="${poemsFillTab === 'wrong' ? 'background:#dc2626;color:#fff;border-color:#dc2626' : 'color:#b91c1c;border-color:#fca5a5'}">🔥 错题回炉（${wrongPoems.length}）</button>` : ''}
       <a class="sub-nav-btn" href="recite-l21.html">🎵 跳去 21 课卡拉 OK 背诵馆</a>`;
   } else {
     const hot = (ex.polyphones || []).filter(q => q.priority === 'high');
@@ -5388,24 +5430,27 @@ function renderGarden(stage, poemsOnly) {
   }
   examIdx = Math.max(0, Math.min(pool.length - 1, examIdx));
   const q = pool[examIdx];
-  const isOk = examPicked !== null && examPicked === q.answer;
+  const isFill = q.inputType === 'fill';
+  const isOk = isFill
+    ? (examPicked !== null && (q.accept || [q.answer]).map(normalizeFillAnswer).includes(normalizeFillAnswer(examPicked)))
+    : (examPicked !== null && examPicked === q.answer);
   const qStat = getExamStat(q.id);
   const qWrongPending = isExamWrongPending(q.id);
   const tagText = q.char
     ? (q.priority === 'high' ? `🔥 原卷蓝笔错题 · 「${q.char}」` : `多音字 · 「${q.char}」`)
     : (q.badge || '园地真题');
 
-  stage.innerHTML = `<div class="exam-wrap">
-    <div class="sub-nav-bar" style="margin:0">${pillsHtml}</div>
-    <div class="exam-card">
-      <div class="exam-badge-row">
-        <span class="q-meta-pill">${examIdx + 1} / ${pool.length}</span>
-        <span class="q-meta-pill" style="${q.priority === 'high' ? 'background:#fff1f2;border-color:#fda4af;color:#be123c' : 'background:#f0f9ff;border-color:#7dd3fc;color:#0369a1'}">${tagText}</span>
-        ${qWrongPending ? `<span class="q-meta-pill" style="background:#fee2e2;border-color:#f87171;color:#b91c1c">🔥 错 ${qStat.err} 次 · 权重 ×${qStat.weight} · 连对 ${qStat.streak}/2</span>` : ''}
-        ${doneSet.has(q.id) ? '<span class="q-meta-pill" style="background:#ecfdf5;border-color:#6ee7b7;color:#047857">✓ 已掌握</span>' : ''}
-      </div>
-      <div class="exam-prompt">${q.prompt}</div>
-      <div class="exam-opts">
+  const bodyHtml = isFill
+    ? `<div class="exam-fill-box">
+        <textarea class="exam-fill-input" id="exam-fill-input" rows="${String(q.answer || '').length > 14 ? 2 : 1}" placeholder="点击输入答案（iPad 可点键盘右下角 🎤 语音输入）">${String(examPicked !== null ? examPicked : examFillDraft).replace(/</g, '&lt;')}</textarea>
+        <div class="exam-fill-actions">
+          <button type="button" class="soft-btn green" id="btn-fill-submit" style="padding:9px 20px;font-size:15px">✅ 提交检查</button>
+          <button type="button" class="soft-btn" id="btn-fill-hint">👀 ${examFillHintOpen ? '收起提示' : '看标准答案提示'}</button>
+          <button type="button" class="soft-btn" id="btn-fill-clear">↺ 清空重写</button>
+        </div>
+        ${examFillHintOpen && examPicked === null ? `<div class="gram-fb info">💡 <b>参考答案：</b>${q.answer}<br>${q.tip || ''}</div>` : ''}
+      </div>`
+    : `<div class="exam-opts">
         ${(q.options || []).map((opt, idx) => {
           let cls = 'exam-opt';
           if (examPicked !== null) {
@@ -5414,11 +5459,25 @@ function renderGarden(stage, poemsOnly) {
           }
           return `<button type="button" class="${cls}" data-opt="${String(opt).replace(/"/g, '&quot;')}">${formatOptLabel(opt, idx)}</button>`;
         }).join('')}
+      </div>`;
+
+  stage.innerHTML = `<div class="exam-wrap">
+    <div class="sub-nav-bar" style="margin:0">${pillsHtml}</div>
+    <div class="exam-card">
+      <div class="exam-badge-row">
+        <span class="q-meta-pill">${examIdx + 1} / ${pool.length}</span>
+        <span class="q-meta-pill" style="${q.priority === 'high' ? 'background:#fff1f2;border-color:#fda4af;color:#be123c' : 'background:#f0f9ff;border-color:#7dd3fc;color:#0369a1'}">${tagText}</span>
+        ${q.boostDays ? '<span class="q-meta-pill" style="background:#fef3c7;border-color:#f59e0b;color:#92400e">⭐ 近3日加权高频</span>' : ''}
+        ${hasDotMarker(q) ? '<span class="dot-legend">🔴 红底加点字 = 正式考试时的「加点字」</span>' : ''}
+        ${qWrongPending ? `<span class="q-meta-pill" style="background:#fee2e2;border-color:#f87171;color:#b91c1c">🔥 错 ${qStat.err} 次 · 权重 ×${qStat.weight} · 连对 ${qStat.streak}/2</span>` : ''}
+        ${doneSet.has(q.id) ? '<span class="q-meta-pill" style="background:#ecfdf5;border-color:#6ee7b7;color:#047857">✓ 已掌握</span>' : ''}
       </div>
+      <div class="exam-prompt">${renderDotHtml(q.prompt)}</div>
+      ${bodyHtml}
       ${examPicked !== null ? (() => {
-        const ansIdx = (q.options || []).indexOf(q.answer);
+        const ansIdx = isFill ? -1 : (q.options || []).indexOf(q.answer);
         const ansPrefix = ansIdx >= 0 ? String.fromCharCode(65 + ansIdx) + '. ' : '';
-        return `<div class="gram-fb ${isOk ? 'ok' : 'warn'}">${isOk ? '✅ 答对啦！' : '💡 再记一下：正确答案是「<b>' + ansPrefix + q.answer + '</b>」。'}<br>${q.tip || ''}${formatExamWeightMsg(isOk, examLastResult)}</div>`;
+        return `<div class="gram-fb ${isOk ? 'ok' : 'warn'}">${isOk ? '✅ 答对啦！' : '💡 再记一下：正确答案是「<b>' + renderDotHtml(ansPrefix + q.answer) + '</b>」。'}<br>${q.tip || ''}${formatExamWeightMsg(isOk, examLastResult)}</div>`;
       })() : ''}
     </div>
     <div class="nav-bar">
@@ -5427,33 +5486,50 @@ function renderGarden(stage, poemsOnly) {
     </div>
   </div>`;
 
-  const pwBtn = document.getElementById('btn-poems-wrong');
-  if (pwBtn) pwBtn.onclick = () => { poemsWrongOnly = !poemsWrongOnly; examIdx = 0; examPicked = null; examLastResult = null; render(false); };
-  stage.querySelectorAll('[data-gtab]').forEach(btn => {
-    btn.onclick = () => { gardenTab = btn.dataset.gtab; examIdx = 0; examPicked = null; examLastResult = null; render(false); };
+  const resetFillNav = () => { examPicked = null; examLastResult = null; examFillDraft = ''; examFillHintOpen = false; };
+  stage.querySelectorAll('[data-ptab]').forEach(btn => {
+    btn.onclick = () => { poemsFillTab = btn.dataset.ptab; examIdx = 0; resetFillNav(); render(false); };
   });
-  stage.querySelectorAll('[data-opt]').forEach(btn => {
-    btn.onclick = () => {
-      if (examPicked !== null) return;
-      examPicked = btn.dataset.opt;
-      const ok = examPicked === q.answer;
+  stage.querySelectorAll('[data-gtab]').forEach(btn => {
+    btn.onclick = () => { gardenTab = btn.dataset.gtab; examIdx = 0; resetFillNav(); render(false); };
+  });
+  if (isFill) {
+    const inp = document.getElementById('exam-fill-input');
+    if (inp) inp.oninput = () => { examFillDraft = inp.value; };
+    const subBtn = document.getElementById('btn-fill-submit');
+    if (subBtn) subBtn.onclick = () => {
+      const val = (inp ? inp.value : examFillDraft).trim();
+      if (!val) return;
+      examPicked = val;
+      const ok = (q.accept || [q.answer]).map(normalizeFillAnswer).includes(normalizeFillAnswer(val));
       const res = recordExamResult(q.id, ok, 'exam');
       examLastResult = res;
-      if (ok && !res.needsMoreStreak) {
-        clearExamRetry(q.id);
-        chime('ok');
-      } else if (ok && res.needsMoreStreak) {
-        scheduleExamRetry(q.id, 2);
-        chime('ok');
-      } else {
-        scheduleExamRetry(q.id, 2);
-        chime('err');
-      }
+      if (ok && !res.needsMoreStreak) { clearExamRetry(q.id); chime('ok'); }
+      else if (ok && res.needsMoreStreak) { scheduleExamRetry(q.id, 2); chime('ok'); }
+      else { scheduleExamRetry(q.id, 2); chime('err'); }
       render(false);
     };
-  });
-  document.getElementById('ex-prev').onclick = () => { examIdx = examIdx > 0 ? examIdx - 1 : pool.length - 1; examPicked = null; examLastResult = null; render(false); };
-  document.getElementById('ex-next').onclick = () => { examIdx = pickNextPoolIndex(pool, examIdx, doneSet); examPicked = null; examLastResult = null; render(false); };
+    const hBtn = document.getElementById('btn-fill-hint');
+    if (hBtn) hBtn.onclick = () => { examFillHintOpen = !examFillHintOpen; render(false); };
+    const cBtn = document.getElementById('btn-fill-clear');
+    if (cBtn) cBtn.onclick = () => { resetFillNav(); render(false); };
+  } else {
+    stage.querySelectorAll('[data-opt]').forEach(btn => {
+      btn.onclick = () => {
+        if (examPicked !== null) return;
+        examPicked = btn.dataset.opt;
+        const ok = examPicked === q.answer;
+        const res = recordExamResult(q.id, ok, 'exam');
+        examLastResult = res;
+        if (ok && !res.needsMoreStreak) { clearExamRetry(q.id); chime('ok'); }
+        else if (ok && res.needsMoreStreak) { scheduleExamRetry(q.id, 2); chime('ok'); }
+        else { scheduleExamRetry(q.id, 2); chime('err'); }
+        render(false);
+      };
+    });
+  }
+  document.getElementById('ex-prev').onclick = () => { examIdx = examIdx > 0 ? examIdx - 1 : pool.length - 1; resetFillNav(); render(false); };
+  document.getElementById('ex-next').onclick = () => { examIdx = pickNextPoolIndex(pool, examIdx, doneSet); resetFillNav(); render(false); };
 }
 
 function renderReading(stage) {
@@ -5513,7 +5589,7 @@ function renderReading(stage) {
         ${qWrongPending ? `<span class="q-meta-pill" style="background:#fee2e2;border-color:#f87171;color:#b91c1c">🔥 错 ${qStat.err} 次 · 权重 ×${qStat.weight} · 连对 ${qStat.streak}/2</span>` : ''}
         ${doneSet.has(q.id) ? '<span class="q-meta-pill" style="background:#ecfdf5;border-color:#6ee7b7;color:#047857">✓ 已掌握</span>' : ''}
       </div>
-      <div class="exam-prompt">${q.prompt}</div>
+      <div class="exam-prompt">${renderDotHtml(q.prompt)}</div>
       ${bodyHtml}
       ${examPicked !== null ? `<div class="gram-fb ${isOk ? 'ok' : 'warn'}">${isOk ? '✅ 抓得真准！' : '💡 再看看解析：'}<br>${q.tip || ''}${formatExamWeightMsg(isOk, examLastResult)}</div>` : ''}
     </div>

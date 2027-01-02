@@ -367,7 +367,7 @@ function esc(s) {
   });
 }
 function stripTags(s) {
-  return String(s == null ? '' : s).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return String(s == null ? '' : s).replace(/<[^>]+>/g, ' ').replace(/·/g, '').replace(/\s+/g, ' ').trim();
 }
 function fmtTime(ts) {
   if (!ts) return '—';

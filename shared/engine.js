@@ -605,8 +605,10 @@
       return Number((Math.max(3, stat.weight || 3) * 4).toFixed(2));
     }
     if (doneSet && id && !doneSet.has(id)) {
+      if (q && q.priority === 'high' && q.inputType === 'fill') return 6;
       return (q && q.priority === 'high') ? 4 : 2.5;
     }
+    if (q && q.boostDays) return 1.2;
     return 0.3;
   }
 
