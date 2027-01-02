@@ -5415,6 +5415,23 @@ function formatOptLabel(opt, idx) {
   if (/^[A-Z][\.\、]/.test(txt.trim())) return rendered;
   return `<span class="opt-letter">${String.fromCharCode(65 + idx)}.</span>${rendered}`;
 }
+let _curExamOptKey = null;
+let _curExamOpts = null;
+function resetExamOptShuffle() { _curExamOptKey = null; _curExamOpts = null; }
+function getDisplayOptions(q) {
+  const opts = Array.isArray(q && q.options) ? q.options : [];
+  if (opts.length <= 1) return opts;
+  if (_curExamOptKey !== q.id || !_curExamOpts) {
+    const arr = opts.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    _curExamOptKey = q.id;
+    _curExamOpts = arr;
+  }
+  return _curExamOpts;
+}
 function renderGarden(stage, poemsOnly) {
   const ex = getExamData();
   const doneSet = readExamDone();
@@ -5562,6 +5579,7 @@ function renderGarden(stage, poemsOnly) {
     ? (q.priority === 'high' ? `🔥 原卷蓝笔错题 · 「${q.char}」` : `多音字 · 「${q.char}」`)
     : (q.badge || '园地真题');
 
+  const dispOpts = isFill ? [] : getDisplayOptions(q);
   const bodyHtml = isFill
     ? `<div class="exam-fill-box">
         <textarea class="exam-fill-input" id="exam-fill-input" rows="${String(q.answer || '').length > 14 ? 2 : 1}" placeholder="点击输入答案（iPad 可点键盘右下角 🎤 语音输入）">${String(examPicked !== null ? examPicked : examFillDraft).replace(/</g, '&lt;')}</textarea>
@@ -5573,7 +5591,7 @@ function renderGarden(stage, poemsOnly) {
         ${examFillHintOpen && examPicked === null ? `<div class="gram-fb info">💡 <b>参考答案：</b>${q.answer}<br>${q.tip || ''}</div>` : ''}
       </div>`
     : `<div class="exam-opts">
-        ${(q.options || []).map((opt, idx) => {
+        ${dispOpts.map((opt, idx) => {
           let cls = 'exam-opt';
           if (examPicked !== null) {
             if (opt === q.answer) cls += ' correct';
@@ -5597,7 +5615,7 @@ function renderGarden(stage, poemsOnly) {
       <div class="exam-prompt">${renderDotHtml(q.prompt)}</div>
       ${bodyHtml}
       ${examPicked !== null ? (() => {
-        const ansIdx = isFill ? -1 : (q.options || []).indexOf(q.answer);
+        const ansIdx = isFill ? -1 : dispOpts.indexOf(q.answer);
         const ansPrefix = ansIdx >= 0 ? String.fromCharCode(65 + ansIdx) + '. ' : '';
         return `<div class="gram-fb ${isOk ? 'ok' : 'warn'}">${isOk ? '✅ 答对啦！' : '💡 再记一下：正确答案是「<b>' + renderDotHtml(ansPrefix + q.answer) + '</b>」。'}<br>${q.tip || ''}${formatExamWeightMsg(isOk, examLastResult)}</div>`;
       })() : ''}
@@ -5608,7 +5626,7 @@ function renderGarden(stage, poemsOnly) {
     </div>
   </div>`;
 
-  const resetFillNav = () => { examPicked = null; examLastResult = null; examFillDraft = ''; examFillHintOpen = false; };
+  const resetFillNav = () => { examPicked = null; examLastResult = null; examFillDraft = ''; examFillHintOpen = false; resetExamOptShuffle(); };
   stage.querySelectorAll('[data-ptab]').forEach(btn => {
     btn.onclick = () => { poemsFillTab = btn.dataset.ptab; examIdx = 0; resetFillNav(); render(false); };
   });
@@ -5692,7 +5710,8 @@ function renderReading(stage) {
     }).join('')}</div>`;
   } else {
     isOk = examPicked !== null && examPicked === q.answer;
-    bodyHtml = `<div class="exam-opts">${(q.options || []).map((opt, idx) => {
+    const dispOpts = getDisplayOptions(q);
+    bodyHtml = `<div class="exam-opts">${dispOpts.map((opt, idx) => {
       let cls = 'exam-opt';
       if (examPicked !== null) {
         if (opt === q.answer) cls += ' correct';
@@ -5722,7 +5741,7 @@ function renderReading(stage) {
   </div>`;
 
   stage.querySelectorAll('[data-rtab]').forEach(btn => {
-    btn.onclick = () => { readingTab = btn.dataset.rtab; examIdx = 0; examPicked = null; examLastResult = null; render(false); };
+    btn.onclick = () => { readingTab = btn.dataset.rtab; examIdx = 0; examPicked = null; examLastResult = null; resetExamOptShuffle(); render(false); };
   });
   stage.querySelectorAll('[data-sidx]').forEach(btn => {
     btn.onclick = () => {
@@ -5750,8 +5769,8 @@ function renderReading(stage) {
       render(false);
     };
   });
-  document.getElementById('rd-prev').onclick = () => { examIdx = examIdx > 0 ? examIdx - 1 : pool.length - 1; examPicked = null; examLastResult = null; render(false); };
-  document.getElementById('rd-next').onclick = () => { examIdx = pickNextPoolIndex(pool, examIdx, doneSet); examPicked = null; examLastResult = null; render(false); };
+  document.getElementById('rd-prev').onclick = () => { examIdx = examIdx > 0 ? examIdx - 1 : pool.length - 1; examPicked = null; examLastResult = null; resetExamOptShuffle(); render(false); };
+  document.getElementById('rd-next').onclick = () => { examIdx = pickNextPoolIndex(pool, examIdx, doneSet); examPicked = null; examLastResult = null; resetExamOptShuffle(); render(false); };
 }
 
 // ===================== ☀️ 晨练 10 分钟 · 20 个高危错词四向拖拽拼字 =====================

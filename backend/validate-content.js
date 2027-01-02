@@ -302,6 +302,26 @@ if (fs.existsSync(hanziBundlePath)) {
   console.log('  hanzi-data coverage: 100% PASS (' + Object.keys(hd).length + ' chars, with structure metadata)');
 }
 
+// 10. 选择题正确选项位置均衡性校验（防止再次出现大规模答案集中在 A）
+const examPracticePath = path.join(ROOT, 'data', 'exam-practice.json');
+if (fs.existsSync(examPracticePath)) {
+  const exData = JSON.parse(fs.readFileSync(examPracticePath, 'utf8'));
+  const idxCounts = [0, 0, 0, 0];
+  let totalMcq = 0;
+  for (const k of ['polyphones', 'garden', 'reading']) {
+    for (const q of (exData[k] || [])) {
+      if (!Array.isArray(q.options) || q.options.length < 2) continue;
+      const ai = q.options.indexOf(q.answer);
+      assert.ok(ai >= 0, `exam-practice.${k}.${q.id} 缺少匹配选项的 answer`);
+      idxCounts[ai] = (idxCounts[ai] || 0) + 1;
+      totalMcq++;
+    }
+  }
+  const maxRatio = totalMcq > 0 ? Math.max(...idxCounts) / totalMcq : 0;
+  assert.ok(maxRatio <= 0.45, `选择题正确选项位置过于集中: ${JSON.stringify(idxCounts)} (maxRatio=${maxRatio.toFixed(2)})`);
+  console.log('  exam MCQ balance: A=' + idxCounts[0] + ' B=' + idxCounts[1] + ' C=' + idxCounts[2] + ' D=' + idxCounts[3] + ' PASS');
+}
+
 console.log('validate-content: OK');
 console.log('  items:', items.length, '(trap=' + trapItems.length + ', phonetic=' + phoneticItems.length + ', morph=' + morphItems.length + ')');
 console.log('  lexicon:', lexicon.length, '(blue=' + blueCount + ', black=' + (lexicon.length - blueCount) + ', lessons=' + lexLessons.size + ', curatedBound=' + boundCurated.size + ')');
