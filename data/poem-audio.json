@@ -5,7 +5,7 @@
     "dynasty": "唐",
     "author": "杜牧",
     "featured": true,
-    "bgmLabel": "古筝 · 明朗秋韵",
+    "bgmLabel": "民乐名曲《渔舟唱晚》· 秋山晚景",
     "audio": "audio/poems/shan-xing.mp3",
     "lines": [
       "远上寒山石径斜，",
@@ -33,7 +33,7 @@
     "dynasty": "唐",
     "author": "李白",
     "featured": true,
-    "bgmLabel": "古筝 · 豪迈山水",
+    "bgmLabel": "古筝名曲《高山流水》· 长江山水",
     "audio": "audio/poems/wang-tianmenshan.mp3",
     "lines": [
       "天门中断楚江开，",
@@ -61,7 +61,7 @@
     "dynasty": "唐",
     "author": "刘禹锡",
     "featured": false,
-    "bgmLabel": "古筝与轻箫 · 静谧月夜",
+    "bgmLabel": "民乐名曲《月儿高》· 洞庭月夜",
     "audio": "audio/poems/wang-dongting.mp3",
     "lines": [
       "湖光秋月两相和，",
@@ -88,7 +88,7 @@
     "dynasty": "宋",
     "author": "叶绍翁",
     "featured": false,
-    "bgmLabel": "古琴与洞箫 · 秋夜思乡",
+    "bgmLabel": "古筝名曲《阳关三叠》· 秋夜思乡",
     "audio": "audio/poems/ye-shu-suo-jian.mp3",
     "lines": [
       "萧萧梧叶送寒声，",
@@ -116,7 +116,7 @@
     "dynasty": "唐",
     "author": "王维",
     "featured": false,
-    "bgmLabel": "古琴泛音 · 空山禅意",
+    "bgmLabel": "古琴名曲《平沙落雁》· 空山禅意",
     "audio": "audio/poems/lu-zhai.mp3",
     "lines": [
       "空山不见人，",
@@ -143,7 +143,7 @@
     "dynasty": "宋",
     "author": "苏轼",
     "featured": false,
-    "bgmLabel": "古筝 · 江南流水",
+    "bgmLabel": "古筝名曲《平湖秋月》· 西湖意境",
     "audio": "audio/poems/yin-hu-shang.mp3",
     "lines": [
       "水光潋滟晴方好，",
