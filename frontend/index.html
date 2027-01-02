@@ -5366,9 +5366,18 @@ function markExamDone(id) {
   saveState();
 }
 function getExamData() {
-  return (typeof EXAM_PRACTICE_DATA !== 'undefined' && EXAM_PRACTICE_DATA)
+  const raw = (typeof EXAM_PRACTICE_DATA !== 'undefined' && EXAM_PRACTICE_DATA)
     ? EXAM_PRACTICE_DATA
     : { polyphones: [], garden: [], reading: [] };
+  const d = new Date();
+  const todayIso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const okDate = q => !q || !q.availableFrom || q.availableFrom <= todayIso;
+  return {
+    ...raw,
+    polyphones: (raw.polyphones || []).filter(okDate),
+    garden: (raw.garden || []).filter(okDate),
+    reading: (raw.reading || []).filter(okDate)
+  };
 }
 
 let poemsFillTab = 'all'; // 'all' | 'anno' | 'fill' | 'audio' | 'wrong'
