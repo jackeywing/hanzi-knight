@@ -555,11 +555,16 @@ function evaluateOutlineItem(id, ctx) {
         : { state: 'todo', badge: '⏳ 待推进', note: `线上《司马光》${c}/${ids.length}` };
     }
     case 'a4':
-      return isMastered('gd-text-1')
-        ? { state: 'confirm', badge: '⚠️ 待人工确认', note: '线上《秋天的雨》填空已过，纸面默写请确认' }
-        : { state: 'todo', badge: '⏳ 待推进', note: '线上《秋天的雨》第 2 段填空未完成' };
-    case 'a5':
-      return { state: 'confirm', badge: '⚠️ 待人工确认', note: '线下/卡拉OK背诵项，请确认《大自然的声音》2–3 段抽默' };
+      return isMastered('gd-para-qiuyu')
+        ? { state: 'auto', badge: '🤖 自动达标', note: '《秋天的雨》第 2 段整段 10 空默写全对' }
+        : { state: 'todo', badge: '⏳ 待推进', note: '《秋天的雨》第 2 段整段默写填空未完成' };
+    case 'a5': {
+      const ids = ['gd-para-l21-p2', 'gd-para-l21-p3'];
+      const c = cntMastered(ids);
+      return c === ids.length
+        ? { state: 'auto', badge: '🤖 自动达标', note: '《大自然的声音》第 2、3 段整段默写全对' }
+        : { state: 'todo', badge: '⏳ 待推进', note: `《大自然的声音》整段默写 ${c}/${ids.length} 段` };
+    }
     case 'a6': {
       const ids = ['gd-poem-2', 'gd-poem-3', 'gd-quote-1'];
       const c = cntMastered(ids);

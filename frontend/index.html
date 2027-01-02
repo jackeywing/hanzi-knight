@@ -1715,6 +1715,28 @@
     text-emphasis: dot #dc2626; text-emphasis-position: under;
   }
   .exam-fill-box { display: flex; flex-direction: column; gap: 10px; }
+  .para-fill-box { display: flex; flex-direction: column; gap: 12px; }
+  .para-fill-text {
+    font-family: var(--hanzi-font); font-size: 18px; line-height: 2.45;
+    color: #0f172a; background: #fffdf7; border: 1.5px solid #e2e8f0;
+    border-radius: 16px; padding: 14px 16px; letter-spacing: 0.4px;
+  }
+  .para-blank {
+    display: inline-block; vertical-align: baseline; margin: 0 3px;
+    padding: 1px 6px; font-family: inherit; font-size: 17px; font-weight: 800;
+    color: #0369a1; text-align: center; background: #f0f9ff;
+    border: none; border-bottom: 2.5px solid #0284c7; border-radius: 6px 6px 0 0;
+    outline: none; max-width: 100%;
+  }
+  .para-blank:focus { background: #fef9c3; border-bottom-color: #d97706; }
+  .para-blank.ok { background: #ecfdf5; border-bottom-color: #059669; color: #047857; }
+  .para-blank.wrong { background: #fef2f2; border-bottom-color: #dc2626; color: #b91c1c; }
+  .para-blank-ans {
+    display: inline-block; font-family: var(--font-ui); font-size: 13px;
+    font-weight: 900; color: #b91c1c; background: #fee2e2;
+    border: 1px solid #fca5a5; border-radius: 999px; padding: 0 7px;
+    margin: 0 4px 0 1px; line-height: 1.5; vertical-align: middle;
+  }
   .exam-fill-input {
     width: 100%; padding: 13px 15px; border-radius: 14px; border: 2.5px solid #93c5fd;
     background: #f8fafc; color: #0f172a; font-size: 18px; font-weight: 800; line-height: 1.5;
@@ -5190,7 +5212,8 @@ function launchSprintTask(dayId, task) {
     render(false);
   } else if (act.type === 'poems') {
     appMode = 'poems';
-    examIdx = 0; examPicked = null;
+    poemsFillTab = act.poemsTab || 'all';
+    examIdx = 0; examPicked = null; resetExamOptShuffle();
     render(false);
   } else if (act.type === 'essay') {
     appMode = 'essay';
@@ -5386,6 +5409,7 @@ let poemAudioLoopMode = 'all'; // 'all' (6首连续循环) | 'one' (单首循环
 let poemAudioRate = 1;
 let _autoPlayPoemAudio = false;
 let examFillDraft = '';
+let examParaDrafts = [];
 let examFillHintOpen = false;
 
 function renderDotHtml(s) {
@@ -5440,7 +5464,9 @@ function renderGarden(stage, poemsOnly) {
   if (poemsOnly) {
     const allPoems = (ex.garden || []).filter(q => q.cat === 'poem');
     const annoPoems = allPoems.filter(q => /^gd-anno-|^gd-smg-[23]$|^gd-poem-(6|7|9|10)$/.test(q.id));
-    const fillPoems = allPoems.filter(q => q.inputType === 'fill');
+    const fillPoems = allPoems
+      .filter(x => x.inputType === 'fill' || x.inputType === 'para-fill')
+      .sort((a, b) => (a.inputType === 'para-fill' ? -1 : 0) - (b.inputType === 'para-fill' ? -1 : 0));
     const wrongPoems = allPoems.filter(q => isExamWrongPending(q.id));
     const poemAudios = (typeof POEM_AUDIO_DATA !== 'undefined' && Array.isArray(POEM_AUDIO_DATA)) ? POEM_AUDIO_DATA : [];
     if (poemsFillTab === 'wrong' && !wrongPoems.length) poemsFillTab = 'all';
@@ -5448,7 +5474,7 @@ function renderGarden(stage, poemsOnly) {
       <button type="button" class="sub-nav-btn ${poemsFillTab === 'audio' ? 'active' : ''}" data-ptab="audio">🎧 朗读与逐句精讲（${poemAudios.length}首）</button>
       <button type="button" class="sub-nav-btn ${poemsFillTab === 'all' ? 'active' : ''}" data-ptab="all">🌟 全部古诗与名言（${allPoems.filter(x => doneSet.has(x.id)).length}/${allPoems.length}）</button>
       <button type="button" class="sub-nav-btn ${poemsFillTab === 'anno' ? 'active' : ''}" data-ptab="anno">📌 注释释义专项（${annoPoems.filter(x => doneSet.has(x.id)).length}/${annoPoems.length}）</button>
-      <button type="button" class="sub-nav-btn ${poemsFillTab === 'fill' ? 'active' : ''}" data-ptab="fill">✍️ 填空默写·名言+21课（${fillPoems.filter(x => doneSet.has(x.id)).length}/${fillPoems.length}）</button>
+      <button type="button" class="sub-nav-btn ${poemsFillTab === 'fill' ? 'active' : ''}" data-ptab="fill">✍️ 填空默写·课文整段+名言（${fillPoems.filter(x => doneSet.has(x.id)).length}/${fillPoems.length}）</button>
       ${wrongPoems.length ? `<button type="button" class="sub-nav-btn ${poemsFillTab === 'wrong' ? 'active' : ''}" data-ptab="wrong" style="${poemsFillTab === 'wrong' ? 'background:#dc2626;color:#fff;border-color:#dc2626' : 'color:#b91c1c;border-color:#fca5a5'}">🔥 错题回炉（${wrongPoems.length}）</button>` : ''}
       <a class="sub-nav-btn" href="recite-l21.html">🎵 跳去 21 课卡拉 OK 背诵馆</a>`;
 
@@ -5570,17 +5596,48 @@ function renderGarden(stage, poemsOnly) {
   examIdx = Math.max(0, Math.min(pool.length - 1, examIdx));
   const q = pool[examIdx];
   const isFill = q.inputType === 'fill';
-  const isOk = isFill
-    ? (examPicked !== null && checkFillAnswer(q, examPicked))
-    : (examPicked !== null && examPicked === q.answer);
+  const isParaFill = q.inputType === 'para-fill';
+  const blanks = isParaFill ? (q.blanks || []) : [];
+  const paraRightCnt = (isParaFill && Array.isArray(examPicked))
+    ? blanks.filter((b, i) => normalizeFillAnswer(examPicked[i] || '') === normalizeFillAnswer(b)).length
+    : 0;
+  const isOk = isParaFill
+    ? (Array.isArray(examPicked) && paraRightCnt === blanks.length)
+    : (isFill
+      ? (examPicked !== null && checkFillAnswer(q, examPicked))
+      : (examPicked !== null && examPicked === q.answer));
   const qStat = getExamStat(q.id);
   const qWrongPending = isExamWrongPending(q.id);
   const tagText = q.char
     ? (q.priority === 'high' ? `🔥 原卷蓝笔错题 · 「${q.char}」` : `多音字 · 「${q.char}」`)
     : (q.badge || '园地真题');
 
-  const dispOpts = isFill ? [] : getDisplayOptions(q);
-  const bodyHtml = isFill
+  const dispOpts = (isFill || isParaFill) ? [] : getDisplayOptions(q);
+  const bodyHtml = isParaFill
+    ? (() => {
+        const rendered = String(q.template || '').replace(/\{\{(\d+)\}\}/g, (_, idxStr) => {
+          const i = Number(idxStr);
+          const expected = String(blanks[i] || '');
+          const curVal = Array.isArray(examPicked) ? String(examPicked[i] || '') : String(examParaDrafts[i] || '');
+          const checked = Array.isArray(examPicked);
+          const bOk = checked && normalizeFillAnswer(curVal) === normalizeFillAnswer(expected);
+          const cls = 'para-blank' + (checked ? (bOk ? ' ok' : ' wrong') : '');
+          const w = Math.max(4.4, expected.length * 1.18 + 1.2);
+          const ansTag = (checked && !bOk) ? `<span class="para-blank-ans">→ ${expected}</span>` : '';
+          return `<input type="text" class="${cls}" data-bidx="${i}" value="${curVal.replace(/"/g, '&quot;')}" style="width:${w}em" autocomplete="off" autocorrect="off" spellcheck="false" />${ansTag}`;
+        });
+        const fullRef = String(q.template || '').replace(/\{\{(\d+)\}\}/g, (_, idxStr) => `<b>${blanks[Number(idxStr)] || ''}</b>`);
+        return `<div class="para-fill-box">
+          <div class="para-fill-text">${rendered}</div>
+          <div class="exam-fill-actions">
+            <button type="button" class="soft-btn green" id="btn-para-submit" style="padding:9px 20px;font-size:15px">✅ 提交逐空判分</button>
+            <button type="button" class="soft-btn" id="btn-fill-hint">👀 ${examFillHintOpen ? '收起提示' : '看全文原句提示'}</button>
+            <button type="button" class="soft-btn" id="btn-fill-clear">↺ 清空重写</button>
+          </div>
+          ${examFillHintOpen && examPicked === null ? `<div class="gram-fb info">💡 <b>原文对照：</b>${fullRef}<br>${q.tip || ''}</div>` : ''}
+        </div>`;
+      })()
+    : isFill
     ? `<div class="exam-fill-box">
         <textarea class="exam-fill-input" id="exam-fill-input" rows="${String(q.answer || '').length > 14 ? 2 : 1}" placeholder="点击输入答案（iPad 可点键盘右下角 🎤 语音输入）">${String(examPicked !== null ? examPicked : examFillDraft).replace(/</g, '&lt;')}</textarea>
         <div class="exam-fill-actions">
@@ -5615,6 +5672,9 @@ function renderGarden(stage, poemsOnly) {
       <div class="exam-prompt">${renderDotHtml(q.prompt)}</div>
       ${bodyHtml}
       ${examPicked !== null ? (() => {
+        if (isParaFill) {
+          return `<div class="gram-fb ${isOk ? 'ok' : 'warn'}">${isOk ? `✅ 太棒了！全部 ${blanks.length} 空默写全对！` : `📝 答对 <b>${paraRightCnt} / ${blanks.length}</b> 空，红标处已给出正确答案，对照订正再默一遍吧！`}<br>${q.tip || ''}${formatExamWeightMsg(isOk, examLastResult)}</div>`;
+        }
         const ansIdx = isFill ? -1 : dispOpts.indexOf(q.answer);
         const ansPrefix = ansIdx >= 0 ? String.fromCharCode(65 + ansIdx) + '. ' : '';
         return `<div class="gram-fb ${isOk ? 'ok' : 'warn'}">${isOk ? '✅ 答对啦！' : '💡 再记一下：正确答案是「<b>' + renderDotHtml(ansPrefix + q.answer) + '</b>」。'}<br>${q.tip || ''}${formatExamWeightMsg(isOk, examLastResult)}</div>`;
@@ -5626,14 +5686,43 @@ function renderGarden(stage, poemsOnly) {
     </div>
   </div>`;
 
-  const resetFillNav = () => { examPicked = null; examLastResult = null; examFillDraft = ''; examFillHintOpen = false; resetExamOptShuffle(); };
+  const resetFillNav = () => { examPicked = null; examLastResult = null; examFillDraft = ''; examParaDrafts = []; examFillHintOpen = false; resetExamOptShuffle(); };
   stage.querySelectorAll('[data-ptab]').forEach(btn => {
     btn.onclick = () => { poemsFillTab = btn.dataset.ptab; examIdx = 0; resetFillNav(); render(false); };
   });
   stage.querySelectorAll('[data-gtab]').forEach(btn => {
     btn.onclick = () => { gardenTab = btn.dataset.gtab; examIdx = 0; resetFillNav(); render(false); };
   });
-  if (isFill) {
+  if (isParaFill) {
+    const inputs = Array.from(stage.querySelectorAll('.para-blank'));
+    inputs.forEach((inp, idx) => {
+      inp.oninput = () => { examParaDrafts[Number(inp.dataset.bidx)] = inp.value; };
+      inp.onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const nxt = inputs[idx + 1];
+          if (nxt) nxt.focus();
+        }
+      };
+    });
+    const subBtn = document.getElementById('btn-para-submit');
+    if (subBtn) subBtn.onclick = () => {
+      const drafts = blanks.map((_, i) => String(examParaDrafts[i] || '').trim());
+      examPicked = drafts;
+      const right = blanks.filter((b, i) => normalizeFillAnswer(drafts[i]) === normalizeFillAnswer(b)).length;
+      const ok = right === blanks.length;
+      const res = recordExamResult(q.id, ok, 'exam');
+      examLastResult = res;
+      if (ok && !res.needsMoreStreak) { clearExamRetry(q.id); chime('ok'); }
+      else if (ok && res.needsMoreStreak) { scheduleExamRetry(q.id, 2); chime('ok'); }
+      else { scheduleExamRetry(q.id, 2); chime('err'); }
+      render(false);
+    };
+    const hBtn = document.getElementById('btn-fill-hint');
+    if (hBtn) hBtn.onclick = () => { examFillHintOpen = !examFillHintOpen; render(false); };
+    const cBtn = document.getElementById('btn-fill-clear');
+    if (cBtn) cBtn.onclick = () => { resetFillNav(); render(false); };
+  } else if (isFill) {
     const inp = document.getElementById('exam-fill-input');
     if (inp) inp.oninput = () => { examFillDraft = inp.value; };
     const subBtn = document.getElementById('btn-fill-submit');

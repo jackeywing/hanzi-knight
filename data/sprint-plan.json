@@ -209,11 +209,19 @@
           "action": { "type": "morning" }
         },
         {
+          "id": "d5-a4",
+          "part": "A4",
+          "label": "课文整段默写填空",
+          "minutes": 15,
+          "desc": "整段行内默写填空：《秋天的雨》第2段 + 《大自然的声音》第2、3段（每段10空，逐空判分）",
+          "action": { "type": "poems", "poemsTab": "fill" }
+        },
+        {
           "id": "d5-b",
           "part": "B",
           "label": "阅读理解与课文填空",
-          "minutes": 25,
-          "desc": "阅读中心句与审题防坑二刷 + 《大自然的声音》2–3段与《秋天的雨》第2段填空 + 10 首古诗作者/分类全扫",
+          "minutes": 15,
+          "desc": "阅读中心句与审题防坑二刷 + 10 首古诗作者/分类全扫",
           "action": { "type": "reading", "readingTab": "center" }
         },
         {
